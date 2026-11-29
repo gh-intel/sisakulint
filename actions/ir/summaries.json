@@ -1727,6 +1727,21 @@
       "fixes": []
     },
     {
+      "name": "PrivateKeyInput",
+      "list": "PrivateKeyInputs",
+      "slug": "private-key-input",
+      "doc": "PrivateKeyInput is the summary of an input of a step, of a workflow or of a composite action, that the action.yml of its action describes as a private key (privateKeyInputs), whose value reads a secret: secrets.NAME, or the secrets context without a name.",
+      "handles": [
+        {"name": "at", "doc": "the value of the input"}
+      ],
+      "fields": [
+        {"name": "action", "type": "string", "doc": "the action, as owner/repo", "display": true},
+        {"name": "input", "type": "string", "doc": "the name of the input", "display": true},
+        {"name": "secrets", "type": "[]string", "doc": "the names of the secrets the value reads, as written; * for the secrets context without a name"}
+      ],
+      "fixes": []
+    },
+    {
       "name": "RegistryCredentials",
       "list": "RegistryCredentials",
       "slug": "registry-credentials",

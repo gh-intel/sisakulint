@@ -2,6 +2,8 @@
 # Their findings are in quality_findings of the report, and set no bit of
 # the exit code. archived-uses and deprecated-node-runtime run when
 # facts.json answers repo.archived and action.runs-using (DefaultRun facts).
+# The job sign passes an Actions secret to an input that takes a private
+# key (private-key-in-secrets, DefaultRun named).
 # The job paths writes uses that GitHub does not read as written (uses-path).
 on: [push, pull_request]
 permissions: {contents: read}
@@ -52,6 +54,14 @@ jobs:
       - uses: actions/create-release@v1
         with:
           tag_name: v1.0.0
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/create-github-app-token@v2
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
   paths:
     runs-on: ubuntu-latest
     timeout-minutes: 10

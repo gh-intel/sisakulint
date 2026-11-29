@@ -377,6 +377,62 @@ func (x *IR) allSetupNodeVersions() []*SetupNodeVersion {
 	return x.setupNodeVersions
 }
 
+// privateKeyInputs are the inputs that the action.yml of their action
+// describes as a private key: owner, repo, path (empty for the root) and
+// the input. The name of a secret does not say what its value is, so an
+// input of another action is added only from its action.yml.
+var privateKeyInputs = []struct{ owner, repo, path, input string }{
+	{"actions", "checkout", "", "ssh-key"},
+	{"actions", "create-github-app-token", "", "private-key"},
+	{"webfactory", "ssh-agent", "", "ssh-private-key"},
+}
+
+// allPrivateKeyInputs are the inputs of privateKeyInputs, of the steps of
+// the workflow or of a composite action, whose value reads a secret.
+func (x *IR) allPrivateKeyInputs() []*PrivateKeyInput {
+	x.once(SummaryPrivateKeyInput, func() {
+		var out []*PrivateKeyInput
+		each := func(s workflow.Step) {
+			if s.Uses.Status != workflow.Present {
+				return
+			}
+			for _, k := range privateKeyInputs {
+				if !remoteAction(s.Uses.Value, k.owner, k.repo, k.path) {
+					continue
+				}
+				v, ok := stepInput(s, k.input)
+				if !ok {
+					continue
+				}
+				read := job.SecretsOf(v)
+				names := slices.Clone(read.Names)
+				if read.All {
+					names = append(names, "*")
+				}
+				if len(names) == 0 {
+					continue
+				}
+				out = append(out, &PrivateKeyInput{key: keyOf(x.paths, x.input, x.tree, v.Base), at: x.handleOf(v.Base),
+					action: k.owner + "/" + k.repo, input: k.input, secrets: names})
+			}
+		}
+		if w := x.workflow; w != nil {
+			for _, je := range w.Jobs.Value.Entries {
+				for _, s := range je.Value.Value.Steps.Value.Items {
+					each(s)
+				}
+			}
+		}
+		if a := x.action; a != nil {
+			for _, s := range a.Runs.Value.Steps.Value.Items {
+				each(s)
+			}
+		}
+		x.privateKeyInputs = out
+	})
+	return x.privateKeyInputs
+}
+
 // allMixedIfs are the ifs of the jobs and steps of the workflow, and of the
 // steps of a composite action, that GitHub reads as a string
 // (workflow.IfMixed): true whatever their expressions give.

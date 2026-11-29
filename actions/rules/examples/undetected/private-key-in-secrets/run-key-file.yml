@@ -1,0 +1,18 @@
+# situation: a run writes the secret APP_KEY to a file and signs a JWT with
+#   the file as a private key.
+# reason: the private key is stored as an Actions secret, which the policy
+#   does not allow.
+# cause: what the value of a secret is, and what a command does with the
+#   file, is not known from the workflow, and the name of a secret does not
+#   say that its value is a private key.
+on: push
+permissions: {}
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "$APP_KEY" > key.pem
+          openssl dgst -sha256 -sign key.pem -out sig.bin payload.txt
+        env:
+          APP_KEY: ${{ secrets.APP_KEY }}

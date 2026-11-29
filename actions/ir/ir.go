@@ -72,6 +72,7 @@ type IR struct {
 	runsUsingSites            []*RunsUsingSite
 	nodeRuntimeSettings       []*NodeRuntimeSetting
 	setupNodeVersions         []*SetupNodeVersion
+	privateKeyInputs          []*PrivateKeyInput
 	usesPathSites             []*UsesPathSite
 	secretsContextReads       []*SecretsContextRead
 	secretParts               []*SecretPart

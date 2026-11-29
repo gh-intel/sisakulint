@@ -8039,7 +8039,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 12,
+          "line": 14,
           "column": 29,
           "key_path": "jobs.build.steps[0].uses",
           "job": "build",
@@ -8047,24 +8047,24 @@
           "source": "      - uses: actions/cache@v4",
           "snippet": [
             {
-              "line": 12,
+              "line": 14,
               "text": "      - uses: actions/cache@v4",
               "at": true
             },
             {
-              "line": 13,
+              "line": 15,
               "text": "        with:"
             },
             {
-              "line": 14,
+              "line": 16,
               "text": "          path: ~/.npm"
             },
             {
-              "line": 15,
+              "line": 17,
               "text": "          key: npm-${{ hashFiles('package-lock.json') }}"
             },
             {
-              "line": 16,
+              "line": 18,
               "text": "          restore-keys: npm-"
             }
           ]
@@ -8078,7 +8078,7 @@
         "side_effects": [],
         "edits": [
           {
-            "line": 12,
+            "line": 14,
             "old": [
               "      - uses: actions/cache@v4"
             ],
@@ -8108,7 +8108,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 22,
+          "line": 24,
           "column": 48,
           "key_path": "jobs.review.steps[0].uses",
           "job": "review",
@@ -8116,32 +8116,32 @@
           "source": "      - uses: actions/dependency-review-action@v4",
           "snippet": [
             {
-              "line": 22,
+              "line": 24,
               "text": "      - uses: actions/dependency-review-action@v4",
               "at": true
             },
             {
-              "line": 23,
+              "line": 25,
               "text": "        with:"
             },
             {
-              "line": 24,
+              "line": 26,
               "text": "          warn-only: true"
             },
             {
-              "line": 25,
+              "line": 27,
               "text": "          vulnerability-check: false"
             },
             {
-              "line": 26,
+              "line": 28,
               "text": "          license-check: false"
             },
             {
-              "line": 27,
+              "line": 29,
               "text": "          deny-licenses: GPL-3.0"
             },
             {
-              "line": 28,
+              "line": 30,
               "text": "          comment-summary-in-pr: always"
             }
           ]
@@ -8155,7 +8155,7 @@
         "side_effects": [],
         "edits": [
           {
-            "line": 22,
+            "line": 24,
             "old": [
               "      - uses: actions/dependency-review-action@v4"
             ],
@@ -8185,7 +8185,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 48,
+          "line": 50,
           "column": 34,
           "key_path": "jobs.release.steps[0].uses",
           "job": "release",
@@ -8193,16 +8193,16 @@
           "source": "      - uses: actions/setup-node@v5",
           "snippet": [
             {
-              "line": 48,
+              "line": 50,
               "text": "      - uses: actions/setup-node@v5",
               "at": true
             },
             {
-              "line": 49,
+              "line": 51,
               "text": "        with:"
             },
             {
-              "line": 50,
+              "line": 52,
               "text": "          node-version: 20"
             }
           ]
@@ -8216,7 +8216,7 @@
         "side_effects": [],
         "edits": [
           {
-            "line": 48,
+            "line": 50,
             "old": [
               "      - uses: actions/setup-node@v5"
             ],
@@ -8244,7 +8244,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 52,
+          "line": 54,
           "column": 38,
           "key_path": "jobs.release.steps[2].uses",
           "job": "release",
@@ -8252,16 +8252,16 @@
           "source": "      - uses: actions/create-release@v1",
           "snippet": [
             {
-              "line": 52,
+              "line": 54,
               "text": "      - uses: actions/create-release@v1",
               "at": true
             },
             {
-              "line": 53,
+              "line": 55,
               "text": "        with:"
             },
             {
-              "line": 54,
+              "line": 56,
               "text": "          tag_name: v1.0.0"
             }
           ]
@@ -8294,7 +8294,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 52,
+          "line": 54,
           "column": 38,
           "key_path": "jobs.release.steps[2].uses",
           "job": "release",
@@ -8302,16 +8302,16 @@
           "source": "      - uses: actions/create-release@v1",
           "snippet": [
             {
-              "line": 52,
+              "line": 54,
               "text": "      - uses: actions/create-release@v1",
               "at": true
             },
             {
-              "line": 53,
+              "line": 55,
               "text": "        with:"
             },
             {
-              "line": 54,
+              "line": 56,
               "text": "          tag_name: v1.0.0"
             }
           ]
@@ -8325,12 +8325,77 @@
         "side_effects": [],
         "edits": [
           {
-            "line": 52,
+            "line": 54,
             "old": [
               "      - uses: actions/create-release@v1"
             ],
             "new": [
               "      - uses: actions/create-release@0cb9c9b65d5d1901c1f53e5e66eaf4afd303e70e # v1"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "rule": "commit-sha",
+      "severity": "high",
+      "certainty": "confirmed",
+      "kind_id": "commit-sha.unpinned",
+      "detected": "actions/create-github-app-token@v2 is not pinned to a full commit SHA",
+      "consequence": "whoever can move the ref decides what runs here",
+      "remedy": "pin the uses to a full commit SHA",
+      "fingerprint": "9fb2fac7cb53113c0311cf1109215a1509d01ae4f2602381a400088d2c02a620",
+      "args": {
+        "kind_id": "commit-sha.unpinned",
+        "uses": "actions/create-github-app-token@v2",
+        "repo": "actions/create-github-app-token",
+        "ref": "v2"
+      },
+      "path": [
+        {
+          "role": "finding",
+          "input": ".github/workflows/quality.yml",
+          "line": 61,
+          "column": 47,
+          "key_path": "jobs.sign.steps[0].uses",
+          "job": "sign",
+          "step": "#1",
+          "source": "      - uses: actions/create-github-app-token@v2",
+          "snippet": [
+            {
+              "line": 61,
+              "text": "      - uses: actions/create-github-app-token@v2",
+              "at": true
+            },
+            {
+              "line": 62,
+              "text": "        with:"
+            },
+            {
+              "line": 63,
+              "text": "          client-id: ${{ vars.APP_CLIENT_ID }}"
+            },
+            {
+              "line": 64,
+              "text": "          private-key: ${{ secrets.APP_PRIVATE_KEY }}"
+            }
+          ]
+        }
+      ],
+      "related": [],
+      "fix": {
+        "kind_id": "pin-sha",
+        "title": "pin actions/create-github-app-token@v2 to 29824e69f54612133e76f7eaac726eef6c875baf",
+        "safety": "safe",
+        "side_effects": [],
+        "edits": [
+          {
+            "line": 61,
+            "old": [
+              "      - uses: actions/create-github-app-token@v2"
+            ],
+            "new": [
+              "      - uses: actions/create-github-app-token@29824e69f54612133e76f7eaac726eef6c875baf # v2"
             ]
           }
         ]
@@ -8355,7 +8420,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 59,
+          "line": 69,
           "column": 37,
           "key_path": "jobs.paths.steps[0].uses",
           "job": "paths",
@@ -8363,16 +8428,16 @@
           "source": "      - uses: actions/setup-node/./@v5",
           "snippet": [
             {
-              "line": 59,
+              "line": 69,
               "text": "      - uses: actions/setup-node/./@v5",
               "at": true
             },
             {
-              "line": 60,
+              "line": 70,
               "text": "        with:"
             },
             {
-              "line": 61,
+              "line": 71,
               "text": "          node-version: 24"
             }
           ]
@@ -8386,7 +8451,7 @@
         "side_effects": [],
         "edits": [
           {
-            "line": 59,
+            "line": 69,
             "old": [
               "      - uses: actions/setup-node/./@v5"
             ],
@@ -8415,7 +8480,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 62,
+          "line": 72,
           "column": 34,
           "key_path": "jobs.paths.steps[1].uses",
           "job": "paths",
@@ -8423,7 +8488,7 @@
           "source": "      - uses: actions/setup-node/../v4@v5",
           "snippet": [
             {
-              "line": 62,
+              "line": 72,
               "text": "      - uses: actions/setup-node/../v4@v5",
               "at": true
             }
@@ -13071,7 +13136,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 12,
+          "line": 14,
           "column": 9,
           "key_path": "jobs.build.steps[0]",
           "job": "build",
@@ -13079,24 +13144,24 @@
           "source": "      - uses: actions/cache@v4",
           "snippet": [
             {
-              "line": 12,
+              "line": 14,
               "text": "      - uses: actions/cache@v4",
               "at": true
             },
             {
-              "line": 13,
+              "line": 15,
               "text": "        with:"
             },
             {
-              "line": 14,
+              "line": 16,
               "text": "          path: ~/.npm"
             },
             {
-              "line": 15,
+              "line": 17,
               "text": "          key: npm-${{ hashFiles('package-lock.json') }}"
             },
             {
-              "line": 16,
+              "line": 18,
               "text": "          restore-keys: npm-"
             }
           ]
@@ -13120,7 +13185,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 12,
+          "line": 14,
           "column": 29,
           "key_path": "jobs.build.steps[0].uses",
           "job": "build",
@@ -13128,24 +13193,24 @@
           "source": "      - uses: actions/cache@v4",
           "snippet": [
             {
-              "line": 12,
+              "line": 14,
               "text": "      - uses: actions/cache@v4",
               "at": true
             },
             {
-              "line": 13,
+              "line": 15,
               "text": "        with:"
             },
             {
-              "line": 14,
+              "line": 16,
               "text": "          path: ~/.npm"
             },
             {
-              "line": 15,
+              "line": 17,
               "text": "          key: npm-${{ hashFiles('package-lock.json') }}"
             },
             {
-              "line": 16,
+              "line": 18,
               "text": "          restore-keys: npm-"
             }
           ]
@@ -13176,7 +13241,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 12,
+          "line": 14,
           "column": 29,
           "key_path": "jobs.build.steps[0].uses",
           "job": "build",
@@ -13184,24 +13249,24 @@
           "source": "      - uses: actions/cache@v4",
           "snippet": [
             {
-              "line": 12,
+              "line": 14,
               "text": "      - uses: actions/cache@v4",
               "at": true
             },
             {
-              "line": 13,
+              "line": 15,
               "text": "        with:"
             },
             {
-              "line": 14,
+              "line": 16,
               "text": "          path: ~/.npm"
             },
             {
-              "line": 15,
+              "line": 17,
               "text": "          key: npm-${{ hashFiles('package-lock.json') }}"
             },
             {
-              "line": 16,
+              "line": 18,
               "text": "          restore-keys: npm-"
             }
           ]
@@ -13211,7 +13276,7 @@
         {
           "role": "related",
           "input": ".github/workflows/quality.yml",
-          "line": 22,
+          "line": 24,
           "column": 48,
           "key_path": "jobs.review.steps[0].uses",
           "job": "review",
@@ -13220,32 +13285,32 @@
           "source": "      - uses: actions/dependency-review-action@v4",
           "snippet": [
             {
-              "line": 22,
+              "line": 24,
               "text": "      - uses: actions/dependency-review-action@v4",
               "at": true
             },
             {
-              "line": 23,
+              "line": 25,
               "text": "        with:"
             },
             {
-              "line": 24,
+              "line": 26,
               "text": "          warn-only: true"
             },
             {
-              "line": 25,
+              "line": 27,
               "text": "          vulnerability-check: false"
             },
             {
-              "line": 26,
+              "line": 28,
               "text": "          license-check: false"
             },
             {
-              "line": 27,
+              "line": 29,
               "text": "          deny-licenses: GPL-3.0"
             },
             {
-              "line": 28,
+              "line": 30,
               "text": "          comment-summary-in-pr: always"
             }
           ]
@@ -13253,7 +13318,7 @@
         {
           "role": "related",
           "input": ".github/workflows/quality.yml",
-          "line": 48,
+          "line": 50,
           "column": 34,
           "key_path": "jobs.release.steps[0].uses",
           "job": "release",
@@ -13262,16 +13327,16 @@
           "source": "      - uses: actions/setup-node@v5",
           "snippet": [
             {
-              "line": 48,
+              "line": 50,
               "text": "      - uses: actions/setup-node@v5",
               "at": true
             },
             {
-              "line": 49,
+              "line": 51,
               "text": "        with:"
             },
             {
-              "line": 50,
+              "line": 52,
               "text": "          node-version: 20"
             }
           ]
@@ -13279,7 +13344,7 @@
         {
           "role": "related",
           "input": ".github/workflows/quality.yml",
-          "line": 52,
+          "line": 54,
           "column": 38,
           "key_path": "jobs.release.steps[2].uses",
           "job": "release",
@@ -13288,16 +13353,16 @@
           "source": "      - uses: actions/create-release@v1",
           "snippet": [
             {
-              "line": 52,
+              "line": 54,
               "text": "      - uses: actions/create-release@v1",
               "at": true
             },
             {
-              "line": 53,
+              "line": 55,
               "text": "        with:"
             },
             {
-              "line": 54,
+              "line": 56,
               "text": "          tag_name: v1.0.0"
             }
           ]
@@ -13305,7 +13370,37 @@
         {
           "role": "related",
           "input": ".github/workflows/quality.yml",
-          "line": 59,
+          "line": 61,
+          "column": 47,
+          "key_path": "jobs.sign.steps[0].uses",
+          "job": "sign",
+          "step": "#1",
+          "note": "another uses that is not updated",
+          "source": "      - uses: actions/create-github-app-token@v2",
+          "snippet": [
+            {
+              "line": 61,
+              "text": "      - uses: actions/create-github-app-token@v2",
+              "at": true
+            },
+            {
+              "line": 62,
+              "text": "        with:"
+            },
+            {
+              "line": 63,
+              "text": "          client-id: ${{ vars.APP_CLIENT_ID }}"
+            },
+            {
+              "line": 64,
+              "text": "          private-key: ${{ secrets.APP_PRIVATE_KEY }}"
+            }
+          ]
+        },
+        {
+          "role": "related",
+          "input": ".github/workflows/quality.yml",
+          "line": 69,
           "column": 37,
           "key_path": "jobs.paths.steps[0].uses",
           "job": "paths",
@@ -13314,16 +13409,16 @@
           "source": "      - uses: actions/setup-node/./@v5",
           "snippet": [
             {
-              "line": 59,
+              "line": 69,
               "text": "      - uses: actions/setup-node/./@v5",
               "at": true
             },
             {
-              "line": 60,
+              "line": 70,
               "text": "        with:"
             },
             {
-              "line": 61,
+              "line": 71,
               "text": "          node-version: 24"
             }
           ]
@@ -13331,7 +13426,7 @@
         {
           "role": "related",
           "input": ".github/workflows/quality.yml",
-          "line": 62,
+          "line": 72,
           "column": 40,
           "key_path": "jobs.paths.steps[1].uses",
           "job": "paths",
@@ -13340,7 +13435,7 @@
           "source": "      - uses: actions/setup-node/../v4@v5",
           "snippet": [
             {
-              "line": 62,
+              "line": 72,
               "text": "      - uses: actions/setup-node/../v4@v5",
               "at": true
             }
@@ -13384,7 +13479,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 12,
+          "line": 14,
           "column": 29,
           "key_path": "jobs.build.steps[0].uses",
           "job": "build",
@@ -13392,24 +13487,24 @@
           "source": "      - uses: actions/cache@v4",
           "snippet": [
             {
-              "line": 12,
+              "line": 14,
               "text": "      - uses: actions/cache@v4",
               "at": true
             },
             {
-              "line": 13,
+              "line": 15,
               "text": "        with:"
             },
             {
-              "line": 14,
+              "line": 16,
               "text": "          path: ~/.npm"
             },
             {
-              "line": 15,
+              "line": 17,
               "text": "          key: npm-${{ hashFiles('package-lock.json') }}"
             },
             {
-              "line": 16,
+              "line": 18,
               "text": "          restore-keys: npm-"
             }
           ]
@@ -13458,7 +13553,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 22,
+          "line": 24,
           "column": 48,
           "key_path": "jobs.review.steps[0].uses",
           "job": "review",
@@ -13466,32 +13561,32 @@
           "source": "      - uses: actions/dependency-review-action@v4",
           "snippet": [
             {
-              "line": 22,
+              "line": 24,
               "text": "      - uses: actions/dependency-review-action@v4",
               "at": true
             },
             {
-              "line": 23,
+              "line": 25,
               "text": "        with:"
             },
             {
-              "line": 24,
+              "line": 26,
               "text": "          warn-only: true"
             },
             {
-              "line": 25,
+              "line": 27,
               "text": "          vulnerability-check: false"
             },
             {
-              "line": 26,
+              "line": 28,
               "text": "          license-check: false"
             },
             {
-              "line": 27,
+              "line": 29,
               "text": "          deny-licenses: GPL-3.0"
             },
             {
-              "line": 28,
+              "line": 30,
               "text": "          comment-summary-in-pr: always"
             }
           ]
@@ -13522,7 +13617,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 22,
+          "line": 24,
           "column": 48,
           "key_path": "jobs.review.steps[0].uses",
           "job": "review",
@@ -13530,32 +13625,32 @@
           "source": "      - uses: actions/dependency-review-action@v4",
           "snippet": [
             {
-              "line": 22,
+              "line": 24,
               "text": "      - uses: actions/dependency-review-action@v4",
               "at": true
             },
             {
-              "line": 23,
+              "line": 25,
               "text": "        with:"
             },
             {
-              "line": 24,
+              "line": 26,
               "text": "          warn-only: true"
             },
             {
-              "line": 25,
+              "line": 27,
               "text": "          vulnerability-check: false"
             },
             {
-              "line": 26,
+              "line": 28,
               "text": "          license-check: false"
             },
             {
-              "line": 27,
+              "line": 29,
               "text": "          deny-licenses: GPL-3.0"
             },
             {
-              "line": 28,
+              "line": 30,
               "text": "          comment-summary-in-pr: always"
             }
           ]
@@ -13603,7 +13698,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 24,
+          "line": 26,
           "column": 22,
           "key_path": "jobs.review.steps[0].with.warn-only",
           "job": "review",
@@ -13611,32 +13706,32 @@
           "source": "          warn-only: true",
           "snippet": [
             {
-              "line": 22,
+              "line": 24,
               "text": "      - uses: actions/dependency-review-action@v4"
             },
             {
-              "line": 23,
+              "line": 25,
               "text": "        with:"
             },
             {
-              "line": 24,
+              "line": 26,
               "text": "          warn-only: true",
               "at": true
             },
             {
-              "line": 25,
+              "line": 27,
               "text": "          vulnerability-check: false"
             },
             {
-              "line": 26,
+              "line": 28,
               "text": "          license-check: false"
             },
             {
-              "line": 27,
+              "line": 29,
               "text": "          deny-licenses: GPL-3.0"
             },
             {
-              "line": 28,
+              "line": 30,
               "text": "          comment-summary-in-pr: always"
             }
           ]
@@ -13659,7 +13754,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 25,
+          "line": 27,
           "column": 32,
           "key_path": "jobs.review.steps[0].with.vulnerability-check",
           "job": "review",
@@ -13667,32 +13762,32 @@
           "source": "          vulnerability-check: false",
           "snippet": [
             {
-              "line": 22,
+              "line": 24,
               "text": "      - uses: actions/dependency-review-action@v4"
             },
             {
-              "line": 23,
+              "line": 25,
               "text": "        with:"
             },
             {
-              "line": 24,
+              "line": 26,
               "text": "          warn-only: true"
             },
             {
-              "line": 25,
+              "line": 27,
               "text": "          vulnerability-check: false",
               "at": true
             },
             {
-              "line": 26,
+              "line": 28,
               "text": "          license-check: false"
             },
             {
-              "line": 27,
+              "line": 29,
               "text": "          deny-licenses: GPL-3.0"
             },
             {
-              "line": 28,
+              "line": 30,
               "text": "          comment-summary-in-pr: always"
             }
           ]
@@ -13715,7 +13810,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 26,
+          "line": 28,
           "column": 26,
           "key_path": "jobs.review.steps[0].with.license-check",
           "job": "review",
@@ -13723,32 +13818,32 @@
           "source": "          license-check: false",
           "snippet": [
             {
-              "line": 22,
+              "line": 24,
               "text": "      - uses: actions/dependency-review-action@v4"
             },
             {
-              "line": 23,
+              "line": 25,
               "text": "        with:"
             },
             {
-              "line": 24,
+              "line": 26,
               "text": "          warn-only: true"
             },
             {
-              "line": 25,
+              "line": 27,
               "text": "          vulnerability-check: false"
             },
             {
-              "line": 26,
+              "line": 28,
               "text": "          license-check: false",
               "at": true
             },
             {
-              "line": 27,
+              "line": 29,
               "text": "          deny-licenses: GPL-3.0"
             },
             {
-              "line": 28,
+              "line": 30,
               "text": "          comment-summary-in-pr: always"
             }
           ]
@@ -13771,7 +13866,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 28,
+          "line": 30,
           "column": 34,
           "key_path": "jobs.review.steps[0].with.comment-summary-in-pr",
           "job": "review",
@@ -13779,31 +13874,31 @@
           "source": "          comment-summary-in-pr: always",
           "snippet": [
             {
-              "line": 22,
+              "line": 24,
               "text": "      - uses: actions/dependency-review-action@v4"
             },
             {
-              "line": 23,
+              "line": 25,
               "text": "        with:"
             },
             {
-              "line": 24,
+              "line": 26,
               "text": "          warn-only: true"
             },
             {
-              "line": 25,
+              "line": 27,
               "text": "          vulnerability-check: false"
             },
             {
-              "line": 26,
+              "line": 28,
               "text": "          license-check: false"
             },
             {
-              "line": 27,
+              "line": 29,
               "text": "          deny-licenses: GPL-3.0"
             },
             {
-              "line": 28,
+              "line": 30,
               "text": "          comment-summary-in-pr: always",
               "at": true
             }
@@ -13829,7 +13924,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 32,
+          "line": 34,
           "column": 9,
           "key_path": "jobs.deploy.if",
           "job": "deploy",
@@ -13855,7 +13950,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 34,
+          "line": 36,
           "column": 7,
           "key_path": "jobs.deploy.env[\"DATABASE=URL\"]",
           "job": "deploy",
@@ -13881,7 +13976,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 35,
+          "line": 37,
           "column": 7,
           "key_path": "jobs.deploy.env.GITHUB_SHA",
           "job": "deploy",
@@ -13906,7 +14001,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 39,
+          "line": 41,
           "column": 19,
           "key_path": "jobs.deploy.steps[version].run",
           "job": "deploy",
@@ -13914,20 +14009,20 @@
           "source": "          echo \"::set-output name=version::1.0.0\"",
           "snippet": [
             {
-              "line": 37,
+              "line": 39,
               "text": "      - id: version"
             },
             {
-              "line": 38,
+              "line": 40,
               "text": "        run: |"
             },
             {
-              "line": 39,
+              "line": 41,
               "text": "          echo \"::set-output name=version::1.0.0\"",
               "at": true
             },
             {
-              "line": 40,
+              "line": 42,
               "text": "          echo \"::add-path::/opt/deploy/bin\""
             }
           ]
@@ -13951,7 +14046,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 40,
+          "line": 42,
           "column": 19,
           "key_path": "jobs.deploy.steps[version].run",
           "job": "deploy",
@@ -13959,19 +14054,19 @@
           "source": "          echo \"::add-path::/opt/deploy/bin\"",
           "snippet": [
             {
-              "line": 37,
+              "line": 39,
               "text": "      - id: version"
             },
             {
-              "line": 38,
+              "line": 40,
               "text": "        run: |"
             },
             {
-              "line": 39,
+              "line": 41,
               "text": "          echo \"::set-output name=version::1.0.0\""
             },
             {
-              "line": 40,
+              "line": 42,
               "text": "          echo \"::add-path::/opt/deploy/bin\"",
               "at": true
             }
@@ -13996,7 +14091,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 46,
+          "line": 48,
           "column": 7,
           "key_path": "jobs.release.env.ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION",
           "job": "release",
@@ -14021,7 +14116,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 48,
+          "line": 50,
           "column": 34,
           "key_path": "jobs.release.steps[0].uses",
           "job": "release",
@@ -14029,16 +14124,16 @@
           "source": "      - uses: actions/setup-node@v5",
           "snippet": [
             {
-              "line": 48,
+              "line": 50,
               "text": "      - uses: actions/setup-node@v5",
               "at": true
             },
             {
-              "line": 49,
+              "line": 51,
               "text": "        with:"
             },
             {
-              "line": 50,
+              "line": 52,
               "text": "          node-version: 20"
             }
           ]
@@ -14070,7 +14165,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 50,
+          "line": 52,
           "column": 25,
           "key_path": "jobs.release.steps[0].with.node-version",
           "job": "release",
@@ -14078,15 +14173,15 @@
           "source": "          node-version: 20",
           "snippet": [
             {
-              "line": 48,
+              "line": 50,
               "text": "      - uses: actions/setup-node@v5"
             },
             {
-              "line": 49,
+              "line": 51,
               "text": "        with:"
             },
             {
-              "line": 50,
+              "line": 52,
               "text": "          node-version: 20",
               "at": true
             }
@@ -14111,7 +14206,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 52,
+          "line": 54,
           "column": 38,
           "key_path": "jobs.release.steps[2].uses",
           "job": "release",
@@ -14119,16 +14214,16 @@
           "source": "      - uses: actions/create-release@v1",
           "snippet": [
             {
-              "line": 52,
+              "line": 54,
               "text": "      - uses: actions/create-release@v1",
               "at": true
             },
             {
-              "line": 53,
+              "line": 55,
               "text": "        with:"
             },
             {
-              "line": 54,
+              "line": 56,
               "text": "          tag_name: v1.0.0"
             }
           ]
@@ -14158,7 +14253,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 52,
+          "line": 54,
           "column": 38,
           "key_path": "jobs.release.steps[2].uses",
           "job": "release",
@@ -14166,16 +14261,16 @@
           "source": "      - uses: actions/create-release@v1",
           "snippet": [
             {
-              "line": 52,
+              "line": 54,
               "text": "      - uses: actions/create-release@v1",
               "at": true
             },
             {
-              "line": 53,
+              "line": 55,
               "text": "        with:"
             },
             {
-              "line": 54,
+              "line": 56,
               "text": "          tag_name: v1.0.0"
             }
           ]
@@ -14206,7 +14301,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 52,
+          "line": 54,
           "column": 38,
           "key_path": "jobs.release.steps[2].uses",
           "job": "release",
@@ -14214,16 +14309,16 @@
           "source": "      - uses: actions/create-release@v1",
           "snippet": [
             {
-              "line": 52,
+              "line": 54,
               "text": "      - uses: actions/create-release@v1",
               "at": true
             },
             {
-              "line": 53,
+              "line": 55,
               "text": "        with:"
             },
             {
-              "line": 54,
+              "line": 56,
               "text": "          tag_name: v1.0.0"
             }
           ]
@@ -14254,7 +14349,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 52,
+          "line": 54,
           "column": 38,
           "key_path": "jobs.release.steps[2].uses",
           "job": "release",
@@ -14262,16 +14357,16 @@
           "source": "      - uses: actions/create-release@v1",
           "snippet": [
             {
-              "line": 52,
+              "line": 54,
               "text": "      - uses: actions/create-release@v1",
               "at": true
             },
             {
-              "line": 53,
+              "line": 55,
               "text": "        with:"
             },
             {
-              "line": 54,
+              "line": 56,
               "text": "          tag_name: v1.0.0"
             }
           ]
@@ -14305,6 +14400,116 @@
       }
     },
     {
+      "rule": "allowed-actions",
+      "certainty": "confirmed",
+      "kind_id": "allowed-actions.unpinned-action",
+      "detected": "actions/create-github-app-token@v2 names an action by a tag or a branch, not by a full commit SHA, and the setting of allowed actions of GitHub (repo.allowed-actions) requires a full commit SHA for each action (sha_pinning_required). This kind does not apply to a uses of a reusable workflow or of a Docker image, which may name a tag under the setting",
+      "consequence": "GitHub fails the job of the uses in the step \"Set up job\", before any step of the job runs, and the job shows the error in its log; the jobs whose needs does not name the failed job still run",
+      "remedy": "name the action by the full commit SHA of the commit that the tag or the branch names, such as owner/repo@ followed by the 40 hexadecimal digits of the SHA",
+      "fingerprint": "910c9d7544104a2512ba302422b2fdbb8629d9ee03b199004e4a55c2136cacc5",
+      "args": {
+        "kind_id": "allowed-actions.unpinned-action",
+        "uses": "actions/create-github-app-token@v2"
+      },
+      "path": [
+        {
+          "role": "finding",
+          "input": ".github/workflows/quality.yml",
+          "line": 61,
+          "column": 47,
+          "key_path": "jobs.sign.steps[0].uses",
+          "job": "sign",
+          "step": "#1",
+          "source": "      - uses: actions/create-github-app-token@v2",
+          "snippet": [
+            {
+              "line": 61,
+              "text": "      - uses: actions/create-github-app-token@v2",
+              "at": true
+            },
+            {
+              "line": 62,
+              "text": "        with:"
+            },
+            {
+              "line": 63,
+              "text": "          client-id: ${{ vars.APP_CLIENT_ID }}"
+            },
+            {
+              "line": 64,
+              "text": "          private-key: ${{ secrets.APP_PRIVATE_KEY }}"
+            }
+          ]
+        }
+      ],
+      "related": [],
+      "condition": {
+        "id": 0,
+        "op": "leaf",
+        "text": "{\"query\":{\"kind\":\"repo.allowed-actions\"},\"eq\":{\"allowed_actions\":\"selected\",\"github_owned_allowed\":true,\"patterns_allowed\":[\"*\",\"!actions/create-release@*\",\"!example-org/example-action@*\"],\"sha_pinning_required\":true,\"verified_allowed\":false}}",
+        "truth": "true"
+      }
+    },
+    {
+      "rule": "unset-configuration-variable",
+      "certainty": "confirmed",
+      "kind_id": "unset-configuration-variable.empty-value",
+      "detected": "the expression ${{ vars.APP_CLIENT_ID }} reads the configuration variable APP_CLIENT_ID as a value, and no list of defined names that this run of the linter has (repo.configuration-variables, and repo.environment-configuration-variables of each environment whose configuration variables the place of the expression reads) has the name APP_CLIENT_ID",
+      "consequence": "GitHub gives the empty string for a configuration variable that no level (repository, organization, environment) defines, and GitHub reports no error, so the expression gives the empty string where the workflow expects the value of the configuration variable. A misspelled name shows only in what the workflow run does, such as an empty argument of a step",
+      "remedy": "define the configuration variable at the repository, organization or environment level, or correct the name in the expression; when the workflow reads a missing configuration variable on purpose as meaning that the setting is not given, write the default value after ||, such as vars.NAME || 'default'",
+      "fingerprint": "b815eaaa6c41ad5bc1f3f8e594087175296c471384fdf2059bad7f8d0e7202d4",
+      "args": {
+        "kind_id": "unset-configuration-variable.empty-value",
+        "name": "APP_CLIENT_ID",
+        "expression": "${{ vars.APP_CLIENT_ID }}"
+      },
+      "path": [
+        {
+          "role": "finding",
+          "input": ".github/workflows/quality.yml",
+          "line": 63,
+          "column": 26,
+          "key_path": "jobs.sign.steps[0].with.client-id",
+          "job": "sign",
+          "step": "#1",
+          "source": "          client-id: ${{ vars.APP_CLIENT_ID }}",
+          "snippet": [
+            {
+              "line": 61,
+              "text": "      - uses: actions/create-github-app-token@v2"
+            },
+            {
+              "line": 62,
+              "text": "        with:"
+            },
+            {
+              "line": 63,
+              "text": "          client-id: ${{ vars.APP_CLIENT_ID }}",
+              "at": true
+            },
+            {
+              "line": 64,
+              "text": "          private-key: ${{ secrets.APP_PRIVATE_KEY }}"
+            }
+          ]
+        }
+      ],
+      "related": [],
+      "condition": {
+        "id": 0,
+        "op": "all",
+        "parts": [
+          {
+            "id": 1,
+            "op": "leaf",
+            "text": "{\"query\":{\"kind\":\"repo.configuration-variables\"},\"eq\":[\"BUILD_ENV\",\"DEPLOY_URL\",\"DRY_RUN\",\"TIMEOUT\"]}",
+            "truth": "true"
+          }
+        ],
+        "truth": "unknown"
+      }
+    },
+    {
       "rule": "uses-path",
       "certainty": "confirmed",
       "kind_id": "uses-path.unnormalized-path",
@@ -14321,7 +14526,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 59,
+          "line": 69,
           "column": 15,
           "key_path": "jobs.paths.steps[0].uses",
           "job": "paths",
@@ -14329,16 +14534,16 @@
           "source": "      - uses: actions/setup-node/./@v5",
           "snippet": [
             {
-              "line": 59,
+              "line": 69,
               "text": "      - uses: actions/setup-node/./@v5",
               "at": true
             },
             {
-              "line": 60,
+              "line": 70,
               "text": "        with:"
             },
             {
-              "line": 61,
+              "line": 71,
               "text": "          node-version: 24"
             }
           ]
@@ -14362,7 +14567,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 59,
+          "line": 69,
           "column": 37,
           "key_path": "jobs.paths.steps[0].uses",
           "job": "paths",
@@ -14370,16 +14575,16 @@
           "source": "      - uses: actions/setup-node/./@v5",
           "snippet": [
             {
-              "line": 59,
+              "line": 69,
               "text": "      - uses: actions/setup-node/./@v5",
               "at": true
             },
             {
-              "line": 60,
+              "line": 70,
               "text": "        with:"
             },
             {
-              "line": 61,
+              "line": 71,
               "text": "          node-version: 24"
             }
           ]
@@ -14409,7 +14614,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 62,
+          "line": 72,
           "column": 15,
           "key_path": "jobs.paths.steps[1].uses",
           "job": "paths",
@@ -14417,7 +14622,7 @@
           "source": "      - uses: actions/setup-node/../v4@v5",
           "snippet": [
             {
-              "line": 62,
+              "line": 72,
               "text": "      - uses: actions/setup-node/../v4@v5",
               "at": true
             }
@@ -14442,7 +14647,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 62,
+          "line": 72,
           "column": 40,
           "key_path": "jobs.paths.steps[1].uses",
           "job": "paths",
@@ -14450,7 +14655,7 @@
           "source": "      - uses: actions/setup-node/../v4@v5",
           "snippet": [
             {
-              "line": 62,
+              "line": 72,
               "text": "      - uses: actions/setup-node/../v4@v5",
               "at": true
             }
@@ -14481,7 +14686,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 63,
+          "line": 73,
           "column": 15,
           "key_path": "jobs.paths.steps[2].uses",
           "job": "paths",
@@ -14489,7 +14694,7 @@
           "source": "      - uses: ./../all-rules/.github/actions/old-node",
           "snippet": [
             {
-              "line": 63,
+              "line": 73,
               "text": "      - uses: ./../all-rules/.github/actions/old-node",
               "at": true
             }
@@ -15630,6 +15835,8 @@
         "# Their findings are in quality_findings of the report, and set no bit of",
         "# the exit code. archived-uses and deprecated-node-runtime run when",
         "# facts.json answers repo.archived and action.runs-using (DefaultRun facts).",
+        "# The job sign passes an Actions secret to an input that takes a private",
+        "# key (private-key-in-secrets, DefaultRun named).",
         "# The job paths writes uses that GitHub does not read as written (uses-path).",
         "on: [push, pull_request]",
         "permissions: {contents: read}",
@@ -15680,6 +15887,14 @@
         "      - uses: actions/create-release@v1",
         "        with:",
         "          tag_name: v1.0.0",
+        "  sign:",
+        "    runs-on: ubuntu-latest",
+        "    timeout-minutes: 10",
+        "    steps:",
+        "      - uses: actions/create-github-app-token@v2",
+        "        with:",
+        "          client-id: ${{ vars.APP_CLIENT_ID }}",
+        "          private-key: ${{ secrets.APP_PRIVATE_KEY }}",
         "  paths:",
         "    runs-on: ubuntu-latest",
         "    timeout-minutes: 10",

@@ -104,6 +104,13 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 20
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@v2
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
   paths:
     runs-on: ubuntu-latest
     steps:

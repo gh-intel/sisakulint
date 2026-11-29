@@ -36,7 +36,7 @@ func selection(t *testing.T, stdout string) selectionJSON {
 }
 
 // TestSkipRule: --skip-rule given again and with commas is the same; the
-// rules skipped run not, and are in skipped_rules, beside the quality rule
+// rules skipped run not, and are in skipped_rules, beside the quality rules
 // whose DefaultRun is named.
 func TestSkipRule(t *testing.T) {
 	dir := example(t)
@@ -47,7 +47,7 @@ func TestSkipRule(t *testing.T) {
 		args("--root", dir, "--facts", facts, "--skip-rule", "commit-sha,impostor-commit"),
 	} {
 		s := selection(t, run(t, e).stdout)
-		if strings.Join(s.Skipped, ",") != "commit-sha,impostor-commit,missing-timeout-minutes" {
+		if strings.Join(s.Skipped, ",") != "commit-sha,impostor-commit,missing-timeout-minutes,private-key-in-secrets" {
 			t.Errorf("skipped_rules %v", s.Skipped)
 		}
 		for _, f := range s.Findings {
@@ -235,7 +235,7 @@ func TestNotCheckedWhenTheFixFails(t *testing.T) {
 func TestSkipRuleStdin(t *testing.T) {
 	src := "on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\npermissions: {}\n"
 	got := run(t, Env{Args: []string{"--format=json", "--stdin-name", ".github/workflows/w.yml", "--skip-rule", "commit-sha"}, Stdin: strings.NewReader(src)})
-	if s := selection(t, got.stdout); len(s.Findings) != 0 || strings.Join(s.Skipped, ",") != "action-list,allowed-actions,archived-uses,commit-sha,deprecated-node-runtime,impostor-commit,known-vulnerable-actions,missing-timeout-minutes,unset-configuration-variable" || got.code != 0 {
+	if s := selection(t, got.stdout); len(s.Findings) != 0 || strings.Join(s.Skipped, ",") != "action-list,allowed-actions,archived-uses,commit-sha,deprecated-node-runtime,impostor-commit,known-vulnerable-actions,missing-timeout-minutes,private-key-in-secrets,unset-configuration-variable" || got.code != 0 {
 		t.Errorf("stdin, commit-sha skipped: exit %d, %+v", got.code, s)
 	}
 }

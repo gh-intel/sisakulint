@@ -1,6 +1,6 @@
-high      commit-sha.unpinned              ×22 (14 messages)  .github/workflows/all-rules.yml:10:32
+high      commit-sha.unpinned              ×23 (15 messages)  .github/workflows/all-rules.yml:10:32
 high      impostor-commit.fork-commit      ×1  .github/workflows/all-rules.yml:13:32
-high      commit-sha.unpinned-path-action  ×1  .github/workflows/quality.yml:62:34
+high      commit-sha.unpinned-path-action  ×1  .github/workflows/quality.yml:72:34
 
 inputs        24 read  (every workflow and action.yml under --root)
 
@@ -31,17 +31,18 @@ not read  .github/workflows/labeled.yml:16:15 actions/checkout@v4: action.defini
 not read  .github/workflows/labeled.yml:29:15 anthropics/claude-code-action@6fed3ca145920b639991cb756090506e1bcaf515: action.definition: not in the file of facts
 not read  .github/workflows/labeler.yml:11:15 actions/labeler@8558fd74291d67161a8a78ce36a881fa63b766a9: action.definition: not in the file of facts
 not read  .github/workflows/least-privilege.yml:20:11 slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0: workflow.definition: not in the file of facts
-not read  .github/workflows/quality.yml:12:15 actions/cache@v4: action.definition: not in the file of facts
-not read  .github/workflows/quality.yml:22:15 actions/dependency-review-action@v4: action.definition: not in the file of facts
-not read  .github/workflows/quality.yml:48:15 actions/setup-node@v5: action.definition: not in the file of facts
-not read  .github/workflows/quality.yml:52:15 actions/create-release@v1: action.definition: not in the file of facts
-not read  .github/workflows/quality.yml:59:15 actions/setup-node/./@v5: action.definition: not in the file of facts
-not read  .github/workflows/quality.yml:62:15 actions/setup-node/../v4@v5: action.definition: not in the file of facts
+not read  .github/workflows/quality.yml:14:15 actions/cache@v4: action.definition: not in the file of facts
+not read  .github/workflows/quality.yml:24:15 actions/dependency-review-action@v4: action.definition: not in the file of facts
+not read  .github/workflows/quality.yml:50:15 actions/setup-node@v5: action.definition: not in the file of facts
+not read  .github/workflows/quality.yml:54:15 actions/create-release@v1: action.definition: not in the file of facts
+not read  .github/workflows/quality.yml:61:15 actions/create-github-app-token@v2: action.definition: not in the file of facts
+not read  .github/workflows/quality.yml:69:15 actions/setup-node/./@v5: action.definition: not in the file of facts
+not read  .github/workflows/quality.yml:72:15 actions/setup-node/../v4@v5: action.definition: not in the file of facts
 not read  .github/workflows/request.yml:23:15 octokit/request-action@v2.4.0: action.definition: not in the file of facts
 not read  .github/workflows/vulnerable.yml:12:15 actions/download-artifact@eaceaf801fd36c7dee90939fad912460b18a1ffe: action.definition: not in the file of facts
 not read  .github/workflows/vulnerable.yml:13:15 tj-actions/branch-names@ab304d8562e2f137165e1d930e6d22d431189074: action.definition: not in the file of facts
 not read  .github/workflows/vulnerable.yml:14:15 lycheeverse/lychee-action@2bb232618be239862e31382c5c0eaeba12e5e966: action.definition: not in the file of facts
 not read  .github/workflows/vulnerable.yml:15:15 Azure/setup-kubectl@6025c840858f1afa584a5190a4426c338f59e503: action.definition: not in the file of facts
 not read  .github/workflows/vulnerable.yml:16:15 example-org/example-action@1111111111111111111111111111111111111111: action.definition: not in the file of facts
-24 findings: 24 confirmed (high 24), 0 conditional, 0 inconclusive
+25 findings: 25 confirmed (high 25), 0 conditional, 0 inconclusive
 bits 1 = 1 (confirmed findings)

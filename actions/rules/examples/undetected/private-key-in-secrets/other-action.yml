@@ -1,0 +1,19 @@
+# situation: a step passes an Actions secret to the input key of
+#   appleboy/ssh-action, which takes an SSH private key.
+# reason: the private key is stored as an Actions secret, which the policy
+#   does not allow.
+# cause: the rule knows only the inputs whose action.yml it has read as a
+#   private key: ssh-key of actions/checkout, ssh-private-key of
+#   webfactory/ssh-agent and private-key of actions/create-github-app-token.
+on: push
+permissions: {}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: appleboy/ssh-action@v1
+        with:
+          host: example.com
+          username: deploy
+          key: ${{ secrets.SSH_KEY }}
+          script: ./deploy.sh

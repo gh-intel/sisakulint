@@ -49856,6 +49856,183 @@
 - <https://docs.github.com/en/actions/concepts/security/github_token>
 - <https://unit42.paloaltonetworks.com/github-actions-supply-chain-attack/>
 
+## private-key-in-secrets
+
+- problem: a step passes an Actions secret to an input that takes a private key (the private key of a GitHub App, an SSH key), where the policy of the project keeps private keys in a key store that signs without giving out the key
+- expected: an input that takes a private key reads no Actions secret, and the job signs through a key store, such as a cloud KMS key that the workflow uses through OIDC
+- targets: workflow, action-metadata
+- quality rule: a finding of the quality rule alone gives no attacker a gain, and the findings of the quality rule set no bit of the exit code
+- default run: named: the rule runs only when --rule names the rule
+
+### finding kinds
+
+- private-key-in-secrets.secret-input
+  - detected: the input {input} of {action}, which takes a private key, reads the secrets {secrets}
+  - arguments:
+    - {input}: The input that the action.yml of the action describes as a private key.
+    - {action}: The action, as owner/repo.
+    - {secrets}: The names of the secrets that the value reads, as written; \* for the secrets context without a name.
+  - consequence: the private key is stored as an Actions secret, so code that runs in a job that reads the secret can copy the key and sign with it after the run, and the signatures are not logged by a key store
+  - remedy: keep the private key in a key store that signs without giving out the key, such as a cloud KMS key that the workflow uses through OIDC, and delete the secret
+  - true positives:
+    - secret-input.remote-callee.yml (workflow, true-positive)
+      ```yaml
+      # situation: a job calls the reusable workflow .github/workflows/w.yml of
+      #   the repository example-org/private-key-in-secrets-remote, which the fact
+      #   workflow.definition answers with the workflow of the true positive
+      #   secret-input (secret-input.yml) of the rule, with on: workflow_call in
+      #   place of the on of secret-input.yml. The job passes its secrets with
+      #   secrets: inherit. In the true positive, three steps pass an Actions
+      #   secret to an input that takes a private key, by the action.yml of each
+      #   action: ssh-key of actions/checkout, ssh-private-key of
+      #   webfactory/ssh-agent and private-key of actions/create-github-app-token.
+      # reason: the jobs of a reusable workflow run on the event that started the
+      #   run of the calling job, so the reason of the true positive holds: the
+      #   private keys are stored as Actions secrets, which a project whose policy
+      #   keeps private keys in a key store that signs without giving out the key
+      #   does not allow.
+      on: push
+      permissions: {}
+      jobs:
+        c:
+          uses: example-org/private-key-in-secrets-remote/.github/workflows/w.yml@v1
+          secrets: inherit
+      ```
+    - secret-input.yml (workflow, true-positive)
+      ```yaml
+      # situation: three steps pass an Actions secret to an input that takes a
+      #   private key, by the action.yml of each action: ssh-key of
+      #   actions/checkout, ssh-private-key of webfactory/ssh-agent and
+      #   private-key of actions/create-github-app-token.
+      # reason: the private keys are stored as Actions secrets, which a project
+      #   whose policy keeps private keys in a key store that signs without giving
+      #   out the key does not allow.
+      on: push
+      permissions: {}
+      jobs:
+        release:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4
+              with:
+                ssh-key: ${{ secrets.DEPLOY_KEY }}
+            - uses: webfactory/ssh-agent@v0.9.0
+              with:
+                ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+            - uses: actions/create-github-app-token@v2
+              id: app
+              with:
+                client-id: ${{ vars.APP_CLIENT_ID }}
+                private-key: ${{ secrets.APP_PRIVATE_KEY }}
+            - run: gh release list
+              env:
+                GH_TOKEN: ${{ steps.app.outputs.token }}
+      ```
+  - true negatives:
+    - secret-input.yml (workflow, true-negative)
+      ```yaml
+      # situation: the steps pass secrets only to inputs that take no private key
+      #   (token of actions/checkout), and the private key of the GitHub App comes
+      #   from the output of a step, not from a secret.
+      # reason: no private key is read from an Actions secret.
+      on: push
+      permissions: {}
+      jobs:
+        release:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4
+              with:
+                token: ${{ secrets.CHECKOUT_TOKEN }}
+                persist-credentials: false
+            - id: key
+              run: ./fetch-short-lived-key.sh
+            - uses: actions/create-github-app-token@v2
+              with:
+                client-id: ${{ vars.APP_CLIENT_ID }}
+                private-key: ${{ steps.key.outputs.pem }}
+      ```
+
+### undetected forms
+
+- run-key-file: a run that writes a secret to a file and uses the file as a key (echo "\$KEY" > key.pem followed by openssl, ssh -i or a JWT signer): what the value of the secret is, and what the command does with the file, is not known from the workflow, and the name of a secret does not say that its value is a private key
+  - finding kinds: private-key-in-secrets.secret-input
+  - disposition: limitation (decided by: run-time)
+  - example: run-key-file.yml (workflow, undetected)
+    ```yaml
+    # situation: a run writes the secret APP_KEY to a file and signs a JWT with
+    #   the file as a private key.
+    # reason: the private key is stored as an Actions secret, which the policy
+    #   does not allow.
+    # cause: what the value of a secret is, and what a command does with the
+    #   file, is not known from the workflow, and the name of a secret does not
+    #   say that its value is a private key.
+    on: push
+    permissions: {}
+    jobs:
+      sign:
+        runs-on: ubuntu-latest
+        steps:
+          - run: |
+              echo "$APP_KEY" > key.pem
+              openssl dgst -sha256 -sign key.pem -out sig.bin payload.txt
+            env:
+              APP_KEY: ${{ secrets.APP_KEY }}
+    ```
+- other-action: an input of an action other than actions/checkout (ssh-key), actions/create-github-app-token (private-key) and webfactory/ssh-agent (ssh-private-key) that takes a private key: the rule knows an input only when the action.yml of its action describes the input as a private key
+  - finding kinds: private-key-in-secrets.secret-input
+  - disposition: todo (needs: fact)
+  - example: other-action.yml (workflow, undetected)
+    ```yaml
+    # situation: a step passes an Actions secret to the input key of
+    #   appleboy/ssh-action, which takes an SSH private key.
+    # reason: the private key is stored as an Actions secret, which the policy
+    #   does not allow.
+    # cause: the rule knows only the inputs whose action.yml it has read as a
+    #   private key: ssh-key of actions/checkout, ssh-private-key of
+    #   webfactory/ssh-agent and private-key of actions/create-github-app-token.
+    on: push
+    permissions: {}
+    jobs:
+      deploy:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: appleboy/ssh-action@v1
+            with:
+              host: example.com
+              username: deploy
+              key: ${{ secrets.SSH_KEY }}
+              script: ./deploy.sh
+    ```
+- remote-callee: a job or a step inside a reusable workflow of another repository (uses: owner/repo/.github/workflows/&lt;file>@&lt;ref>) whose content the fact workflow.definition does not give. For every rule: a run that does not ask the fact (a run without --online and without the answer in --facts). For a quality rule, also: a run where the linter asked the fact and got no answer (an answer of unknown: the GitHub API did not give the file), and a call deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact. The rule reads a reusable workflow of another repository only from the answer of workflow.definition. For a rule that is not a quality rule (a rule with a threat), the last two forms are the inconclusive kind remote-callee-unknown, not this form
+  - finding kinds: private-key-in-secrets.secret-input
+  - disposition: todo (needs: fact)
+  - example: remote-callee.yml (workflow, undetected)
+    ```yaml
+    # situation: a job calls the reusable workflow .github/workflows/w.yml of
+    #   the repository example-org/private-key-in-secrets-unanswered, whose
+    #   content is the workflow of the true positive secret-input
+    #   (secret-input.yml) of the rule, with on: workflow_call in place of the
+    #   on of secret-input.yml. The linter has no answer of the fact
+    #   workflow.definition for the reusable workflow.
+    # reason: a todo (a fact): the jobs of a reusable workflow run on the event
+    #   that started the run of the calling job, and the linter does not read
+    #   the reusable workflow.
+    # cause: the rule reads a reusable workflow of another repository only from
+    #   the answer of workflow.definition.
+    on: push
+    permissions: {}
+    jobs:
+      c:
+        uses: example-org/private-key-in-secrets-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+    ```
+
+### citations
+
+- <https://github.com/actions/create-github-app-token/blob/main/action.yml>
+- <https://github.com/actions/checkout/blob/main/action.yml>
+- <https://github.com/webfactory/ssh-agent/blob/master/action.yml>
+
 ## request-forgery
 
 - problem: an attacker's value decides the host to which a command or an action sends a request. When the request carries a secret or the job's token, the attacker's server receives the secret or the token. When the job runs on a self-hosted runner, the request reaches services of the runner's network, with or without a credential

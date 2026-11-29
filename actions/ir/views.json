@@ -490,6 +490,16 @@
       "fixes": []
     },
     {
+      "name": "PrivateKeyInSecrets",
+      "doc": "PrivateKeyInSecrets is what private-key-in-secrets reads.",
+      "fields": [
+        "private-key-input.action",
+        "private-key-input.input",
+        "private-key-input.secrets"
+      ],
+      "fixes": []
+    },
+    {
       "name": "RequestForgery",
       "doc": "RequestForgery is what request-forgery reads.",
       "fields": [
