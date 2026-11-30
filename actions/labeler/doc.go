@@ -21,4 +21,12 @@
 // action.yml not known), the job is still a success when the runner reads
 // that if, so the step does not run and adds no label; elsewhere it may
 // not run (Step.MayNotRun).
+//
+// A step that runs the code of the attacker fails the job where a step
+// that waits for it ends; a background step that a cancel step stops
+// before the wait fails the job only when it fails before the cancellation
+// takes effect
+// (https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Worker/BackgroundStepCoordinator.cs,
+// lines 117 to 121), so a step of actions/labeler that runs after such a
+// failure stays MayNotRun.
 package labeler
