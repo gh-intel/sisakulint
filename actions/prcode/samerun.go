@@ -801,9 +801,10 @@ func namePath(n expr.Node) ([]string, bool) {
 // name upload: a download with neither name nor pattern, or with an empty
 // pattern, takes every artifact; a pattern takes the names minimatch
 // matches to it (matchArtifactName), and known is false for a pattern the
-// rule does not read; a ${{ }} and a name of
-// dawidd6/action-download-artifact read as a regular expression may name
-// any artifact.
+// rule does not read; a name of dawidd6/action-download-artifact read as
+// a regular expression may name any artifact. Which artifacts a name or a
+// pattern with a ${{ }} names depends on its value, as for the pattern of a
+// merge (mergeTakes): it may take the upload, and known is false.
 func (s DownloadSite) takesName(u SameRunUpload) (takes, known bool, by workflow.String) {
 	if u.anyName {
 		return true, true, by
@@ -818,11 +819,15 @@ func (s DownloadSite) takesName(u SameRunUpload) (takes, known bool, by workflow
 	}
 	pattern, patternOK := s.input("pattern")
 	switch {
-	case nameOK && (name.Status != workflow.Present || name.Value.Parts != nil):
+	case nameOK && name.Status == workflow.Present && name.Value.Parts != nil:
+		return true, false, name.Value
+	case nameOK && name.Status != workflow.Present:
 		return true, true, by
 	case nameOK:
 		return strings.EqualFold(jsTrim(name.Value.AsString()), upload), true, by
-	case patternOK && (pattern.Status != workflow.Present || pattern.Value.Parts != nil):
+	case patternOK && pattern.Status == workflow.Present && pattern.Value.Parts != nil:
+		return true, false, pattern.Value
+	case patternOK && pattern.Status != workflow.Present:
 		return true, true, by
 	case patternOK:
 		p := jsTrim(pattern.Value.AsString())
