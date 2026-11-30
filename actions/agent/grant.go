@@ -398,10 +398,13 @@ func (l lists) grants() ([]CapabilityGrant, []UndecidedPermission) {
 			out = append(out, CapabilityGrant{Capability: analysis.AgentCapabilityRunsAnyCode, Permission: r.p, Partner: &e})
 		}
 	}
-	// a command with a capability decided is reported by it: what else it
-	// may do does not raise it
+	// a command that runs any code is reported by it, which covers what else
+	// it may do; writing with the token does not cover sending to a host
+	// the agent chooses (gh api --hostname)
 	undecided := slices.DeleteFunc(l.undecided, func(u UndecidedPermission) bool {
-		return u.Kind == analysis.InconclusiveAgentCommand && slices.ContainsFunc(out, func(g CapabilityGrant) bool { return samePermission(g.Permission, u.Permission) })
+		return u.Kind == analysis.InconclusiveAgentCommand && slices.ContainsFunc(out, func(g CapabilityGrant) bool {
+			return g.Capability == analysis.AgentCapabilityRunsAnyCode && samePermission(g.Permission, u.Permission)
+		})
 	})
 	return out, undecided
 }

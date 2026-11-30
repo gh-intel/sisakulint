@@ -46,9 +46,9 @@ func TestGrants(t *testing.T) {
 		{"bash", claudeArgs(`--allowedTools "Bash,Read"`), []string{"runs-any-code Bash"}, nil},
 		{"a command with *", claudeArgs(`--allowedTools "Bash(gh issue edit:*)"`), []string{"writes-chosen-target Bash(gh issue edit:*)"}, nil},
 		{"a command without *", claudeArgs(`--allowedTools "Bash(gh issue edit 1 --add-label x)"`), nil, nil},
-		{"a group with *", claudeArgs(`--allowedTools "Bash(gh issue *)"`), []string{"writes-chosen-target Bash(gh issue *)"}, nil},
-		// a command with a capability decided: not also undecided
-		{"gh with *", claudeArgs(`--allowedTools "Bash(gh *)"`), []string{"writes-chosen-target Bash(gh *)"}, nil},
+		{"a group with *", claudeArgs(`--allowedTools "Bash(gh issue *)"`), []string{"writes-chosen-target Bash(gh issue *)"}, []string{"unknown-command Bash(gh issue *)"}},
+		// write-token does not cover sending to a chosen host; run-code covers all
+		{"gh with *", claudeArgs(`--allowedTools "Bash(gh *)"`), []string{"writes-chosen-target Bash(gh *)"}, []string{"unknown-command Bash(gh *)"}},
 		{"edit and yarn with *", claudeArgs(`--allowedTools "Edit,Bash(yarn *)"`), []string{"edits-workspace Edit", "runs-any-code Bash(yarn *) + Edit"}, nil},
 		// commands that run no code and send nothing
 		{"file commands", claudeArgs(`--allowedTools "Bash(pwd *),Bash(cd *),Bash(mkdir *),Bash(touch *),Bash(rm *),Bash(chmod *),Bash(diff *),Bash(git show *)"`), nil, nil},
@@ -161,7 +161,7 @@ func TestGrantsDenyAndInterpreters(t *testing.T) {
 		{"a toolchain with *", claudeArgs(`--allowedTools "Bash(npm install:*)"`), labeled,
 			nil, []string{"unknown-command Bash(npm install:*)"}},
 		{"a command of subcommands with *", claudeArgs(`--allowedTools "Bash(gh:*)"`), labeled,
-			[]string{"writes-chosen-target Bash(gh:*)"}, nil},
+			[]string{"writes-chosen-target Bash(gh:*)"}, []string{"unknown-command Bash(gh:*)"}},
 		{"mcp__github in settings runs no server", "uses: anthropics/claude-code-action@v1\n        with: {prompt: p, settings: '{\"permissions\": {\"allow\": [\"mcp__github__update_issue\"]}}'}", labeled,
 			nil, nil},
 		{"--mcp-config with a ${{ }}", claudeArgs(`--mcp-config '${{ vars.MCP }}' --allowedTools mcp__t__x`), labeled,
