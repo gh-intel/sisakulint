@@ -12,4 +12,13 @@
 // (v4.3.0) and
 // https://github.com/actions/labeler/blob/5f867a63be70efff62b767459b009290364495eb/src/main.ts
 // (2.2.0).
+//
+// A step of actions/labeler whose if is true only after a failure (such as
+// failure()) runs only when the job has failed before it. In a job with no
+// container and no services, where every step before it has a
+// continue-on-error written as true and runs no action that may have a pre
+// step (PreStep: a pre or a pre-entrypoint in its action.yml, or an
+// action.yml not known), the job is still a success when the runner reads
+// that if, so the step does not run and adds no label; elsewhere it may
+// not run (Step.MayNotRun).
 package labeler
