@@ -22,6 +22,7 @@ type Job struct {
 	CalledRepo         facts.Repo                  // owner/name of the workflow it calls, for UsesRemote
 	Secrets            Secrets
 	CalledContextReads []CalledContextRead // for a job that calls: those of the called workflows that make it read every secret
+	CalledUnread       bool                // for a job that calls: the linter does not have the contents of the called workflow
 	RunnerLabels       []RunnerLabel
 	InconclusiveLabels []InconclusiveLabel // of runs-on
 }
@@ -57,6 +58,7 @@ func AnalyzeIn(w *workflow.Workflow, t attacker.Table, g *calls.Graph, self call
 		x.WriteAll = WriteAllOf(j.Permissions, w.Permissions)
 		x.CalledOnly = CalledOnly(w)
 		x.CalledKind, x.CalledRepo = calledOf(j)
+		x.CalledUnread = j.Kind == workflow.JobCall && len(newCalledReader(g, self).calledNodes(self, j)) == 0
 		x.RunnerLabels, x.InconclusiveLabels = runnerLabelsOf(w, j)
 		out = append(out, x)
 	}

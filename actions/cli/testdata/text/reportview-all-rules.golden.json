@@ -7939,7 +7939,7 @@
       "severity": "high",
       "certainty": "confirmed",
       "kind_id": "secrets-inherit.local",
-      "detected": "the job calls ./.github/workflows/inherit-called.yml with secrets: inherit, and either a job of the called workflow reads the secrets without naming the secrets (toJSON(secrets), secrets[\u003can expression\u003e], secrets.*), or the linter does not have the contents of the called workflow",
+      "detected": "the job calls ./.github/workflows/inherit-called.yml with secrets: inherit, and a job of the called workflow reads the secrets without naming the secrets (toJSON(secrets), secrets[\u003can expression\u003e], secrets.*)",
       "consequence": "GitHub passes every secret of the organization and the repository that the job has to the runner of a job of the called workflow that reads the secrets without naming the secrets; a flaw that runs an attacker's code in that job, such as an injection, gives the attacker every one of those secrets, not only the secrets that the called workflow needs",
       "remedy": "in the called workflow, read each secret by name in place of toJSON(secrets), secrets[\u003can expression\u003e] or secrets.*; or declare in on.workflow_call.secrets of the called workflow the secrets that the called workflow reads, and pass those secrets one by one under secrets:",
       "fingerprint": "7101d6ad7ce91a1f2f966c3ad527702d3b4f3bdb344779724fa4030b1f952367",

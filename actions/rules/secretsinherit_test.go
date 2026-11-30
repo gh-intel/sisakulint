@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"slices"
+	"strings"
 	"testing"
 	"testing/fstest"
 
@@ -23,14 +24,20 @@ func TestSecretsInherit(t *testing.T) {
 		want      []lint.FindingArgs
 	}{
 		{"remote", callJob("octo/shared/.github/workflows/d.yml@v1", "    secrets: inherit\n"), []lint.FindingArgs{SecretsInheritRemote{Uses: "octo/shared/.github/workflows/d.yml@v1"}}},
-		{"local", callJob("./.github/workflows/d.yml", "    secrets: inherit\n"), []lint.FindingArgs{SecretsInheritLocal{Uses: "./.github/workflows/d.yml"}}},
-		{"self", callJob("$/.github/workflows/d.yml", "    secrets: inherit\n"), []lint.FindingArgs{SecretsInheritLocal{Uses: "$/.github/workflows/d.yml"}}},
+		{"local", callJob("./.github/workflows/d.yml", "    secrets: inherit\n"), nil},
+		{"self", callJob("$/.github/workflows/d.yml", "    secrets: inherit\n"), nil},
 		{"mapping", callJob("octo/shared/.github/workflows/d.yml@v1", "    secrets:\n      token: ${{ secrets.TOKEN }}\n"), nil},
 		{"none", callJob("./.github/workflows/d.yml", ""), nil},
 		{"rejected uses", callJob("foo", "    secrets: inherit\n"), nil},
-		{"folded", callJob("${{ './.github/workflows/d.yml' }}", "    secrets: inherit\n"), []lint.FindingArgs{SecretsInheritLocal{Uses: "${{ './.github/workflows/d.yml' }}"}}},
+		{"folded", callJob("${{ './.github/workflows/d.yml' }}", "    secrets: inherit\n"), nil},
 	} {
 		rep, _, _ := checkRules(t, []lint.Rule{SecretsInherit}, wfFile(c.src), nil)
+		if local := strings.Contains(c.src, ".github/workflows/d.yml\n") || strings.Contains(c.src, "d.yml' }}"); local && strings.Contains(c.src, "inherit") {
+			// the called workflow is not among the inputs: inconclusive
+			if n := len(rep.FindingsWith(lint.CertaintyInconclusive)); n != 1 {
+				t.Errorf("%s: %d inconclusive, want 1", c.name, n)
+			}
+		}
 		if len(rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)) != len(c.want) {
 			t.Errorf("%s: %d findings %+v", c.name, len(rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)), rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional))
 			continue
@@ -76,8 +83,8 @@ func TestSecretsInheritRepo(t *testing.T) {
 // TestSecretsInheritLocalReads: .local only when a job of the called
 // workflow reads the secrets without naming them, with that read as related
 // (the workflows of the runs observed for secret-exposure,
-// testdata/observed/secret-exposure/5); and for a called workflow that is
-// not among the inputs.
+// testdata/observed/secret-exposure/5); an inconclusive for a called
+// workflow that is not among the inputs.
 func TestSecretsInheritLocalReads(t *testing.T) {
 	files := map[string]string{}
 	for _, f := range []string{"s3-callers.yml", "called-tojson.yml", "called-plain.yml"} {
@@ -96,14 +103,16 @@ func TestSecretsInheritLocalReads(t *testing.T) {
 		t.Errorf("%+v %+v", f.Args, f.Related)
 	}
 	rep, _, _ = checkRules(t, []lint.Rule{SecretsInherit}, wfFile(callJob("./.github/workflows/d.yml", "    secrets: inherit\n")), exposureFacts{})
-	if len(rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)) != 1 || len(rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)[0].Related) != 0 {
-		t.Errorf("not among the inputs: %+v", rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional))
+	if len(rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)) != 0 || len(rep.FindingsWith(lint.CertaintyInconclusive)) != 1 {
+		t.Errorf("not among the inputs: %+v", rep.Findings)
 	}
 }
 
 // TestSecretsInheritNestedUnknown fixes the nested form of the false
 // positive named-reads, whose example is the direct form: the called
-// workflow calls, in turn, a workflow that is not among the inputs.
+// workflow calls, in turn, a workflow that is not among the inputs: the
+// caller of the called workflow has the finding, the called workflow the
+// inconclusive of its unread callee.
 func TestSecretsInheritNestedUnknown(t *testing.T) {
 	files := map[string]string{
 		".github/workflows/ci.yml":  callJob("./.github/workflows/mid.yml", "    secrets: inherit\n"),
@@ -117,7 +126,10 @@ func TestSecretsInheritNestedUnknown(t *testing.T) {
 		}
 	}
 	slices.Sort(at)
-	if !slices.Equal(at, []string{".github/workflows/ci.yml", ".github/workflows/mid.yml"}) {
+	if !slices.Equal(at, []string{".github/workflows/ci.yml"}) {
 		t.Errorf("%q", at)
+	}
+	if in := rep.FindingsWith(lint.CertaintyInconclusive); len(in) != 1 || in[0].Location.File.Input.String() != ".github/workflows/mid.yml" {
+		t.Errorf("inconclusive %+v", in)
 	}
 }

@@ -1587,6 +1587,11 @@
           "compare": false
         },
         {
+          "name": "calledUnread",
+          "type": "bool",
+          "doc": "for a job that calls a reusable workflow: the linter does not have the contents of the called workflow (a ./ or $/ file that is not among the inputs, or a remote workflow that the fact workflow.definition did not answer)"
+        },
+        {
           "name": "runnerLabels",
           "type": "[]RunnerLabel",
           "doc": "the labels of its runs-on"

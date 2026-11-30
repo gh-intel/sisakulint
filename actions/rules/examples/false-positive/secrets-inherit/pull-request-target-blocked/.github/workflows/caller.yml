@@ -1,5 +1,6 @@
 # situation: on pull_request_target, the job calls
-#   ./.github/workflows/deploy.yml with secrets: inherit.
+#   ./.github/workflows/deploy.yml with secrets: inherit; the job of
+#   deploy.yml reads toJSON(secrets).
 # reason: the Actions policies of the repository block the runs of the
 #   workflow on pull_request_target: the default policy that GitHub adds to a
 #   public repository without an applicable event policy, from the time when

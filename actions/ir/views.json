@@ -581,6 +581,7 @@
         "job.uses-text",
         "job.secrets",
         "job.called-context-reads",
+        "job.called-unread",
         "job.always-skipped"
       ],
       "fixes": []

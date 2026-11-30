@@ -1716,7 +1716,7 @@
       "x-remedy": "leave the file out of the path (a line !gha-creds-*.json), upload before the step that writes it, or have the step not write it (create_credentials_file: false)"
     },
     "secrets-inherit.local": {
-      "description": "A job that calls a reusable workflow of the same repository with secrets: inherit, which lets the called workflow reference every secret; reported when either a job of the called workflow reads the secrets without naming the secrets, or the linter does not have the contents of the called workflow.",
+      "description": "A job that calls a reusable workflow of the same repository with secrets: inherit, which lets the called workflow reference every secret; reported when a job of the called workflow reads the secrets without naming the secrets.",
       "type": "object",
       "properties": {
         "kind_id": {"const": "secrets-inherit.local"},
@@ -1724,7 +1724,7 @@
       },
       "required": ["kind_id", "uses"],
       "additionalProperties": false,
-      "x-detected": "the job calls {uses} with secrets: inherit, and either a job of the called workflow reads the secrets without naming the secrets (toJSON(secrets), secrets[<an expression>], secrets.*), or the linter does not have the contents of the called workflow",
+      "x-detected": "the job calls {uses} with secrets: inherit, and a job of the called workflow reads the secrets without naming the secrets (toJSON(secrets), secrets[<an expression>], secrets.*)",
       "x-consequence": "GitHub passes every secret of the organization and the repository that the job has to the runner of a job of the called workflow that reads the secrets without naming the secrets; a flaw that runs an attacker's code in that job, such as an injection, gives the attacker every one of those secrets, not only the secrets that the called workflow needs",
       "x-remedy": "in the called workflow, read each secret by name in place of toJSON(secrets), secrets[<an expression>] or secrets.*; or declare in on.workflow_call.secrets of the called workflow the secrets that the called workflow reads, and pass those secrets one by one under secrets:"
     },

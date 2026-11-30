@@ -1,5 +1,6 @@
 # situation: on pull_request_target, the job calls
-#   ./.github/workflows/deploy.yml with secrets: inherit.
+#   ./.github/workflows/deploy.yml with secrets: inherit; the job of
+#   deploy.yml reads toJSON(secrets).
 # reason: an actor rule of the Actions policies of the repository allows
 #   only the repository roles with write access to trigger the workflow, so a
 #   run that a pull request from an account without write access triggers

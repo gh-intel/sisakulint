@@ -2485,9 +2485,9 @@ func (a SecretsInArtifactsLasting) MarshalJSON() ([]byte, error) {
 var kindSecretsInheritLocal = lint.MustFindingKindID("secrets-inherit.local")
 
 // textSecretsInheritLocal is what the kind secrets-inherit.local says, for its rule's Meta.
-var textSecretsInheritLocal = lint.FindingText{ID: kindSecretsInheritLocal, Detected: "the job calls {uses} with secrets: inherit, and either a job of the called workflow reads the secrets without naming the secrets (toJSON(secrets), secrets[<an expression>], secrets.*), or the linter does not have the contents of the called workflow", Consequence: "GitHub passes every secret of the organization and the repository that the job has to the runner of a job of the called workflow that reads the secrets without naming the secrets; a flaw that runs an attacker's code in that job, such as an injection, gives the attacker every one of those secrets, not only the secrets that the called workflow needs", Remedy: "in the called workflow, read each secret by name in place of toJSON(secrets), secrets[<an expression>] or secrets.*; or declare in on.workflow_call.secrets of the called workflow the secrets that the called workflow reads, and pass those secrets one by one under secrets:", Arguments: []lint.KindArgument{{Name: lint.MustKindArgumentName("uses"), Text: "The uses of the job, as written.", InDetected: true}}}
+var textSecretsInheritLocal = lint.FindingText{ID: kindSecretsInheritLocal, Detected: "the job calls {uses} with secrets: inherit, and a job of the called workflow reads the secrets without naming the secrets (toJSON(secrets), secrets[<an expression>], secrets.*)", Consequence: "GitHub passes every secret of the organization and the repository that the job has to the runner of a job of the called workflow that reads the secrets without naming the secrets; a flaw that runs an attacker's code in that job, such as an injection, gives the attacker every one of those secrets, not only the secrets that the called workflow needs", Remedy: "in the called workflow, read each secret by name in place of toJSON(secrets), secrets[<an expression>] or secrets.*; or declare in on.workflow_call.secrets of the called workflow the secrets that the called workflow reads, and pass those secrets one by one under secrets:", Arguments: []lint.KindArgument{{Name: lint.MustKindArgumentName("uses"), Text: "The uses of the job, as written.", InDetected: true}}}
 
-// SecretsInheritLocal is the finding secrets-inherit.local: A job that calls a reusable workflow of the same repository with secrets: inherit, which lets the called workflow reference every secret; reported when either a job of the called workflow reads the secrets without naming the secrets, or the linter does not have the contents of the called workflow.
+// SecretsInheritLocal is the finding secrets-inherit.local: A job that calls a reusable workflow of the same repository with secrets: inherit, which lets the called workflow reference every secret; reported when a job of the called workflow reads the secrets without naming the secrets.
 type SecretsInheritLocal struct {
 	Uses string
 }
@@ -2495,7 +2495,7 @@ type SecretsInheritLocal struct {
 func (SecretsInheritLocal) KindID() lint.FindingKindID { return kindSecretsInheritLocal }
 
 func (a SecretsInheritLocal) Detected() string {
-	return "the job calls " + a.Uses + " with secrets: inherit, and either a job of the called workflow reads the secrets without naming the secrets (toJSON(secrets), secrets[<an expression>], secrets.*), or the linter does not have the contents of the called workflow"
+	return "the job calls " + a.Uses + " with secrets: inherit, and a job of the called workflow reads the secrets without naming the secrets (toJSON(secrets), secrets[<an expression>], secrets.*)"
 }
 
 func (a SecretsInheritLocal) MarshalJSON() ([]byte, error) {

@@ -1,0 +1,10 @@
+on:
+  workflow_call:
+permissions: {}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+        env:
+          ALL: ${{ toJSON(secrets) }}

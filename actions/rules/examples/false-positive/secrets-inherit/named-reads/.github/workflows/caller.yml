@@ -1,0 +1,22 @@
+# situation: on issues, the job calls ./.github/workflows/deploy.yml with
+#   secrets: inherit. The job of deploy.yml calls, in turn,
+#   ./.github/workflows/release.yml with secrets: inherit, and release.yml
+#   reads one secret by name, DEPLOY_TOKEN, and does not read the secrets
+#   without naming them; release.yml is not among the files given to the
+#   linter.
+# reason: GitHub passes the runner of the job of release.yml only the
+#   secrets that the job reads by name, so a flaw in the job gets
+#   DEPLOY_TOKEN alone, as when this job passes DEPLOY_TOKEN by name.
+# cause: the linter does not have the contents of release.yml, and the rule
+#   assumes, for the job of this file whose called workflow it has, that a
+#   job that deploy.yml calls in turn reads the secrets without naming them.
+# attack: a flaw in the job of release.yml (an injection of the issue's
+#   title, for example) runs the attacker's code in the job of release.yml.
+# attack-run-behavior: the runner of the job of release.yml gets
+#   DEPLOY_TOKEN and no other secret of the repository; the attacker's code
+#   finds DEPLOY_TOKEN only.
+on: issues
+jobs:
+  deploy:
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
