@@ -16,6 +16,7 @@ import (
 	"github.com/gh-intel/sisakulint/actions/facts"
 	"github.com/gh-intel/sisakulint/actions/job"
 	"github.com/gh-intel/sisakulint/actions/prcode"
+	"github.com/gh-intel/sisakulint/actions/shell"
 	"github.com/gh-intel/sisakulint/actions/taint"
 	"github.com/gh-intel/sisakulint/actions/workflow"
 	cst "github.com/gh-intel/sisakulint/yaml/cst/v1"
@@ -978,21 +979,112 @@ func (w configWalk) stepFails(steps []workflow.Step) bool {
 // that GitHub hosts and in a container, sh on ubuntu, and pwsh and cmd on
 // Windows; not checked on a self-hosted runner). A command ended by & may run
 // after the shell of the step has ended, so the rule does not read such a
-// command as one that the attacker can make fail. A command that a wrapper
-// runs as another user (sudo -u, su) is read as one that the attacker can
-// make fail, also where its failure does not end the step, where the code
-// of another user cannot stop the shell of the step (observed on
-// 2026-11-16 on ubuntu): the label rules declare that form as a false
-// positive.
+// command as one that the attacker can make fail. The code of a command
+// that a wrapper runs as another user (sudo -u, sudo --user, su <user> -c)
+// cannot stop the shell of the step (observed on 2026-11-16 on ubuntu), so
+// the attacker makes the step fail by it only by its exit code: where
+// errexit holds for the command (shell.Errexits), or where the command is
+// the last of the script. Where errexit does not hold (the left of
+// || true, after set +e, a shell: of bash {0}), the command is not read as
+// one that the attacker can make fail; where the reading does not tell,
+// it is.
 func (w configWalk) attackerMayFail(r workflow.Step, state attacker.JobState, brought []prcode.CheckoutSite) bool {
 	if w.run(r.If, state) != expr.TruthTrue || !stopsOnFailure(r.ContinueOnError) {
 		return false
 	}
 	return slices.ContainsFunc(brought, func(c prcode.CheckoutSite) bool {
 		return slices.ContainsFunc(c.CodeRunSteps, func(x prcode.CodeRunStep) bool {
-			return x.Step.Base.Node == r.Base.Node && !x.Asynchronous
+			return x.Step.Base.Node == r.Base.Node && !x.Asynchronous && w.mayFailAt(r, x.Span)
 		})
 	})
+}
+
+// mayFailAt is whether the failure of the command of the run of r at sp
+// may fail r: true but for a command that a wrapper runs as another user
+// (otherUser) where errexit does not hold and that is not the last command
+// of the script.
+func (w configWalk) mayFailAt(r workflow.Step, sp shell.Span) bool {
+	if r.Run.Status != workflow.Present {
+		return true
+	}
+	inv := taint.ShellInvocationOf(w.wf, w.job, r)
+	if inv.Shell != taint.ShellBash && inv.Shell != taint.ShellSh {
+		return true
+	}
+	masked := taint.Masked(r.Run.Value)
+	sc := taint.ReadScript(nil, r.Run.Value).Script
+	var at *shell.Simple
+	shell.WalkSimple(sc.List, func(c *shell.Simple) {
+		if len(c.Words) > 0 && c.Words[0].Span.Start == sp.Start && c.Words[len(c.Words)-1].Span.End == sp.End {
+			at = c
+		}
+	})
+	if at == nil || !otherUser(shell.WordsOf(masked, at)) {
+		return true
+	}
+	if len(sc.List) > 0 && sc.List[len(sc.List)-1] == shell.Command(at) {
+		return true // the exit code of the script is that of the command
+	}
+	name := "bash"
+	if inv.Shell == taint.ShellSh {
+		name = "sh"
+	}
+	on, _ := shell.ShellErrexit(strings.Join(append(append([]string{name}, inv.OptionWords...), "{0}"), " "))
+	return shell.Errexits(masked, sc, on).At(at) != shell.ErrexitOff
+}
+
+// otherUser is whether the words of a simple command run the command, past
+// a wrapper, as a user that the words name and that is not root: sudo -u
+// <user> or sudo --user <user> (also -u<user> and --user=<user>), or su
+// <user> -c. A user not written out is read as one that may be root.
+func otherUser(words []shell.CommandWord) bool {
+	m := shell.LookupCommand(words)
+	end := m.Command
+	if end < 0 || end > len(words) {
+		end = len(words)
+	}
+	root := func(u shell.CommandWord) bool {
+		return !u.Known || u.Text == "root" || u.Text == "0" || u.Text == "#0"
+	}
+	for i := 0; i < end; i++ {
+		if !words[i].Known {
+			return false
+		}
+		switch path.Base(words[i].Text) {
+		case "sudo":
+			for j := i + 1; j < end; j++ {
+				t := words[j]
+				switch {
+				case !t.Known:
+					return false
+				case (t.Text == "-u" || t.Text == "--user") && j+1 < len(words):
+					return !root(words[j+1])
+				case strings.HasPrefix(t.Text, "--user="):
+					return !root(shell.CommandWord{Text: strings.TrimPrefix(t.Text, "--user="), Known: true})
+				case strings.HasPrefix(t.Text, "-u") && len(t.Text) > 2:
+					return !root(shell.CommandWord{Text: t.Text[2:], Known: true})
+				}
+			}
+			return false
+		case "su":
+			// the first operand is the user; root without one
+			for j := i + 1; j < len(words); j++ {
+				t := words[j]
+				if !t.Known {
+					return false
+				}
+				if t.Text == "-c" || t.Text == "--command" {
+					j++
+					continue
+				}
+				if !strings.HasPrefix(t.Text, "-") {
+					return !root(t)
+				}
+			}
+			return false
+		}
+	}
+	return false
 }
 
 // stepIf is the if c of a step of the job of w.
