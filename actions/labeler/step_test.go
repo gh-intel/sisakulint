@@ -325,8 +325,8 @@ func checkSteps(t *testing.T, got []Step, want []stepWant) {
 // can make a step before it fail: unless a checkout before it surely
 // fails, the step may not run (MayNotRun), and keeps the labels it adds
 // when it runs; in a job where no step before it can fail the job (each
-// has continue-on-error: true and runs no action with a pre step, and the
-// job has no container and no services), it does not run.
+// has continue-on-error: true, no step of the job runs an action with a
+// pre step, and the job has no container and no services), it does not run.
 func TestStepAfterFailure(t *testing.T) {
 	pat := "          repo-token: ${{ secrets.PAT }}\n"
 	head := "      - uses: actions/checkout@v4.2.2\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n          allow-unsafe-pr-checkout: true\n"
@@ -450,6 +450,18 @@ func TestStepAfterFailure(t *testing.T) {
 			}
 			checkSteps(t, stepsIn(t, src, defaultRoot()), c.want)
 		})
+	}
+	// the runner runs the pre step of a step after actions/labeler before the steps of the job
+	for _, c := range []struct {
+		after string
+		want  []stepWant
+	}{
+		{"      - uses: pre/action@v1\n", baseMayStep},
+		{"      - uses: unknown/action@v1\n", baseMayStep},
+		{"      - uses: actions/checkout@v4\n", nil},
+	} {
+		src := withIf(labelerWorkflow("v5", "", pat), "actions/labeler@v5", "failure()") + c.after
+		checkSteps(t, stepsIn(t, src, defaultRoot()), c.want)
 	}
 	// a container or services in the job may fail the job before its steps
 	for _, job := range []string{"    container: node:20\n", "    services:\n      db:\n        image: postgres\n"} {

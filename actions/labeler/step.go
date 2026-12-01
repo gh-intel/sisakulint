@@ -96,28 +96,37 @@ type PreStep func(s workflow.Step) bool
 func (p PreStep) mayHavePre(s workflow.Step) bool { return p == nil || p(s) }
 
 // noFailureBefore is whether the job j cannot have failed when its step at
-// i starts: the job has no container and no services, whose start may fail
-// the job before its steps, and every step before i has a continue-on-error
-// written as true, so that its failure leaves the job a success
-// (https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Worker/StepsRunner.cs#L53),
-// runs no action that may have a pre step (pre steps run before the steps
-// of the job:
-// https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Worker/JobExtension.cs#L583-L584)
-// and is a run step or a uses step (not a wait, a wait-all or a cancel). A step of a job that has not failed and that does
-// not run in a job that succeeded runs only in a cancelled run.
+// i, a step of actions/labeler, starts: the job has no container and no
+// services, whose start may fail the job before its steps; no step of the
+// job other than i, before or after it, runs an action that may have a pre
+// step (the runner runs the pre steps of every step of the job before the
+// steps of the job:
+// https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Worker/JobExtension.cs#L355-L360
+// and
+// https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Worker/JobExtension.cs#L583-L584;
+// the action.yml of actions/labeler v3 to v7 has no pre); and every step
+// before i is a run step or a uses step (not a wait, a wait-all or a
+// cancel) with a continue-on-error written as true, so that its failure
+// leaves the job a success
+// (https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Worker/StepsRunner.cs#L53).
+// A step of a job that has not failed and that does not run in a job that
+// succeeded runs only in a cancelled run.
 func noFailureBefore(j *workflow.Job, i int, pre PreStep) bool {
 	if j.Container.Status != workflow.Absent || j.Services.Status != workflow.Absent {
 		return false
 	}
-	for _, b := range j.Steps.Value.Items[:i] {
+	for k, b := range j.Steps.Value.Items {
+		if k != i && b.Uses.Status != workflow.Absent && pre.mayHavePre(b) {
+			return false
+		}
+		if k >= i {
+			continue
+		}
 		c := b.ContinueOnError
 		if c.Status != workflow.Present || c.Value.Parts != nil || !strings.EqualFold(strings.TrimSpace(c.Value.AsString()), "true") {
 			return false
 		}
 		if b.Kind != workflow.StepRun && b.Kind != workflow.StepAction {
-			return false
-		}
-		if b.Uses.Status != workflow.Absent && pre.mayHavePre(b) {
 			return false
 		}
 	}

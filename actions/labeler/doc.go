@@ -16,9 +16,10 @@
 // A step of actions/labeler whose if is true only after a failure (such as
 // failure()) runs only when the job has failed before it. In a job with no
 // container and no services, where every step before it has a
-// continue-on-error written as true and runs no action that may have a pre
-// step (PreStep: a pre or a pre-entrypoint in its action.yml, or an
-// action.yml not known), the job is still a success when the runner reads
+// continue-on-error written as true and no step of the job, before or
+// after it, runs an action that may have a pre step (PreStep: a pre or a
+// pre-entrypoint in its action.yml, or an action.yml not known; the runner
+// runs every pre step before the steps of the job), the job is still a success when the runner reads
 // that if, so the step does not run and adds no label; elsewhere it may
 // not run (Step.MayNotRun).
 //
