@@ -32,6 +32,15 @@ type RunCheckoutSite struct {
 	NumberText string               // the ${{ }} or the literal number, as written
 	Events     []workflow.EventName // the events on which the number names a pull request
 
+	// Unknown is whether the ref the git checkout switches to is one a git
+	// fetch fetched by a refspec that is not known when the script is read
+	// (a shell variable the script sets or no env gives, a command
+	// substitution, the output of an earlier step): whether it is the ref
+	// of a pull request is not determined, so it is read on every event
+	// that has a pull request (prCodeEvents). NumberText is then the
+	// refspec as written.
+	Unknown bool
+
 	// Of AnalyzeRunCheckouts: the job, the step's path, the privileged
 	// events of Events the step can run on, the approval of the job, and
 	// the commands of the same run after it and the steps after it that
@@ -171,7 +180,27 @@ func RunCheckouts(w *workflow.Workflow, job *workflow.Job, x workflow.Step, m *s
 		}
 		out = append(out, RunCheckoutSite{Step: x, Text: text[sp.Start:sp.End], Span: sp, Number: p, NumberText: v.Text()[p.Span.Start:p.Span.End], Events: row.events})
 	})
-	return out
+	return oneUnknown(out)
+}
+
+// oneUnknown is out with its Unknown sites taken out when it has a site
+// that is not Unknown, and with only the first Unknown site kept when it
+// has none: one run whose ref is not known is one gap, and a run that
+// is seen to check out a pull request's code already gives a finding.
+func oneUnknown(out []RunCheckoutSite) []RunCheckoutSite {
+	known := slices.ContainsFunc(out, func(s RunCheckoutSite) bool { return !s.Unknown })
+	var kept []RunCheckoutSite
+	seen := false
+	for _, s := range out {
+		if s.Unknown {
+			if known || seen {
+				continue
+			}
+			seen = true
+		}
+		kept = append(kept, s)
+	}
+	return kept
 }
 
 // literalNumber is whether s is the decimal digits of a positive number
@@ -222,6 +251,7 @@ type gitCheckouts struct {
 	fetchHead *fetchedRef                                     // of the last git fetch, when its one refspec is the ref of a pull request
 	branches  map[string]fetchedRef                           // by the branch a git fetch wrote
 	heads     map[string]fetchedRef                           // by the value an attacker chooses a git fetch fetched (headValue)
+	unknown   *fetchedRef                                     // of the last git fetch that had a refspec not known
 }
 
 // fetchedRef is the ref of a pull request a git fetch fetched.
@@ -230,6 +260,7 @@ type fetchedRef struct {
 	number     workflow.Part // the ${{ }} of the number; unset for a literal number or a head value
 	numberText string        // the ${{ }} of the number or of the head value, or the literal number
 	events     []workflow.EventName
+	unknown    bool // the refspec is not known: numberText is the refspec as written
 }
 
 // exprMark stands for a whole ${{ }} in the text of a refspec.
@@ -265,7 +296,7 @@ func (g *gitCheckouts) read(c *shell.Simple, words []shell.CommandWord) (RunChec
 				f = &h
 			}
 		} else if !words[i].Known {
-			return RunCheckoutSite{}, false
+			f = g.unknown // a ref not known after a fetch of one not known
 		} else if ref := words[i].Text; ref == "FETCH_HEAD" {
 			f = g.fetchHead
 		} else if b, ok := g.branches[strings.TrimPrefix(ref, "refs/heads/")]; ok {
@@ -275,7 +306,7 @@ func (g *gitCheckouts) read(c *shell.Simple, words []shell.CommandWord) (RunChec
 			return RunCheckoutSite{}, false
 		}
 		sp := shell.Span{Start: c.Words[0].Span.Start, End: c.Words[len(c.Words)-1].Span.End}
-		return RunCheckoutSite{Step: g.step, Text: f.text, Span: sp, Number: f.number, NumberText: f.numberText, Events: f.events}, true
+		return RunCheckoutSite{Step: g.step, Text: f.text, Span: sp, Number: f.number, NumberText: f.numberText, Events: f.events, Unknown: f.unknown}, true
 	}
 	return RunCheckoutSite{}, false
 }
@@ -318,6 +349,14 @@ func (g *gitCheckouts) fetch(c *shell.Simple, words []shell.CommandWord, args in
 				}
 				g.heads[key] = h
 				refs = append(refs, &h)
+				continue
+			}
+			if !words[i].Known {
+				// a shell variable, a command substitution: the ref it
+				// names is not known when the script is read
+				u := &fetchedRef{text: text[sp.Start:sp.End], numberText: text[c.Words[i].Span.Start:c.Words[i].Span.End], events: prCodeEvents, unknown: true}
+				g.unknown = u
+				refs = append(refs, u)
 				continue
 			}
 			f, dst, known = g.refspec(c.Words[i], words[i])

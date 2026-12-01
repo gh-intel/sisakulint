@@ -161,3 +161,47 @@ func TestCheckoutFormGitFetchHead(t *testing.T) {
 		}
 	}
 }
+
+// TestCheckoutFormGitFetchUnknown: a git fetch in a run whose refspec is not
+// known when the script is read (a command substitution, a shell variable
+// the script sets) and a git checkout of FETCH_HEAD after it give one
+// Inconclusive on an event that has a pull request; a literal ref that is
+// not of a pull request, an event no attacker starts, and a step that
+// already gives a finding give none.
+func TestCheckoutFormGitFetchUnknown(t *testing.T) {
+	const pick = "REF=\"$(./scripts/pick-ref.sh)\"\n          "
+	for _, c := range []struct {
+		name, on, run string
+		finding       bool // a finding in place of the Inconclusive
+		want          int  // the Inconclusives
+	}{
+		{"command substitution", "pull_request_target", pick + "git fetch origin \"$REF\"\n          git checkout FETCH_HEAD\n          npm ci", false, 1},
+		{"inline substitution", "pull_request_target", "git fetch origin \"$(./scripts/pick-ref.sh)\"\n          git checkout FETCH_HEAD", false, 1},
+		{"variable set by the script", "pull_request_target", "SHA=\"${{ github.event.pull_request.head.sha }}\"\n          git fetch origin \"$SHA\"\n          git checkout FETCH_HEAD\n          npm ci", false, 1},
+		{"number in a variable", "pull_request_target", "git fetch origin \"pull/$PR/head:pr\"\n          git checkout FETCH_HEAD", false, 1},
+		{"checkout of the unknown ref", "pull_request_target", pick + "git fetch origin \"$REF\"\n          git checkout \"$REF\"", false, 1},
+		{"two checkouts", "pull_request_target", pick + "git fetch origin \"$REF\"\n          git checkout FETCH_HEAD\n          git checkout FETCH_HEAD", false, 1},
+		// none
+		{"literal branch", "pull_request_target", "git fetch origin main\n          git checkout FETCH_HEAD\n          npm ci", false, 0},
+		{"tags", "pull_request_target", "git fetch origin --tags\n          git checkout FETCH_HEAD\n          npm ci", false, 0},
+		{"push", "push", pick + "git fetch origin \"$REF\"\n          git checkout FETCH_HEAD\n          npm ci", false, 0},
+		{"no fetch", "pull_request_target", pick + "git checkout \"$REF\"", false, 0},
+		{"finding in the step", "pull_request_target", pick + "git fetch origin \"$REF\"\n          git checkout FETCH_HEAD\n          git fetch origin \"pull/${{ github.event.pull_request.number }}/head\"\n          git checkout FETCH_HEAD\n          npm ci", true, 0},
+	} {
+		src := "on: " + c.on + "\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4.2.2\n      - run: |\n          " + c.run + "\n"
+		rep, _, _ := checkRules(t, []lint.Rule{UntrustedCheckout}, wfFile(src), checkoutFacts{})
+		got := rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)
+		if c.finding != (len(got) == 1) || len(got) > 1 {
+			t.Errorf("%s: findings %+v; want one: %v", c.name, got, c.finding)
+		}
+		inc := rep.FindingsWith(lint.CertaintyInconclusive)
+		if len(inc) != c.want {
+			t.Errorf("%s: inconclusives %+v; want %d", c.name, inc, c.want)
+		}
+		for _, f := range inc {
+			if f.InconclusiveKind != runFetchRefUnknown {
+				t.Errorf("%s: kind %v", c.name, f.InconclusiveKind)
+			}
+		}
+	}
+}
