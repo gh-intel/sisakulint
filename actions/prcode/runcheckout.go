@@ -351,6 +351,10 @@ func (g *gitCheckouts) fetch(c *shell.Simple, words []shell.CommandWord, args in
 				refs = append(refs, &h)
 				continue
 			}
+			if !words[i].Known && g.baseValue(c.Words[i]) {
+				refs = append(refs, nil) // the base's ref, given by env
+				continue
+			}
 			if !words[i].Known {
 				// a shell variable, a command substitution: the ref it
 				// names is not known when the script is read
@@ -534,22 +538,31 @@ func (g *gitCheckouts) headValue(sw shell.Word) (key string, f fetchedRef, ok bo
 	if p, ok := wholeExpr(g.v, sw); ok {
 		return headExpr(p, g.v.Text())
 	}
-	if len(sw.Parts) != 1 || sw.Parts[0].Kind != shell.PartParam {
+	x, ok := g.envValue(sw)
+	if !ok || len(x.Parts) != 1 || !x.Parts[0].Expr {
 		return "", fetchedRef{}, false
+	}
+	return headExpr(x.Parts[0], x.Text())
+}
+
+// envValue is the value of env that the word sw of a run is: one whole
+// parameter $NAME or ${NAME} that no assignment of the script before it
+// sets (shell.NameVisibility), looked up in its case in the env of the
+// step, of the job or of the workflow, the first that has NAME.
+func (g *gitCheckouts) envValue(sw shell.Word) (workflow.String, bool) {
+	if len(sw.Parts) != 1 || sw.Parts[0].Kind != shell.PartParam || g.vis == nil {
+		return workflow.String{}, false
 	}
 	sp := sw.Parts[0]
-	if g.vis == nil {
-		return "", fetchedRef{}, false
-	}
 	for _, a := range g.vis.Reaching(sp.Name, sp.Span) {
 		if !a.Before {
-			return "", fetchedRef{}, false // the script sets it
+			return workflow.String{}, false // the script sets it
 		}
 	}
 	name := sp.Name.String()
 	for _, e := range g.envs {
 		if e.Status == workflow.Dynamic {
-			return "", fetchedRef{}, false
+			return workflow.String{}, false
 		}
 		if e.Status != workflow.Present {
 			continue
@@ -559,12 +572,31 @@ func (g *gitCheckouts) headValue(sw shell.Word) (key string, f fetchedRef, ok bo
 			continue
 		}
 		x := e.Value.Entries[i]
-		if x.Value.Status != workflow.Present || len(x.Value.Value.Parts) != 1 || !x.Value.Value.Parts[0].Expr {
-			return "", fetchedRef{}, false
+		if x.Value.Status != workflow.Present {
+			return workflow.String{}, false
 		}
-		return headExpr(x.Value.Value.Parts[0], x.Value.Value.Text())
+		return x.Value.Value, true
 	}
-	return "", fetchedRef{}, false
+	return workflow.String{}, false
+}
+
+// baseValue is whether the word sw of a run is a variable of env whose
+// value is known not to name the code of a pull request: text with no
+// ${{ }}, or one whole ${{ }} of a ref of the base (baseRefs), which the
+// author of a pull request does not choose.
+func (g *gitCheckouts) baseValue(sw shell.Word) bool {
+	x, ok := g.envValue(sw)
+	if !ok {
+		return false
+	}
+	if !slices.ContainsFunc(x.Parts, func(p workflow.Part) bool { return p.Expr }) {
+		return true
+	}
+	if len(x.Parts) != 1 || x.Parts[0].Tree == nil {
+		return false
+	}
+	pth, ok := expr.AccessPath(x.Parts[0].Tree)
+	return ok && slices.ContainsFunc(baseRefs, func(r []string) bool { return match(pth, r) })
 }
 
 // headExpr is the value an attacker chooses that the ${{ }} p, in the text

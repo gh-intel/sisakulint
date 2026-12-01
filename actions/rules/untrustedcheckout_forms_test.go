@@ -205,3 +205,29 @@ func TestCheckoutFormGitFetchUnknown(t *testing.T) {
 		}
 	}
 }
+
+// TestCheckoutFormGitFetchEnv: a refspec that is a variable of the env of
+// the step whose value is a ref of the base or text with no ${{ }} is
+// known and gives nothing (executed.git-fetch-base-sha.yml); one whose
+// value is what a step computes is not known.
+func TestCheckoutFormGitFetchEnv(t *testing.T) {
+	for _, c := range []struct {
+		env  string
+		want int // the Inconclusives
+	}{
+		{"${{ github.event.pull_request.base.sha }}", 0},
+		{"${{ github.base_ref }}", 0},
+		{"main", 0},
+		{"${{ steps.pick.outputs.ref }}", 1},
+		{"x${{ github.event.pull_request.base.sha }}", 1},
+	} {
+		src := "on: pull_request_target\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4.2.2\n      - env:\n          REF: \"" + c.env + "\"\n        run: |\n          git fetch origin \"$REF\"\n          git checkout FETCH_HEAD\n          npm ci\n"
+		rep, _, _ := checkRules(t, []lint.Rule{UntrustedCheckout}, wfFile(src), checkoutFacts{})
+		if got := rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional); len(got) != 0 {
+			t.Errorf("%s: findings %+v", c.env, got)
+		}
+		if got := rep.FindingsWith(lint.CertaintyInconclusive); len(got) != c.want {
+			t.Errorf("%s: inconclusives %+v; want %d", c.env, got, c.want)
+		}
+	}
+}
