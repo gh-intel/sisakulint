@@ -31,6 +31,6 @@
 // lines 117 to 121), so a step of actions/labeler that runs after such a
 // failure stays MayNotRun. A command that a wrapper runs as another user
 // (sudo -u, su <user> -c) cannot stop the shell of the step, so it fails
-// the step only where errexit holds for it (shell.Errexits) or as the last
-// command of the script.
+// the step only where errexit holds for it (shell.Errexits) or where the
+// script may pass its exit code on (|| exit 1, $?, the last command).
 package labeler

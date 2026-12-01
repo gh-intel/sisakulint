@@ -983,11 +983,11 @@ func (w configWalk) stepFails(steps []workflow.Step) bool {
 // that a wrapper runs as another user (sudo -u, sudo --user, su <user> -c)
 // cannot stop the shell of the step (observed on 2026-11-16 on ubuntu), so
 // the attacker makes the step fail by it only by its exit code: where
-// errexit holds for the command (shell.Errexits), or where the command is
-// the last of the script. Where errexit does not hold (the left of
-// || true, after set +e, a shell: of bash {0}), the command is not read as
-// one that the attacker can make fail; where the reading does not tell,
-// it is.
+// errexit holds for the command (shell.Errexits), or where the script may
+// pass the exit code on (|| exit 1, $?, the last command; discarded). Only
+// where errexit does not hold and the script drops the exit code (|| true,
+// a statement after set +e or in a shell: of bash {0} that no $? or exit
+// reads) is the command not read as one that the attacker can make fail.
 func (w configWalk) attackerMayFail(r workflow.Step, state attacker.JobState, brought []prcode.CheckoutSite) bool {
 	if w.run(r.If, state) != expr.TruthTrue || !stopsOnFailure(r.ContinueOnError) {
 		return false
@@ -1001,8 +1001,8 @@ func (w configWalk) attackerMayFail(r workflow.Step, state attacker.JobState, br
 
 // mayFailAt is whether the failure of the command of the run of r at sp
 // may fail r: true but for a command that a wrapper runs as another user
-// (otherUser) where errexit does not hold and that is not the last command
-// of the script.
+// (otherUser) where errexit does not hold and whose exit code the script
+// discards (discarded).
 func (w configWalk) mayFailAt(r workflow.Step, sp shell.Span) bool {
 	if r.Run.Status != workflow.Present {
 		return true
@@ -1022,8 +1022,8 @@ func (w configWalk) mayFailAt(r workflow.Step, sp shell.Span) bool {
 	if at == nil || !otherUser(shell.WordsOf(masked, at)) {
 		return true
 	}
-	if len(sc.List) > 0 && sc.List[len(sc.List)-1] == shell.Command(at) {
-		return true // the exit code of the script is that of the command
+	if !discarded(masked, sc, at) {
+		return true // the exit code of the command may reach the exit code of the step
 	}
 	name := "bash"
 	if inv.Shell == taint.ShellSh {
@@ -1031,6 +1031,36 @@ func (w configWalk) mayFailAt(r workflow.Step, sp shell.Span) bool {
 	}
 	on, _ := shell.ShellErrexit(strings.Join(append(append([]string{name}, inv.OptionWords...), "{0}"), " "))
 	return shell.Errexits(masked, sc, on).At(at) != shell.ErrexitOff
+}
+
+// discarded is whether the script sc drops the exit code of at: at is the
+// left of || true or || : as a statement of the top level, or at is a
+// statement of the top level that is not the last, and no command of the
+// script reads $? or is exit or return. Any other place (|| exit 1, the
+// condition of an if, || false) is read as one where the exit code may
+// reach the exit code of the step.
+func discarded(script string, sc *shell.Script, at *shell.Simple) bool {
+	for i, c := range sc.List {
+		if c == shell.Command(at) {
+			if i == len(sc.List)-1 || strings.Contains(script, "$?") || strings.Contains(script, "${?}") {
+				return false
+			}
+			ends := false
+			shell.WalkSimple(sc.List, func(x *shell.Simple) {
+				if w := shell.WordsOf(script, x); len(w) > 0 && (!w[0].Known || w[0].Text == "exit" || w[0].Text == "return") {
+					ends = true
+				}
+			})
+			return !ends
+		}
+		if a, ok := c.(*shell.AndOr); ok && len(a.Commands) == 2 && a.Commands[0] == shell.Command(at) && a.Ops[0] == shell.AndOrOr {
+			if x, ok := a.Commands[1].(*shell.Simple); ok {
+				w := shell.WordsOf(script, x)
+				return len(w) == 1 && w[0].Known && (w[0].Text == "true" || w[0].Text == ":")
+			}
+		}
+	}
+	return false
 }
 
 // otherUser is whether the words of a simple command run the command, past
