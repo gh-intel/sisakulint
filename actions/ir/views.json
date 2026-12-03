@@ -720,7 +720,15 @@
         "checkout-site.environment",
         "checkout-site.automatic-approval",
         "checkout-site.mutable",
-        "checkout-site.uses-text"
+        "checkout-site.uses-text",
+        "run-checkout-site.text",
+        "run-checkout-site.number-text",
+        "run-checkout-site.unknown",
+        "run-checkout-site.mutable",
+        "run-checkout-site.pr-code-on",
+        "run-checkout-site.approval",
+        "run-checkout-site.environment",
+        "run-checkout-site.automatic-approval"
       ],
       "fixes": [
         "CheckoutSite.PinHeadSHA"

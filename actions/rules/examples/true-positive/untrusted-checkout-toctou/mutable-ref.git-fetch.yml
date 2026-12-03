@@ -1,0 +1,24 @@
+# situation: on pull_request_target labeled, with an if on the label, a run
+#   fetches pull/<n>/head with git, checks it out, and runs npm ci.
+# reason: the label is the approval, but pull/<n>/head names the pull
+#   request's head when git fetch runs, not the commit that was labelled,
+#   so a push between the label and the fetch is what npm ci runs.
+# attack: after a maintainer reads the pull request and adds the label, its
+#   author pushes to the fork's branch a commit whose package.json has a
+#   preinstall that prints PWNED, before the run fetches.
+# attack-run-behavior: git fetch takes pull/<n>/head, which GitHub has
+#   moved to the pushed commit, git checkout pr switches the workspace to
+#   it, and npm ci runs its preinstall, with the GITHUB_TOKEN
+#   actions/checkout left in .git/config and the job's secrets.
+on:
+  pull_request_target:
+    types: [labeled]
+jobs:
+  a:
+    if: github.event.label.name == 'safe to test'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git fetch origin "pull/${{ github.event.pull_request.number }}/head:pr" && git checkout pr
+          npm ci

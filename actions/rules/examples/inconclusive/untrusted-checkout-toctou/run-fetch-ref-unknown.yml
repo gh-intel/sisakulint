@@ -1,0 +1,24 @@
+# situation: on pull_request_target labeled, with an if on the label, a run
+#   sets REF to the output of a script of the repository, fetches it with
+#   git fetch origin "$REF", checks out FETCH_HEAD, and runs npm ci.
+# reason: the refspec is what a command substitution computes when the job
+#   runs, so whether it names a ref the author can move after the label is
+#   not determined.
+# attack-value: the file package.json in the pull request's head = "{\"scripts\":{\"preinstall\":\"echo PWNED\"}}"
+# attack-run-behavior: when ./scripts/pick-ref.sh prints refs/pull/<n>/head,
+#   git fetch takes the head of the pull request at the time of the fetch,
+#   which a push after the label moves, and npm ci runs its preinstall.
+on:
+  pull_request_target:
+    types: [labeled]
+jobs:
+  a:
+    if: github.event.label.name == 'safe to test'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          REF="$(./scripts/pick-ref.sh)"
+          git fetch origin "$REF"
+          git checkout FETCH_HEAD
+          npm ci

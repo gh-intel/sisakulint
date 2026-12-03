@@ -63,7 +63,9 @@
 //	             same value or of FETCH_HEAD; a git fetch of a refspec not known (a shell variable, a command
 //	             substitution; not a variable of env whose value is a ref of the base or text, baseValue) and the
 //	             git checkout after it of FETCH_HEAD or of a ref not known is an Unknown
-//	             site, of which a step keeps one and none when it has a site that is not Unknown (oneUnknown)
+//	             site, of which a step keeps one and none when it has a site that is not Unknown (oneUnknown);
+//	             a site is Mutable when what it switches to is a ref the author can move (gh pr checkout,
+//	             pull/<n>/head or merge, the head's branch), not a commit the event names (head.sha)
 //
 // Tests:
 //
