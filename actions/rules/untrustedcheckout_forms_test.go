@@ -231,3 +231,49 @@ func TestCheckoutFormGitFetchEnv(t *testing.T) {
 		}
 	}
 }
+
+// TestCheckoutFormRunToctou: in a job a label approves, gh pr checkout of
+// the number and git fetch of pull/<n>/head or of the head's branch give
+// the finding a checkout of the head's ref gives; git fetch of the head's
+// sha, which the approved event names, gives none, and a refspec not known
+// gives an Inconclusive.
+func TestCheckoutFormRunToctou(t *testing.T) {
+	const on = "{pull_request_target: {types: [labeled]}}"
+	const label = "    if: github.event.label.name == 'ok'\n"
+	ref := checkoutJob(on, label, "actions/checkout@v4.2.2", "{ref: '${{ github.event.pull_request.head.ref }}', repository: '${{ github.event.pull_request.head.repo.full_name }}'}", "      - run: npm ci\n")
+	rep, _, _ := checkRules(t, []lint.Rule{UntrustedCheckoutToctou}, wfFile(ref), checkoutFacts{})
+	base := rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)
+	if len(base) != 1 {
+		t.Fatalf("checkout of head.ref: %+v", base)
+	}
+	for _, c := range []struct {
+		run  string
+		want string // "finding", "inconclusive" or ""
+	}{
+		{`gh pr checkout "${{ github.event.pull_request.number }}"`, "finding"},
+		{`git fetch origin "pull/${{ github.event.pull_request.number }}/head:pr" && git checkout pr`, "finding"},
+		{`git fetch origin "pull/${{ github.event.pull_request.number }}/merge" && git checkout FETCH_HEAD`, "finding"},
+		{`git fetch origin "${{ github.event.pull_request.head.ref }}" && git checkout FETCH_HEAD`, "finding"},
+		{`git fetch origin "${{ github.event.pull_request.head.sha }}" && git checkout FETCH_HEAD`, ""},
+		{"REF=\"$(./pick.sh)\"\n          git fetch origin \"$REF\"\n          git checkout FETCH_HEAD", "inconclusive"},
+		{`gh pr checkout "$PR"`, ""}, // git-in-run
+	} {
+		src := "on: " + on + "\njobs:\n  a:\n    runs-on: ubuntu-latest\n" + label + "    steps:\n      - uses: actions/checkout@v4.2.2\n      - run: |\n          " + c.run + "\n          npm ci\n"
+		rep, _, _ := checkRules(t, []lint.Rule{UntrustedCheckoutToctou}, wfFile(src), checkoutFacts{})
+		got, inc := rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional), rep.FindingsWith(lint.CertaintyInconclusive)
+		switch c.want {
+		case "finding":
+			if len(got) != 1 || len(inc) != 0 || got[0].Args.KindID() != base[0].Args.KindID() || (got[0].Condition == nil) != (base[0].Condition == nil) {
+				t.Errorf("%s: %+v %+v; want %+v", c.run, got, inc, base)
+			}
+		case "inconclusive":
+			if len(got) != 0 || len(inc) != 1 {
+				t.Errorf("%s: %+v %+v; want one Inconclusive", c.run, got, inc)
+			}
+		default:
+			if len(got) != 0 || len(inc) != 0 {
+				t.Errorf("%s: %+v %+v; want none", c.run, got, inc)
+			}
+		}
+	}
+}

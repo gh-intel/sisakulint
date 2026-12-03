@@ -72510,7 +72510,7 @@
         call:
           uses: ./.github/workflows/called.yml
       ```
-- git-in-run: the code of a pull request fetched in a run, not by actions/checkout, that the rule reads neither as a checkout nor as a gap: gh pr checkout of a number that is not one whole \${{ }} of the number of a pull request or a number written out (a shell variable such as \$PR_NUMBER), git fetch from a remote that is not known or that is the fork's URL, a refspec that is a \${{ }} other than the number or the head of a pull request (such as an input), and a git checkout of a ref not known with no git fetch of a refspec not known before it; untrusted-checkout reads gh pr checkout of one whole \${{ }} or a number written out, git fetch of pull/&lt;n>/head, refs/pull/&lt;n>/head or the /merge of either followed by git checkout of the branch it wrote or of FETCH_HEAD, git fetch of the head's sha or branch written as one whole \${{ }} or as a variable of the env of the step, the job or the workflow followed by git checkout of the same value or of FETCH_HEAD, and gives an Inconclusive (run-fetch-ref-unknown) for a git fetch of a refspec not known (a shell variable, a command substitution) followed by git checkout of FETCH_HEAD or of a ref not known, and untrusted-checkout-toctou reads none of them
+- git-in-run: the code of a pull request fetched in a run, not by actions/checkout, that the rule reads neither as a checkout nor as a gap: gh pr checkout of a number that is not one whole \${{ }} of the number of a pull request or a number written out (a shell variable such as \$PR_NUMBER), git fetch from a remote that is not known or that is the fork's URL, a refspec that is a \${{ }} other than the number or the head of a pull request (such as an input), and a git checkout of a ref not known with no git fetch of a refspec not known before it; untrusted-checkout reads gh pr checkout of one whole \${{ }} or a number written out, git fetch of pull/&lt;n>/head, refs/pull/&lt;n>/head or the /merge of either followed by git checkout of the branch it wrote or of FETCH_HEAD, git fetch of the head's sha or branch written as one whole \${{ }} or as a variable of the env of the step, the job or the workflow followed by git checkout of the same value or of FETCH_HEAD, and gives an Inconclusive (run-fetch-ref-unknown) for a git fetch of a refspec not known (a shell variable, a command substitution) followed by git checkout of FETCH_HEAD or of a ref not known, and untrusted-checkout-toctou reads the same forms in a job a person approves: a finding for gh pr checkout, pull/&lt;n>/head or merge, or the head's branch, none for the head's sha the approved event names, and an Inconclusive (run-fetch-ref-unknown) for a refspec not known
   - finding kinds: untrusted-checkout.executed, untrusted-checkout.checkout
   - disposition: todo (needs: same-file)
   - example: git-in-run.yml (workflow, undetected)
@@ -75806,6 +75806,62 @@
   - attackers: fork-pr-author
   - preconditions: privileged-event, pr-tree, no-guard, approved, movable-checkout, callers-events
   - true positives:
+    - mutable-ref.gh-pr-checkout.yml (workflow, true-positive)
+      ```yaml
+      # situation: on pull_request_target labeled, with an if on the label, a run
+      #   checks out the pull request with gh pr checkout of its number and runs
+      #   npm ci.
+      # reason: the label is the approval, but gh pr checkout fetches the pull
+      #   request's head when the run reaches it, not the commit that was
+      #   labelled, so a push between the label and the fetch is what npm ci runs.
+      # attack: after a maintainer reads the pull request and adds the label, its
+      #   author pushes to the fork's branch a commit whose package.json has a
+      #   preinstall that prints PWNED, before the run fetches.
+      # attack-run-behavior: gh pr checkout fetches refs/pull/<n>/head, which
+      #   GitHub has moved to the pushed commit, and npm ci runs its preinstall,
+      #   with the job's GITHUB_TOKEN and secrets.
+      on:
+        pull_request_target:
+          types: [labeled]
+      jobs:
+        a:
+          if: github.event.label.name == 'safe to test'
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4
+            - run: |
+                gh pr checkout "${{ github.event.pull_request.number }}"
+                npm ci
+              env:
+                GH_TOKEN: ${{ github.token }}
+      ```
+    - mutable-ref.git-fetch.yml (workflow, true-positive)
+      ```yaml
+      # situation: on pull_request_target labeled, with an if on the label, a run
+      #   fetches pull/<n>/head with git, checks it out, and runs npm ci.
+      # reason: the label is the approval, but pull/<n>/head names the pull
+      #   request's head when git fetch runs, not the commit that was labelled,
+      #   so a push between the label and the fetch is what npm ci runs.
+      # attack: after a maintainer reads the pull request and adds the label, its
+      #   author pushes to the fork's branch a commit whose package.json has a
+      #   preinstall that prints PWNED, before the run fetches.
+      # attack-run-behavior: git fetch takes pull/<n>/head, which GitHub has
+      #   moved to the pushed commit, git checkout pr switches the workspace to
+      #   it, and npm ci runs its preinstall, with the GITHUB_TOKEN
+      #   actions/checkout left in .git/config and the job's secrets.
+      on:
+        pull_request_target:
+          types: [labeled]
+      jobs:
+        a:
+          if: github.event.label.name == 'safe to test'
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4
+            - run: |
+                git fetch origin "pull/${{ github.event.pull_request.number }}/head:pr" && git checkout pr
+                npm ci
+      ```
     - mutable-ref.no-caller.action.yml (action-metadata, true-positive)
       ```yaml
       # situation: a composite action with no caller among the files that the
@@ -75844,21 +75900,22 @@
       # situation: a job calls the reusable workflow .github/workflows/w.yml of
       #   the repository example-org/untrusted-checkout-toctou-remote, which the
       #   fact workflow.definition answers with the workflow of the true positive
-      #   mutable-ref (mutable-ref.yml) of the rule, with on: workflow_call in
-      #   place of the on of mutable-ref.yml. The job passes its secrets with
-      #   secrets: inherit. In the true positive, on pull_request_target labeled,
-      #   the job checks out refs/pull/<n>/head and runs npm ci.
+      #   mutable-ref (mutable-ref.gh-pr-checkout.yml) of the rule, with on:
+      #   workflow_call in place of the on of mutable-ref.gh-pr-checkout.yml. The
+      #   job passes its secrets with secrets: inherit. In the true positive, on
+      #   pull_request_target labeled, with an if on the label, a run checks out
+      #   the pull request with gh pr checkout of its number and runs npm ci.
       # reason: the jobs of a reusable workflow run on the event that started the
       #   run of the calling job, so the reason of the true positive holds: the
-      #   label is the approval, but refs/pull/<n>/head names the pull request's
-      #   head when the checkout fetches it, not the commit that was labelled, so
-      #   a push between the label and the fetch is what npm ci runs.
-      # attack: after a maintainer reads the pull request and adds a label, its
+      #   label is the approval, but gh pr checkout fetches the pull request's
+      #   head when the run reaches it, not the commit that was labelled, so a
+      #   push between the label and the fetch is what npm ci runs.
+      # attack: after a maintainer reads the pull request and adds the label, its
       #   author pushes to the fork's branch a commit whose package.json has a
-      #   preinstall that prints PWNED, before the job's checkout fetches.
-      # attack-run-behavior: the labeled run checks out refs/pull/<n>/head, which
+      #   preinstall that prints PWNED, before the run fetches.
+      # attack-run-behavior: gh pr checkout fetches refs/pull/<n>/head, which
       #   GitHub has moved to the pushed commit, and npm ci runs its preinstall,
-      #   with the base repository's GITHUB_TOKEN in .git/config and its secrets.
+      #   with the job's GITHUB_TOKEN and secrets.
       on:
         pull_request_target:
           types: [labeled]
@@ -75950,6 +76007,33 @@
                 ref: refs/pull/${{ github.event.pull_request.number }}/head
                 allow-unsafe-pr-checkout: true
             - run: npm ci
+      ```
+    - mutable-ref.git-fetch-sha.yml (workflow, true-negative)
+      ```yaml
+      # situation: on pull_request_target labeled, with an if on the label, a run
+      #   fetches github.event.pull_request.head.sha with git, checks out
+      #   FETCH_HEAD, and runs npm ci.
+      # reason: the run fetches the head SHA the labeled event recorded; a later
+      #   push does not change that SHA, so npm ci runs the commit that was there
+      #   when the label was added.
+      # attack: after a maintainer reads the pull request and adds the label, its
+      #   author pushes to the fork's branch a commit whose package.json has a
+      #   preinstall that prints PWNED, before the run fetches.
+      # attack-run-behavior: git fetch takes the head.sha the labeled event
+      #   recorded, the commit that was labelled, not the pushed one, so npm ci
+      #   runs the package.json the maintainer read.
+      on:
+        pull_request_target:
+          types: [labeled]
+      jobs:
+        a:
+          if: github.event.label.name == 'safe to test'
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4
+            - run: |
+                git fetch origin "${{ github.event.pull_request.head.sha }}" && git checkout FETCH_HEAD
+                npm ci
       ```
     - called/action.yml (action-metadata, true-negative)
       ```yaml
@@ -76078,31 +76162,37 @@
         call:
           uses: ./.github/workflows/called.yml
       ```
-- git-in-run: the code of a pull request fetched in a run, not by actions/checkout, that the rule reads neither as a checkout nor as a gap: gh pr checkout of a number that is not one whole \${{ }} of the number of a pull request or a number written out (a shell variable such as \$PR_NUMBER), git fetch from a remote that is not known or that is the fork's URL, a refspec that is a \${{ }} other than the number or the head of a pull request (such as an input), and a git checkout of a ref not known with no git fetch of a refspec not known before it; untrusted-checkout reads gh pr checkout of one whole \${{ }} or a number written out, git fetch of pull/&lt;n>/head, refs/pull/&lt;n>/head or the /merge of either followed by git checkout of the branch it wrote or of FETCH_HEAD, git fetch of the head's sha or branch written as one whole \${{ }} or as a variable of the env of the step, the job or the workflow followed by git checkout of the same value or of FETCH_HEAD, and gives an Inconclusive (run-fetch-ref-unknown) for a git fetch of a refspec not known (a shell variable, a command substitution) followed by git checkout of FETCH_HEAD or of a ref not known, and untrusted-checkout-toctou reads none of them
+- git-in-run: the code of a pull request fetched in a run, not by actions/checkout, that the rule reads neither as a checkout nor as a gap: gh pr checkout of a number that is not one whole \${{ }} of the number of a pull request or a number written out (a shell variable such as \$PR_NUMBER), git fetch from a remote that is not known or that is the fork's URL, a refspec that is a \${{ }} other than the number or the head of a pull request (such as an input), and a git checkout of a ref not known with no git fetch of a refspec not known before it; untrusted-checkout reads gh pr checkout of one whole \${{ }} or a number written out, git fetch of pull/&lt;n>/head, refs/pull/&lt;n>/head or the /merge of either followed by git checkout of the branch it wrote or of FETCH_HEAD, git fetch of the head's sha or branch written as one whole \${{ }} or as a variable of the env of the step, the job or the workflow followed by git checkout of the same value or of FETCH_HEAD, and gives an Inconclusive (run-fetch-ref-unknown) for a git fetch of a refspec not known (a shell variable, a command substitution) followed by git checkout of FETCH_HEAD or of a ref not known, and untrusted-checkout-toctou reads the same forms in a job a person approves: a finding for gh pr checkout, pull/&lt;n>/head or merge, or the head's branch, none for the head's sha the approved event names, and an Inconclusive (run-fetch-ref-unknown) for a refspec not known
   - finding kinds: untrusted-checkout-toctou.mutable-ref
   - disposition: todo (needs: same-file)
   - example: git-in-run.yml (workflow, undetected)
     ```yaml
-    # situation: on pull_request_target, a run fetches the pull request's head
-    #   with git, checks it out, and runs npm ci.
-    # reason: a todo (the same file): reading git in a run would find it.
-    # cause: the rule reads checkouts by actions/checkout only.
+    # situation: on pull_request_target labeled, with an if on the label, a run
+    #   checks out the pull request with gh pr checkout of a shell variable set
+    #   from the event, and runs npm ci.
+    # reason: a todo (the same file): reading the value of a shell variable
+    #   the script sets would find it.
+    # cause: the rule reads gh pr checkout only of one whole ${{ }} of the
+    #   number of a pull request or of a number written out.
     # attack-value: the file package.json in the pull request's head = "{\"scripts\":{\"preinstall\":\"echo PWNED\"}}"
-    # attack-run-behavior: git fetch takes pull/<n>/head of the base repository,
-    #   which GitHub keeps at the fork's head, git checkout pr switches the
-    #   workspace to it, and npm ci runs its preinstall, which prints PWNED,
-    #   with the GITHUB_TOKEN actions/checkout left in .git/config and the job's
-    #   secrets.
-    on: pull_request_target
+    # attack-run-behavior: gh pr checkout fetches refs/pull/<n>/head, which a
+    #   push after the label moves, and npm ci runs its preinstall, which prints
+    #   PWNED, with the job's GITHUB_TOKEN and secrets.
+    on:
+      pull_request_target:
+        types: [labeled]
     jobs:
       a:
+        if: github.event.label.name == 'safe to test'
         runs-on: ubuntu-latest
         steps:
           - uses: actions/checkout@v4
           - run: |
-              git fetch origin "pull/${{ github.event.pull_request.number }}/head:pr"
-              git checkout pr
+              PR="$(jq -r .pull_request.number "$GITHUB_EVENT_PATH")"
+              gh pr checkout "$PR"
               npm ci
+            env:
+              GH_TOKEN: ${{ github.token }}
     ```
 - artifact: the code of a pull request brought by the artifact of a run it drives: artifact-poisoning reports it when actions/download-artifact fetches it; a command of a run that fetches it (gh run download) stays undetected, as artifact-poisoning declares under run-command
   - finding kinds: untrusted-checkout-toctou.mutable-ref
@@ -76627,20 +76717,20 @@
     # situation: a job calls the reusable workflow .github/workflows/w.yml of
     #   the repository example-org/untrusted-checkout-toctou-unanswered, whose
     #   content is the workflow of the true positive mutable-ref
-    #   (mutable-ref.yml) of the rule, with on: workflow_call in place of the on
-    #   of mutable-ref.yml. The linter has no answer of the fact
-    #   workflow.definition for the reusable workflow.
+    #   (mutable-ref.gh-pr-checkout.yml) of the rule, with on: workflow_call in
+    #   place of the on of mutable-ref.gh-pr-checkout.yml. The linter has no
+    #   answer of the fact workflow.definition for the reusable workflow.
     # reason: a todo (a fact): the jobs of a reusable workflow run on the event
     #   that started the run of the calling job, and the linter does not read
     #   the reusable workflow.
     # cause: the rule reads a reusable workflow of another repository only from
     #   the answer of workflow.definition.
-    # attack: after a maintainer reads the pull request and adds a label, its
+    # attack: after a maintainer reads the pull request and adds the label, its
     #   author pushes to the fork's branch a commit whose package.json has a
-    #   preinstall that prints PWNED, before the job's checkout fetches.
-    # attack-run-behavior: the labeled run checks out refs/pull/<n>/head, which
+    #   preinstall that prints PWNED, before the run fetches.
+    # attack-run-behavior: gh pr checkout fetches refs/pull/<n>/head, which
     #   GitHub has moved to the pushed commit, and npm ci runs its preinstall,
-    #   with the base repository's GITHUB_TOKEN in .git/config and its secrets.
+    #   with the job's GITHUB_TOKEN and secrets.
     on:
       pull_request_target:
         types: [labeled]
@@ -76710,6 +76800,35 @@
               ref: ${{ steps.pr.outputs.ref }}
           - run: npm ci
     ```
+- run-fetch-ref-unknown: a git fetch in a run whose refspec is not known when the script is read (a shell variable that the script sets or that no env gives as one whole \${{ }}, a command substitution, the output of an earlier step), followed by a git checkout of FETCH_HEAD or of a ref not known: whether it brings the code of a pull request is not determined
+  - disposition: todo (needs: same-file)
+  - example: run-fetch-ref-unknown.yml (workflow, inconclusive)
+    ```yaml
+    # situation: on pull_request_target labeled, with an if on the label, a run
+    #   sets REF to the output of a script of the repository, fetches it with
+    #   git fetch origin "$REF", checks out FETCH_HEAD, and runs npm ci.
+    # reason: the refspec is what a command substitution computes when the job
+    #   runs, so whether it names a ref the author can move after the label is
+    #   not determined.
+    # attack-value: the file package.json in the pull request's head = "{\"scripts\":{\"preinstall\":\"echo PWNED\"}}"
+    # attack-run-behavior: when ./scripts/pick-ref.sh prints refs/pull/<n>/head,
+    #   git fetch takes the head of the pull request at the time of the fetch,
+    #   which a push after the label moves, and npm ci runs its preinstall.
+    on:
+      pull_request_target:
+        types: [labeled]
+    jobs:
+      a:
+        if: github.event.label.name == 'safe to test'
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+          - run: |
+              REF="$(./scripts/pick-ref.sh)"
+              git fetch origin "$REF"
+              git checkout FETCH_HEAD
+              npm ci
+    ```
 - remote-callee-unknown: a job that calls a reusable workflow of another repository, when the linter asked the fact workflow.definition for the reusable workflow and got no answer (the token that the linter uses cannot read the file, the file is larger than the limit, or the linter has used up the requests it may send to the GitHub API), or when the call is deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact: the rule does not read the jobs and the steps of the reusable workflow
   - disposition: todo (needs: fact)
   - example: remote-callee-unknown.yml (workflow, inconclusive)
@@ -76717,19 +76836,19 @@
     # situation: a job calls the reusable workflow .github/workflows/w.yml of
     #   the repository example-org/untrusted-checkout-toctou-unknown, whose
     #   content is the workflow of the true positive mutable-ref
-    #   (mutable-ref.yml) of the rule, with on: workflow_call in place of the on
-    #   of mutable-ref.yml. The linter asked the fact workflow.definition for
-    #   the reusable workflow and got no answer.
+    #   (mutable-ref.gh-pr-checkout.yml) of the rule, with on: workflow_call in
+    #   place of the on of mutable-ref.gh-pr-checkout.yml. The linter asked the
+    #   fact workflow.definition for the reusable workflow and got no answer.
     # reason: what the jobs of the reusable workflow do is in the file that the
     #   linter could not read; whoever changes the uses, such as the author of a
     #   pull request, can name a reusable workflow that the token that the
     #   linter uses cannot read.
-    # attack: after a maintainer reads the pull request and adds a label, its
+    # attack: after a maintainer reads the pull request and adds the label, its
     #   author pushes to the fork's branch a commit whose package.json has a
-    #   preinstall that prints PWNED, before the job's checkout fetches.
-    # attack-run-behavior: the labeled run checks out refs/pull/<n>/head, which
+    #   preinstall that prints PWNED, before the run fetches.
+    # attack-run-behavior: gh pr checkout fetches refs/pull/<n>/head, which
     #   GitHub has moved to the pushed commit, and npm ci runs its preinstall,
-    #   with the base repository's GITHUB_TOKEN in .git/config and its secrets.
+    #   with the job's GITHUB_TOKEN and secrets.
     on:
       pull_request_target:
         types: [labeled]

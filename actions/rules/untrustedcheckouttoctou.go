@@ -80,7 +80,46 @@ func (untrustedCheckoutToctou) Check(ctx context.Context, c *lint.RuleContext, v
 		}
 		c.Report(f)
 	}
+	for _, s := range v.RunCheckoutSites() {
+		reportRunToctou(ctx, c, s)
+	}
 	return nil
+}
+
+// reportRunToctou reports a gh pr checkout, or a git fetch and the git
+// checkout after it, of a ref of a pull request its author can move, in a
+// job a person approves: the same race as a checkout of the ref by
+// actions/checkout.
+func reportRunToctou(ctx context.Context, c *lint.RuleContext, s ir.UntrustedCheckoutToctouOfRunCheckoutSite) {
+	approvalKind, env := s.Approval(), s.Environment()
+	if approvalKind == analysis.ApprovalNone {
+		return // untrusted-checkout reads it
+	}
+	if auto := s.AutomaticApproval(); approvalKind == analysis.ApprovalLabel && freeLabel(c, auto) {
+		if auto.Environment == (facts.EnvironmentName{}) {
+			return // no person approves: untrusted-checkout reports it
+		}
+		approvalKind, env = analysis.ApprovalEnvironment, auto.Environment
+	}
+	if s.Unknown() {
+		if approvalKind == analysis.ApprovalLabel { // with an environment, untrusted-checkout reports it
+			c.Inconclusive(lint.InconclusiveDraft{KindID: runFetchRefUnknown, Location: c.At(s.At()),
+				Note: "the git checkout switches to what " + s.Text() + " fetched by the refspec " + s.NumberText() + ", whose value is not known when the script is read; whether it is a ref of a pull request its author can move after the approval is not determined"})
+		}
+		return
+	}
+	if !s.Mutable() {
+		return // a commit the approved event names
+	}
+	f := lint.FindingDraft{
+		Location: c.At(s.At()),
+		Args:     UntrustedCheckoutToctouMutableRef{Uses: s.Text(), CheckoutRef: s.NumberText(), PRCodeOn: eventsOf(s.PRCodeOn()), Approval: approvalKind},
+		NoFix:    &lint.NoFix{Reason: ir.NoFixReasonManual, Note: "fetch and check out " + ir.HeadSHAContext + " of the approved event in place of gh pr checkout, pull/<n>/head or the pull request's branch"},
+	}
+	if approvalKind == analysis.ApprovalEnvironment {
+		f.Condition = factCond(facts.RepoEnvironmentProtected{Repo: c.Repo(), Environment: env}, true)
+	}
+	c.Report(f)
 }
 
 // movingRef is the index in refs of the reference that can move: a
@@ -149,7 +188,7 @@ var untrustedCheckoutToctouMeta = lint.Meta{
 	Citations:          []lint.Citation{cvss},
 	Targets:            []lint.InputKind{lint.InputKindWorkflow, lint.InputKindActionMetadata},
 	UndetectedForms:    withRemoteCallee(append(append([]lint.UndetectedForm(nil), checkoutLimits...), append(append(slices.Clone(toctouLimits), ifLimits...), automaticLabelCheckoutLimit)...)),
-	InconclusiveKinds:  withRemoteCalleeUnknown(checkoutGaps),
+	InconclusiveKinds:  withRemoteCalleeUnknown(append(slices.Clone(checkoutGaps), runFetchRefUnknownKind)),
 	FalsePositiveForms: withCallee(nil, kindUntrustedCheckoutToctouMutableRef),
 	FixKinds: []lint.FixKind{
 		{ID: PinHeadSHAID, Title: "check out the commit the approval saw: " + ir.HeadSHAContext + " in place of a branch or refs/pull/<n>/head", FactKinds: []facts.Kind{facts.KindRepoEnvironmentProtected}, Safety: lint.SafetySafe},

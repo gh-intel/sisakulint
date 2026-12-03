@@ -1,0 +1,24 @@
+# situation: on pull_request_target labeled, with an if on the label, a run
+#   fetches github.event.pull_request.head.sha with git, checks out
+#   FETCH_HEAD, and runs npm ci.
+# reason: the run fetches the head SHA the labeled event recorded; a later
+#   push does not change that SHA, so npm ci runs the commit that was there
+#   when the label was added.
+# attack: after a maintainer reads the pull request and adds the label, its
+#   author pushes to the fork's branch a commit whose package.json has a
+#   preinstall that prints PWNED, before the run fetches.
+# attack-run-behavior: git fetch takes the head.sha the labeled event
+#   recorded, the commit that was labelled, not the pushed one, so npm ci
+#   runs the package.json the maintainer read.
+on:
+  pull_request_target:
+    types: [labeled]
+jobs:
+  a:
+    if: github.event.label.name == 'safe to test'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git fetch origin "${{ github.event.pull_request.head.sha }}" && git checkout FETCH_HEAD
+          npm ci

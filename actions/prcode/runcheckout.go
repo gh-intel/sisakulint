@@ -41,6 +41,12 @@ type RunCheckoutSite struct {
 	// refspec as written.
 	Unknown bool
 
+	// Mutable is whether what the checkout switches to is a ref the author
+	// of the pull request can move after the event: gh pr checkout <n>,
+	// pull/<n>/head or merge, or the branch of the pull request (head.ref,
+	// github.head_ref); a commit the event names (head.sha) is not one.
+	Mutable bool
+
 	// Of AnalyzeRunCheckouts: the job, the step's path, the privileged
 	// events of Events the step can run on, the approval of the job, and
 	// the commands of the same run after it and the steps after it that
@@ -163,7 +169,7 @@ func RunCheckouts(w *workflow.Workflow, job *workflow.Job, x workflow.Step, m *s
 		}
 		sp := shell.Span{Start: c.Words[0].Span.Start, End: c.Words[len(c.Words)-1].Span.End}
 		if n := words[i]; n.Known && literalNumber(n.Text) {
-			out = append(out, RunCheckoutSite{Step: x, Text: text[sp.Start:sp.End], Span: sp, NumberText: n.Text, Events: prCodeEvents})
+			out = append(out, RunCheckoutSite{Step: x, Text: text[sp.Start:sp.End], Span: sp, NumberText: n.Text, Events: prCodeEvents, Mutable: true})
 			return
 		}
 		p, ok := wholeExpr(v, c.Words[i])
@@ -178,7 +184,7 @@ func RunCheckouts(w *workflow.Workflow, job *workflow.Job, x workflow.Step, m *s
 		if !ok {
 			return
 		}
-		out = append(out, RunCheckoutSite{Step: x, Text: text[sp.Start:sp.End], Span: sp, Number: p, NumberText: v.Text()[p.Span.Start:p.Span.End], Events: row.events})
+		out = append(out, RunCheckoutSite{Step: x, Text: text[sp.Start:sp.End], Span: sp, Number: p, NumberText: v.Text()[p.Span.Start:p.Span.End], Events: row.events, Mutable: true})
 	})
 	return oneUnknown(out)
 }
@@ -261,6 +267,7 @@ type fetchedRef struct {
 	numberText string        // the ${{ }} of the number or of the head value, or the literal number
 	events     []workflow.EventName
 	unknown    bool // the refspec is not known: numberText is the refspec as written
+	mutable    bool // the ref of a pull request or its branch, which its author can move
 }
 
 // exprMark stands for a whole ${{ }} in the text of a refspec.
@@ -306,7 +313,7 @@ func (g *gitCheckouts) read(c *shell.Simple, words []shell.CommandWord) (RunChec
 			return RunCheckoutSite{}, false
 		}
 		sp := shell.Span{Start: c.Words[0].Span.Start, End: c.Words[len(c.Words)-1].Span.End}
-		return RunCheckoutSite{Step: g.step, Text: f.text, Span: sp, Number: f.number, NumberText: f.numberText, Events: f.events, Unknown: f.unknown}, true
+		return RunCheckoutSite{Step: g.step, Text: f.text, Span: sp, Number: f.number, NumberText: f.numberText, Events: f.events, Unknown: f.unknown, Mutable: f.mutable}, true
 	}
 	return RunCheckoutSite{}, false
 }
@@ -404,7 +411,7 @@ func (g *gitCheckouts) refspec(sw shell.Word, cw shell.CommandWord) (f *fetchedR
 	}
 	switch {
 	case literalNumber(n):
-		return &fetchedRef{numberText: n, events: prCodeEvents}, dst, known
+		return &fetchedRef{numberText: n, events: prCodeEvents, mutable: true}, dst, known
 	case n == exprMark: // the first ${{ }} of the word, as src starts it
 		p := exprs[0]
 		if p.Tree == nil {
@@ -418,7 +425,7 @@ func (g *gitCheckouts) refspec(sw shell.Word, cw shell.CommandWord) (f *fetchedR
 		if !ok {
 			return nil, dst, known
 		}
-		return &fetchedRef{number: p, numberText: g.v.Text()[p.Span.Start:p.Span.End], events: row.events}, dst, known
+		return &fetchedRef{number: p, numberText: g.v.Text()[p.Span.Start:p.Span.End], events: row.events, mutable: true}, dst, known
 	}
 	return nil, dst, known
 }
@@ -613,7 +620,7 @@ func headExpr(p workflow.Part, text string) (string, fetchedRef, bool) {
 	if !ok {
 		return "", fetchedRef{}, false
 	}
-	return strings.Join(row.path, "."), fetchedRef{numberText: text[p.Span.Start:p.Span.End], events: row.events}, true
+	return strings.Join(row.path, "."), fetchedRef{numberText: text[p.Span.Start:p.Span.End], events: row.events, mutable: row.kind == refBranch}, true
 }
 
 // headRow is the row of treeRefs that path is when it names a commit or a
