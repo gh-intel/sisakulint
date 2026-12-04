@@ -14,6 +14,20 @@ func withRemoteCallee(fs []lint.UndetectedForm) []lint.UndetectedForm {
 	return append(slices.Clone(fs), lint.RemoteCalleeForm)
 }
 
+// withCalleeUndetected is fs, lint.RemoteCalleeForm and remoteCallerForm,
+// which each rule that withCallee gives the form callee declares: such a
+// rule reads a reusable workflow or a composite action through its callers,
+// and a caller in another repository is not read (TestCalleeRemoteCaller).
+func withCalleeUndetected(fs []lint.UndetectedForm) []lint.UndetectedForm {
+	return append(withRemoteCallee(fs), remoteCallerForm)
+}
+
+// remoteCallerForm is the undetected form remote-caller: a caller in another
+// repository runs a reusable workflow or a composite action of this
+// repository with its own event, token, secrets and with values, and no rule
+// sees what the caller gives.
+var remoteCallerForm = lint.UndetectedForm{ID: lint.MustUndetectedFormID("remote-caller"), Text: "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events", Disposition: lint.Limitation(lint.DeciderRemoteCaller)}
+
 // withRemoteCalleeUnknown is ks and lint.RemoteCalleeUnknownKind, which each
 // rule that reads workflows and is not a quality rule declares: the engine
 // reports one at the uses of a job whose reusable workflow of another

@@ -227,7 +227,7 @@ var codeInjectionMeta = lint.Meta{
 	Citations: []lint.Citation{mitigating, cvss},
 	Targets:   []lint.InputKind{lint.InputKindWorkflow, lint.InputKindActionMetadata},
 	FixKinds:  stepFixKinds,
-	UndetectedForms: withRemoteCallee(append([]lint.UndetectedForm{
+	UndetectedForms: withCalleeUndetected(append([]lint.UndetectedForm{
 		wikiSummaryLimit,
 		forkReviewLimit,
 		ifComparedLimit,

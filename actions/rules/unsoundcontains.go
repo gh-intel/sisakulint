@@ -106,7 +106,7 @@ var unsoundContainsMeta = lint.Meta{
 	Citations:         []lint.Citation{cvss},
 	Targets:           []lint.InputKind{lint.InputKindWorkflow, lint.InputKindActionMetadata},
 	InconclusiveKinds: withRemoteCalleeUnknown(nil),
-	UndetectedForms: withRemoteCallee(append([]lint.UndetectedForm{
+	UndetectedForms: withCalleeUndetected(append([]lint.UndetectedForm{
 		npmAbbreviation(),
 		npmOptionValueCommand(),
 		{ID: lint.MustUndetectedFormID("caller-by-repository-name"), Text: "a comparison in a reusable workflow that a workflow of the same repository calls by the name owner/repo/.github/workflows/<file>@<ref> of the repository (the repository that --repo names) instead of the path ./.github/workflows/<file>: the rule does not resolve the call by the name to the file, so the rule reads the if on every event; the rule reports a comparison only when the compared value is the attacker's value in every run that the if lets in, and on push the login is empty, so the rule reports nothing", Disposition: lint.Todo(lint.NeedSameFile)},

@@ -2441,6 +2441,34 @@
       c:
         uses: example-org/ai-action-excessive-tools-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
     ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: ai-action-excessive-tools.auto-mode, ai-action-excessive-tools.run-code, ai-action-excessive-tools.write-token, ai-action-excessive-tools.send-network, ai-action-excessive-tools.setting-value
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   runs a script with a secret.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the caller of
+    #   another repository is in neither.
+    # attack: a workflow of another repository calls this one on an event the
+    #   attacker triggers, such as issues, with a with value the attacker chose.
+    # attack-run-behavior: the call runs the job a with the caller's token and
+    #   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in
+    #   K.
+    on: workflow_call
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: ./deploy
+            env:
+              K: ${{ secrets.DEPLOY_KEY }}
+    ```
 
 ### inconclusive
 
@@ -5406,6 +5434,34 @@
       c:
         uses: example-org/ai-action-execution-order-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
     ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: ai-action-execution-order.edited-code, ai-action-execution-order.later-secrets
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   runs a script with a secret.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the caller of
+    #   another repository is in neither.
+    # attack: a workflow of another repository calls this one on an event the
+    #   attacker triggers, such as issues, with a with value the attacker chose.
+    # attack-run-behavior: the call runs the job a with the caller's token and
+    #   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in
+    #   K.
+    on: workflow_call
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: ./deploy
+            env:
+              K: ${{ secrets.DEPLOY_KEY }}
+    ```
 
 ### inconclusive
 
@@ -7840,6 +7896,34 @@
       c:
         uses: example-org/ai-action-prompt-injection-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
     ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: ai-action-prompt-injection.prompt, ai-action-prompt-injection.env
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   runs a script with a secret.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the caller of
+    #   another repository is in neither.
+    # attack: a workflow of another repository calls this one on an event the
+    #   attacker triggers, such as issues, with a with value the attacker chose.
+    # attack-run-behavior: the call runs the job a with the caller's token and
+    #   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in
+    #   K.
+    on: workflow_call
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: ./deploy
+            env:
+              K: ${{ secrets.DEPLOY_KEY }}
+    ```
 
 ### inconclusive
 
@@ -10252,6 +10336,34 @@
       c:
         uses: example-org/ai-action-unrestricted-trigger-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
     ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: ai-action-unrestricted-trigger.any-user, ai-action-unrestricted-trigger.labeler-token-owner, ai-action-unrestricted-trigger.any-bot, ai-action-unrestricted-trigger.unchecked
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   runs a script with a secret.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the caller of
+    #   another repository is in neither.
+    # attack: a workflow of another repository calls this one on an event the
+    #   attacker triggers, such as issues, with a with value the attacker chose.
+    # attack-run-behavior: the call runs the job a with the caller's token and
+    #   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in
+    #   K.
+    on: workflow_call
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: ./deploy
+            env:
+              K: ${{ secrets.DEPLOY_KEY }}
+    ```
 
 ### inconclusive
 
@@ -12174,6 +12286,34 @@
     jobs:
       c:
         uses: example-org/ai-action-unsafe-sandbox-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+    ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: ai-action-unsafe-sandbox.commands, ai-action-unsafe-sandbox.privileges
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   runs a script with a secret.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the caller of
+    #   another repository is in neither.
+    # attack: a workflow of another repository calls this one on an event the
+    #   attacker triggers, such as issues, with a with value the attacker chose.
+    # attack-run-behavior: the call runs the job a with the caller's token and
+    #   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in
+    #   K.
+    on: workflow_call
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: ./deploy
+            env:
+              K: ${{ secrets.DEPLOY_KEY }}
     ```
 
 ### inconclusive
@@ -15370,6 +15510,34 @@
     jobs:
       c:
         uses: example-org/argument-injection-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+    ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: argument-injection.option, argument-injection.wiki
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   runs a script with a secret.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the caller of
+    #   another repository is in neither.
+    # attack: a workflow of another repository calls this one on an event the
+    #   attacker triggers, such as issues, with a with value the attacker chose.
+    # attack-run-behavior: the call runs the job a with the caller's token and
+    #   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in
+    #   K.
+    on: workflow_call
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: ./deploy
+            env:
+              K: ${{ secrets.DEPLOY_KEY }}
     ```
 
 ### inconclusive
@@ -18638,6 +18806,34 @@
     jobs:
       c:
         uses: example-org/artifact-poisoning-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+    ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: artifact-poisoning.executed, artifact-poisoning.download
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   runs a script with a secret.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the caller of
+    #   another repository is in neither.
+    # attack: a workflow of another repository calls this one on an event the
+    #   attacker triggers, such as issues, with a with value the attacker chose.
+    # attack-run-behavior: the call runs the job a with the caller's token and
+    #   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in
+    #   K.
+    on: workflow_call
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: ./deploy
+            env:
+              K: ${{ secrets.DEPLOY_KEY }}
     ```
 
 ### inconclusive
@@ -22280,6 +22476,34 @@
       c:
         uses: example-org/bot-conditions-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
     ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: bot-conditions.dependabot
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   runs a script with a secret.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the caller of
+    #   another repository is in neither.
+    # attack: a workflow of another repository calls this one on an event the
+    #   attacker triggers, such as issues, with a with value the attacker chose.
+    # attack-run-behavior: the call runs the job a with the caller's token and
+    #   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in
+    #   K.
+    on: workflow_call
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: ./deploy
+            env:
+              K: ${{ secrets.DEPLOY_KEY }}
+    ```
 
 ### inconclusive
 
@@ -24680,6 +24904,34 @@
     jobs:
       c:
         uses: example-org/cache-poisoning-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+    ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: cache-poisoning.writable-job, cache-poisoning.saved-checkout, cache-poisoning.attacker-key, cache-poisoning.attacker-path
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   runs a script with a secret.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the caller of
+    #   another repository is in neither.
+    # attack: a workflow of another repository calls this one on an event the
+    #   attacker triggers, such as issues, with a with value the attacker chose.
+    # attack-run-behavior: the call runs the job a with the caller's token and
+    #   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in
+    #   K.
+    on: workflow_call
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: ./deploy
+            env:
+              K: ${{ secrets.DEPLOY_KEY }}
     ```
 - combined-credentials: a job that runs only when a label is added to a pull request (pull_request_target with the activity type labeled), whose if needs both a label and the author_association MEMBER or COLLABORATOR of the author of the pull request, in a run of the linter that adds read-member and writer-pull-requests-token or app-installation-token, and does not add triage-account: one attacker who holds both credentials opens the pull request from the account with the read role and adds the label with the token, and the job runs for the pull request of the attacker in the same way that the job runs for a pull request after a person who can add labels adds the label to approve the pull request. The linter runs the rules once for each added attacker alone and reads each added attacker as a separate attacker, so no run lets one attacker past both the if of author_association and the approval by the label. A run that adds triage-account reports the job, as an account with the triage role both has the author_association MEMBER or COLLABORATOR and adds a label
   - finding kinds: cache-poisoning.writable-job, cache-poisoning.saved-checkout, cache-poisoning.attacker-key, cache-poisoning.attacker-path
@@ -30589,6 +30841,33 @@
     jobs:
       c:
         uses: example-org/code-injection-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+    ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: code-injection.controlled, code-injection.env-variable, code-injection.env-variable-wiki, code-injection.wiki
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   writes an input of the caller into a script.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the value that a
+    #   caller of another repository gives under with is in neither.
+    # attack-value: inputs.title = "$(echo PWNED)"
+    # attack-run-behavior: a caller of another repository gives the value under with, and the script prints it through a command substitution.
+    on:
+      workflow_call:
+        inputs:
+          title:
+            type: string
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: echo "${{ inputs.title }}"
     ```
 
 ### inconclusive
@@ -39342,6 +39621,33 @@
       c:
         uses: example-org/envpath-injection-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
     ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: envpath-injection.controlled, envpath-injection.wiki
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   writes an input of the caller into a script.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the value that a
+    #   caller of another repository gives under with is in neither.
+    # attack-value: inputs.title = "/tmp/PWNED"
+    # attack-run-behavior: a caller of another repository gives the value under with, and the line goes to $GITHUB_PATH.
+    on:
+      workflow_call:
+        inputs:
+          title:
+            type: string
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: echo "${{ inputs.title }}" >> "$GITHUB_PATH"
+    ```
 
 ### inconclusive
 
@@ -42735,6 +43041,33 @@
     jobs:
       c:
         uses: example-org/envvar-injection-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+    ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: envvar-injection.controlled, envvar-injection.wiki
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   writes an input of the caller into a script.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the value that a
+    #   caller of another repository gives under with is in neither.
+    # attack-value: inputs.title = "x\nPWNED=1"
+    # attack-run-behavior: a caller of another repository gives the value under with, and the value goes to $GITHUB_ENV.
+    on:
+      workflow_call:
+        inputs:
+          title:
+            type: string
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: echo "A=${{ inputs.title }}" >> "$GITHUB_ENV"
     ```
 
 ### inconclusive
@@ -48234,6 +48567,33 @@
       c:
         uses: example-org/output-clobbering-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
     ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: output-clobbering.controlled, output-clobbering.wiki
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   writes an input of the caller into a script.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the value that a
+    #   caller of another repository gives under with is in neither.
+    # attack-value: inputs.title = "x\nPWNED=1"
+    # attack-run-behavior: a caller of another repository gives the value under with, and the value goes to $GITHUB_OUTPUT.
+    on:
+      workflow_call:
+        inputs:
+          title:
+            type: string
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: echo "a=${{ inputs.title }}" >> "$GITHUB_OUTPUT"
+    ```
 
 ### inconclusive
 
@@ -51899,6 +52259,34 @@
     jobs:
       c:
         uses: example-org/request-forgery-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+    ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: request-forgery.action-input, request-forgery.credential-host, request-forgery.runner-network
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   runs a script with a secret.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the caller of
+    #   another repository is in neither.
+    # attack: a workflow of another repository calls this one on an event the
+    #   attacker triggers, such as issues, with a with value the attacker chose.
+    # attack-run-behavior: the call runs the job a with the caller's token and
+    #   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in
+    #   K.
+    on: workflow_call
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: ./deploy
+            env:
+              K: ${{ secrets.DEPLOY_KEY }}
     ```
 
 ### inconclusive
@@ -61326,6 +61714,34 @@
       c:
         uses: example-org/set-output-injection-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
     ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: set-output-injection.controlled
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   runs a script with a secret.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the caller of
+    #   another repository is in neither.
+    # attack: a workflow of another repository calls this one on an event the
+    #   attacker triggers, such as issues, with a with value the attacker chose.
+    # attack-run-behavior: the call runs the job a with the caller's token and
+    #   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in
+    #   K.
+    on: workflow_call
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: ./deploy
+            env:
+              K: ${{ secrets.DEPLOY_KEY }}
+    ```
 
 ### inconclusive
 
@@ -66267,6 +66683,34 @@
       c:
         uses: example-org/unsecure-commands-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
     ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: unsecure-commands.controlled, unsecure-commands.wiki
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   runs a script with a secret.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the caller of
+    #   another repository is in neither.
+    # attack: a workflow of another repository calls this one on an event the
+    #   attacker triggers, such as issues, with a with value the attacker chose.
+    # attack-run-behavior: the call runs the job a with the caller's token and
+    #   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in
+    #   K.
+    on: workflow_call
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: ./deploy
+            env:
+              K: ${{ secrets.DEPLOY_KEY }}
+    ```
 
 ### inconclusive
 
@@ -69382,6 +69826,34 @@
     jobs:
       c:
         uses: example-org/unsound-contains-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+    ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: unsound-contains.substring, unsound-contains.superstring
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   runs a script with a secret.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the caller of
+    #   another repository is in neither.
+    # attack: a workflow of another repository calls this one on an event the
+    #   attacker triggers, such as issues, with a with value the attacker chose.
+    # attack-run-behavior: the call runs the job a with the caller's token and
+    #   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in
+    #   K.
+    on: workflow_call
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: ./deploy
+            env:
+              K: ${{ secrets.DEPLOY_KEY }}
     ```
 
 ### inconclusive
@@ -73603,6 +74075,34 @@
       c:
         uses: example-org/untrusted-checkout-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
     ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: untrusted-checkout.executed, untrusted-checkout.checkout
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   runs a script with a secret.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the caller of
+    #   another repository is in neither.
+    # attack: a workflow of another repository calls this one on an event the
+    #   attacker triggers, such as issues, with a with value the attacker chose.
+    # attack-run-behavior: the call runs the job a with the caller's token and
+    #   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in
+    #   K.
+    on: workflow_call
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: ./deploy
+            env:
+              K: ${{ secrets.DEPLOY_KEY }}
+    ```
 - combined-credentials: a job that runs only when a label is added to a pull request (pull_request_target with the activity type labeled), whose if needs both a label and the author_association MEMBER or COLLABORATOR of the author of the pull request, in a run of the linter that adds read-member and writer-pull-requests-token or app-installation-token, and does not add triage-account: one attacker who holds both credentials opens the pull request from the account with the read role and adds the label with the token, and the job runs for the pull request of the attacker in the same way that the job runs for a pull request after a person who can add labels adds the label to approve the pull request. The linter runs the rules once for each added attacker alone and reads each added attacker as a separate attacker, so no run lets one attacker past both the if of author_association and the approval by the label. A run that adds triage-account reports the job, as an account with the triage role both has the author_association MEMBER or COLLABORATOR and adds a label
   - finding kinds: untrusted-checkout.executed, untrusted-checkout.checkout
   - disposition: todo (needs: same-file)
@@ -76738,6 +77238,34 @@
     jobs:
       c:
         uses: example-org/untrusted-checkout-toctou-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+    ```
+- remote-caller: a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events
+  - finding kinds: untrusted-checkout-toctou.mutable-ref
+  - disposition: limitation (decided by: remote-caller)
+  - example: remote-caller.yml (workflow, undetected)
+    ```yaml
+    # situation: a reusable workflow that no workflow given to the linter calls
+    #   runs a script with a secret.
+    # reason: a limitation (decided by remote-caller): a caller in another
+    #   repository runs the reusable workflow with its own event, its own token,
+    #   its own secrets and its own with values, and the linter reads none of
+    #   them.
+    # cause: the rule reads the reusable workflow through the callers among the
+    #   inputs and through the worst case of the events, and the caller of
+    #   another repository is in neither.
+    # attack: a workflow of another repository calls this one on an event the
+    #   attacker triggers, such as issues, with a with value the attacker chose.
+    # attack-run-behavior: the call runs the job a with the caller's token and
+    #   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in
+    #   K.
+    on: workflow_call
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - run: ./deploy
+            env:
+              K: ${{ secrets.DEPLOY_KEY }}
     ```
 
 ### inconclusive

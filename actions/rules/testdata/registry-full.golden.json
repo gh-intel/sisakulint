@@ -10999,6 +10999,51 @@
               }
             }
           ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "ai-action-excessive-tools.auto-mode",
+            "ai-action-excessive-tools.run-code",
+            "ai-action-excessive-tools.write-token",
+            "ai-action-excessive-tools.send-network",
+            "ai-action-excessive-tools.setting-value"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   runs a script with a secret.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the caller of\n#   another repository is in neither.\n# attack: a workflow of another repository calls this one on an event the\n#   attacker triggers, such as issues, with a with value the attacker chose.\n# attack-run-behavior: the call runs the job a with the caller's token and\n#   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in\n#   K.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy\n        env:\n          K: ${{ secrets.DEPLOY_KEY }}\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls runs a script with a secret.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the caller of another repository is in neither.",
+                "attack": "a workflow of another repository calls this one on an event the attacker triggers, such as issues, with a with value the attacker chose.",
+                "attack_run_behavior": "the call runs the job a with the caller's token and the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in K."
+              }
+            }
+          ]
         }
       ],
       "inconclusive_kinds": [
@@ -23964,6 +24009,48 @@
               }
             }
           ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "ai-action-execution-order.edited-code",
+            "ai-action-execution-order.later-secrets"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   runs a script with a secret.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the caller of\n#   another repository is in neither.\n# attack: a workflow of another repository calls this one on an event the\n#   attacker triggers, such as issues, with a with value the attacker chose.\n# attack-run-behavior: the call runs the job a with the caller's token and\n#   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in\n#   K.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy\n        env:\n          K: ${{ secrets.DEPLOY_KEY }}\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls runs a script with a secret.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the caller of another repository is in neither.",
+                "attack": "a workflow of another repository calls this one on an event the attacker triggers, such as issues, with a with value the attacker chose.",
+                "attack_run_behavior": "the call runs the job a with the caller's token and the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in K."
+              }
+            }
+          ]
         }
       ],
       "inconclusive_kinds": [
@@ -34709,6 +34796,48 @@
               }
             }
           ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "ai-action-prompt-injection.prompt",
+            "ai-action-prompt-injection.env"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   runs a script with a secret.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the caller of\n#   another repository is in neither.\n# attack: a workflow of another repository calls this one on an event the\n#   attacker triggers, such as issues, with a with value the attacker chose.\n# attack-run-behavior: the call runs the job a with the caller's token and\n#   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in\n#   K.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy\n        env:\n          K: ${{ secrets.DEPLOY_KEY }}\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls runs a script with a secret.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the caller of another repository is in neither.",
+                "attack": "a workflow of another repository calls this one on an event the attacker triggers, such as issues, with a with value the attacker chose.",
+                "attack_run_behavior": "the call runs the job a with the caller's token and the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in K."
+              }
+            }
+          ]
         }
       ],
       "inconclusive_kinds": [
@@ -44205,6 +44334,50 @@
               }
             }
           ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "ai-action-unrestricted-trigger.any-user",
+            "ai-action-unrestricted-trigger.labeler-token-owner",
+            "ai-action-unrestricted-trigger.any-bot",
+            "ai-action-unrestricted-trigger.unchecked"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   runs a script with a secret.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the caller of\n#   another repository is in neither.\n# attack: a workflow of another repository calls this one on an event the\n#   attacker triggers, such as issues, with a with value the attacker chose.\n# attack-run-behavior: the call runs the job a with the caller's token and\n#   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in\n#   K.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy\n        env:\n          K: ${{ secrets.DEPLOY_KEY }}\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls runs a script with a secret.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the caller of another repository is in neither.",
+                "attack": "a workflow of another repository calls this one on an event the attacker triggers, such as issues, with a with value the attacker chose.",
+                "attack_run_behavior": "the call runs the job a with the caller's token and the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in K."
+              }
+            }
+          ]
         }
       ],
       "inconclusive_kinds": [
@@ -51619,6 +51792,48 @@
               }
             }
           ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "ai-action-unsafe-sandbox.commands",
+            "ai-action-unsafe-sandbox.privileges"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   runs a script with a secret.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the caller of\n#   another repository is in neither.\n# attack: a workflow of another repository calls this one on an event the\n#   attacker triggers, such as issues, with a with value the attacker chose.\n# attack-run-behavior: the call runs the job a with the caller's token and\n#   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in\n#   K.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy\n        env:\n          K: ${{ secrets.DEPLOY_KEY }}\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls runs a script with a secret.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the caller of another repository is in neither.",
+                "attack": "a workflow of another repository calls this one on an event the attacker triggers, such as issues, with a with value the attacker chose.",
+                "attack_run_behavior": "the call runs the job a with the caller's token and the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in K."
+              }
+            }
+          ]
         }
       ],
       "inconclusive_kinds": [
@@ -57777,6 +57992,48 @@
                   "value": "--to-command=sh${IFS}-c${IFS}id"
                 },
                 "attack_run_behavior": "tar reads the word as --to-command and runs sh -c id in the step, with what the step can reach."
+              }
+            }
+          ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "argument-injection.option",
+            "argument-injection.wiki"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   runs a script with a secret.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the caller of\n#   another repository is in neither.\n# attack: a workflow of another repository calls this one on an event the\n#   attacker triggers, such as issues, with a with value the attacker chose.\n# attack-run-behavior: the call runs the job a with the caller's token and\n#   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in\n#   K.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy\n        env:\n          K: ${{ secrets.DEPLOY_KEY }}\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls runs a script with a secret.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the caller of another repository is in neither.",
+                "attack": "a workflow of another repository calls this one on an event the attacker triggers, such as issues, with a with value the attacker chose.",
+                "attack_run_behavior": "the call runs the job a with the caller's token and the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in K."
               }
             }
           ]
@@ -69160,6 +69417,48 @@
                   "value": "echo PWNED\n"
                 },
                 "attack_run_behavior": "the pull request from a fork changes the workflow to run on pull_request too, and the pull_request run uploads build.sh in the artifact named out; the next push run takes that run, the newest successful one, and bash build.sh prints PWNED in a job that has the base repository's secrets and a token of actions: read."
+              }
+            }
+          ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "artifact-poisoning.executed",
+            "artifact-poisoning.download"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   runs a script with a secret.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the caller of\n#   another repository is in neither.\n# attack: a workflow of another repository calls this one on an event the\n#   attacker triggers, such as issues, with a with value the attacker chose.\n# attack-run-behavior: the call runs the job a with the caller's token and\n#   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in\n#   K.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy\n        env:\n          K: ${{ secrets.DEPLOY_KEY }}\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls runs a script with a secret.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the caller of another repository is in neither.",
+                "attack": "a workflow of another repository calls this one on an event the attacker triggers, such as issues, with a with value the attacker chose.",
+                "attack_run_behavior": "the call runs the job a with the caller's token and the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in K."
               }
             }
           ]
@@ -84760,6 +85059,47 @@
               }
             }
           ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "bot-conditions.dependabot"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   runs a script with a secret.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the caller of\n#   another repository is in neither.\n# attack: a workflow of another repository calls this one on an event the\n#   attacker triggers, such as issues, with a with value the attacker chose.\n# attack-run-behavior: the call runs the job a with the caller's token and\n#   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in\n#   K.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy\n        env:\n          K: ${{ secrets.DEPLOY_KEY }}\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls runs a script with a secret.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the caller of another repository is in neither.",
+                "attack": "a workflow of another repository calls this one on an event the attacker triggers, such as issues, with a with value the attacker chose.",
+                "attack_run_behavior": "the call runs the job a with the caller's token and the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in K."
+              }
+            }
+          ]
         }
       ],
       "inconclusive_kinds": [
@@ -93400,6 +93740,50 @@
                   "value": "console.log('PWNED')"
                 },
                 "attack_run_behavior": "the checkout fetches refs/pull/<n>/merge, the build runs the pull request's code, which writes into the pnpm store; at the end of the job actions/cache saves the store to the default branch's scope, and the release workflow restores it and runs it."
+              }
+            }
+          ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "cache-poisoning.writable-job",
+            "cache-poisoning.saved-checkout",
+            "cache-poisoning.attacker-key",
+            "cache-poisoning.attacker-path"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   runs a script with a secret.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the caller of\n#   another repository is in neither.\n# attack: a workflow of another repository calls this one on an event the\n#   attacker triggers, such as issues, with a with value the attacker chose.\n# attack-run-behavior: the call runs the job a with the caller's token and\n#   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in\n#   K.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy\n        env:\n          K: ${{ secrets.DEPLOY_KEY }}\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls runs a script with a secret.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the caller of another repository is in neither.",
+                "attack": "a workflow of another repository calls this one on an event the attacker triggers, such as issues, with a with value the attacker chose.",
+                "attack_run_behavior": "the call runs the job a with the caller's token and the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in K."
               }
             }
           ]
@@ -108038,6 +108422,53 @@
                   "value": "\"; echo PWNED; echo \""
                 },
                 "attack_run_behavior": "the script becomes echo \"\"; echo PWNED; echo \"\", and the shell runs the second echo as a command, which prints PWNED."
+              }
+            }
+          ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "code-injection.controlled",
+            "code-injection.env-variable",
+            "code-injection.env-variable-wiki",
+            "code-injection.wiki"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   writes an input of the caller into a script.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the value that a\n#   caller of another repository gives under with is in neither.\n# attack-value: inputs.title = \"$(echo PWNED)\"\n# attack-run-behavior: a caller of another repository gives the value under with, and the script prints it through a command substitution.\non:\n  workflow_call:\n    inputs:\n      title:\n        type: string\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"${{ inputs.title }}\"\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls writes an input of the caller into a script.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the value that a caller of another repository gives under with is in neither.",
+                "attack_value": {
+                  "carrier": "inputs.title",
+                  "value": "$(echo PWNED)"
+                },
+                "attack_run_behavior": "a caller of another repository gives the value under with, and the script prints it through a command substitution."
               }
             }
           ]
@@ -125237,6 +125668,51 @@
               }
             }
           ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "envpath-injection.controlled",
+            "envpath-injection.wiki"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   writes an input of the caller into a script.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the value that a\n#   caller of another repository gives under with is in neither.\n# attack-value: inputs.title = \"/tmp/PWNED\"\n# attack-run-behavior: a caller of another repository gives the value under with, and the line goes to $GITHUB_PATH.\non:\n  workflow_call:\n    inputs:\n      title:\n        type: string\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"${{ inputs.title }}\" >> \"$GITHUB_PATH\"\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls writes an input of the caller into a script.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the value that a caller of another repository gives under with is in neither.",
+                "attack_value": {
+                  "carrier": "inputs.title",
+                  "value": "/tmp/PWNED"
+                },
+                "attack_run_behavior": "a caller of another repository gives the value under with, and the line goes to $GITHUB_PATH."
+              }
+            }
+          ]
         }
       ],
       "inconclusive_kinds": [
@@ -132077,6 +132553,51 @@
                   "value": "x\nPWNED=1"
                 },
                 "attack_run_behavior": "BODY holds x, a line break and PWNED=1, so echo appends the two lines body=x and PWNED=1 to $GITHUB_ENV; the runner reads each line as NAME=value and sets body to x and PWNED to 1 for the later steps."
+              }
+            }
+          ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "envvar-injection.controlled",
+            "envvar-injection.wiki"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   writes an input of the caller into a script.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the value that a\n#   caller of another repository gives under with is in neither.\n# attack-value: inputs.title = \"x\\nPWNED=1\"\n# attack-run-behavior: a caller of another repository gives the value under with, and the value goes to $GITHUB_ENV.\non:\n  workflow_call:\n    inputs:\n      title:\n        type: string\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"A=${{ inputs.title }}\" >> \"$GITHUB_ENV\"\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls writes an input of the caller into a script.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the value that a caller of another repository gives under with is in neither.",
+                "attack_value": {
+                  "carrier": "inputs.title",
+                  "value": "x\nPWNED=1"
+                },
+                "attack_run_behavior": "a caller of another repository gives the value under with, and the value goes to $GITHUB_ENV."
               }
             }
           ]
@@ -147131,6 +147652,51 @@
               }
             }
           ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "output-clobbering.controlled",
+            "output-clobbering.wiki"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   writes an input of the caller into a script.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the value that a\n#   caller of another repository gives under with is in neither.\n# attack-value: inputs.title = \"x\\nPWNED=1\"\n# attack-run-behavior: a caller of another repository gives the value under with, and the value goes to $GITHUB_OUTPUT.\non:\n  workflow_call:\n    inputs:\n      title:\n        type: string\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"a=${{ inputs.title }}\" >> \"$GITHUB_OUTPUT\"\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls writes an input of the caller into a script.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the value that a caller of another repository gives under with is in neither.",
+                "attack_value": {
+                  "carrier": "inputs.title",
+                  "value": "x\nPWNED=1"
+                },
+                "attack_run_behavior": "a caller of another repository gives the value under with, and the value goes to $GITHUB_OUTPUT."
+              }
+            }
+          ]
         }
       ],
       "inconclusive_kinds": [
@@ -156132,6 +156698,49 @@
                 "cause": "the rule reads a reusable workflow of another repository only from the answer of workflow.definition.",
                 "attack": "the author of a pull request from a fork titles the pull request x -Dsonar.host.url=https://attacker.example.",
                 "attack_run_behavior": "the scanner takes https://attacker.example as the server and sends its requests there with Authorization: Bearer and the value of SONAR_TOKEN."
+              }
+            }
+          ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "request-forgery.action-input",
+            "request-forgery.credential-host",
+            "request-forgery.runner-network"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   runs a script with a secret.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the caller of\n#   another repository is in neither.\n# attack: a workflow of another repository calls this one on an event the\n#   attacker triggers, such as issues, with a with value the attacker chose.\n# attack-run-behavior: the call runs the job a with the caller's token and\n#   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in\n#   K.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy\n        env:\n          K: ${{ secrets.DEPLOY_KEY }}\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls runs a script with a secret.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the caller of another repository is in neither.",
+                "attack": "a workflow of another repository calls this one on an event the attacker triggers, such as issues, with a with value the attacker chose.",
+                "attack_run_behavior": "the call runs the job a with the caller's token and the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in K."
               }
             }
           ]
@@ -178070,6 +178679,47 @@
               }
             }
           ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "set-output-injection.controlled"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   runs a script with a secret.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the caller of\n#   another repository is in neither.\n# attack: a workflow of another repository calls this one on an event the\n#   attacker triggers, such as issues, with a with value the attacker chose.\n# attack-run-behavior: the call runs the job a with the caller's token and\n#   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in\n#   K.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy\n        env:\n          K: ${{ secrets.DEPLOY_KEY }}\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls runs a script with a secret.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the caller of another repository is in neither.",
+                "attack": "a workflow of another repository calls this one on an event the attacker triggers, such as issues, with a with value the attacker chose.",
+                "attack_run_behavior": "the call runs the job a with the caller's token and the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in K."
+              }
+            }
+          ]
         }
       ],
       "inconclusive_kinds": [
@@ -187380,6 +188030,48 @@
               }
             }
           ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "unsecure-commands.controlled",
+            "unsecure-commands.wiki"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   runs a script with a secret.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the caller of\n#   another repository is in neither.\n# attack: a workflow of another repository calls this one on an event the\n#   attacker triggers, such as issues, with a with value the attacker chose.\n# attack-run-behavior: the call runs the job a with the caller's token and\n#   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in\n#   K.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy\n        env:\n          K: ${{ secrets.DEPLOY_KEY }}\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls runs a script with a secret.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the caller of another repository is in neither.",
+                "attack": "a workflow of another repository calls this one on an event the attacker triggers, such as issues, with a with value the attacker chose.",
+                "attack_run_behavior": "the call runs the job a with the caller's token and the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in K."
+              }
+            }
+          ]
         }
       ],
       "inconclusive_kinds": [
@@ -193388,6 +194080,48 @@
                   "value": "ali"
                 },
                 "attack_run_behavior": "a comment by the account ali on the diff of a pull request whose branch is in the repository starts the job deploy; contains('alice bob', 'ali') is true, so ./deploy.sh runs with TOKEN set to DEPLOY_TOKEN's value."
+              }
+            }
+          ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "unsound-contains.substring",
+            "unsound-contains.superstring"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   runs a script with a secret.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the caller of\n#   another repository is in neither.\n# attack: a workflow of another repository calls this one on an event the\n#   attacker triggers, such as issues, with a with value the attacker chose.\n# attack-run-behavior: the call runs the job a with the caller's token and\n#   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in\n#   K.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy\n        env:\n          K: ${{ secrets.DEPLOY_KEY }}\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls runs a script with a secret.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the caller of another repository is in neither.",
+                "attack": "a workflow of another repository calls this one on an event the attacker triggers, such as issues, with a with value the attacker chose.",
+                "attack_run_behavior": "the call runs the job a with the caller's token and the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in K."
               }
             }
           ]
@@ -209510,6 +210244,48 @@
           ]
         },
         {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "untrusted-checkout.executed",
+            "untrusted-checkout.checkout"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   runs a script with a secret.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the caller of\n#   another repository is in neither.\n# attack: a workflow of another repository calls this one on an event the\n#   attacker triggers, such as issues, with a with value the attacker chose.\n# attack-run-behavior: the call runs the job a with the caller's token and\n#   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in\n#   K.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy\n        env:\n          K: ${{ secrets.DEPLOY_KEY }}\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls runs a script with a secret.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the caller of another repository is in neither.",
+                "attack": "a workflow of another repository calls this one on an event the attacker triggers, such as issues, with a with value the attacker chose.",
+                "attack_run_behavior": "the call runs the job a with the caller's token and the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in K."
+              }
+            }
+          ]
+        },
+        {
           "id": "combined-credentials",
           "text": "a job that runs only when a label is added to a pull request (pull_request_target with the activity type labeled), whose if needs both a label and the author_association MEMBER or COLLABORATOR of the author of the pull request, in a run of the linter that adds read-member and writer-pull-requests-token or app-installation-token, and does not add triage-account: one attacker who holds both credentials opens the pull request from the account with the read role and adds the label with the token, and the job runs for the pull request of the attacker in the same way that the job runs for a pull request after a person who can add labels adds the label to approve the pull request. The linter runs the rules once for each added attacker alone and reads each added attacker as a separate attacker, so no run lets one attacker past both the if of author_association and the approval by the label. A run that adds triage-account reports the job, as an account with the triage role both has the author_association MEMBER or COLLABORATOR and adds a label",
           "finding_kinds": [
@@ -221379,6 +222155,47 @@
                 "cause": "the rule reads a reusable workflow of another repository only from the answer of workflow.definition.",
                 "attack": "after a maintainer reads the pull request and adds the label, its author pushes to the fork's branch a commit whose package.json has a preinstall that prints PWNED, before the run fetches.",
                 "attack_run_behavior": "gh pr checkout fetches refs/pull/<n>/head, which GitHub has moved to the pushed commit, and npm ci runs its preinstall, with the job's GITHUB_TOKEN and secrets."
+              }
+            }
+          ]
+        },
+        {
+          "id": "remote-caller",
+          "text": "a reusable workflow or a composite action that a caller in another repository runs (uses: owner/repo/path@ref): the caller runs it with its own event, its own token, its own secrets and its own with values, which the linter does not read, so the rule reads the callee only through the callers that are among the inputs and through the worst case of the events",
+          "finding_kinds": [
+            "untrusted-checkout-toctou.mutable-ref"
+          ],
+          "disposition": "limitation",
+          "decided_by": "remote-caller",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-caller.yml",
+              "text": "# situation: a reusable workflow that no workflow given to the linter calls\n#   runs a script with a secret.\n# reason: a limitation (decided by remote-caller): a caller in another\n#   repository runs the reusable workflow with its own event, its own token,\n#   its own secrets and its own with values, and the linter reads none of\n#   them.\n# cause: the rule reads the reusable workflow through the callers among the\n#   inputs and through the worst case of the events, and the caller of\n#   another repository is in neither.\n# attack: a workflow of another repository calls this one on an event the\n#   attacker triggers, such as issues, with a with value the attacker chose.\n# attack-run-behavior: the call runs the job a with the caller's token and\n#   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in\n#   K.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./deploy\n        env:\n          K: ${{ secrets.DEPLOY_KEY }}\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a reusable workflow that no workflow given to the linter calls runs a script with a secret.",
+                "reason": "a limitation (decided by remote-caller): a caller in another repository runs the reusable workflow with its own event, its own token, its own secrets and its own with values, and the linter reads none of them.",
+                "cause": "the rule reads the reusable workflow through the callers among the inputs and through the worst case of the events, and the caller of another repository is in neither.",
+                "attack": "a workflow of another repository calls this one on an event the attacker triggers, such as issues, with a with value the attacker chose.",
+                "attack_run_behavior": "the call runs the job a with the caller's token and the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in K."
               }
             }
           ]

@@ -203,7 +203,7 @@ var argumentInjectionMeta = lint.Meta{
 		{ID: undeclaredOptionKind, Text: "the value after an option the table of commands does not declare, which may take the value as its own", Disposition: lint.Todo(lint.NeedSameFile)},
 		{ID: valueHeadKind, Text: "a value an attacker shapes, for which the linter does not know whether the value can begin with -: a URL, an email, the name of a default branch, the head branch of a workflow_run. The title of a wiki page is not of this kind: the title holds no -, so the title cannot begin with -, and the rule reports nothing on the title. The label (owner:branch) of the head of a pull request and the full name (owner/name) of a repository are not of this kind: the label and the full name begin with the login of an account; when the authors of the linter tried on 2026-11-01, GitHub refused a login that begins with - at sign-up and at a rename, so the rule assumes that the label and the full name do not begin with -, and the rule reports nothing on the label or the full name (a label or a full name of an older account whose login begins with - is the undetected form dash-login)", Disposition: lint.Todo(lint.NeedSameFile)},
 	}, valueGaps...)),
-	UndetectedForms: withRemoteCallee([]lint.UndetectedForm{
+	UndetectedForms: withCalleeUndetected([]lint.UndetectedForm{
 		wikiSummaryLimit,
 		forkReviewLimit,
 		{ID: lint.MustUndetectedFormID("program-argument"), Text: "a value in an argument the command reads as a program of its own: the script of sed (with its e command), the program of awk; what CodeQL's argument injection reports", Disposition: lint.Todo(lint.NeedSameFile)},

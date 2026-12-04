@@ -312,7 +312,7 @@ var aiActionPromptInjectionMeta = lint.Meta{
 	},
 	Citations: []lint.Citation{cvss},
 	Targets:   []lint.InputKind{lint.InputKindWorkflow, lint.InputKindActionMetadata},
-	UndetectedForms: withRemoteCallee([]lint.UndetectedForm{
+	UndetectedForms: withCalleeUndetected([]lint.UndetectedForm{
 		forkReviewLimit,
 		repositoryDispatchLimit, appCommitEventLimit, dispatchRelayLimit, dispatchInputCallLimit, dispatchDerivedLimit,
 		jobEnvComposite(false),

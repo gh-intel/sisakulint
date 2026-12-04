@@ -241,7 +241,7 @@ var requestForgeryMeta = lint.Meta{
 	Citations:         []lint.Citation{cvss},
 	Targets:           []lint.InputKind{lint.InputKindWorkflow, lint.InputKindActionMetadata},
 	InconclusiveKinds: withRemoteCalleeUnknown(withCallBodyUnknown(valueGaps)),
-	UndetectedForms: withRemoteCallee([]lint.UndetectedForm{
+	UndetectedForms: withCalleeUndetected([]lint.UndetectedForm{
 		wikiSummaryLimit,
 		forkReviewLimit,
 		ifComparedLimit,
