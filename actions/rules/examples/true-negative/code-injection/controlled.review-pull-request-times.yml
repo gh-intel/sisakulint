@@ -1,0 +1,29 @@
+# situation: on a submitted review, a step writes the times the pull request
+#   was created, updated, closed and merged, and its merge commit SHA, into
+#   its run: script, in both spellings a.b and a['b'].
+# reason: GitHub sets each of them: in the schema pull-request of the REST
+#   API (@octokit/openapi-webhooks v12.2.0), created_at, updated_at,
+#   closed_at and merged_at are string (closed_at and merged_at or null)
+#   with format date-time, and merge_commit_sha is string or null, a git
+#   object ID of 40 hexadecimal digits git computes, as head.sha. A time, a
+#   hexadecimal ID or null holds nothing a shell reads as code.
+# attack-value: github.event.pull_request.created_at = "\"; echo PWNED; echo \""
+# attack-run-behavior: GitHub writes a time, a git object ID or null into
+#   these fields, so the attacker cannot put this text into them; the
+#   script prints a time or a SHA on each line.
+on:
+  pull_request_review:
+    types: [submitted]
+permissions: {}
+jobs:
+  notice:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "${{ github.event.pull_request.merge_commit_sha }}"
+          echo "${{ github.event.pull_request.created_at }}"
+          echo "${{ github.event.pull_request.updated_at }}"
+          echo "${{ github.event.pull_request.closed_at }}"
+          echo "${{ github.event.pull_request.merged_at }}"
+          echo "${{ github.event['pull_request']['merge_commit_sha'] }}"
+          echo "${{ github.event['pull_request']['created_at'] }}"

@@ -73,6 +73,13 @@ func TestLookup(t *testing.T) {
 		{"merge_group", "", "github.event.merge_group.head_ref", ControlFixed},
 		// a commit SHA the merge queue fills in, as head_sha (overrides.tsv)
 		{"merge_group", "", "github.event.merge_group.base_sha", ControlFixed},
+		// a time or a git object ID GitHub sets (overrides.tsv)
+		{"pull_request_review", "submitted", "github.event.pull_request.created_at", ControlFixed},
+		{"pull_request_review", "submitted", "github.event.pull_request.updated_at", ControlFixed},
+		{"pull_request_review", "submitted", "github.event.pull_request.closed_at", ControlFixed},
+		{"pull_request_review", "submitted", "github.event.pull_request.merged_at", ControlFixed},
+		{"pull_request_review", "submitted", "github.event.pull_request.merge_commit_sha", ControlFixed},
+		{"pull_request_target", "", "github.event.pull_request.merge_commit_sha", ControlFixed},
 		// a pull request of the list may be to another repository of the fork network
 		{"workflow_run", "", "github.event.workflow_run.pull_requests.*.base.ref", ControlStructured},
 		{"pull_request_target", "", "github.event.pull_request.head.sha", ControlFixed},

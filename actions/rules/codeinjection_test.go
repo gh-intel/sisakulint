@@ -124,6 +124,64 @@ jobs:
 	}
 }
 
+// TestInjectionReviewPullRequestTimes: on a review, the rule reports
+// nothing on the times and the merge commit SHA of the pull request
+// (created_at, updated_at, closed_at, merged_at: string, or null, with
+// format date-time; merge_commit_sha: string or null, a git object ID, as
+// head.sha; in the schema pull-request of @octokit/openapi-webhooks
+// v12.2.0), in each spelling, on a review and on pull_request_target; it
+// still reports the title, and, on pull_request_target, head.ref, a name an
+// attacker writes, which the line of the times does not match.
+func TestInjectionReviewPullRequestTimes(t *testing.T) {
+	fields := []string{"created_at", "updated_at", "closed_at", "merged_at", "merge_commit_sha"}
+	var lines []string
+	for _, f := range fields {
+		lines = append(lines, "          echo \"${{ github.event.pull_request."+f+" }}\"", "          echo \"${{ github.event['pull_request']['"+f+"'] }}\"")
+	}
+	for _, c := range []struct {
+		on   string
+		want []string
+	}{
+		// the head of the pull request of a review is fixed (overrides.tsv)
+		{"pull_request_review:\n    types: [submitted]", []string{
+			".github/workflows/w.yml github.event.pull_request.title",
+		}},
+		// conditional on pull_request_target, so only the review checks the certainty
+		{"pull_request_target", []string{
+			".github/workflows/w.yml github.event.pull_request.head.ref",
+			".github/workflows/w.yml github.event.pull_request.title",
+		}},
+	} {
+		rep, in := injection(t, wfFile(`on:
+  `+c.on+`
+permissions: {}
+jobs:
+  notice:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+`+strings.Join(lines, "\n")+`
+          echo "${{ github.event.pull_request.title }}"
+          echo "${{ github.event.pull_request.head.ref }}"
+`))
+		if got := at(t, rep, in); !slices.Equal(got, c.want) {
+			t.Errorf("%s: findings at\n%s\nwant\n%s", c.on, strings.Join(got, "\n"), strings.Join(c.want, "\n"))
+		}
+		for _, f := range rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional) {
+			i, _ := in.Lookup(f.Location.File.Input)
+			if c.on == "pull_request_target" || string(i.Tree.Bytes()[f.Location.Span.Start:f.Location.Span.End]) != "github.event.pull_request.title" {
+				continue
+			}
+			if f.Severity != lint.SeverityCritical || f.Certainty != lint.CertaintyConfirmed {
+				t.Errorf("%s: %+v: want a confirmed finding of critical severity", c.on, f)
+			}
+		}
+		if len(rep.FindingsWith(lint.CertaintyInconclusive)) != 0 {
+			t.Errorf("%s: inconclusive places %+v, want none", c.on, rep.FindingsWith(lint.CertaintyInconclusive))
+		}
+	}
+}
+
 // TestInjectionPositions: where the expression is, in each style of scalar. The
 // place is in the input's bytes: an escape in the reference is there as it
 // is written (a span that holds a whole escape is exact; a reference, whose
