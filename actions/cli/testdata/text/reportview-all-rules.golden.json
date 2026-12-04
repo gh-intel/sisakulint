@@ -8503,7 +8503,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 68,
+          "line": 74,
           "column": 47,
           "key_path": "jobs.app-token.steps[0].uses",
           "job": "app-token",
@@ -8511,20 +8511,20 @@
           "source": "      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0",
           "snippet": [
             {
-              "line": 68,
+              "line": 74,
               "text": "      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0",
               "at": true
             },
             {
-              "line": 69,
+              "line": 75,
               "text": "        with:"
             },
             {
-              "line": 70,
+              "line": 76,
               "text": "          app-id: ${{ vars.APP_ID }}"
             },
             {
-              "line": 71,
+              "line": 77,
               "text": "          private-key: ${{ secrets.APP_PRIVATE_KEY }}"
             }
           ]
@@ -8555,7 +8555,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 68,
+          "line": 74,
           "column": 47,
           "key_path": "jobs.app-token.steps[0].uses",
           "job": "app-token",
@@ -8563,20 +8563,20 @@
           "source": "      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0",
           "snippet": [
             {
-              "line": 68,
+              "line": 74,
               "text": "      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0",
               "at": true
             },
             {
-              "line": 69,
+              "line": 75,
               "text": "        with:"
             },
             {
-              "line": 70,
+              "line": 76,
               "text": "          app-id: ${{ vars.APP_ID }}"
             },
             {
-              "line": 71,
+              "line": 77,
               "text": "          private-key: ${{ secrets.APP_PRIVATE_KEY }}"
             }
           ]
@@ -8603,7 +8603,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 72,
+          "line": 78,
           "column": 36,
           "key_path": "jobs.app-token.steps[1].uses",
           "job": "app-token",
@@ -8611,16 +8611,16 @@
           "source": "      - uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1",
           "snippet": [
             {
-              "line": 72,
+              "line": 78,
               "text": "      - uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1",
               "at": true
             },
             {
-              "line": 73,
+              "line": 79,
               "text": "        with:"
             },
             {
-              "line": 74,
+              "line": 80,
               "text": "          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}"
             }
           ]
@@ -8651,7 +8651,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 72,
+          "line": 78,
           "column": 36,
           "key_path": "jobs.app-token.steps[1].uses",
           "job": "app-token",
@@ -8659,16 +8659,16 @@
           "source": "      - uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1",
           "snippet": [
             {
-              "line": 72,
+              "line": 78,
               "text": "      - uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1",
               "at": true
             },
             {
-              "line": 73,
+              "line": 79,
               "text": "        with:"
             },
             {
-              "line": 74,
+              "line": 80,
               "text": "          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}"
             }
           ]
@@ -13619,7 +13619,7 @@
         {
           "role": "related",
           "input": ".github/workflows/quality.yml",
-          "line": 68,
+          "line": 74,
           "column": 47,
           "key_path": "jobs.app-token.steps[0].uses",
           "job": "app-token",
@@ -13628,20 +13628,20 @@
           "source": "      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0",
           "snippet": [
             {
-              "line": 68,
+              "line": 74,
               "text": "      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0",
               "at": true
             },
             {
-              "line": 69,
+              "line": 75,
               "text": "        with:"
             },
             {
-              "line": 70,
+              "line": 76,
               "text": "          app-id: ${{ vars.APP_ID }}"
             },
             {
-              "line": 71,
+              "line": 77,
               "text": "          private-key: ${{ secrets.APP_PRIVATE_KEY }}"
             }
           ]
@@ -13649,7 +13649,7 @@
         {
           "role": "related",
           "input": ".github/workflows/quality.yml",
-          "line": 72,
+          "line": 78,
           "column": 36,
           "key_path": "jobs.app-token.steps[1].uses",
           "job": "app-token",
@@ -13658,16 +13658,16 @@
           "source": "      - uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1",
           "snippet": [
             {
-              "line": 72,
+              "line": 78,
               "text": "      - uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1",
               "at": true
             },
             {
-              "line": 73,
+              "line": 79,
               "text": "        with:"
             },
             {
-              "line": 74,
+              "line": 80,
               "text": "          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}"
             }
           ]
@@ -14825,6 +14825,33 @@
       "related": []
     },
     {
+      "rule": "never-true-job-if",
+      "certainty": "confirmed",
+      "kind_id": "never-true-job-if.job",
+      "detected": "the if github.event.pull_request.merged == true of the job merged is false on every event the workflow runs on (pull_request (opened), pull_request (reopened), pull_request (synchronize), push): the payload of none of them makes it true, for example the payload of push has no pull_request",
+      "consequence": "GitHub skips the job in every run, so the job never runs, and the steps of the job and the jobs that need it do not run either",
+      "remedy": "write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if",
+      "fingerprint": "26cfa8b67baaa12e7e17f35fc944d784a6e651d5970c2f482957e62219eb0e1b",
+      "args": {
+        "kind_id": "never-true-job-if.job",
+        "job": "merged",
+        "condition": "github.event.pull_request.merged == true",
+        "events": "pull_request (opened), pull_request (reopened), pull_request (synchronize), push"
+      },
+      "path": [
+        {
+          "role": "finding",
+          "input": ".github/workflows/quality.yml",
+          "line": 67,
+          "column": 9,
+          "key_path": "jobs.merged.if",
+          "job": "merged",
+          "source": "    if: github.event.pull_request.merged == true"
+        }
+      ],
+      "related": []
+    },
+    {
       "rule": "archived-uses",
       "certainty": "conditional",
       "kind_id": "archived-uses.archived-repository",
@@ -14841,7 +14868,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 68,
+          "line": 74,
           "column": 47,
           "key_path": "jobs.app-token.steps[0].uses",
           "job": "app-token",
@@ -14849,20 +14876,20 @@
           "source": "      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0",
           "snippet": [
             {
-              "line": 68,
+              "line": 74,
               "text": "      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0",
               "at": true
             },
             {
-              "line": 69,
+              "line": 75,
               "text": "        with:"
             },
             {
-              "line": 70,
+              "line": 76,
               "text": "          app-id: ${{ vars.APP_ID }}"
             },
             {
-              "line": 71,
+              "line": 77,
               "text": "          private-key: ${{ secrets.APP_PRIVATE_KEY }}"
             }
           ]
@@ -14893,7 +14920,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 68,
+          "line": 74,
           "column": 47,
           "key_path": "jobs.app-token.steps[0].uses",
           "job": "app-token",
@@ -14901,20 +14928,20 @@
           "source": "      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0",
           "snippet": [
             {
-              "line": 68,
+              "line": 74,
               "text": "      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0",
               "at": true
             },
             {
-              "line": 69,
+              "line": 75,
               "text": "        with:"
             },
             {
-              "line": 70,
+              "line": 76,
               "text": "          app-id: ${{ vars.APP_ID }}"
             },
             {
-              "line": 71,
+              "line": 77,
               "text": "          private-key: ${{ secrets.APP_PRIVATE_KEY }}"
             }
           ]
@@ -14964,7 +14991,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 70,
+          "line": 76,
           "column": 23,
           "key_path": "jobs.app-token.steps[0].with.app-id",
           "job": "app-token",
@@ -14972,20 +14999,20 @@
           "source": "          app-id: ${{ vars.APP_ID }}",
           "snippet": [
             {
-              "line": 68,
+              "line": 74,
               "text": "      - uses: actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547 # v1.12.0"
             },
             {
-              "line": 69,
+              "line": 75,
               "text": "        with:"
             },
             {
-              "line": 70,
+              "line": 76,
               "text": "          app-id: ${{ vars.APP_ID }}",
               "at": true
             },
             {
-              "line": 71,
+              "line": 77,
               "text": "          private-key: ${{ secrets.APP_PRIVATE_KEY }}"
             }
           ]
@@ -15023,7 +15050,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 72,
+          "line": 78,
           "column": 36,
           "key_path": "jobs.app-token.steps[1].uses",
           "job": "app-token",
@@ -15031,16 +15058,16 @@
           "source": "      - uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1",
           "snippet": [
             {
-              "line": 72,
+              "line": 78,
               "text": "      - uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1",
               "at": true
             },
             {
-              "line": 73,
+              "line": 79,
               "text": "        with:"
             },
             {
-              "line": 74,
+              "line": 80,
               "text": "          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}"
             }
           ]
@@ -15071,7 +15098,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/quality.yml",
-          "line": 72,
+          "line": 78,
           "column": 36,
           "key_path": "jobs.app-token.steps[1].uses",
           "job": "app-token",
@@ -15079,16 +15106,16 @@
           "source": "      - uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1",
           "snippet": [
             {
-              "line": 72,
+              "line": 78,
               "text": "      - uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1",
               "at": true
             },
             {
-              "line": 73,
+              "line": 79,
               "text": "        with:"
             },
             {
-              "line": 74,
+              "line": 80,
               "text": "          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}"
             }
           ]
@@ -16312,6 +16339,12 @@
         "          node-version: 24",
         "      - uses: actions/setup-node/../v4@v5",
         "      - uses: ./../all-rules/.github/actions/old-node",
+        "  merged:",
+        "    runs-on: ubuntu-latest",
+        "    timeout-minutes: 10",
+        "    if: github.event.pull_request.merged == true",
+        "    steps:",
+        "      - run: ./release.sh",
         "  app-token:",
         "    runs-on: ubuntu-latest",
         "    timeout-minutes: 10",

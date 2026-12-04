@@ -68,6 +68,7 @@ type IR struct {
 	imageSites                []*ImageSite
 	registryCredentials       []*RegistryCredentials
 	jobTimeouts               []*JobTimeout
+	jobNeverTrueIfs           []*JobNeverTrueIf
 	appKeySecrets             []*AppKeySecret
 	cacheRestoreSaves         []*CacheRestoreSave
 	dependencyReviewSteps     []*DependencyReviewStep

@@ -240179,6 +240179,342 @@
       "false_positive_forms": []
     },
     {
+      "id": "never-true-job-if",
+      "default_run": "always",
+      "problem": "the if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported)",
+      "expected": "the if of every job is true for the payload of at least one event that the workflow runs on",
+      "citations": [
+        "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idif",
+        "https://docs.github.com/en/webhooks/webhook-events-and-payloads"
+      ],
+      "targets": [
+        "workflow"
+      ],
+      "finding_kinds": [
+        {
+          "id": "never-true-job-if.job",
+          "detected": "the if {condition} of the job {job} is false on every event the workflow runs on ({events}): the payload of none of them makes it true, for example the payload of push has no pull_request",
+          "consequence": "GitHub skips the job in every run, so the job never runs, and the steps of the job and the jobs that need it do not run either",
+          "remedy": "write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if",
+          "fact_kinds": [],
+          "true_positives": [
+            {
+              "input_kind": "workflow",
+              "name": "job.remote-callee.yml",
+              "text": "# situation: a job calls the reusable workflow .github/workflows/w.yml of\n#   the repository example-org/never-true-job-if-remote, which the fact\n#   workflow.definition answers with the workflow of the true positive job\n#   (job.synchronize.yml) of the rule, with on: workflow_call in place of\n#   the on of job.synchronize.yml. The job passes its secrets with secrets:\n#   inherit. In the true positive, a workflow runs on pull_request with\n#   types: [synchronize] alone, and a job runs only when a pull request was\n#   merged: if: github.event.pull_request.merged == true.\n# reason: the jobs of a reusable workflow run on the event that started the\n#   run of the calling job, so the reason of the true positive holds:\n#   synchronize happens only on an open pull request, which is not merged,\n#   so github.event.pull_request.merged is false in every run: GitHub skips\n#   the job in every run.\non:\n  pull_request:\n    types: [synchronize]\npermissions: {contents: read}\njobs:\n  c:\n    uses: example-org/never-true-job-if-remote/.github/workflows/w.yml@v1\n    secrets: inherit\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "dependabot.version-updates",
+                    "package_ecosystem": "github-actions",
+                    "input_path": "job.remote-callee.yml"
+                  },
+                  "state": "found",
+                  "value": true
+                },
+                {
+                  "query": {
+                    "kind": "git.ref-commit",
+                    "repo": "example-org/never-true-job-if-remote",
+                    "ref": "v1"
+                  },
+                  "state": "found",
+                  "value": {
+                    "ref": "refs/tags/v1",
+                    "sha": "11bd71901bbe5b1630ceea73d27597364c9af683"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "package.advisories",
+                    "package": "example-org/never-true-job-if-remote"
+                  },
+                  "state": "found",
+                  "value": []
+                },
+                {
+                  "query": {
+                    "kind": "package.advisories",
+                    "package": "example-org/never-true-job-if-remote/.github/workflows/w.yml"
+                  },
+                  "state": "found",
+                  "value": []
+                },
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                },
+                {
+                  "query": {
+                    "kind": "repo.archived",
+                    "repo": "example-org/never-true-job-if-remote"
+                  },
+                  "state": "found",
+                  "value": false
+                },
+                {
+                  "query": {
+                    "kind": "workflow.definition",
+                    "repo": "example-org/never-true-job-if-remote",
+                    "path": ".github/workflows/w.yml",
+                    "ref": "11bd71901bbe5b1630ceea73d27597364c9af683"
+                  },
+                  "state": "found",
+                  "value": {
+                    "commit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                    "content": "# situation: a workflow runs on pull_request with types: [synchronize]\n#   alone, and a job runs only when a pull request was merged:\n#   if: github.event.pull_request.merged == true.\n# reason: synchronize happens only on an open pull request, which is not\n#   merged, so github.event.pull_request.merged is false in every run:\n#   GitHub skips the job in every run.\non: workflow_call\npermissions: {contents: read}\njobs:\n  release:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: github.event.pull_request.merged == true\n    steps:\n      - run: ./release.sh\n"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "workflow.definition",
+                    "repo": "example-org/never-true-job-if-remote",
+                    "path": ".github/workflows/w.yml",
+                    "ref": "v1"
+                  },
+                  "state": "found",
+                  "value": {
+                    "commit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                    "content": "# situation: a workflow runs on pull_request with types: [synchronize]\n#   alone, and a job runs only when a pull request was merged:\n#   if: github.event.pull_request.merged == true.\n# reason: synchronize happens only on an open pull request, which is not\n#   merged, so github.event.pull_request.merged is false in every run:\n#   GitHub skips the job in every run.\non: workflow_call\npermissions: {contents: read}\njobs:\n  release:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: github.event.pull_request.merged == true\n    steps:\n      - run: ./release.sh\n"
+                  }
+                }
+              ],
+              "notes": {
+                "situation": "a job calls the reusable workflow .github/workflows/w.yml of the repository example-org/never-true-job-if-remote, which the fact workflow.definition answers with the workflow of the true positive job (job.synchronize.yml) of the rule, with on: workflow_call in place of the on of job.synchronize.yml. The job passes its secrets with secrets: inherit. In the true positive, a workflow runs on pull_request with types: [synchronize] alone, and a job runs only when a pull request was merged: if: github.event.pull_request.merged == true.",
+                "reason": "the jobs of a reusable workflow run on the event that started the run of the calling job, so the reason of the true positive holds: synchronize happens only on an open pull request, which is not merged, so github.event.pull_request.merged is false in every run: GitHub skips the job in every run."
+              }
+            },
+            {
+              "input_kind": "workflow",
+              "name": "job.synchronize.yml",
+              "text": "# situation: a workflow runs on pull_request with types: [synchronize]\n#   alone, and a job runs only when a pull request was merged:\n#   if: github.event.pull_request.merged == true.\n# reason: synchronize happens only on an open pull request, which is not\n#   merged, so github.event.pull_request.merged is false in every run:\n#   GitHub skips the job in every run.\non:\n  pull_request:\n    types: [synchronize]\npermissions: {contents: read}\njobs:\n  release:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: github.event.pull_request.merged == true\n    steps:\n      - run: ./release.sh\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a workflow runs on pull_request with types: [synchronize] alone, and a job runs only when a pull request was merged: if: github.event.pull_request.merged == true.",
+                "reason": "synchronize happens only on an open pull request, which is not merged, so github.event.pull_request.merged is false in every run: GitHub skips the job in every run."
+              }
+            },
+            {
+              "input_kind": "workflow",
+              "name": "job.yml",
+              "text": "# situation: a workflow runs on push, and a job runs only when a pull\n#   request was merged: if: github.event.pull_request.merged == true.\n# reason: the payload of push has no pull_request, so\n#   github.event.pull_request.merged is null, which is not true: GitHub\n#   skips the job in every run.\non: push\npermissions: {contents: read}\njobs:\n  release:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: github.event.pull_request.merged == true\n    steps:\n      - run: ./release.sh\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a workflow runs on push, and a job runs only when a pull request was merged: if: github.event.pull_request.merged == true.",
+                "reason": "the payload of push has no pull_request, so github.event.pull_request.merged is null, which is not true: GitHub skips the job in every run."
+              }
+            }
+          ],
+          "true_negatives": [
+            {
+              "input_kind": "workflow",
+              "name": "job.literal-false.yml",
+              "text": "# situation: a job is turned off with a literal if: false, and another with\n#   if: ${{ false }}.\n# reason: a literal if turns a job off on purpose, and the rule does not\n#   report it (the if says it in one word).\non: push\npermissions: {contents: read}\njobs:\n  off:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: false\n    steps:\n      - run: ./release.sh\n  off-expression:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: ${{ false }}\n    steps:\n      - run: ./release.sh\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a job is turned off with a literal if: false, and another with if: ${{ false }}.",
+                "reason": "a literal if turns a job off on purpose, and the rule does not report it (the if says it in one word)."
+              }
+            },
+            {
+              "input_kind": "workflow",
+              "name": "job.needs.yml",
+              "text": "# situation: a workflow runs on push, and the job build is turned off with\n#   if: false. The job deploy needs build and has no if of its own, and the\n#   job report needs build and has the if failure().\n# reason: GitHub skips deploy and report only because build is skipped: no\n#   if of their own is false by the payload, so the rule reports none of them.\non: push\npermissions: {contents: read}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: false\n    steps:\n      - run: make\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./deploy.sh\n  report:\n    needs: build\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: failure()\n    steps:\n      - run: ./report.sh\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a workflow runs on push, and the job build is turned off with if: false. The job deploy needs build and has no if of its own, and the job report needs build and has the if failure().",
+                "reason": "GitHub skips deploy and report only because build is skipped: no if of their own is false by the payload, so the rule reports none of them."
+              }
+            },
+            {
+              "input_kind": "workflow",
+              "name": "job.yml",
+              "text": "# situation: a workflow runs on push and on pull_request, and a job runs\n#   only when a pull request was merged: if: github.event.pull_request.merged == true.\n# reason: the payload of pull_request with the type closed can have merged\n#   true, so the payload of an event the workflow runs on makes the if true.\non:\n  push:\n  pull_request:\n    types: [closed]\npermissions: {contents: read}\njobs:\n  release:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: github.event.pull_request.merged == true\n    steps:\n      - run: ./release.sh\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a workflow runs on push and on pull_request, and a job runs only when a pull request was merged: if: github.event.pull_request.merged == true.",
+                "reason": "the payload of pull_request with the type closed can have merged true, so the payload of an event the workflow runs on makes the if true."
+              }
+            }
+          ]
+        }
+      ],
+      "undetected_forms": [
+        {
+          "id": "remote-callee",
+          "text": "a job or a step inside a reusable workflow of another repository (uses: owner/repo/.github/workflows/<file>@<ref>) whose content the fact workflow.definition does not give. For every rule: a run that does not ask the fact (a run without --online and without the answer in --facts). For a quality rule, also: a run where the linter asked the fact and got no answer (an answer of unknown: the GitHub API did not give the file), and a call deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact. The rule reads a reusable workflow of another repository only from the answer of workflow.definition. For a rule that is not a quality rule (a rule with a threat), the last two forms are the inconclusive kind remote-callee-unknown, not this form",
+          "finding_kinds": [
+            "never-true-job-if.job"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "fact"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-callee.yml",
+              "text": "# situation: a job calls the reusable workflow .github/workflows/w.yml of\n#   the repository example-org/never-true-job-if-unanswered, whose content\n#   is the workflow of the true positive job (job.synchronize.yml) of the\n#   rule, with on: workflow_call in place of the on of job.synchronize.yml.\n#   The linter has no answer of the fact workflow.definition for the\n#   reusable workflow.\n# reason: a todo (a fact): the jobs of a reusable workflow run on the event\n#   that started the run of the calling job, and the linter does not read\n#   the reusable workflow.\n# cause: the rule reads a reusable workflow of another repository only from\n#   the answer of workflow.definition.\non:\n  pull_request:\n    types: [synchronize]\npermissions: {}\njobs:\n  c:\n    uses: example-org/never-true-job-if-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "dependabot.version-updates",
+                    "package_ecosystem": "github-actions",
+                    "input_path": "remote-callee.yml"
+                  },
+                  "state": "found",
+                  "value": true
+                },
+                {
+                  "query": {
+                    "kind": "package.advisories",
+                    "package": "example-org/never-true-job-if-unanswered"
+                  },
+                  "state": "found",
+                  "value": []
+                },
+                {
+                  "query": {
+                    "kind": "package.advisories",
+                    "package": "example-org/never-true-job-if-unanswered/.github/workflows/w.yml"
+                  },
+                  "state": "found",
+                  "value": []
+                },
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                },
+                {
+                  "query": {
+                    "kind": "repo.archived",
+                    "repo": "example-org/never-true-job-if-unanswered"
+                  },
+                  "state": "found",
+                  "value": false
+                }
+              ],
+              "notes": {
+                "situation": "a job calls the reusable workflow .github/workflows/w.yml of the repository example-org/never-true-job-if-unanswered, whose content is the workflow of the true positive job (job.synchronize.yml) of the rule, with on: workflow_call in place of the on of job.synchronize.yml. The linter has no answer of the fact workflow.definition for the reusable workflow.",
+                "reason": "a todo (a fact): the jobs of a reusable workflow run on the event that started the run of the calling job, and the linter does not read the reusable workflow.",
+                "cause": "the rule reads a reusable workflow of another repository only from the answer of workflow.definition."
+              }
+            }
+          ]
+        }
+      ],
+      "false_positive_forms": []
+    },
+    {
       "id": "private-key-in-secrets",
       "default_run": "named",
       "problem": "a step passes a secret to private-key of actions/create-github-app-token, ssh-key of actions/checkout or ssh-private-key of webfactory/ssh-agent, so a private key that does not expire is kept in the secrets of the repository or the organization",

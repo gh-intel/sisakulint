@@ -3,6 +3,7 @@ package job
 import (
 	"strconv"
 
+	"github.com/gh-intel/sisakulint/actions/analysis"
 	"github.com/gh-intel/sisakulint/actions/attacker"
 	"github.com/gh-intel/sisakulint/actions/expr"
 	"github.com/gh-intel/sisakulint/actions/taint"
@@ -239,4 +240,29 @@ func matrixValue(s workflow.String, t expr.ValueType) (expr.Value, bool) {
 		return expr.Number(f), err == nil
 	}
 	return expr.Value{}, false
+}
+
+// NeverTrueIf is whether the if of the job j of w is false by its own
+// reading alone on every one of evs, the events and activity types its run
+// may be on (taint.WorkflowEvents of the workflow that starts it): the if
+// never lets the job run, whatever the jobs it depends on do. An if that is
+// a literal, one the model does not read (a mixed one, an empty one, a
+// syntax error), and no event are not read so. Unlike AlwaysSkipped, it does
+// not read the needs: a job skipped only because a job it depends on is
+// skipped, or its if calls a status function after such a job, has none.
+func NeverTrueIf(w *workflow.Workflow, j *workflow.Job, evs []analysis.EventActivity) bool {
+	tree, ok := attacker.IfTree(j.If)
+	if !ok || len(evs) == 0 {
+		return false
+	}
+	if _, literal := tree.(*expr.Literal); literal {
+		return false
+	}
+	p := attacker.JobIf(w, j)
+	for _, e := range evs {
+		if attacker.EventOnlyOwn(p, e) != expr.TruthFalse {
+			return false
+		}
+	}
+	return true
 }

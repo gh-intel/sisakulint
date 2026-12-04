@@ -23,6 +23,14 @@ func EventOnly(p PlacedIf, e analysis.EventActivity) expr.Truth {
 	return p.truth(eventOf(e), eventLookup(e), nil)
 }
 
+// EventOnlyOwn is EventOnly of the if of the job alone: what p is when e
+// triggers the run, without the reading of the jobs that the job depends on
+// through needs (an if that calls a status function is false after every
+// job it depends on is skipped, EventOnly reads that too).
+func EventOnlyOwn(p PlacedIf, e analysis.EventActivity) expr.Truth {
+	return p.plainTruth(eventLookup(e), nil)
+}
+
 // EventOnlyWith is EventOnly with the values of values first: a reader
 // gives the values of other paths (the matrix of a job, for one).
 func EventOnlyWith(p PlacedIf, e analysis.EventActivity, values func([]expr.PathElem) (expr.Value, bool)) expr.Truth {

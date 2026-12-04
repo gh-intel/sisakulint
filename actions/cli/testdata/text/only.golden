@@ -5,7 +5,7 @@ high      commit-sha.unpinned-path-action  ×1  .github/workflows/quality.yml:62
 conditional   impostor-commit.fork-commit  ×2, 2 unknowns  (not in the file of facts)
 inputs        24 read  (every workflow and action.yml under --root)
 
-rules  2 of 47 ran: commit-sha, impostor-commit
+rules  2 of 48 ran: commit-sha, impostor-commit
 not read  .github/actions/unversioned/action.yml:6:13 example-org/example-action@2222222222222222222222222222222222222222: action.definition: not in the file of facts
 not read  .github/workflows/agent.yml:10:15 anthropics/claude-code-action@6fed3ca145920b639991cb756090506e1bcaf515: action.definition: not in the file of facts
 not read  .github/workflows/agent.yml:19:15 openai/codex-action@bdf19a4a223ec2549a3e2274a0cf61556bc07675: action.definition: not in the file of facts
@@ -38,8 +38,8 @@ not read  .github/workflows/quality.yml:48:15 actions/setup-node@v5: action.defi
 not read  .github/workflows/quality.yml:52:15 actions/create-release@v1: action.definition: not in the file of facts
 not read  .github/workflows/quality.yml:59:15 actions/setup-node/./@v5: action.definition: not in the file of facts
 not read  .github/workflows/quality.yml:62:15 actions/setup-node/../v4@v5: action.definition: not in the file of facts
-not read  .github/workflows/quality.yml:68:15 actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547: action.definition: not in the file of facts
-not read  .github/workflows/quality.yml:72:15 webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd: action.definition: not in the file of facts
+not read  .github/workflows/quality.yml:74:15 actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547: action.definition: not in the file of facts
+not read  .github/workflows/quality.yml:78:15 webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd: action.definition: not in the file of facts
 not read  .github/workflows/request.yml:23:15 octokit/request-action@v2.4.0: action.definition: not in the file of facts
 not read  .github/workflows/vulnerable.yml:12:15 actions/download-artifact@eaceaf801fd36c7dee90939fad912460b18a1ffe: action.definition: not in the file of facts
 not read  .github/workflows/vulnerable.yml:13:15 tj-actions/branch-names@ab304d8562e2f137165e1d930e6d22d431189074: action.definition: not in the file of facts

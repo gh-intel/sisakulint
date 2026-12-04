@@ -1,0 +1,29 @@
+package rules
+
+import (
+	"slices"
+	"testing"
+)
+
+func TestNeverTrueJobIf(t *testing.T) {
+	for _, tc := range []struct {
+		name, src string
+		want      []string
+	}{
+		{"push", "on: push\njobs:\n  a:\n    runs-on: x\n    if: github.event.pull_request.merged == true\n    steps: [{run: a}]\n",
+			[]string{"never-true-job-if.job: the if github.event.pull_request.merged == true of the job a is false on every event the workflow runs on (push): the payload of none of them makes it true, for example the payload of push has no pull_request"}},
+		{"synchronize", "on:\n  pull_request:\n    types: [synchronize]\njobs:\n  a:\n    runs-on: x\n    if: github.event.pull_request.merged == true\n    steps: [{run: a}]\n",
+			[]string{"never-true-job-if.job: the if github.event.pull_request.merged == true of the job a is false on every event the workflow runs on (pull_request (synchronize)): the payload of none of them makes it true, for example the payload of push has no pull_request"}},
+		{"closed", "on:\n  push:\n  pull_request:\n    types: [closed]\njobs:\n  a:\n    runs-on: x\n    if: github.event.pull_request.merged == true\n    steps: [{run: a}]\n", nil},
+		{"literal", "on: push\njobs:\n  a:\n    runs-on: x\n    if: false\n    steps: [{run: a}]\n  b:\n    runs-on: x\n    if: ${{ false }}\n    steps: [{run: a}]\n", nil},
+		{"needs", "on: push\njobs:\n  a:\n    runs-on: x\n    if: false\n    steps: [{run: a}]\n  b:\n    needs: a\n    runs-on: x\n    steps: [{run: a}]\n  c:\n    needs: a\n    runs-on: x\n    if: failure()\n    steps: [{run: a}]\n", nil},
+		{"unread", "on: push\njobs:\n  a:\n    runs-on: x\n    if: pull_request ${{ github.event.pull_request.merged }}\n    steps: [{run: a}]\n", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := qualityKinds(t, NeverTrueJobIfID, tc.src)
+			if !slices.Equal(got, tc.want) {
+				t.Errorf("got %q, want %q", got, tc.want)
+			}
+		})
+	}
+}

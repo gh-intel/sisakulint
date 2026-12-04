@@ -1642,6 +1642,21 @@
       ]
     },
     {
+      "name": "JobNeverTrueIf",
+      "list": "JobNeverTrueIfs",
+      "slug": "job-never-true-if",
+      "doc": "JobNeverTrueIf is the summary of a job of a workflow whose own if is false in every run, by the payload of every event and activity type that the on of the workflow starts a run on: a job skipped only because a job it depends on is skipped, and a literal if, are not one.",
+      "handles": [
+        {"name": "at", "doc": "the if of the job"}
+      ],
+      "fields": [
+        {"name": "job", "type": "string", "doc": "the job's ID", "display": true},
+        {"name": "condition", "type": "string", "doc": "the if as written", "display": true},
+        {"name": "events", "type": "string", "doc": "the events and activity types that the on of the workflow starts a run on, each once", "display": true}
+      ],
+      "fixes": []
+    },
+    {
       "name": "JobTimeout",
       "list": "JobTimeouts",
       "slug": "job-timeout",

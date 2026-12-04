@@ -75,7 +75,7 @@ conditional   untrusted-checkout-toctou.mutable-ref  ×1, 1 unknown  (not in the
 inconclusive  25 findings (known-vulnerable-actions)
 inputs        24 read  (every workflow and action.yml under --root)
 
-rules  46 of 47 ran; skipped: impostor-commit
+rules  47 of 48 ran; skipped: impostor-commit
 not read  .github/actions/unversioned/action.yml:6:13 example-org/example-action@2222222222222222222222222222222222222222: action.definition: not in the file of facts
 not read  .github/workflows/agent.yml:10:15 anthropics/claude-code-action@6fed3ca145920b639991cb756090506e1bcaf515: action.definition: not in the file of facts
 not read  .github/workflows/agent.yml:19:15 openai/codex-action@bdf19a4a223ec2549a3e2274a0cf61556bc07675: action.definition: not in the file of facts
@@ -108,8 +108,8 @@ not read  .github/workflows/quality.yml:48:15 actions/setup-node@v5: action.defi
 not read  .github/workflows/quality.yml:52:15 actions/create-release@v1: action.definition: not in the file of facts
 not read  .github/workflows/quality.yml:59:15 actions/setup-node/./@v5: action.definition: not in the file of facts
 not read  .github/workflows/quality.yml:62:15 actions/setup-node/../v4@v5: action.definition: not in the file of facts
-not read  .github/workflows/quality.yml:68:15 actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547: action.definition: not in the file of facts
-not read  .github/workflows/quality.yml:72:15 webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd: action.definition: not in the file of facts
+not read  .github/workflows/quality.yml:74:15 actions/create-github-app-token@d72941d797fd3113feb6b93fd0dec494b13a2547: action.definition: not in the file of facts
+not read  .github/workflows/quality.yml:78:15 webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd: action.definition: not in the file of facts
 not read  .github/workflows/request.yml:23:15 octokit/request-action@v2.4.0: action.definition: not in the file of facts
 not read  .github/workflows/vulnerable.yml:12:15 actions/download-artifact@eaceaf801fd36c7dee90939fad912460b18a1ffe: action.definition: not in the file of facts
 not read  .github/workflows/vulnerable.yml:13:15 tj-actions/branch-names@ab304d8562e2f137165e1d930e6d22d431189074: action.definition: not in the file of facts
@@ -117,5 +117,5 @@ not read  .github/workflows/vulnerable.yml:14:15 lycheeverse/lychee-action@2bb23
 not read  .github/workflows/vulnerable.yml:15:15 Azure/setup-kubectl@6025c840858f1afa584a5190a4426c338f59e503: action.definition: not in the file of facts
 not read  .github/workflows/vulnerable.yml:16:15 example-org/example-action@1111111111111111111111111111111111111111: action.definition: not in the file of facts
 161 findings: 90 confirmed (critical 24, high 62, medium 2, low 2), 46 conditional, 25 inconclusive
-90 quality findings: the bits do not count quality findings
+91 quality findings: the bits do not count quality findings
 bits 11 = 1 (confirmed findings) + 2 (conditional findings) + 8 (inconclusive findings)

@@ -1,0 +1,21 @@
+# situation: a job calls the reusable workflow .github/workflows/w.yml of
+#   the repository example-org/never-true-job-if-remote, which the fact
+#   workflow.definition answers with the workflow of the true positive job
+#   (job.synchronize.yml) of the rule, with on: workflow_call in place of
+#   the on of job.synchronize.yml. The job passes its secrets with secrets:
+#   inherit. In the true positive, a workflow runs on pull_request with
+#   types: [synchronize] alone, and a job runs only when a pull request was
+#   merged: if: github.event.pull_request.merged == true.
+# reason: the jobs of a reusable workflow run on the event that started the
+#   run of the calling job, so the reason of the true positive holds:
+#   synchronize happens only on an open pull request, which is not merged,
+#   so github.event.pull_request.merged is false in every run: GitHub skips
+#   the job in every run.
+on:
+  pull_request:
+    types: [synchronize]
+permissions: {contents: read}
+jobs:
+  c:
+    uses: example-org/never-true-job-if-remote/.github/workflows/w.yml@v1
+    secrets: inherit
