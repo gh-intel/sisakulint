@@ -303,3 +303,31 @@ func (r *resolver) forkPRSetting(ctx context.Context, repo facts.Repo, k facts.K
 	}
 	return boolean(pick(i))
 }
+
+// workflowEnabled answers workflow.enabled: the state of the workflow
+// file of the repository, active or not (disabled_manually,
+// disabled_inactivity). 404 is unknown: it is the answer for a file that
+// is not there and for a workflow GitHub has not seen.
+func (r *resolver) workflowEnabled(ctx context.Context, q facts.WorkflowEnabled) facts.RawAnswer {
+	path, why := r.repoPath(q.Repo)
+	if why != "" {
+		return unknown(why)
+	}
+	file := q.Path.String()
+	resp, why := r.get(ctx, facts.KindWorkflowEnabled, path+"actions/workflows/"+url.PathEscape(file[strings.LastIndex(file, "/")+1:]), "application/vnd.github+json", 1<<20)
+	switch {
+	case why != "":
+		return unknown(why)
+	case resp.status == http.StatusOK:
+		var v struct {
+			State string `json:"state"`
+		}
+		if json.Unmarshal(resp.body, &v) != nil || v.State == "" {
+			return unknown("github: the answer is not a workflow")
+		}
+		return boolean(v.State == "active")
+	case resp.status == http.StatusNotFound:
+		return unknown("github: " + file + " of " + q.Repo.String() + " is not a workflow that GitHub knows, or the token cannot see the repository (HTTP 404)")
+	}
+	return unknown("github: HTTP " + strconv.Itoa(resp.status))
+}

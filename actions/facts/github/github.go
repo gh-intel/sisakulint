@@ -119,7 +119,7 @@ func unknown(reason string) facts.RawAnswer {
 
 // otherKinds is why a fact of a kind the source does not ask about has no
 // answer (facts.OnlineAnswerOf gives those it asks about).
-const otherKinds = "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+const otherKinds = "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
 
 func (r *resolver) Resolve(ctx context.Context, q facts.Query) facts.RawAnswer {
 	var raw facts.RawAnswer
@@ -142,6 +142,8 @@ func (r *resolver) Resolve(ctx context.Context, q facts.Query) facts.RawAnswer {
 		raw = r.actionDefinition(ctx, q)
 	case facts.WorkflowDefinition:
 		raw = r.workflowDefinition(ctx, q)
+	case facts.WorkflowEnabled:
+		raw = r.workflowEnabled(ctx, q)
 	case facts.RepoPublic:
 		if q.Repo.IsZero() {
 			return unknown(noName) // not asked of the API: no source

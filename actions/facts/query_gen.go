@@ -46,9 +46,10 @@ const (
 	KindTestRepoFlag
 	KindTestText
 	KindWorkflowDefinition
+	KindWorkflowEnabled
 )
 
-var kindNames = [...]string{"", "action.definition", "action.runs-using", "checkout.executed", "dependabot.version-updates", "download.executed", "git.commit-contains", "git.commit-ref", "git.commit-tags", "git.ref-commit", "input.repository", "package.advisories", "renovate.manager-enabled", "repo.action-list", "repo.allow-forking", "repo.allowed-actions", "repo.archived", "repo.configuration-variables", "repo.default-token-write", "repo.environment-configuration-variables", "repo.environment-protected", "repo.fork-pr-app-checks", "repo.fork-pr-run-workflows", "repo.fork-pr-secrets", "repo.fork-pr-write-tokens", "repo.merge-commit-app-checks", "repo.public", "repo.pull-request-target-allowed", "repo.runner-label-trusted", "repo.wiki-open", "request.destination-trusted", "test.commit", "test.flag", "test.list", "test.repo-flag", "test.text", "workflow.definition"}
+var kindNames = [...]string{"", "action.definition", "action.runs-using", "checkout.executed", "dependabot.version-updates", "download.executed", "git.commit-contains", "git.commit-ref", "git.commit-tags", "git.ref-commit", "input.repository", "package.advisories", "renovate.manager-enabled", "repo.action-list", "repo.allow-forking", "repo.allowed-actions", "repo.archived", "repo.configuration-variables", "repo.default-token-write", "repo.environment-configuration-variables", "repo.environment-protected", "repo.fork-pr-app-checks", "repo.fork-pr-run-workflows", "repo.fork-pr-secrets", "repo.fork-pr-write-tokens", "repo.merge-commit-app-checks", "repo.public", "repo.pull-request-target-allowed", "repo.runner-label-trusted", "repo.wiki-open", "request.destination-trusted", "test.commit", "test.flag", "test.list", "test.repo-flag", "test.text", "workflow.definition", "workflow.enabled"}
 
 // ActionDefinition is the fact action.definition: The file that defines the action that the runner runs for uses: <repo>/<path>@<ref> (without path, the action at the root of repo), as the archive of the commit that the runner downloads has it. The ref is read as the fact kind git.ref-commit reads it, the tag when a tag and a branch have the same name. In the directory, action.yml when it is a file or a symlink to a file, else action.yaml, else a Dockerfile (or dockerfile). Absent when the archive has none of these there; unknown when the archive cannot be read.
 type ActionDefinition struct {
@@ -787,6 +788,25 @@ func (q WorkflowDefinition) encodeJSON() ([]byte, error) {
 	return encodeFields("workflow.definition", field{"repo", q.Repo}, field{"path", q.Path}, field{"ref", q.Ref})
 }
 
+// WorkflowEnabled is the fact workflow.enabled: Whether GitHub runs the workflow at path (the path of the file in the repository, such as .github/workflows/ci.yml) of the repository repo: the workflow is active, not disabled by a person (disabled_manually) or by GitHub for inactivity (disabled_inactivity). A disabled workflow starts no run on any event until someone with write access enables it. The REST API gives it: GET /repos/{owner}/{repo}/actions/workflows/{file}, state active (any other state is false); any token reads it for a public repository. Absent is never answered by the API: a workflow that GitHub has not seen (no run, no push of the file) answers 404 like a file that is not there, and the answer is then unknown; a file of facts or --fact may answer absent.
+type WorkflowEnabled struct {
+	Repo Repo
+	Path FactInputPath
+}
+
+func (WorkflowEnabled) Kind() Kind { return KindWorkflowEnabled }
+
+func (WorkflowEnabled) query() {}
+
+// Ask asks r about q.
+func (q WorkflowEnabled) Ask(ctx context.Context, r Resolver) Answer[bool] {
+	return ask[bool](ctx, r, q)
+}
+
+func (q WorkflowEnabled) encodeJSON() ([]byte, error) {
+	return encodeFields("workflow.enabled", field{"repo", q.Repo}, field{"path", q.Path})
+}
+
 var kinds = []KindInfo{
 	{Kind: KindActionDefinition, Provider: ProviderGitHub, Permission: Permission{scope: "contents", write: false}, Description: "The file that defines the action that the runner runs for uses: <repo>/<path>@<ref> (without path, the action at the root of repo), as the archive of the commit that the runner downloads has it. The ref is read as the fact kind git.ref-commit reads it, the tag when a tag and a branch have the same name. In the directory, action.yml when it is a file or a symlink to a file, else action.yaml, else a Dockerfile (or dockerfile). Absent when the archive has none of these there; unknown when the archive cannot be read."},
 	{Kind: KindActionRunsUsing, Provider: ProviderGitHub, Permission: Permission{scope: "contents", write: false}, Description: "The runs.using of the action that the runner runs for uses: <repo>/<path>@<ref> (without path, the action at the root of repo). The ref is read as the fact kind git.ref-commit reads it, the tag when a tag and a branch have the same name, and the metadata is read at that commit: action.yml, else action.yaml, at path; with neither, the runs.using of an action with a Dockerfile (or dockerfile) there is docker. Absent when the ref is not there, or none of these files is there."},
@@ -824,6 +844,7 @@ var kinds = []KindInfo{
 	{Kind: KindTestRepoFlag, Provider: ProviderTest, Permission: Permission{}, Description: "A boolean about a repository, for tests."},
 	{Kind: KindTestText, Provider: ProviderTest, Permission: Permission{}, Description: "A string named name, for tests."},
 	{Kind: KindWorkflowDefinition, Provider: ProviderGitHub, Permission: Permission{scope: "contents", write: false}, Description: "The reusable workflow that uses: <repo>/<path>@<ref> of a job calls, as the commit of the ref has it. The ref is read as the fact kind git.ref-commit reads it, the tag when a tag and a branch have the same name. Absent when the ref is not there, or the commit has no file at path; unknown when the file cannot be read."},
+	{Kind: KindWorkflowEnabled, Provider: ProviderGitHub, Permission: Permission{}, Description: "Whether GitHub runs the workflow at path (the path of the file in the repository, such as .github/workflows/ci.yml) of the repository repo: the workflow is active, not disabled by a person (disabled_manually) or by GitHub for inactivity (disabled_inactivity). A disabled workflow starts no run on any event until someone with write access enables it. The REST API gives it: GET /repos/{owner}/{repo}/actions/workflows/{file}, state active (any other state is false); any token reads it for a public repository. Absent is never answered by the API: a workflow that GitHub has not seen (no run, no push of the file) answers 404 like a file that is not there, and the answer is then unknown; a file of facts or --fact may answer absent."},
 }
 
 // kindOf is the kind of q, when q is one of the types above: not a
@@ -902,6 +923,8 @@ func kindOf(q Query) (Kind, bool) {
 		return KindTestText, true
 	case WorkflowDefinition:
 		return KindWorkflowDefinition, true
+	case WorkflowEnabled:
+		return KindWorkflowEnabled, true
 	}
 	return KindUnset, false
 }
@@ -998,6 +1021,7 @@ var normalizers = map[Kind]func([]byte) ([]byte, error){
 	KindTestRepoFlag:                          normalize[bool],
 	KindTestText:                              normalize[string],
 	KindWorkflowDefinition:                    normalize[WorkflowFile],
+	KindWorkflowEnabled:                       normalize[bool],
 }
 
 var decoders = map[Kind]func([]byte) (Query, error){
@@ -1344,5 +1368,15 @@ var decoders = map[Kind]func([]byte) (Query, error){
 			return nil, err
 		}
 		return WorkflowDefinition(v), nil
+	},
+	KindWorkflowEnabled: func(b []byte) (Query, error) {
+		var v struct {
+			Repo Repo          `json:"repo"`
+			Path FactInputPath `json:"path"`
+		}
+		if err := json.Unmarshal(b, &v); err != nil {
+			return nil, err
+		}
+		return WorkflowEnabled(v), nil
 	},
 }

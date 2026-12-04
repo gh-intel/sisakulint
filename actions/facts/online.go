@@ -28,7 +28,7 @@ func (a OnlineAnswer) String() string { return onlineAnswerNames[a] }
 func OnlineAnswerOf(k Kind) OnlineAnswer {
 	switch k {
 	case KindGitRefCommit, KindGitCommitRef, KindGitCommitContains, KindGitCommitTags, KindPackageAdvisories,
-		KindRepoArchived, KindActionRunsUsing, KindActionDefinition, KindWorkflowDefinition:
+		KindRepoArchived, KindActionRunsUsing, KindActionDefinition, KindWorkflowDefinition, KindWorkflowEnabled:
 		return OnlineAll
 	case KindRepoPublic, KindRepoDefaultTokenWrite, KindRepoEnvironmentProtected, KindRepoAllowForking, KindRepoAllowedActions,
 		KindRepoForkPRRunWorkflows, KindRepoForkPRWriteTokens, KindRepoForkPRSecrets,
