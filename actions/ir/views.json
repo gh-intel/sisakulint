@@ -451,6 +451,14 @@
       "fixes": []
     },
     {
+      "name": "JobOwnIf",
+      "doc": "JobOwnIf is what a rule reads of the if of a job that never runs by that if alone.",
+      "fields": [
+        "job.own-if"
+      ],
+      "fixes": []
+    },
+    {
       "name": "KnownVulnerableActions",
       "doc": "KnownVulnerableActions is what known-vulnerable-actions reads.",
       "fields": [
