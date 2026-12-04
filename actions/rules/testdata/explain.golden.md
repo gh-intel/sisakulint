@@ -47300,7 +47300,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 ## never-true-job-if
 
-- problem: the if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported), or the if of a run step is false in every run, by the values of the matrix of its job or the payload of every event
+- problem: the if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported), or the if of a step is false in every run, by the values of the matrix of its job or the payload of every event
 - expected: the if of every job is true for the payload of at least one event that the workflow runs on
 - targets: workflow
 - quality rule: a finding of the quality rule alone gives no attacker a gain, and the findings of the quality rule set no bit of the exit code
@@ -47477,6 +47477,43 @@ Another rule declares each of these with the same text: the text is under shared
             - run: ./windows-only.ps1
               if: matrix.os == 'windows'
       ```
+    - step.uses-event.yml (workflow, true-positive)
+      ```yaml
+      # situation: a workflow runs on push, and a uses step runs only when
+      #   github.event.pull_request.merged == true.
+      # reason: the payload of push has no pull_request, so the if is false in
+      #   every run: GitHub skips the step in every run.
+      on: push
+      permissions: {contents: read}
+      jobs:
+        build:
+          runs-on: ubuntu-latest
+          timeout-minutes: 10
+          steps:
+            - run: ./build.sh
+            - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+              if: github.event.pull_request.merged == true
+      ```
+    - step.uses-matrix.yml (workflow, true-positive)
+      ```yaml
+      # situation: a job runs on ubuntu-latest and windows-latest, and a uses step
+      #   runs only on Windows: if: matrix.os == 'windows'.
+      # reason: neither value of matrix.os is equal to windows, so the if is false
+      #   in every run: GitHub skips the step in every run.
+      on: push
+      permissions: {contents: read}
+      jobs:
+        build:
+          runs-on: ${{ matrix.os }}
+          timeout-minutes: 10
+          strategy:
+            matrix:
+              os: [ubuntu-latest, windows-latest]
+          steps:
+            - run: ./build.sh
+            - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+              if: matrix.os == 'windows'
+      ```
   - true negatives:
     - step.job-never-runs.yml (workflow, true-negative)
       ```yaml
@@ -47535,6 +47572,22 @@ Another rule declares each of these with the same text: the text is under shared
             - run: ./build.sh
             - run: ./windows-only.ps1
               if: matrix.os == 'windows-latest'
+      ```
+    - step.uses-literal-false.yml (workflow, true-negative)
+      ```yaml
+      # situation: a uses step is turned off with a literal if: false.
+      # reason: a literal if turns a step off on purpose, and the rule does not
+      #   report it.
+      on: push
+      permissions: {contents: read}
+      jobs:
+        build:
+          runs-on: ubuntu-latest
+          timeout-minutes: 10
+          steps:
+            - run: ./build.sh
+            - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+              if: false
       ```
 
 ### shared limitations

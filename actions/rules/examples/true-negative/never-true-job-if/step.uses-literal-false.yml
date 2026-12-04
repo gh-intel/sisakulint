@@ -1,0 +1,13 @@
+# situation: a uses step is turned off with a literal if: false.
+# reason: a literal if turns a step off on purpose, and the rule does not
+#   report it.
+on: push
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: ./build.sh
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        if: false

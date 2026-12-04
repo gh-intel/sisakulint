@@ -1519,7 +1519,7 @@
       "x-remedy": "write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if"
     },
     "never-true-job-if.step": {
-      "description": "A run step whose own if is false in every run, by every value of the matrix of its job that the if reads, or by the payload of every event its workflow starts a run on.",
+      "description": "A step whose own if is false in every run, by every value of the matrix of its job that the if reads, or by the payload of every event its workflow starts a run on.",
       "type": "object",
       "properties": {
         "kind_id": {"const": "never-true-job-if.step"},

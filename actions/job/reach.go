@@ -317,19 +317,20 @@ func OwnIfSkipped(w *workflow.Workflow, j *workflow.Job) OwnIf {
 	return OwnIf{Never: true, Literal: expr.PartialWith(tree, none, nil).Truthy() == expr.TruthFalse}
 }
 
-// StepIfReason is why the if of a run step is false in every run.
+// StepIfReason is why the if of a step is false in every run.
 type StepIfReason struct {
 	Matrix []string // the names of the matrix that the if reads: no value of them makes it true
 	Event  bool     // the payload of every event makes the if false, by the step's if alone
 }
 
-// NeverTrueStepIf is why GitHub skips the run step s of the job j of w in
-// every run by its own if, when it does, as StepReach reads it, and the job
+// NeverTrueStepIf is why GitHub skips the step s of the job j of w in
+// every run by its own if, when it does, and the job
 // j itself is not skipped in every run. A literal if (if: false), one the
 // model does not read, and a step skipped only through the if of its job
-// are not read so. The second result is whether it does.
+// are not read so. The if of a uses step is read here too, though
+// StepReach leaves it out. The second result is whether it does.
 func NeverTrueStepIf(w *workflow.Workflow, j *workflow.Job, s *workflow.Step) (StepIfReason, bool) {
-	if s.Uses.Status != workflow.Absent || s.If.Status != workflow.Present || JobReach(w, j).AlwaysSkipped() {
+	if s.If.Status != workflow.Present || JobReach(w, j).AlwaysSkipped() {
 		return StepIfReason{}, false
 	}
 	tree, ok := attacker.IfTree(s.If)
@@ -344,7 +345,10 @@ func NeverTrueStepIf(w *workflow.Workflow, j *workflow.Job, s *workflow.Step) (S
 		return StepIfReason{}, false // a constant if, such as ${{ !true }}, is written to turn the step off
 	}
 	p := attacker.StepIf(w, j, s.If)
-	if !StepReach(w, j, s).AlwaysSkipped() {
+	r := JobReach(w, j)
+	r.ifs = append(r.ifs, p)
+	r.step = &p
+	if !r.AlwaysSkipped() {
 		return StepIfReason{}, false
 	}
 	if skippedOnEvery(w, []attacker.PlacedIf{p}) {
