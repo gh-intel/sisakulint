@@ -78103,7 +78103,7 @@
           },
           {
             "id": "artifact-taken",
-            "text": "anyone signed in with read access to the repository downloads the artifacts of its runs, on a public repository anyone with an account; from actions/upload-artifact v4 an artifact is there as soon as it is uploaded, before the run ends",
+            "text": "anyone signed in with read access to the repository downloads the artifacts of its runs, on a public repository anyone with an account; from actions/upload-artifact v4 an artifact is there as soon as it is uploaded, before the run ends; the documentation cited here does not say who reads the results of a code scanning upload (a SARIF file); the registry assumes the readers of the alerts are those with read access to the repository, anyone on a public repository. If the results are readable by fewer, the rules that rely on this report a Finding that is a false alarm; if by more, they miss a Finding",
             "observed": [],
             "cites": [
               "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts"
@@ -168890,7 +168890,7 @@
           },
           {
             "id": "artifact-taken",
-            "text": "anyone signed in with read access to the repository downloads the artifacts of its runs, on a public repository anyone with an account; from actions/upload-artifact v4 an artifact is there as soon as it is uploaded, before the run ends",
+            "text": "anyone signed in with read access to the repository downloads the artifacts of its runs, on a public repository anyone with an account; from actions/upload-artifact v4 an artifact is there as soon as it is uploaded, before the run ends; the documentation cited here does not say who reads the results of a code scanning upload (a SARIF file); the registry assumes the readers of the alerts are those with read access to the repository, anyone on a public repository. If the results are readable by fewer, the rules that rely on this report a Finding that is a false alarm; if by more, they miss a Finding",
             "observed": [],
             "cites": [
               "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts"
@@ -182690,7 +182690,7 @@
         },
         {
           "id": "private-repository",
-          "text": "a private or internal repository, where the value is unmasked-secret-exposure.private: whoever may read the repository reads it",
+          "text": "a private or internal repository, where the value is unmasked-secret-exposure.private: the readers of its log are those of the precondition readable-log (anyone signed in to GitHub reads the logs of a public repository (repo.public true), those with read access the logs of a private or internal one, where every member of the enterprise has read access to an internal one, for 90 days by default)",
           "finding_kinds": [
             "unmasked-secret-exposure.public"
           ],
@@ -213707,7 +213707,7 @@
         },
         {
           "id": "not-executed",
-          "text": "a job that uses nothing of the tree it checks out as code or as the settings of a tool, and has no tool that follows a symlink of the tree to a file outside the checkout and puts the content of the file outside the checkout in the log or in an upload that the attacker can read (a job that reads a file of the tree as data is this form, except in the two cases below): no step runs a script, a build, a test or an action of the tree, no tool reads a file of the tree as settings that decide where a request goes or what command runs, and no tool follows a symlink of the tree to a file outside the checkout and puts the content of the file outside the checkout in the log or in an upload that the attacker can read, such as an artifact. A job whose tool reads settings that decide where a request goes or what command runs from the tree is not this form: SonarSource's scanner reads sonar.host.url from a project file of the tree and can send a secret to the host that the pull request names. A job whose tool follows a symlink of the tree to a file outside the checkout and puts the content of the file outside the checkout in the log or in an upload that the attacker can read is not this form either: a parse error of tmatens/compose-lint quotes a line of a file of credentials outside the checkout that a symlink of a pull request names (GHSA-whr6-fgpq-fpv9, GHSA-88f4-frh5-gmcr)",
+          "text": "a job that uses nothing of the tree it checks out as code or as the settings of a tool, and has no tool that follows a symlink of the tree to a file outside the checkout and puts the content of the file outside the checkout in the log or in an upload that the attacker can read (a job that reads a file of the tree as data is this form, except in the two cases below): no step runs a script, a build, a test or an action of the tree, no tool reads a file of the tree as settings that decide where a request goes or what command runs, and no tool follows a symlink of the tree to a file outside the checkout and puts the content of the file outside the checkout in the log or in an upload that the attacker can read, such as an artifact. A job whose tool reads settings that decide where a request goes or what command runs from the tree is not this form: SonarSource's scanner reads sonar.host.url from a project file of the tree and can send a secret to the host that the pull request names. A job whose tool follows a symlink of the tree to a file outside the checkout and puts the content of the file outside the checkout in the log or in an upload that the attacker can read is not this form either: a parse error of tmatens/compose-lint quotes a line of a file of credentials outside the checkout that a symlink of a pull request names (GHSA-whr6-fgpq-fpv9, GHSA-88f4-frh5-gmcr). Who can read the log, an artifact and the results of a code scanning upload is defined once, in the preconditions readable-log and artifact-taken: the log, anyone signed in to GitHub reads the logs of a public repository (repo.public true), those with read access the logs of a private or internal one, where every member of the enterprise has read access to an internal one, for 90 days by default; an artifact, anyone signed in with read access to the repository downloads the artifacts of its runs, on a public repository anyone with an account; from actions/upload-artifact v4 an artifact is there as soon as it is uploaded, before the run ends; the documentation cited here does not say who reads the results of a code scanning upload (a SARIF file); the registry assumes the readers of the alerts are those with read access to the repository, anyone on a public repository. If the results are readable by fewer, the rules that rely on this report a Finding that is a false alarm; if by more, they miss a Finding",
           "finding_kinds": [
             "untrusted-checkout.checkout"
           ],
