@@ -18,26 +18,28 @@ func TestWorkflowEnabled(t *testing.T) {
 		"/repos/o/r/actions/workflows/inactive.yml": body(200, `{"id":3,"path":".github/workflows/inactive.yml","state":"disabled_inactivity"}`),
 		"/repos/o/r/actions/workflows/gone.yml":     body(404, notFoundBody),
 		"/repos/o/r/actions/workflows/odd.yml":      body(200, `{}`),
+		"/repos/o/r/actions/workflows/build.yml":    body(200, `{"id":4,"path":".github/workflows/build.yml","state":"active"}`),
 	}}
 	r := start(t, f, "t")
 	for _, c := range []struct {
-		file  string
+		path  string
 		state facts.State
 		value bool
 	}{
-		{"on.yml", facts.StateFound, true},
-		{"manual.yml", facts.StateFound, false},
-		{"inactive.yml", facts.StateFound, false},
-		{"gone.yml", facts.StateUnknown, false},
-		{"odd.yml", facts.StateUnknown, false},
+		{".github/workflows/on.yml", facts.StateFound, true},
+		{".github/workflows/manual.yml", facts.StateFound, false},
+		{".github/workflows/inactive.yml", facts.StateFound, false},
+		{".github/workflows/gone.yml", facts.StateUnknown, false},
+		{".github/workflows/odd.yml", facts.StateUnknown, false},
+		{"ci/build.yml", facts.StateUnknown, false}, // not under .github/workflows: the answer is for another file
 	} {
-		p, err := facts.ParseFactInputPath(".github/workflows/" + c.file)
+		p, err := facts.ParseFactInputPath(c.path)
 		if err != nil {
 			t.Fatal(err)
 		}
 		got := facts.WorkflowEnabled{Repo: mustRepo(t, "o/r"), Path: p}.Ask(ctx, r)
 		if got.State != c.state || got.Value != c.value {
-			t.Errorf("%s = %+v, want %v %v", c.file, got, c.state, c.value)
+			t.Errorf("%s = %+v, want %v %v", c.path, got, c.state, c.value)
 		}
 	}
 }

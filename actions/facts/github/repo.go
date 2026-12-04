@@ -320,10 +320,15 @@ func (r *resolver) workflowEnabled(ctx context.Context, q facts.WorkflowEnabled)
 		return unknown(why)
 	case resp.status == http.StatusOK:
 		var v struct {
+			Path  string `json:"path"`
 			State string `json:"state"`
 		}
 		if json.Unmarshal(resp.body, &v) != nil || v.State == "" {
 			return unknown("github: the answer is not a workflow")
+		}
+		// the API finds a workflow by file name only, so it may answer for another file
+		if v.Path != file {
+			return unknown("github: the answer is for the workflow " + v.Path + ", not " + file)
 		}
 		return boolean(v.State == "active")
 	case resp.status == http.StatusNotFound:
