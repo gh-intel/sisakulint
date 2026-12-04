@@ -333,6 +333,10 @@ type Finding struct {
 	// report in this form (RunAdded): the added attackers that alone give
 	// it, or all of them when only together
 	AddedAttackers []AddedAttacker
+	// WorkflowDisabled marks a finding in a workflow that GitHub has
+	// disabled (workflow.enabled is false; markDisabled). It changes no
+	// certainty, severity or bit.
+	WorkflowDisabled bool
 	// PrivateKeys are the names of the secrets, as the job writes them,
 	// that the attacker of a finding of a rule whose Threat has
 	// GainReadSecrets reads and that are private keys, which keep working
@@ -517,11 +521,12 @@ func (r Finding) MarshalJSON() ([]byte, error) {
 		Fingerprint Fingerprint     `json:"fingerprint"`
 		Added       []AddedAttacker `json:"added_attackers,omitempty"`
 		PrivateKeys []string        `json:"private_keys,omitempty"`
+		Disabled    bool            `json:"workflow_disabled,omitempty"`
 	}{
 		Rule: r.Rule, Severity: r.Severity, Certainty: r.Certainty, At: r.Location, Args: r.Args, Detected: r.Detected(), Impact: r.Consequence, Remedy: r.Remedy,
 		Related: nonNil(r.Related), Evidence: nonNil(r.Evidence), CallPaths: nonNil(r.CallPaths), Condition: r.Condition,
 		KeyPath: r.KeyPath, SpanText: r.SpanText, SpanLines: r.SpanLines,
-		Fingerprint: r.Fingerprint, Added: r.AddedAttackers, PrivateKeys: r.PrivateKeys,
+		Fingerprint: r.Fingerprint, Added: r.AddedAttackers, PrivateKeys: r.PrivateKeys, Disabled: r.WorkflowDisabled,
 	}
 	if r.Certainty == CertaintyInconclusive {
 		out.Args = inconclusiveArgs{InconclusiveKindText(r.Rule, r.InconclusiveKind)}
@@ -577,7 +582,8 @@ func (f QualityFinding) MarshalJSON() ([]byte, error) {
 		Evidence    []Related   `json:"evidence"`
 		Condition   *Condition  `json:"condition,omitempty"`
 		Fingerprint Fingerprint `json:"fingerprint"`
-	}{f.Rule, f.Certainty, f.Location, f.Args, f.Detected(), f.Consequence, f.Remedy, nonNil(f.Related), nonNil(f.Evidence), f.Condition, f.Fingerprint})
+		Disabled    bool        `json:"workflow_disabled,omitempty"`
+	}{f.Rule, f.Certainty, f.Location, f.Args, f.Detected(), f.Consequence, f.Remedy, nonNil(f.Related), nonNil(f.Evidence), f.Condition, f.Fingerprint, f.WorkflowDisabled})
 }
 
 func (r Report) MarshalJSON() ([]byte, error) {

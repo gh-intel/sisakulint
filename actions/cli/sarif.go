@@ -174,18 +174,20 @@ type sarifResult struct {
 }
 
 type sarifResultProps struct {
-	Certainty      lint.Certainty       `json:"certainty"`
-	Args           lint.FindingArgs     `json:"args"`
-	AddedAttackers []lint.AddedAttacker `json:"added_attackers,omitempty"` // a run that adds no attacker does not report it (lint.RunAdded)
-	PrivateKeys    []string             `json:"private_keys,omitempty"`    // the secrets the attacker reads that are private keys (lint.Finding.PrivateKeys)
+	Certainty        lint.Certainty       `json:"certainty"`
+	Args             lint.FindingArgs     `json:"args"`
+	AddedAttackers   []lint.AddedAttacker `json:"added_attackers,omitempty"`   // a run that adds no attacker does not report it (lint.RunAdded)
+	PrivateKeys      []string             `json:"private_keys,omitempty"`      // the secrets the attacker reads that are private keys (lint.Finding.PrivateKeys)
+	WorkflowDisabled bool                 `json:"workflow_disabled,omitempty"` // GitHub has disabled the workflow (lint.Finding.WorkflowDisabled)
 }
 
 // sarifInconclusiveProps are the properties of the result of a finding
 // whose certainty is inconclusive, which has no args but its kind.
 type sarifInconclusiveProps struct {
-	Certainty      lint.Certainty       `json:"certainty"`
-	AddedAttackers []lint.AddedAttacker `json:"added_attackers,omitempty"` // a run that adds no attacker does not report it (lint.RunAdded)
-	PrivateKeys    []string             `json:"private_keys,omitempty"`    // the secrets the attacker reads that are private keys (lint.Finding.PrivateKeys)
+	Certainty        lint.Certainty       `json:"certainty"`
+	AddedAttackers   []lint.AddedAttacker `json:"added_attackers,omitempty"`   // a run that adds no attacker does not report it (lint.RunAdded)
+	PrivateKeys      []string             `json:"private_keys,omitempty"`      // the secrets the attacker reads that are private keys (lint.Finding.PrivateKeys)
+	WorkflowDisabled bool                 `json:"workflow_disabled,omitempty"` // GitHub has disabled the workflow (lint.Finding.WorkflowDisabled)
 }
 
 type sarifLocation struct {
@@ -279,6 +281,7 @@ func sarifLog(rep lint.Report, in lint.Inputs, reg *lint.Registry, version strin
 		r.Level = severityLevel(f.Severity)
 		r.Properties.(*sarifResultProps).AddedAttackers = f.AddedAttackers
 		r.Properties.(*sarifResultProps).PrivateKeys = f.PrivateKeys
+		r.Properties.(*sarifResultProps).WorkflowDisabled = f.WorkflowDisabled
 		if f.Certainty == lint.CertaintyConditional {
 			r.Message.Text += " (" + b.conditionText(f) + ")"
 		}
@@ -296,6 +299,7 @@ func sarifLog(rep lint.Report, in lint.Inputs, reg *lint.Registry, version strin
 			continue
 		}
 		r.Level = levelNote
+		r.Properties.(*sarifResultProps).WorkflowDisabled = f.WorkflowDisabled
 		if f.Certainty == lint.CertaintyConditional {
 			r.Message.Text += " (" + b.conditionText(lint.Finding{FindingDraft: f.FindingDraft}) + ")"
 		}
@@ -601,7 +605,7 @@ func (b *sarifBuilder) inconclusive(g lint.Finding) (sarifResult, bool, error) {
 	r := sarifResult{
 		RuleID: id, RuleIndex: i, Level: severityLevel(g.Severity), Message: sarifMessage{inconclusiveMessage + g.Detected()}, Locations: []sarifLocation{loc},
 		PartialFingerprints: map[string]string{sarifLineHash: g.Fingerprint.String(), sarifFingerprint: g.Fingerprint.String()},
-		Properties:          &sarifInconclusiveProps{Certainty: g.Certainty, AddedAttackers: g.AddedAttackers, PrivateKeys: g.PrivateKeys},
+		Properties:          &sarifInconclusiveProps{Certainty: g.Certainty, AddedAttackers: g.AddedAttackers, PrivateKeys: g.PrivateKeys, WorkflowDisabled: g.WorkflowDisabled},
 	}
 	r.CodeFlows = b.codeFlows(g.CallPaths, g.Evidence)
 	for _, x := range g.Related {
