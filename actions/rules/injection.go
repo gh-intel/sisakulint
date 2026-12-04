@@ -259,7 +259,7 @@ var (
 	mergedPusherLimit    = lint.UndetectedForm{ID: lint.MustUndetectedFormID("merged-pusher"), Text: "a value that the author of a pull request writes in the profile of the account of the author (the profile name, the public email of the profile), in github.event.pull_request.merged_by of a merged pull request, or in github.event.pusher of the push that GitHub makes when GitHub merges a pull request by a rebase, by auto-merge or from a merge queue: the rule reads merged_by and the pusher as the account that merged or pushed, and the account that merged or pushed holds a credential that can merge or push; whether GitHub sets merged_by of a merged pull request, or the pusher of the push that GitHub makes when GitHub merges a pull request by a rebase, by auto-merge or from a merge queue, to the account of the author of the merged pull request was not checked", Disposition: lint.Todo(lint.NeedFact)}
 	newActivityTypeLimit = lint.UndetectedForm{ID: lint.MustUndetectedFormID("new-activity-type"), Text: "an activity type GitHub added after the schemas the tables are made from, written in types: a value of types the tables do not have is dropped, as GitHub drops one it has no such activity type for", Disposition: lint.Todo(lint.NeedPinUpdate)}
 	outsideCallerLimit   = lint.UndetectedForm{ID: lint.MustUndetectedFormID("outside-caller"), Text: "a reusable workflow or composite action that has a caller outside the inputs or outside the repository, which is the condition that separates this form from the false positive form callers-unknown (every caller is among the inputs and in the same repository): a caller in another repository runs it on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's", Disposition: lint.NoAddedGain()}
-	comparedLimit        = lint.UndetectedForm{ID: lint.MustUndetectedFormID("compared"), Text: "a context compared, negated, or given to contains, startsWith, endsWith or hashFiles: what is written out is a bool or a hash", Disposition: lint.NoAddedGain()}
+	comparedLimit        = lint.UndetectedForm{ID: lint.MustUndetectedFormID("compared"), Text: "a sub-expression that is a bool or a hash, because the context is compared, negated, or given to contains, startsWith, endsWith or hashFiles: only that sub-expression is exempt, and a context that && or || writes out as the value itself (github.event.issue.title || 'x') is still reported", Disposition: lint.NoAddedGain()}
 )
 
 // inputDispatch is the inconclusive kind of a value that has an input of
@@ -318,7 +318,7 @@ var (
 		ID:   runnerReadsLines,
 		Text: "the runner reads $GITHUB_ENV and $GITHUB_OUTPUT after the step by lines split at \\n alone; a line whose first = comes before any << is name=value, and name<<DELIM takes the lines up to the first that is DELIM",
 		Observed: []lint.Observation{
-			{Date: observedDelimiter, Runner: runner, What: "a value ending in a line break and approved=true, written to $GITHUB_OUTPUT or $GITHUB_ENV as name=value or in name<<EOF_SISAKULINT, set approved; with x<<EOF_SISAKULINT after it the step still succeeded"},
+			{Date: observedDelimiter, Runner: runner, What: "a value ending in a line break and approved=true, written to $GITHUB_OUTPUT or $GITHUB_ENV as name=value or in name<<EOF_SISAKULINT, set approved; with x<<EOF_SISAKULINT after it, a line that lets the runner accept a delimiter line closing an open name<<DELIM, the step still succeeded"},
 			{Date: observedFileCmd, Runner: runner, What: "the same value with its line breaks taken out by tr -d set no other name; written in name<<DELIM whose delimiter was ghadelimiter_ and 16 random bytes, it set none either, on ubuntu, macos and windows"},
 		},
 		Cites: []lint.Citation{workflowCommands},
@@ -376,7 +376,7 @@ var fileOutputBase = lint.CVSS{
 }
 
 var (
-	scriptVarLimit   = lint.UndetectedForm{ID: lint.MustUndetectedFormID("script-var"), Text: "a shell variable no env of the workflow sets: one the script sets (from a file, an artifact, an API), a positional parameter of a function the script calls with the value, or the runner", Disposition: lint.Todo(lint.NeedSameFile)}
+	scriptVarLimit   = lint.UndetectedForm{ID: lint.MustUndetectedFormID("script-var"), Text: "a shell variable no env of the workflow sets: one the script sets (from a file, an artifact, an API), a positional parameter of a function the script calls with the value, or the runner (a variable the runner exports, such as RUNNER_TEMP)", Disposition: lint.Todo(lint.NeedSameFile)}
 	nestedShellLimit = lint.UndetectedForm{ID: lint.MustUndetectedFormID("nested-shell"), Text: "what another shell or program the script starts writes to the environment file, from its code (eval; bash -c and sh -c whose code is not one word in single quotes, or whose code reads the arguments after it as $1 and the like, or whose -c comes after an option of the shell the rule does not read, or whose code reads a variable the script assigns before the command (T=\"pre-$T\"; bash -c '...'): one word in single quotes is read as a script of its own) or from the environment it reads itself (python -c and the like)", Disposition: lint.Todo(lint.NeedSameFile)}
 	wrappedTeeLimit  = lint.UndetectedForm{ID: lint.MustUndetectedFormID("wrapped-tee"), Text: "tee run through another command or by its path (sudo tee, command tee, /usr/bin/tee): the rule reads tee by its name alone", Disposition: lint.Todo(lint.NeedSameFile)}
 	otherShellLimit  = lint.UndetectedForm{ID: lint.MustUndetectedFormID("other-shell"), Text: "a run of pwsh, cmd or python, and a run whose shell the rule cannot determine to be bash or sh: a shell: value whose command is not bash or sh, such as pwsh -File {0}; a shell: value of bash or sh with an option that the rule does not read, such as bash -c 'make' {0}, bash -v {0} or bash -O extglob {0}; a shell: value that names bash or sh by a path, such as /usr/bin/bash -e {0}, on a runner where the rule does not know that the path exists (any runner other than one whose runs-on is a single label that starts with ubuntu-, or with macos- for /bin/bash and /bin/sh) or in a step of a composite action; a shell: that is an expression; or a step without shell: whose job and workflow have no defaults.run.shell and whose job has a runs-on that is not a single label that starts with ubuntu-, macos- or windows-, such as self-hosted or an expression: the rule reads the runs of bash and sh only", Disposition: lint.Todo(lint.NeedSameFile)}
@@ -432,7 +432,7 @@ var caseArmLimit = lint.UndetectedForm{ID: lint.MustUndetectedFormID("case-arm")
 func fileCommandFalsePositives(controlled lint.FindingKindID) []lint.FalsePositiveForm {
 	return []lint.FalsePositiveForm{
 		{ID: lint.MustFalsePositiveFormID("tr-in-substitution"), Text: "a ${{ }} written in a $( ) whose tr takes out the line breaks: the whole substitution is read as the attacker's value", FindingKinds: []lint.FindingKindID{controlled}, Disposition: lint.Todo(lint.NeedSameFile)},
-		{ID: lint.MustFalsePositiveFormID("own-random-delimiter"), Text: "a heredoc delimiter the author made random, such as D=$(uuidgen): the rule reads only its own fix's form as random", FindingKinds: []lint.FindingKindID{controlled}, Disposition: lint.Todo(lint.NeedSameFile)},
+		{ID: lint.MustFalsePositiveFormID("own-random-delimiter"), Text: "a heredoc delimiter the author made random, such as D=$(uuidgen): the rule accepts as random only the delimiter of its own fix, ghadelimiter_ and 16 random bytes in hex set in a variable before the heredoc, and still reports a random delimiter of another form", FindingKinds: []lint.FindingKindID{controlled}, Disposition: lint.Todo(lint.NeedSameFile)},
 		{ID: lint.MustFalsePositiveFormID("guard-not-read"), Text: "a value the script tests before the write and exits on a value with a line break, in a form other than [[ $V =~ ^...$ ]] with exit at the top of the script (if ! [[ ]]; then ...; exit; fi, or [[ ]] || exit) whose regular expression is written out and matches no line break: a case (case \"$T\" in *[!0-9]*) exit 1;; esac), a regular expression held in a variable ([[ $T =~ $re ]]), a test inside a function or a branch, or a script that may set the variable again after the test (eval, source, a function, a trap): the rule reads the value as the attacker's", FindingKinds: []lint.FindingKindID{controlled}, Disposition: lint.Todo(lint.NeedSameFile)},
 		branchNotRun(controlled),
 	}
@@ -526,7 +526,7 @@ func branchNotRun(kinds ...lint.FindingKindID) lint.FalsePositiveForm {
 var fileLimits = []lint.UndetectedForm{
 	pullRequestLimit, dispatchLimit, repositoryDispatchLimit, appWrittenLimit, deploymentStatusLimit, dispatchRelayLimit, dispatchInputCallLimit, notAttackerLimit, mergedPusherLimit, comparedLimit, newActivityTypeLimit, outsideCallerLimit,
 	{ID: lint.MustUndetectedFormID("no-line-break"), Text: "a context that cannot hold a line break, written after the = of a line or in the body of name<<DELIM: a SHA, a number, a date, the name of an account, a repository or a branch, the description of a fork (github.event.forkee.description), a URL (before the =, any value an attacker controls is reported)", Disposition: lint.NoAddedGain()},
-	{ID: lint.MustUndetectedFormID("line-free"), Text: "a value written through $( ) whose pipeline starts with echo or printf '%s' of it and ends with tr -d with \\n in the set, or tr turning \\n into another byte", Disposition: lint.NoAddedGain()},
+	{ID: lint.MustUndetectedFormID("line-free"), Text: "a variable of the env that the script reads, written through $( ) whose pipeline starts with echo or printf '%s' of it and ends with tr -d with \\n in the set, or tr turning \\n into another byte (a ${{ }} written directly in $( ) is the form tr-in-substitution)", Disposition: lint.NoAddedGain()},
 	{ID: lint.MustUndetectedFormID("random-delimiter"), Text: "the body of name<<DELIM whose delimiter is $GHA_DELIM, set before it to ghadelimiter_ and 16 random bytes in hex as the fix writes it", Disposition: lint.NoAddedGain()},
 	scriptVarLimit,
 	nestedShellLimit,
@@ -576,7 +576,7 @@ func fileKinds(controlled, wiki lint.FindingText, base lint.CVSS, exploited lint
 			Preconditions:   wpre,
 			Fixes:           []lint.FixKindID{EnvVarReviewID},
 			FactKinds:       []facts.Kind{facts.KindRepoWikiOpen},
-			CVSS:            wikiOf(base, "a line break"),
+			CVSS:            ultralyticsWikiVI(wikiOf(base, "a line break")),
 			ExploitMaturity: metric(lint.ExploitMaturityUnreported, "no report was found of an attack through the title of a wiki page"),
 		},
 	}

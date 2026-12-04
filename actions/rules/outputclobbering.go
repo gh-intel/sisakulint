@@ -26,7 +26,7 @@ var OutputClobberingID = lint.MustRuleID("output-clobbering")
 
 var outputClobberingMeta = lint.Meta{
 	ID:       OutputClobberingID,
-	Problem:  "a value an attacker writes with line breaks is written to $GITHUB_OUTPUT, where each line break starts another output of the step",
+	Problem:  "a value an attacker writes with line breaks is written to $GITHUB_OUTPUT, where each line break starts another output of the step; a value before the =, where the name is, is reported without a line break too",
 	Expected: "no value an attacker writes with line breaks is written to $GITHUB_OUTPUT with its line breaks, or with a delimiter an attacker can write",
 	Facets:   lint.Facets{Weakness: []lint.Weakness{lint.WeaknessEnvironmentFileInjection}, AttackMeans: []lint.AttackMeans{lint.AttackMeansString}},
 	FindingKinds: fileKinds(textOutputClobberingControlled, textOutputClobberingWiki, fileOutputBase,

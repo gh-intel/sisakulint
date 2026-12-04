@@ -149,9 +149,19 @@ var codeInjectionControlledBase = func() lint.CVSS {
 	return b
 }()
 
+// ultralyticsWikiVI is b with the VI reason of controlledBase, where b still
+// has it, saying that the Ultralytics incident was not an edit of a wiki. A
+// base with another VI reason keeps it.
+func ultralyticsWikiVI(b lint.CVSS) lint.CVSS {
+	if b.VI.Reason == controlledBase.VI.Reason {
+		b.VI = metric(lint.ImpactHigh, "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI", ultralytics)
+	}
+	return b
+}
+
 // codeInjectionWikiOf is wikiOf with the PR and UI reasons of code-injection.
 func codeInjectionWikiOf(b lint.CVSS, text string) lint.CVSS {
-	b = wikiOf(b, text)
+	b = ultralyticsWikiVI(wikiOf(b, text))
 	b.PR = metric(lint.PrivilegesRequiredNone, "the attacker needs no role and no token in the repository where anyone may edit the wiki")
 	b.UI = metric(lint.UserInteractionNone, "no user other than the attacker has to act: the attacker edits a page of the wiki, and the edit of the wiki triggers the workflow")
 	return b
@@ -330,7 +340,7 @@ var (
 	stepFixKinds = []lint.FixKind{
 		{ID: EnvVarID, Title: "move the expressions into the env of the step, and read the variables where they were, quoted as the shell needs (bash and sh)", Safety: lint.SafetyReview,
 			PossibleSideEffects: []ir.SideEffect{ir.SideEffectValueNotReadAsScript}},
-		{ID: EnvVarReviewID, Title: "move the expressions into the env of the step and read them as \"${NAME}\" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name<<DELIM random", Safety: lint.SafetyReview,
+		{ID: EnvVarReviewID, Title: "for a script (code-injection): move the expressions into the env of the step and read them as \"${NAME}\" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name<<DELIM random", Safety: lint.SafetyReview,
 			PossibleSideEffects: []ir.SideEffect{ir.SideEffectUnquotedOneWord, ir.SideEffectPatternLiteral, ir.SideEffectPwshUnchecked, ir.SideEffectGitHubScriptUnchecked, ir.SideEffectLineBreaksRemoved, ir.SideEffectRandomDelimiter, ir.SideEffectValueNotReadAsScript}},
 	}
 )

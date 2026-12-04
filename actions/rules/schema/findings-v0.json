@@ -1155,8 +1155,8 @@
       "required": ["kind_id", "expr_ref", "controlled_on"],
       "additionalProperties": false,
       "x-detected": "{expr_ref} is written to $GITHUB_PATH, and an attacker who controls it on {controlled_on} chooses a directory of the PATH of the steps after it",
-      "x-consequence": "an executable of the attacker's in that directory runs for a command the steps after it call by name, and as the shell of their run steps",
-      "x-remedy": "write a fixed path, not one made of the value: no part of the line may be the attacker's"
+      "x-consequence": "an executable of the attacker's in that directory runs for a command the steps after it call by name, and, named bash or sh, in place of the shell that runs their run steps",
+      "x-remedy": "write a fixed path, not one made of the value: no part of the line may be the attacker's, except a structured value under a fixed parent (the false positive form fixed-parent)"
     },
     "envpath-injection.wiki": {
       "description": "A value an attacker controls on gollum alone, written to $GITHUB_PATH: it holds if anyone may edit the wiki.",
@@ -1168,8 +1168,8 @@
       "required": ["kind_id", "expr_ref"],
       "additionalProperties": false,
       "x-detected": "{expr_ref} is written to $GITHUB_PATH, and an attacker who controls it on gollum chooses a directory of the PATH of the steps after it",
-      "x-consequence": "an executable of the attacker's in that directory runs for a command the steps after it call by name, and as the shell of their run steps",
-      "x-remedy": "write a fixed path, not one made of the value: no part of the line may be the attacker's"
+      "x-consequence": "an executable of the attacker's in that directory runs for a command the steps after it call by name, and, named bash or sh, in place of the shell that runs their run steps",
+      "x-remedy": "write a fixed path, not one made of the value: no part of the line may be the attacker's, except a structured value under a fixed parent (the false positive form fixed-parent)"
     },
     "envvar-injection.controlled": {
       "description": "A value an attacker controls, line breaks and all, written to $GITHUB_ENV.",
@@ -1183,7 +1183,7 @@
       "additionalProperties": false,
       "x-detected": "{expr_ref} is written to $GITHUB_ENV, and an attacker who controls it on {controlled_on} can start a name of their own",
       "x-consequence": "a line break in the value, or a name before its =, sets other environment variables of the steps after it",
-      "x-remedy": "keep the value after the = and take its line breaks out, or write it as name<<DELIM with a random delimiter"
+      "x-remedy": "write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name<<DELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter_ and 16 random bytes); name<<DELIM does not help when the attacker writes the part before the <<"
     },
     "envvar-injection.wiki": {
       "description": "A value an attacker writes with line breaks on gollum alone, written to $GITHUB_ENV: it holds if anyone may edit the wiki.",
@@ -1196,7 +1196,7 @@
       "additionalProperties": false,
       "x-detected": "{expr_ref} is written to $GITHUB_ENV, and an attacker who controls it on gollum can start a name of their own",
       "x-consequence": "a line break in the value, or a name before its =, sets other environment variables of the steps after it",
-      "x-remedy": "keep the value after the = and take its line breaks out, or write it as name<<DELIM with a random delimiter"
+      "x-remedy": "write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name<<DELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter_ and 16 random bytes); name<<DELIM does not help when the attacker writes the part before the <<"
     },
     "evaluation-error": {
       "description": "Why a ${{ }} fails when GitHub or the runner evaluates it for its key.",
@@ -1545,7 +1545,7 @@
       "additionalProperties": false,
       "x-detected": "{expr_ref} is written to $GITHUB_OUTPUT, and an attacker who controls it on {controlled_on} can start a name of their own",
       "x-consequence": "a line break in the value, or a name before its =, sets other outputs of the step",
-      "x-remedy": "keep the value after the = and take its line breaks out, or write it as name<<DELIM with a random delimiter"
+      "x-remedy": "write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name<<DELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter_ and 16 random bytes); name<<DELIM does not help when the attacker writes the part before the <<"
     },
     "output-clobbering.wiki": {
       "description": "A value an attacker writes with line breaks on gollum alone, written to $GITHUB_OUTPUT: it holds if anyone may edit the wiki.",
@@ -1558,7 +1558,7 @@
       "additionalProperties": false,
       "x-detected": "{expr_ref} is written to $GITHUB_OUTPUT, and an attacker who controls it on gollum can start a name of their own",
       "x-consequence": "a line break in the value, or a name before its =, sets other outputs of the step",
-      "x-remedy": "keep the value after the = and take its line breaks out, or write it as name<<DELIM with a random delimiter"
+      "x-remedy": "write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name<<DELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter_ and 16 random bytes); name<<DELIM does not help when the attacker writes the part before the <<"
     },
     "permissions.unwritten": {
       "description": "A job that writes no permissions, in a workflow that writes none, whose GITHUB_TOKEN gets the repository's default.",
