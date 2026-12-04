@@ -9632,7 +9632,7 @@
       "detected": "the value of $TITLE is printed to the log of a step where ACTIONS_ALLOW_UNSECURE_COMMANDS is true, as set in the env of the job, and an attacker who controls the value on issues can write a set-env or add-path command in the value",
       "consequence": "the runner reads a line of the output that holds ##[set-env name=NAME;]value, or starts with ::set-env, as a command that sets the environment variable NAME of the steps after the step; a set-env of BASH_ENV makes the bash of each step after the step run code of the attacker, and an add-path puts a directory of the attacker before the PATH of the steps after the step",
       "remedy": "rewrite the steps that print set-env or add-path commands to write $GITHUB_ENV and $GITHUB_PATH instead, then remove ACTIONS_ALLOW_UNSECURE_COMMANDS; if the flag must stay, print values an attacker controls only between ::stop-commands::TOKEN and ::TOKEN::, where TOKEN is a value the step chooses at random for each run (the rule does not read stop-commands and keeps reporting the step)",
-      "fingerprint": "3f66faa86bcb9bdf313ae8166cb57bd97ef8861a03b7a3dc9f9f04f585197269",
+      "fingerprint": "a02d1f130c3145ea41b9a802bb86557cd4b1c148772e3297ae17b219d4a6c34d",
       "args": {
         "kind_id": "unsecure-commands.controlled",
         "expr_ref": "$TITLE",
@@ -9718,7 +9718,7 @@
       "detected": "the value of $NAME is printed to the log of a step where ACTIONS_ALLOW_UNSECURE_COMMANDS is true, as set in the env of the job, and an attacker who controls the value on gollum alone can make the value hold an add-path command; for the name of a wiki page (page_name), the attacker does so through the title of the page: GitHub makes the name of the page from the title that the attacker writes, turns each blank of the title into a - after trimming the blanks at the head and the end of the title, and turns each - that the attacker writes in the title into the character U+2010, so that the attacker writes a blank where the command needs a -: the title ::add path::DIR makes the name ::add-path::DIR, and the title ##[add path]DIR makes the name ##[add-path]DIR",
       "consequence": "the runner reads a line of the output that holds ##[add-path]DIR anywhere in the line, or that starts with ::add-path::DIR, as a command that puts the directory DIR before the PATH of the steps after the step, so that an executable of the attacker in DIR runs in place of the program that a step after the step calls by name; the title ##[add path]DIR of a wiki page makes the name ##[add-path]DIR, and the title ::add path::DIR makes the name ::add-path::DIR",
       "remedy": "rewrite the steps that print set-env or add-path commands to write $GITHUB_ENV and $GITHUB_PATH instead, then remove ACTIONS_ALLOW_UNSECURE_COMMANDS; if the flag must stay, print values an attacker controls only between ::stop-commands::TOKEN and ::TOKEN::, where TOKEN is a value the step chooses at random for each run (the rule does not read stop-commands and keeps reporting the step)",
-      "fingerprint": "385616d31434d2f0bba340ab1cb90148e1d47bd6cd8fa4093ed389fb1eb747f5",
+      "fingerprint": "67317971cb923c32c5e3f115946a3ccc9e9738093735bb82ea503aacfdda3a68",
       "args": {
         "kind_id": "unsecure-commands.wiki",
         "expr_ref": "$NAME",
