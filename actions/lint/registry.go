@@ -7,6 +7,7 @@ import (
 	"github.com/gh-intel/sisakulint/actions/analysis"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/gh-intel/sisakulint/actions/cvss4"
@@ -1095,7 +1096,8 @@ func (r *Registry) marshalJSON(form registryForm) ([]byte, error) {
 	}
 	type undetectedFormJSON struct {
 		ID           UndetectedFormID `json:"id"`
-		Text         string           `json:"text"`
+		Text         string           `json:"text,omitempty"`
+		Shared       string           `json:"shared,omitempty"`
 		FindingKinds []FindingKindID  `json:"finding_kinds"`
 		dispositionJSON
 		AddedAttackers []AddedAttacker `json:"added_attackers,omitempty"`
@@ -1124,8 +1126,9 @@ func (r *Registry) marshalJSON(form registryForm) ([]byte, error) {
 		TrueNegatives *[]exampleJSON   `json:"true_negatives,omitempty"`
 	}
 	type inconclusiveKindJSON struct {
-		ID   InconclusiveKindID `json:"id"`
-		Text string             `json:"text"`
+		ID     InconclusiveKindID `json:"id"`
+		Text   string             `json:"text,omitempty"`
+		Shared string             `json:"shared,omitempty"`
 		dispositionJSON
 		Examples *[]exampleJSON `json:"examples,omitempty"`
 	}
@@ -1136,7 +1139,8 @@ func (r *Registry) marshalJSON(form registryForm) ([]byte, error) {
 	}
 	type falsePositiveFormJSON struct {
 		ID           FalsePositiveFormID `json:"id"`
-		Text         string              `json:"text"`
+		Text         string              `json:"text,omitempty"`
+		Shared       string              `json:"shared,omitempty"`
 		FindingKinds []FindingKindID     `json:"finding_kinds"`
 		*dispositionJSON
 		FactKinds      []factKindJSON  `json:"fact_kinds,omitempty"`
@@ -1179,17 +1183,20 @@ func (r *Registry) marshalJSON(form registryForm) ([]byte, error) {
 		UndetectedForms    []undetectedFormJSON    `json:"undetected_forms"`
 		FalsePositiveForms []falsePositiveFormJSON `json:"false_positive_forms"`
 	}
+	shared := r.sharedLimitations(form)
 	undetectedOf := func(m Meta) []undetectedFormJSON {
 		out := []undetectedFormJSON{}
 		for _, l := range m.UndetectedForms {
-			out = append(out, undetectedFormJSON{l.ID, l.Text, m.UndetectedKinds(l), l.Disposition.json(), schemaOrder(l.AddedAttackers), examplesOf(l.Examples)})
+			text, ref := shared.of(sharedUndetectedForm, l.ID.String(), l.Text)
+			out = append(out, undetectedFormJSON{l.ID, text, ref, m.UndetectedKinds(l), l.Disposition.json(), schemaOrder(l.AddedAttackers), examplesOf(l.Examples)})
 		}
 		return out
 	}
 	falsePositivesOf := func(m Meta) []falsePositiveFormJSON {
 		out := []falsePositiveFormJSON{}
 		for _, f := range m.FalsePositiveForms {
-			fj := falsePositiveFormJSON{ID: f.ID, Text: f.Text, FindingKinds: f.FindingKinds, AddedAttackers: schemaOrder(f.AddedAttackers), Examples: examplesOf(f.Examples)}
+			text, ref := shared.of(sharedFalsePositiveForm, f.ID.String(), f.Text)
+			fj := falsePositiveFormJSON{ID: f.ID, Text: text, Shared: ref, FindingKinds: f.FindingKinds, AddedAttackers: schemaOrder(f.AddedAttackers), Examples: examplesOf(f.Examples)}
 			if !f.Disposition.IsZero() {
 				d := f.Disposition.json()
 				fj.dispositionJSON = &d
@@ -1203,10 +1210,11 @@ func (r *Registry) marshalJSON(form registryForm) ([]byte, error) {
 		return out
 	}
 	out := struct {
-		Schema  string        `json:"schema"`
-		Rules   []ruleJSON    `json:"rules"`
-		Quality []qualityJSON `json:"quality_rules"`
-	}{Schema: RegistrySchema, Rules: []ruleJSON{}, Quality: []qualityJSON{}}
+		Schema  string                 `json:"schema"`
+		Shared  []sharedLimitationJSON `json:"shared_limitations,omitempty"`
+		Rules   []ruleJSON             `json:"rules"`
+		Quality []qualityJSON          `json:"quality_rules"`
+	}{Schema: RegistrySchema, Shared: shared.list, Rules: []ruleJSON{}, Quality: []qualityJSON{}}
 	for _, rule := range r.Rules() {
 		m := r.meta[rule.Meta().ID]
 		if form != formNoExamples {
@@ -1238,7 +1246,8 @@ func (r *Registry) marshalJSON(form registryForm) ([]byte, error) {
 		}
 		j.UndetectedForms = undetectedOf(m)
 		for _, k := range m.InconclusiveKinds {
-			j.InconclusiveKinds = append(j.InconclusiveKinds, inconclusiveKindJSON{k.ID, k.Text, k.Disposition.json(), examplesOf(k.Examples)})
+			text, ref := shared.of(sharedInconclusiveKind, k.ID.String(), k.Text)
+			j.InconclusiveKinds = append(j.InconclusiveKinds, inconclusiveKindJSON{k.ID, text, ref, k.Disposition.json(), examplesOf(k.Examples)})
 		}
 		j.FalsePositiveForms = falsePositivesOf(m)
 		for _, f := range m.FixKinds {
@@ -1274,4 +1283,90 @@ func nonNil[T any](s []T) []T {
 		return []T{}
 	}
 	return s
+}
+
+// sharedLimitationJSON is a limitation that two or more rules declare with
+// the same ID and the same text, declared once: each of the rules refers to
+// it by ref (shared) and keeps its finding kinds, disposition and examples.
+type sharedLimitationJSON struct {
+	Ref  string `json:"ref"`
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+	Text string `json:"text"`
+}
+
+// sharedRefs are the shared limitations of the registry's JSON.
+type sharedRefs struct {
+	refs map[sharedKey]string
+	list []sharedLimitationJSON
+}
+
+// sharedKindNames are the names of the kinds of limitation in the registry's
+// JSON, by kind.
+var sharedKindNames = map[sharedKind]string{
+	sharedUndetectedForm:    "undetected-form",
+	sharedInconclusiveKind:  "inconclusive-kind",
+	sharedFalsePositiveForm: "false-positive-form",
+}
+
+// sharedLimitations finds the limitations that two or more rules or quality
+// rules of r declare with the same ID and the same text, in the order of
+// their first rule. The form formNoExamples (MetaJSON, the object of one
+// rule) shares none: each object holds its own text.
+func (r *Registry) sharedLimitations(form registryForm) sharedRefs {
+	sr := sharedRefs{refs: map[sharedKey]string{}}
+	if form == formNoExamples {
+		return sr
+	}
+	count := map[sharedKey]int{}
+	var seen []sharedKey
+	add := func(m Meta) {
+		for _, l := range m.UndetectedForms {
+			seen = countKey(count, seen, sharedKey{sharedUndetectedForm, l.ID.String(), l.Text})
+		}
+		for _, k := range m.InconclusiveKinds {
+			seen = countKey(count, seen, sharedKey{sharedInconclusiveKind, k.ID.String(), k.Text})
+		}
+		for _, f := range m.FalsePositiveForms {
+			seen = countKey(count, seen, sharedKey{sharedFalsePositiveForm, f.ID.String(), f.Text})
+		}
+	}
+	for _, rule := range r.Rules() {
+		add(r.meta[rule.Meta().ID])
+	}
+	for _, q := range r.QualityRules() {
+		add(r.quality[q.QualityMeta().ID].AsMeta())
+	}
+	named := map[[2]string]int{} // the shared limitations of a kind and an ID so far
+	for _, k := range seen {
+		if count[k] < 2 {
+			continue
+		}
+		kind := sharedKindNames[k.kind]
+		ref := kind + "/" + k.id
+		if n := named[[2]string{kind, k.id}]; n > 0 {
+			ref += "#" + strconv.Itoa(n+1)
+		}
+		named[[2]string{kind, k.id}]++
+		sr.refs[k] = ref
+		sr.list = append(sr.list, sharedLimitationJSON{ref, kind, k.id, k.text})
+	}
+	return sr
+}
+
+func countKey(count map[sharedKey]int, seen []sharedKey, k sharedKey) []sharedKey {
+	if count[k] == 0 {
+		seen = append(seen, k)
+	}
+	count[k]++
+	return seen
+}
+
+// of is the text and the ref that a limitation has in the JSON of a rule:
+// the text alone, or the ref alone when the limitation is shared.
+func (sr sharedRefs) of(kind sharedKind, id, text string) (string, string) {
+	if ref, ok := sr.refs[sharedKey{kind, id, text}]; ok {
+		return "", ref
+	}
+	return text, ""
 }

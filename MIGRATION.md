@@ -168,6 +168,8 @@ Defaults for the rules that run (`default_run` in the JSON of the registry):
 - `action-list` runs when `--facts` or `--fact` (including `facts` and `fact` of the configuration file) answers the fact `repo.action-list`, or when the rule is named with `--rule`. `--online` alone does not run `action-list`.
 - `dependabot-ecosystem` does not exist in the v1 linter.
 
+Shared limitations in the JSON of `--registry` (`sisakulint/registry/v0`): a limitation that two or more rules declare with the same ID and the same text (such as `remote-callee`, `remote-callee-unknown` and `actions-not-allowed`) is written once in the top-level `shared_limitations` (`ref`, `kind`, `id`, `text`). In each rule's `undetected_forms`, `inconclusive_kinds` and `false_positive_forms`, the declaration then has `shared` (the `ref`) instead of `text`, and keeps its own `finding_kinds`, `disposition` and `examples`. A consumer reads `text` of a declaration as `text` when it has one, and otherwise as the `text` of the entry of `shared_limitations` whose `ref` is its `shared`. `--explain` still shows every limitation of a rule.
+
 ## 7. Configuration file
 
 | 0.x | The v1 linter |
