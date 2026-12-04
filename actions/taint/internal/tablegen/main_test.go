@@ -173,6 +173,8 @@ func TestBuildRejects(t *testing.T) {
 		{"a path for an event not in the table", testSpec, "github.event.issue.title\tfixed\tr\tpull_request\n", "pull_request"},
 		{"a path for an event it matches nothing in", testSpec, "github.event.head_commit.message\tfixed\tr\tpush,issues\n", "issues"},
 		{"a choice for an event it matches nothing in", testSpec, "github.event.{issue.title,after}\tfixed\tr\tissues,push\n", "after"},
+		{"a path to add that no event's schema has", testSpec, "github.event.issue.titel\tfixed\tr\tissues\n", "issue.titel"},
+		{"a path to add under an object the event does not have", testSpec, "github.event.issue.title\tfixed\tr\tpush\n", "push"},
 		{"login-prefixed below github", testSpec, "github.head_ref\tlogin-prefixed\tr\n", "below github.event"},
 	} {
 		t.Run(c.name, func(t *testing.T) {

@@ -30,7 +30,10 @@
 // in the others the name is Absent. Of a path below github.event, it is
 // the events whose tables the override is for, and in the others the path
 // keeps what the schema gives; the path must match some path in each of
-// those events.
+// those events. A path without * or ** that the schema of such an event
+// leaves out of an object it describes, but that the schema of another
+// event has, is added to that event's table with the override's capability
+// (borrowed).
 package main
 
 import (
@@ -483,6 +486,46 @@ func match(pat, segs []string) bool {
 	return len(segs) > 0 && pat[0] == segs[0] && match(pat[1:], segs[1:])
 }
 
+// borrowed is the row an override for event adds at the path pat, or
+// nil: a path without * or ** that event's schema leaves out of an object
+// it describes (the simple pull request of a review leaves out merged and
+// commits), and that another event's schema has, so that a key misspelled
+// still matches nothing. The row is in the activity types of that object,
+// and the override gives its capability.
+func borrowed(pat []string, event string, rows map[string]*row, rowsOf map[string]map[string]*row) *row {
+	if len(pat) < 2 || slices.Contains(pat, "*") || slices.Contains(pat, "**") {
+		return nil
+	}
+	p := strings.Join(pat, ".")
+	if _, ok := rows[p]; ok {
+		return nil
+	}
+	parent := strings.Join(pat[:len(pat)-1], ".")
+	var mask uint64
+	for q, r := range rows {
+		switch {
+		case q == parent || strings.HasPrefix(p, q+"."):
+			return nil // a leaf above the path: the path is the leaf
+		case strings.HasPrefix(q, p+"."):
+			return nil // an object the schema describes
+		case strings.HasPrefix(q, parent+"."):
+			mask |= r.mask
+		}
+	}
+	if mask == 0 {
+		return nil
+	}
+	for e, other := range rowsOf {
+		if e == event {
+			continue
+		}
+		if r, ok := other[p]; ok && !r.object {
+			return &row{path: p, capability: r.capability, mask: mask, text: r.text}
+		}
+	}
+	return nil
+}
+
 // build makes the table of each event of events, and the table of the
 // names below github.
 func build(src, overSrc []byte, events []string) (map[string]eventTable, map[string]topName, error) {
@@ -495,6 +538,8 @@ func build(src, overSrc []byte, events []string) (map[string]eventTable, map[str
 		return nil, nil, err
 	}
 	tables := map[string]eventTable{}
+	rowsOf := map[string]map[string]*row{}
+	keysOf := map[string]map[string]shape{}
 	for _, event := range events {
 		byAction := map[string]map[string]string{}
 		shapes := map[string]shape{}
@@ -548,6 +593,27 @@ func build(src, overSrc []byte, events []string) (map[string]eventTable, map[str
 				r.object, r.text = shapes[p]&shapeObjectLeaf != 0, texts[p]
 			}
 		}
+		tables[event], rowsOf[event], keysOf[event] = t, rows, shapes
+	}
+	var adds []*row // all found before any is added: a row is borrowed from a schema, not from another borrowed row
+	addTo := map[*row]string{}
+	for _, event := range events {
+		for _, o := range over {
+			if o.events == nil || !slices.Contains(o.events, event) {
+				continue
+			}
+			for _, pat := range o.pats {
+				if r := borrowed(pat.segs, event, rowsOf[event], rowsOf); r != nil {
+					adds, addTo[r] = append(adds, r), event
+				}
+			}
+		}
+	}
+	for _, r := range adds {
+		rowsOf[addTo[r]][r.path] = r
+	}
+	for _, event := range events {
+		t, rows, shapes := tables[event], rowsOf[event], keysOf[event]
 		for _, p := range sortedKeys(rows) {
 			r := rows[p]
 			segs := strings.Split(p, ".")
