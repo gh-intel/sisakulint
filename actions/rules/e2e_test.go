@@ -954,11 +954,16 @@ func TestMetaJSON(t *testing.T) {
 		t.Fatal(err)
 	}
 	var doc struct {
+		Shared       []map[string]any `json:"shared_limitations"`
 		Rules        []map[string]any `json:"rules"`
 		QualityRules []map[string]any `json:"quality_rules"`
 	}
 	if err := json.Unmarshal(b, &doc); err != nil {
 		t.Fatal(err)
+	}
+	texts := map[string]string{}
+	for _, sh := range doc.Shared {
+		texts[sh["ref"].(string)] = sh["text"].(string)
 	}
 	metas, err := reg.MetaJSON()
 	if err != nil {
@@ -982,6 +987,19 @@ func TestMetaJSON(t *testing.T) {
 			continue
 		}
 		drop(want, "finding_kinds", "true_positives", "true_negatives")
+		// MetaJSON holds the text of each declaration in the object of its rule
+		for _, list := range []string{"undetected_forms", "inconclusive_kinds", "false_positive_forms"} {
+			if _, ok := want[list]; !ok {
+				continue
+			}
+			for _, x := range want[list].([]any) {
+				f := x.(map[string]any)
+				if ref, ok := f["shared"].(string); ok {
+					f["text"] = texts[ref]
+					delete(f, "shared")
+				}
+			}
+		}
 		for _, list := range []string{"undetected_forms", "inconclusive_kinds", "false_positive_forms"} {
 			if _, ok := want[list]; ok {
 				drop(want, list, "examples")
@@ -1218,6 +1236,67 @@ func factKinds(c any, out map[string]bool) {
 	case []any:
 		for _, v := range c {
 			factKinds(v, out)
+		}
+	}
+}
+
+// TestRegistrySharedLimitations: a shared limitation is declared once in
+// shared_limitations, each declaration of a rule has its text or the ref of a
+// shared limitation, and each shared limitation is used by two rules or more.
+func TestRegistrySharedLimitations(t *testing.T) {
+	reg, err := lint.NewRegistry(All(), Quality()...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := reg.MarshalJSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Shared []struct {
+			Ref, Kind, ID, Text string
+		} `json:"shared_limitations"`
+		Rules        []map[string]any `json:"rules"`
+		QualityRules []map[string]any `json:"quality_rules"`
+	}
+	if err := json.Unmarshal(b, &doc); err != nil {
+		t.Fatal(err)
+	}
+	used := map[string]int{}
+	seen := map[string]bool{}
+	for _, sh := range doc.Shared {
+		if seen[sh.Ref] || sh.Text == "" {
+			t.Errorf("the shared limitation %q is there twice or has no text", sh.Ref)
+		}
+		seen[sh.Ref] = true
+	}
+	for _, r := range append(doc.Rules, doc.QualityRules...) {
+		for _, list := range []string{"undetected_forms", "inconclusive_kinds", "false_positive_forms"} {
+			xs, _ := r[list].([]any)
+			for _, x := range xs {
+				f := x.(map[string]any)
+				ref, shared := f["shared"].(string)
+				_, text := f["text"].(string)
+				if shared == text {
+					t.Errorf("%v %s %v: it has both or neither of text and shared", r["id"], list, f["id"])
+				}
+				if shared {
+					if !seen[ref] {
+						t.Errorf("%v %s %v: no shared limitation %q", r["id"], list, f["id"], ref)
+					}
+					used[ref]++
+				}
+			}
+		}
+	}
+	for _, sh := range doc.Shared {
+		if used[sh.Ref] < 2 {
+			t.Errorf("the shared limitation %q is used by %d rules", sh.Ref, used[sh.Ref])
+		}
+	}
+	for _, id := range []string{"undetected-form/remote-callee", "inconclusive-kind/remote-callee-unknown", "false-positive-form/actions-not-allowed"} {
+		if !seen[id] {
+			t.Errorf("no shared limitation %q", id)
 		}
 	}
 }
