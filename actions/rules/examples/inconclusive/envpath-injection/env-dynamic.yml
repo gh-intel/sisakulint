@@ -2,6 +2,8 @@
 #   step writes env.X to $GITHUB_PATH by ${{ }}.
 # reason: which names that env sets, and their values, are known only at run
 #   time, so whether an attacker controls env.X is not known.
+#   The rule reads vars as a value no attacker writes (undetected form
+#   not-attacker), so vars here is only where the unknown value comes from.
 # attack-value: env.X = "x\n/tmp/PWNED"
 # attack-run-behavior: when fromJSON(vars.E) gives X a value an attacker
 #   wrote, such as this one, the script writes the lines x and /tmp/PWNED

@@ -39,7 +39,7 @@
 - dispatch: a value of the event of workflow_dispatch other than its inputs, in a job that runs only on workflow_dispatch: the event has the ref, which is a branch or a tag that the repository already has, and values that GitHub fills, such as the login of the account that dispatches the workflow; the event has no text of an issue, a comment or a pull request. Whoever dispatches the workflow chooses the ref and the inputs of the dispatch, and nothing else of the event. A token that cannot change the files of the repository can dispatch the workflow, such as a fine-grained token that has the permission Actions with write access and no permission Contents. The rule reports an input of the dispatch with the inconclusive kind input-dispatch
 - app-written: a value that an app outside GitHub Actions writes into a field of a commit status or a check run (the fields context, description and target_url of status; the fields name, output, details_url and external_id of check_run): the app may copy a value of a pull request from a fork into the field, such as the name of a job that a configuration file of the pull request gives to an outside CI; the rule reads the field as a field whose value the app chooses
 - deployment-status: a value of the payload of deployment_status, such as the SHA of the deployment (deployment.sha), when an app outside GitHub Actions makes a deployment and a status of the deployment for a commit of a pull request from a fork: no run of deployment_status started when the authors of the linter tried this, and why the run did not start was not found; the rule does not read deployment_status as an event that an attacker starts
-- outside-caller: a reusable workflow or composite action that callers in the repository decide, called from another repository on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's
+- outside-caller: a reusable workflow or composite action that has a caller outside the inputs or outside the repository, which is the condition that separates this form from the false positive form callers-unknown (every caller is among the inputs and in the same repository): a caller in another repository runs it on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's
 - not-attacker: secrets, vars, runner, the outcome of a step, the result of a job. A run of the linter that adds the attacker variables-writer reports a reference of vars where the rule reads the value as written by the attacker, and a run of the linter that adds the attacker secrets-writer reports such a reference of secrets except secrets.GITHUB_TOKEN (--add-attacker); no run reports runner, the outcome of a step or the result of a job
 - compared: a context compared, negated, or given to contains, startsWith, endsWith or hashFiles: what is written out is a bool or a hash
 - new-activity-type: an activity type GitHub added after the schemas the tables are made from, written in types: a value of types the tables do not have is dropped, as GitHub drops one it has no such activity type for
@@ -107,7 +107,7 @@
 - upload-input-unknown: an upload whose with, a line of path, or include-hidden-files is a \${{ }}, or a path not of the workspace: what it takes is not analyzed
 - call-body-unknown: a call of a function after the rule has read the bodies of the functions at 4,096 calls in the script, such as a call after a chain of functions in which each function calls the next function twice (f1() { f0; f0; }; ... f13() { f12; f12; }; f13; w): the rule does not read the bodies of the functions at the calls past the 4,096 calls, so the rule does not decide the assignments, the writes, the prints and the requests in the bodies of the functions at the calls past the 4,096 calls
 - writer-unknown: what a command other than echo, printf and cat writes to the environment file, with what an attacker may control in the arguments of the command or in what a pipe gives the command; and also what the echo of dash writes of a value, what printf writes of a value split into more arguments, a write inside a case statement of the shell, and a write to the environment file that the script names in a way the rule does not read
-- subst-value: a \$( ), \` \` or \$(( )), or \${ } with an operator, written to the environment file with what an attacker may control in it, whose line breaks are not known to be taken out
+- subst-value: a \$( ), \` \` or \$(( )), or \${ } with an operator, written to the environment file with what an attacker may control in it, whose line breaks are not known to be taken out (in envpath-injection a line break is not needed, and the unknown output may also hold a path)
 - exec-redirect: what the script writes after exec sends its output to the environment file
 - after-stop: what the script writes to the environment file after the point where the rule stops following the script
 - checkout-with-dynamic: a checkout whose with is a whole \${{ }}: its ref and repository are not known
@@ -3430,7 +3430,7 @@ Another rule declares each of these with the same text: the text is under shared
       ```
   - writer-string
     - finding kinds: ai-action-excessive-tools.setting-value
-    - disposition: todo (needs: same-file)
+    - disposition: todo (needs: table)
     - example: writer-string.yml (workflow, false-positive)
       ```yaml
       # situation: on issues labeled, claude-code-action takes the label's name in
@@ -8454,7 +8454,7 @@ Another rule declares each of these with the same text: the text is under shared
       ```
   - writer-string
     - finding kinds: ai-action-prompt-injection.prompt, ai-action-prompt-injection.env
-    - disposition: todo (needs: same-file)
+    - disposition: todo (needs: table)
     - example: writer-string.yml (workflow, false-positive)
       ```yaml
       # situation: on issues labeled, claude-code-action has the label's name in
@@ -16470,7 +16470,7 @@ Another rule declares each of these with the same text: the text is under shared
       ```
   - writer-string
     - finding kinds: argument-injection.option, argument-injection.wiki
-    - disposition: todo (needs: same-file)
+    - disposition: todo (needs: table)
     - example: writer-string.yml (workflow, false-positive)
       ```yaml
       # situation: on issues labeled, a step passes the label's name to tar after
@@ -26080,7 +26080,7 @@ Another rule declares each of these with the same text: the text is under shared
 - false positive forms:
   - writer-string
     - finding kinds: cache-poisoning.attacker-key, cache-poisoning.attacker-path
-    - disposition: todo (needs: same-file)
+    - disposition: todo (needs: table)
     - example: writer-string.yml (workflow, false-positive)
       ```yaml
       # situation: on issues labeled, a job that writes the cache saves it under
@@ -30724,7 +30724,7 @@ Another rule declares each of these with the same text: the text is under shared
     ```
 - repository-name: the name of a repository, as the name by itself (github.event.pull_request.head.repo.name), as owner/name (github.event.pull_request.head.repo.full_name) or inside a URL that GitHub builds from owner/name (github.event.pull_request.head.repo.html_url), written inside quotes or as an argument, not as the name of a command. GitHub allows only ASCII letters, digits, ., - and \_ in the name of a repository, and no shell or JavaScript reads these characters as code in those positions. The rule reports the value because the rule's table of the contexts an attacker controls puts the name of a repository, and a URL built from the name, in the class named structured, the class that the table also gives the name of a branch. The name of a branch can contain the characters \$( ); the name of a repository cannot contain them
   - finding kinds: code-injection.controlled, code-injection.env-variable
-  - disposition: todo (needs: same-file)
+  - disposition: todo (needs: table)
   - example: repository-name.yml (workflow, false-positive)
     ```yaml
     # situation: on pull_request_target, the job writes the name of the
@@ -31560,9 +31560,10 @@ Another rule declares each of these with the same text: the text is under shared
       # reason: the output is what the local action sets; that action is in the
       #   workspace of the job (the repository the job checks out), not in this
       #   workflow, so whether an attacker controls the output is not known.
-      # cause: the rule does not read the outputs a local action sets: it gives
-      #   this kind to steps.<id>.outputs of any step that uses a local action,
-      #   whether its action.yml is among the files read or not.
+      # cause: the rule does not read the outputs a local action sets at present:
+      #   it gives this kind to steps.<id>.outputs of any step that uses a local
+      #   action, even when its action.yml is among the files read. Reading that
+      #   action.yml (the need repo-file) would decide the place.
       # attack-value: steps.s.outputs.o = "\"; echo PWNED; echo \""
       # attack-run-behavior: when ./.github/actions/a sets the output o to the
       #   value, the script of the next step becomes echo ""; echo PWNED; echo "",
@@ -32105,6 +32106,8 @@ Another rule declares each of these with the same text: the text is under shared
       #   workflow, and a step writes matrix.v into its run script by ${{ }}.
       # reason: what the value holds is not known from the workflow, so whether an
       #   attacker controls it is not known.
+      #   The rule reads vars as a value no attacker writes (undetected form
+      #   not-attacker), so vars here is only where the unknown value comes from.
       # attack-value: matrix.v = "\"; echo PWNED; echo \""
       # attack-run-behavior: when vars.V holds the value, the script becomes echo
       #   ""; echo PWNED; echo "", and bash runs the second echo as a command,
@@ -32211,6 +32214,8 @@ Another rule declares each of these with the same text: the text is under shared
       #   step writes env.X into its run script by ${{ }}.
       # reason: which names that env sets, and their values, are known only at run
       #   time, so whether an attacker controls env.X is not known.
+      #   The rule reads vars as a value no attacker writes (undetected form
+      #   not-attacker), so vars here is only where the unknown value comes from.
       # attack-value: env.X = "\"; echo PWNED; echo \""
       # attack-run-behavior: when the JSON in vars.E sets X to the value, the
       #   script becomes echo ""; echo PWNED; echo "", and bash runs the second
@@ -32341,7 +32346,7 @@ Another rule declares each of these with the same text: the text is under shared
       ```
   - writer-string
     - finding kinds: code-injection.controlled, code-injection.env-variable
-    - disposition: todo (needs: same-file)
+    - disposition: todo (needs: table)
     - example: writer-string.yml (workflow, false-positive)
       ```yaml
       # situation: on issues labeled, a run writes the label's name by ${{ }}.
@@ -32495,7 +32500,8 @@ Another rule declares each of these with the same text: the text is under shared
       ```yaml
       # situation: a reusable workflow that reads the title of an issue, and that
       #   only the repository's own workflows call, all of them on push.
-      # reason: the issue it reads is never an outsider's.
+      # reason: the callers run on push, and the push event has no issue, so the
+      #   issue it reads is never there.
       # cause: a callee is read in the worst case, as if a caller ran on issues.
       # attack-value: github.event.issue.title = "\"; echo PWNED; echo \""
       # attack-run-behavior: the callers in the repository run on push, whose
@@ -40219,9 +40225,10 @@ Another rule declares each of these with the same text: the text is under shared
       # reason: the output is what the local action sets; that action is in the
       #   workspace of the job (the repository the job checks out), not in this
       #   workflow, so whether an attacker controls the output is not known.
-      # cause: the rule does not read the outputs a local action sets: it gives
-      #   this kind to steps.<id>.outputs of any step that uses a local action,
-      #   whether its action.yml is among the files read or not.
+      # cause: the rule does not read the outputs a local action sets at present:
+      #   it gives this kind to steps.<id>.outputs of any step that uses a local
+      #   action, even when its action.yml is among the files read. Reading that
+      #   action.yml (the need repo-file) would decide the place.
       # attack-value: steps.s.outputs.o = "x\n/tmp/PWNED"
       # attack-run-behavior: when ./.github/actions/a sets o from a value an
       #   attacker wrote, such as the issue's body, the script writes the lines
@@ -40434,6 +40441,8 @@ Another rule declares each of these with the same text: the text is under shared
       #   workflow, and a step writes matrix.v to $GITHUB_PATH by ${{ }}.
       # reason: what the value holds is not known from the workflow, so whether an
       #   attacker controls it is not known.
+      #   The rule reads vars as a value no attacker writes (undetected form
+      #   not-attacker), so vars here is only where the unknown value comes from.
       # attack-value: matrix.v = "x\n/tmp/PWNED"
       # attack-run-behavior: when vars.V holds a value an attacker wrote, such as
       #   this one, the script writes the lines x and /tmp/PWNED to
@@ -40478,6 +40487,8 @@ Another rule declares each of these with the same text: the text is under shared
       #   step writes env.X to $GITHUB_PATH by ${{ }}.
       # reason: which names that env sets, and their values, are known only at run
       #   time, so whether an attacker controls env.X is not known.
+      #   The rule reads vars as a value no attacker writes (undetected form
+      #   not-attacker), so vars here is only where the unknown value comes from.
       # attack-value: env.X = "x\n/tmp/PWNED"
       # attack-run-behavior: when fromJSON(vars.E) gives X a value an attacker
       #   wrote, such as this one, the script writes the lines x and /tmp/PWNED
@@ -40708,7 +40719,7 @@ Another rule declares each of these with the same text: the text is under shared
       ```
   - writer-string
     - finding kinds: envpath-injection.controlled
-    - disposition: todo (needs: same-file)
+    - disposition: todo (needs: table)
     - example: writer-string.yml (workflow, false-positive)
       ```yaml
       # situation: on issues labeled, a run writes the label's name to
@@ -40835,7 +40846,8 @@ Another rule declares each of these with the same text: the text is under shared
       ```yaml
       # situation: a reusable workflow that reads the title of an issue, and that
       #   only the repository's own workflows call, all of them on push.
-      # reason: the issue it reads is never an outsider's.
+      # reason: the callers run on push, and the push event has no issue, so the
+      #   issue it reads is never there.
       # cause: a callee is read in the worst case, as if a caller ran on issues.
       # attack-value: github.event.issue.title = "/tmp/PWNED"
       # attack-run-behavior: a run with this title writes the line /tmp/PWNED to
@@ -43571,9 +43583,10 @@ Another rule declares each of these with the same text: the text is under shared
       # reason: the output is what the local action sets; that action is in the
       #   workspace of the job (the repository the job checks out), not in this
       #   workflow, so whether an attacker controls the output is not known.
-      # cause: the rule does not read the outputs a local action sets: it gives
-      #   this kind to steps.<id>.outputs of any step that uses a local action,
-      #   whether its action.yml is among the files read or not.
+      # cause: the rule does not read the outputs a local action sets at present:
+      #   it gives this kind to steps.<id>.outputs of any step that uses a local
+      #   action, even when its action.yml is among the files read. Reading that
+      #   action.yml (the need repo-file) would decide the place.
       # attack-value: steps.s.outputs.o = "x\nPWNED=1"
       # attack-run-behavior: when ./.github/actions/a sets o to an attacker's text
       #   such as this value, the script becomes echo "v=x<line break>PWNED=1" >>
@@ -43785,6 +43798,8 @@ Another rule declares each of these with the same text: the text is under shared
       #   workflow, and a step writes matrix.v to $GITHUB_ENV by ${{ }}.
       # reason: what the value holds is not known from the workflow, so whether an
       #   attacker controls it is not known.
+      #   The rule reads vars as a value no attacker writes (undetected form
+      #   not-attacker), so vars here is only where the unknown value comes from.
       # attack-value: matrix.v = "x\nPWNED=1"
       # attack-run-behavior: when vars.V holds an attacker's text such as this
       #   value, the script becomes echo "v=x<line break>PWNED=1" >>
@@ -43829,6 +43844,8 @@ Another rule declares each of these with the same text: the text is under shared
       #   step writes env.X to $GITHUB_ENV by ${{ }}.
       # reason: which names that env sets, and their values, are known only at run
       #   time, so whether an attacker controls env.X is not known.
+      #   The rule reads vars as a value no attacker writes (undetected form
+      #   not-attacker), so vars here is only where the unknown value comes from.
       # attack-value: env.X = "x\nPWNED=1"
       # attack-run-behavior: when fromJSON(vars.E) sets X to an attacker's text
       #   such as this value, the script becomes echo "v=x<line break>PWNED=1" >>
@@ -44086,7 +44103,7 @@ Another rule declares each of these with the same text: the text is under shared
       ```
   - writer-string
     - finding kinds: envvar-injection.controlled
-    - disposition: todo (needs: same-file)
+    - disposition: todo (needs: table)
     - example: writer-string.yml (workflow, false-positive)
       ```yaml
       # situation: on issues labeled, a run writes the label's name to
@@ -44296,7 +44313,8 @@ Another rule declares each of these with the same text: the text is under shared
       ```yaml
       # situation: a reusable workflow that reads the title of an issue, and that
       #   only the repository's own workflows call, all of them on push.
-      # reason: the issue it reads is never an outsider's.
+      # reason: the callers run on push, and the push event has no issue, so the
+      #   issue it reads is never there.
       # cause: a callee is read in the worst case, as if a caller ran on issues.
       # attack-value: github.event.issue.title = "x\nPWNED=1"
       # attack-run-behavior: called by the repository's workflows on push, the
@@ -49340,9 +49358,10 @@ Another rule declares each of these with the same text: the text is under shared
       # reason: the output is what the local action sets; that action is in the
       #   workspace of the job (the repository the job checks out), not in this
       #   workflow, so whether an attacker controls the output is not known.
-      # cause: the rule does not read the outputs a local action sets: it gives
-      #   this kind to steps.<id>.outputs of any step that uses a local action,
-      #   whether its action.yml is among the files read or not.
+      # cause: the rule does not read the outputs a local action sets at present:
+      #   it gives this kind to steps.<id>.outputs of any step that uses a local
+      #   action, even when its action.yml is among the files read. Reading that
+      #   action.yml (the need repo-file) would decide the place.
       # attack-value: steps.s.outputs.o = "x\nPWNED=1"
       # attack-run-behavior: when the local action sets o to an attacker's text such
       #   as this, ${{ }} puts its two lines inside the double quotes of the echo,
@@ -49554,6 +49573,8 @@ Another rule declares each of these with the same text: the text is under shared
       #   workflow, and a step writes matrix.v to $GITHUB_OUTPUT by ${{ }}.
       # reason: what the value holds is not known from the workflow, so whether an
       #   attacker controls it is not known.
+      #   The rule reads vars as a value no attacker writes (undetected form
+      #   not-attacker), so vars here is only where the unknown value comes from.
       # attack-value: matrix.v = "x\nPWNED=1"
       # attack-run-behavior: when vars.V holds an attacker's text such as this, ${{
       #   }} puts its two lines inside the double quotes of the echo, which writes
@@ -49598,6 +49619,8 @@ Another rule declares each of these with the same text: the text is under shared
       #   step writes env.X to $GITHUB_OUTPUT by ${{ }}.
       # reason: which names that env sets, and their values, are known only at run
       #   time, so whether an attacker controls env.X is not known.
+      #   The rule reads vars as a value no attacker writes (undetected form
+      #   not-attacker), so vars here is only where the unknown value comes from.
       # attack-value: env.X = "x\nPWNED=1"
       # attack-run-behavior: when vars.E sets X to an attacker's text such as this,
       #   ${{ }} puts its two lines inside the double quotes of the echo, which
@@ -49826,7 +49849,7 @@ Another rule declares each of these with the same text: the text is under shared
       ```
   - writer-string
     - finding kinds: output-clobbering.controlled
-    - disposition: todo (needs: same-file)
+    - disposition: todo (needs: table)
     - example: writer-string.yml (workflow, false-positive)
       ```yaml
       # situation: on issues labeled, a run writes the label's name to
@@ -50044,7 +50067,8 @@ Another rule declares each of these with the same text: the text is under shared
       ```yaml
       # situation: a reusable workflow that reads the title of an issue, and that
       #   only the repository's own workflows call, all of them on push.
-      # reason: the issue it reads is never an outsider's.
+      # reason: the callers run on push, and the push event has no issue, so the
+      #   issue it reads is never there.
       # cause: a callee is read in the worst case, as if a caller ran on issues.
       # attack-value: github.event.issue.title = "x\nPWNED=1"
       # attack-run-behavior: with the title in V, echo writes the lines v=x and
@@ -53590,7 +53614,7 @@ Another rule declares each of these with the same text: the text is under shared
       ```
   - writer-string
     - finding kinds: request-forgery.credential-host, request-forgery.action-input, request-forgery.runner-network
-    - disposition: todo (needs: same-file)
+    - disposition: todo (needs: table)
     - example: writer-string.yml (workflow, false-positive)
       ```yaml
       # situation: on issues labeled, a step sends a request with curl and the
@@ -53654,8 +53678,8 @@ Another rule declares each of these with the same text: the text is under shared
       ```yaml
       # situation: a reusable workflow sends a request with curl and the secret
       #   DEPLOY_TOKEN to the host github.event.issue.title names.
-      # reason: no harm when every caller runs on push: the issue it reads is
-      #   never an outsider's.
+      # reason: no harm when every caller runs on push: the push event has no
+      #   issue, so the issue it reads is never there.
       # cause: a callee is read in the worst case, as if a caller ran on issues.
       # attack: the attacker opens an issue titled attacker.example, the host of a
       #   server the attacker runs.
@@ -63058,7 +63082,7 @@ Another rule declares each of these with the same text: the text is under shared
       ```
   - writer-string
     - finding kinds: set-output-injection.controlled
-    - disposition: todo (needs: same-file)
+    - disposition: todo (needs: table)
     - example: writer-string.yml (workflow, false-positive)
       ```yaml
       # situation: on issues, the step p prints the name of the label of the
@@ -63154,7 +63178,8 @@ Another rule declares each of these with the same text: the text is under shared
       #   whose output tag the release step writes into its script, and only the
       #   repository's own workflows call the reusable workflow, all of them on
       #   push.
-      # reason: the issue the workflow reads is never an outsider's.
+      # reason: the callers run on push, and the push event has no issue, so the
+      #   issue the workflow reads is never there.
       # cause: a callee is read in the worst case, as if a caller ran on issues.
       # attack: an outsider cannot start a caller on issues.
       # attack-run-behavior: called on push, the event has no issue, so the step
@@ -68034,7 +68059,7 @@ Another rule declares each of these with the same text: the text is under shared
       ```
   - writer-string
     - finding kinds: unsecure-commands.controlled, unsecure-commands.wiki
-    - disposition: todo (needs: same-file)
+    - disposition: todo (needs: table)
     - example: writer-string.yml (workflow, false-positive)
       ```yaml
       # situation: on issues, a job sets ACTIONS_ALLOW_UNSECURE_COMMANDS to true,
@@ -68130,7 +68155,8 @@ Another rule declares each of these with the same text: the text is under shared
       # situation: a reusable workflow that sets ACTIONS_ALLOW_UNSECURE_COMMANDS
       #   to true and prints the title of an issue, and that only the
       #   repository's own workflows call, all of them on push.
-      # reason: the issue the workflow reads is never an outsider's.
+      # reason: the callers run on push, and the push event has no issue, so the
+      #   issue the workflow reads is never there.
       # cause: a callee is read in the worst case, as if a caller ran on issues.
       # attack: an outsider cannot start a caller on issues.
       # attack-run-behavior: called on push, the event has no issue, so the step

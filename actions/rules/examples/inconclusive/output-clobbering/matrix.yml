@@ -2,6 +2,8 @@
 #   workflow, and a step writes matrix.v to $GITHUB_OUTPUT by ${{ }}.
 # reason: what the value holds is not known from the workflow, so whether an
 #   attacker controls it is not known.
+#   The rule reads vars as a value no attacker writes (undetected form
+#   not-attacker), so vars here is only where the unknown value comes from.
 # attack-value: matrix.v = "x\nPWNED=1"
 # attack-run-behavior: when vars.V holds an attacker's text such as this, ${{
 #   }} puts its two lines inside the double quotes of the echo, which writes

@@ -2,6 +2,8 @@
 #   step writes env.X to $GITHUB_OUTPUT by ${{ }}.
 # reason: which names that env sets, and their values, are known only at run
 #   time, so whether an attacker controls env.X is not known.
+#   The rule reads vars as a value no attacker writes (undetected form
+#   not-attacker), so vars here is only where the unknown value comes from.
 # attack-value: env.X = "x\nPWNED=1"
 # attack-run-behavior: when vars.E sets X to an attacker's text such as this,
 #   ${{ }} puts its two lines inside the double quotes of the echo, which

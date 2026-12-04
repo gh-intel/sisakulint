@@ -169,6 +169,7 @@ What an attacker puts into the run.
 - same-file: More analysis of the same file by the linter, not a change that a user makes: reading parts of the file that the rule does not read now (keys, expressions, scripts), such as following an expression, what a script writes to \$GITHUB_OUTPUT or \$GITHUB_ENV, the credentials of the container of a job, or a scope of permissions.
 - repo-file: A file of the repository that is not the input: an action.yml, a reusable workflow, a workflow that calls this one, or a file of settings such as .github/dependabot.yml.
 - fact: A fact asked of the world outside the input (actions/facts): an action.yml of another repository, a setting of the repository, a registry.
+- table: A change of the table of the contexts an attacker controls, which classes a context of the webhook payloads as arbitrary, structured or fixed: a context whose class the table sets too wide, such as a string that only those who write to the repository set, or a name whose characters GitHub limits. The linter reads no more of the file for it.
 - pin-update: An update of the pinned upstream schemas that the tables of the analysis are made from: the workflow schema and GitHub's webhooks.
 
 ### added-attacker
