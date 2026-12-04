@@ -70,6 +70,9 @@ func Todo(n Need, more ...Need) Disposition {
 // IsZero is whether c is the zero Disposition, which is none.
 func (c Disposition) IsZero() bool { return c.kind == dispositionUnset }
 
+// Decider is what decides c, when c is a limitation.
+func (c Disposition) Decider() (Decider, bool) { return c.decider, c.kind == dispositionLimitation }
+
 // OtherRule is the rule that reports what c is of, when c is of another
 // rule.
 func (c Disposition) OtherRule() (RuleID, bool) { return c.rule, c.kind == dispositionOtherRule }

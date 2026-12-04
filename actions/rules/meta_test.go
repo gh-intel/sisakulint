@@ -102,3 +102,25 @@ func TestCallersEventsCallee(t *testing.T) {
 		}
 	}
 }
+
+// A rule that withCallee gives the false positive form callee reads a
+// reusable workflow or a composite action through its callers, and declares
+// the undetected form remote-caller, a limitation decided by a caller in
+// another repository (withCalleeUndetected).
+func TestCalleeRemoteCaller(t *testing.T) {
+	callee := lint.MustFalsePositiveFormID("callee")
+	remote := lint.MustUndetectedFormID("remote-caller")
+	for _, m := range allMetas() {
+		if !slices.ContainsFunc(m.FalsePositiveForms, func(f lint.FalsePositiveForm) bool { return f.ID == callee }) {
+			continue
+		}
+		i := slices.IndexFunc(m.UndetectedForms, func(f lint.UndetectedForm) bool { return f.ID == remote })
+		if i < 0 {
+			t.Errorf("%s: declares callee and not the undetected form remote-caller", m.ID)
+			continue
+		}
+		if by, ok := m.UndetectedForms[i].Disposition.Decider(); !ok || by != lint.DeciderRemoteCaller {
+			t.Errorf("%s: remote-caller is not a limitation decided by remote-caller", m.ID)
+		}
+	}
+}

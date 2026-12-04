@@ -187,7 +187,7 @@ var untrustedCheckoutToctouMeta = lint.Meta{
 	},
 	Citations:          []lint.Citation{cvss},
 	Targets:            []lint.InputKind{lint.InputKindWorkflow, lint.InputKindActionMetadata},
-	UndetectedForms:    withRemoteCallee(append(append([]lint.UndetectedForm(nil), checkoutLimits...), append(append(slices.Clone(toctouLimits), ifLimits...), automaticLabelCheckoutLimit)...)),
+	UndetectedForms:    withCalleeUndetected(append(append([]lint.UndetectedForm(nil), checkoutLimits...), append(append(slices.Clone(toctouLimits), ifLimits...), automaticLabelCheckoutLimit)...)),
 	InconclusiveKinds:  withRemoteCalleeUnknown(append(slices.Clone(checkoutGaps), runFetchRefUnknownKind)),
 	FalsePositiveForms: withCallee(nil, kindUntrustedCheckoutToctouMutableRef),
 	FixKinds: []lint.FixKind{

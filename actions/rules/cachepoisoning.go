@@ -411,7 +411,7 @@ var cachePoisoningMeta = lint.Meta{
 	},
 	Citations: []lint.Citation{cvss},
 	Targets:   []lint.InputKind{lint.InputKindWorkflow},
-	UndetectedForms: withRemoteCallee(append([]lint.UndetectedForm{
+	UndetectedForms: withCalleeUndetected(append([]lint.UndetectedForm{
 		mergedCommitPush(kindCachePoisoningAttackerKey, kindCachePoisoningAttackerPath),
 		{ID: lint.MustUndetectedFormID("restore-keys"), Text: "restore-keys with a value an attacker writes: it chooses what is restored among the entries of the default branch's scope, which only the repository's runs or another flaw save; it saves nothing", Disposition: lint.NoAddedGain()},
 		{ID: lint.MustUndetectedFormID("remote-composite-unanswered"), Text: "a step of a composite action of another repository, run after a checkout of the pull request's code, that saves the checked out tree to the cache, when action.definition has no answer and the run did not ask GitHub (a run without --online and without the answer in --facts): the rule does not read the action; on the job the rule reports writable-job, not saved-checkout", FindingKinds: []lint.FindingKindID{kindCachePoisoningSavedCheckout}, Disposition: lint.Todo(lint.NeedFact)},

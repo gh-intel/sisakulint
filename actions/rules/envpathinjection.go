@@ -112,7 +112,7 @@ var envpathInjectionMeta = lint.Meta{
 	},
 	Citations:         []lint.Citation{cvss},
 	Targets:           []lint.InputKind{lint.InputKindWorkflow, lint.InputKindActionMetadata},
-	UndetectedForms:   withRemoteCallee(append(append(slices.Clone(envpathLimits), ifLimits...), splitEnvNameLimit, ifComparedLimit, forkReviewLimit, wikiSummaryLimit)),
+	UndetectedForms:   withCalleeUndetected(append(append(slices.Clone(envpathLimits), ifLimits...), splitEnvNameLimit, ifComparedLimit, forkReviewLimit, wikiSummaryLimit)),
 	InconclusiveKinds: withRemoteCalleeUnknown(withCallBodyUnknown(fileGaps)),
 	FalsePositiveForms: withCallee(append(injectionFalsePositives(kindEnvpathInjectionControlled, kindEnvpathInjectionWiki),
 		branchNotRun(kindEnvpathInjectionControlled),

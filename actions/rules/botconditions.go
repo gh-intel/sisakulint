@@ -93,7 +93,7 @@ var botConditionsMeta = lint.Meta{
 	},
 	Citations: []lint.Citation{cvss, zizmorBots},
 	Targets:   []lint.InputKind{lint.InputKindWorkflow, lint.InputKindActionMetadata},
-	UndetectedForms: withRemoteCallee([]lint.UndetectedForm{
+	UndetectedForms: withCalleeUndetected([]lint.UndetectedForm{
 		appCommitEventLimit,
 		forkReviewLimit,
 		{ID: lint.MustUndetectedFormID("caller-value"), Text: "an actor compared in an action through inputs.<name>, which a caller gives under with:, such as with: who: ${{ github.actor }}: the rule does not follow the value under with: into inputs.<name>", Disposition: lint.Todo(lint.NeedRepoFile)},
