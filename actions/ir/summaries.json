@@ -1861,6 +1861,7 @@
       "fields": [
         {"name": "text", "type": "string", "doc": "the command as written: gh pr checkout, or git fetch", "display": true},
         {"name": "numberText", "type": "string", "doc": "the ${{ }} of the number or of the head value, as written; the refspec as written when unknown", "display": true},
+        {"name": "movingRef", "type": "string", "doc": "the reference the author of the pull request can move, as written: refs/pull/<n>/head or refs/pull/<n>/merge with the number as written, or the name of the branch of the pull request; empty when unknown", "display": true},
         {"name": "unknown", "type": "bool", "doc": "whether a git fetch fetched the ref the git checkout switches to by a refspec not known when the script is read (a shell variable, a command substitution): whether it is the ref of a pull request is not determined"},
         {"name": "mutable", "type": "bool", "doc": "whether what it switches to is a ref the author of the pull request can move after the event: gh pr checkout <n>, pull/<n>/head or merge, or the branch of the pull request; not a commit the event names (head.sha)"},
         {"name": "prCodeOn", "type": "[]analysis.EventActivity", "doc": "the privileged events the step can run on whose payload has the number"},

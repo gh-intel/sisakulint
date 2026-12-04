@@ -46,6 +46,30 @@ func TestUntrustedCheckoutToctou(t *testing.T) {
 	}
 }
 
+// TestUntrustedCheckoutToctouRunRef: for a run step, checkout_ref names the
+// reference that can move, not the number of the pull request.
+func TestUntrustedCheckoutToctouRunRef(t *testing.T) {
+	const n = "${{ github.event.pull_request.number }}"
+	for _, c := range []struct{ name, run, want string }{
+		{"gh pr checkout", `gh pr checkout "` + n + `"`, "refs/pull/" + n + "/head"},
+		{"git fetch head", `git fetch origin "pull/` + n + `/head:pr" && git checkout pr`, "refs/pull/" + n + "/head"},
+		{"git fetch merge", `git fetch origin "refs/pull/` + n + `/merge:pr" && git checkout pr`, "refs/pull/" + n + "/merge"},
+	} {
+		src := checkoutJob("{pull_request_target: {types: [labeled]}}", "", "actions/checkout@v4", "{}", "      - run: |\n          "+c.run+"\n")
+		rep, _, _ := checkRules(t, []lint.Rule{UntrustedCheckoutToctou}, wfFile(src), checkoutFacts{})
+		fs := rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)
+		var got []string
+		for _, f := range fs {
+			if a, ok := f.Args.(UntrustedCheckoutToctouMutableRef); ok && a.Uses != "actions/checkout@v4" {
+				got = append(got, a.CheckoutRef)
+			}
+		}
+		if len(got) != 1 || got[0] != c.want {
+			t.Errorf("%s: checkout_ref %q, want %q (%+v)", c.name, got, c.want, fs)
+		}
+	}
+}
+
 // TestCheckoutDivision: with the
 // facts answered, the two rules never both hold on one step.
 func TestCheckoutDivision(t *testing.T) {
