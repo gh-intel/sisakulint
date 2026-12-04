@@ -29094,6 +29094,38 @@ Another rule declares each of these with the same text: the text is under shared
                 echo "${{ github.event['pull_request']['merged'] }}"
                 echo "${{ github.event['pull_request']['commits'] }}"
       ```
+    - controlled.review-pull-request-times.yml (workflow, true-negative)
+      ```yaml
+      # situation: on a submitted review, a step writes the times the pull request
+      #   was created, updated, closed and merged, and its merge commit SHA, into
+      #   its run: script, in both spellings a.b and a['b'].
+      # reason: GitHub sets each of them: in the schema pull-request of the REST
+      #   API (@octokit/openapi-webhooks v12.2.0), created_at, updated_at,
+      #   closed_at and merged_at are string (closed_at and merged_at or null)
+      #   with format date-time, and merge_commit_sha is string or null, a git
+      #   object ID of 40 hexadecimal digits git computes, as head.sha. A time, a
+      #   hexadecimal ID or null holds nothing a shell reads as code.
+      # attack-value: github.event.pull_request.created_at = "\"; echo PWNED; echo \""
+      # attack-run-behavior: GitHub writes a time, a git object ID or null into
+      #   these fields, so the attacker cannot put this text into them; the
+      #   script prints a time or a SHA on each line.
+      on:
+        pull_request_review:
+          types: [submitted]
+      permissions: {}
+      jobs:
+        notice:
+          runs-on: ubuntu-latest
+          steps:
+            - run: |
+                echo "${{ github.event.pull_request.merge_commit_sha }}"
+                echo "${{ github.event.pull_request.created_at }}"
+                echo "${{ github.event.pull_request.updated_at }}"
+                echo "${{ github.event.pull_request.closed_at }}"
+                echo "${{ github.event.pull_request.merged_at }}"
+                echo "${{ github.event['pull_request']['merge_commit_sha'] }}"
+                echo "${{ github.event['pull_request']['created_at'] }}"
+      ```
     - controlled.step-needs-result.yml (workflow, true-negative)
       ```yaml
       # situation: the workflow runs on pull_request_target; the job whose id is
@@ -30665,19 +30697,20 @@ Another rule declares each of these with the same text: the text is under shared
               declare -A m=([k]=v)
               echo "${m[$KEY]}"
     ```
-- sha-suffix: a SHA whose name the table's \*\*.sha does not match, such as merge_commit_sha, read as arbitrary
+- sha-suffix: a SHA whose name the table's \*\*.sha does not match, such as code_search_index_status.lexical_commit_sha, read as arbitrary
   - finding kinds: code-injection.controlled, code-injection.env-variable
   - disposition: todo (needs: same-file)
   - example: sha-suffix.yml (workflow, false-positive)
     ```yaml
-    # situation: the job writes merge_commit_sha in a run.
-    # reason: merge_commit_sha is the SHA of a commit GitHub makes, 40 hex
-    #   digits, which no attacker shapes into code.
+    # situation: the job writes the lexical_commit_sha of the code search index
+    #   of the base repository in a run.
+    # reason: lexical_commit_sha is the SHA of a commit, 40 hex digits, which
+    #   no attacker shapes into code.
     # cause: the table's **.sha does not match its name, so it is read as
     #   arbitrary.
-    # attack-value: github.event.pull_request.merge_commit_sha = "\"; echo PWNED; echo \""
-    # attack-run-behavior: GitHub sets merge_commit_sha to the 40 hex digits of
-    #   the SHA of the merge commit it makes, so the script is echo "<40 hex
+    # attack-value: github.event.pull_request.base.repo.code_search_index_status.lexical_commit_sha = "\"; echo PWNED; echo \""
+    # attack-run-behavior: GitHub sets lexical_commit_sha to the 40 hex digits
+    #   of the SHA of a commit it indexed, so the script is echo "<40 hex
     #   digits>"; were it the value, the script would become echo ""; echo
     #   PWNED; echo "", and bash would run the second echo as a command.
     on: pull_request_target
@@ -30685,7 +30718,7 @@ Another rule declares each of these with the same text: the text is under shared
       a:
         runs-on: ubuntu-latest
         steps:
-          - run: echo "${{ github.event.pull_request.merge_commit_sha }}"
+          - run: echo "${{ github.event.pull_request.base.repo.code_search_index_status.lexical_commit_sha }}"
     ```
 - repository-name: the name of a repository, as the name by itself (github.event.pull_request.head.repo.name), as owner/name (github.event.pull_request.head.repo.full_name) or inside a URL that GitHub builds from owner/name (github.event.pull_request.head.repo.html_url), written inside quotes or as an argument, not as the name of a command. GitHub allows only ASCII letters, digits, ., - and \_ in the name of a repository, and no shell or JavaScript reads these characters as code in those positions. The rule reports the value because the rule's table of the contexts an attacker controls puts the name of a repository, and a URL built from the name, in the class named structured, the class that the table also gives the name of a branch. The name of a branch can contain the characters \$( ); the name of a repository cannot contain them
   - finding kinds: code-injection.controlled, code-injection.env-variable

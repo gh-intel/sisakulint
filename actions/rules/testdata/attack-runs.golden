@@ -158,6 +158,7 @@ actions/rules/examples/true-negative/code-injection/controlled.object-reference.
 actions/rules/examples/true-negative/code-injection/controlled.pusher.yml	true-negative	not run: other-expression
 actions/rules/examples/true-negative/code-injection/controlled.review-diff.yml	true-negative	not run: other-expression
 actions/rules/examples/true-negative/code-injection/controlled.review-pull-request-counts.yml	true-negative	not run: other-expression
+actions/rules/examples/true-negative/code-injection/controlled.review-pull-request-times.yml	true-negative	not run: other-expression
 actions/rules/examples/true-negative/code-injection/controlled.step-needs-result.yml	true-negative	not run: skipped-by-if
 actions/rules/examples/true-negative/code-injection/controlled.unlisted-activity-type.yml	true-negative	no harm
 actions/rules/examples/true-negative/code-injection/controlled.unnamed-format-argument.yml	true-negative	not run: carrier-wrapped
