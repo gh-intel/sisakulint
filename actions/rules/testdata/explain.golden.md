@@ -128,7 +128,7 @@
 - tool-directory-out-of-tree: a command that runs a tool, or runs a file by a relative path, in a directory out of the checked out tree that the working-directory of the step, the defaults of the job or of the workflow, or an option of the tool names (for example, npm ci with the working-directory \${{ runner.temp }}, or pnpm -C \${{ runner.temp }}/tool install), in a run step or in a permission of an agent. The rule also reads the tool as a tool that may run in the root of the workspace, because the tool may read the tree in a way that the rule does not read.
 - writer-string: a string only those who can write to the repository, or moderate or administer its organization, set, which the webhook schema leaves free and the table reads as arbitrary, such as the name of a label (https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/managing-labels), the reason a comment is hidden (https://docs.github.com/en/communities/moderating-comments-and-conversations/managing-disruptive-comments), the name of an issue field or of its option (https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/managing-issue-fields-in-your-organization)
 - if-unnarrowed: a value that an if compares with strings that the workflow writes in the if (strings compared by == with the value and joined by ||, or the strings of contains(fromJSON('&#91;...]'), value)), where each string has only ASCII letters, digits, spaces, -, \_, . and /, does not start with -, and has no - right after a space, where the rule reports the value although the if limits the value to those strings, because the rule does not read the if in one of three forms. (1) A reusable workflow or a composite action gets the value through an input, and the if of a caller that the rule does not read compares the value: a job of another repository that calls the reusable workflow, a job of the repository whose file is not read in the run (paths without the file of the caller and without --read-all), or a step that calls the composite action. The rule reads the if of a calling job of the repository whose file it reads. The rule reports the value in the file of the reusable workflow or the composite action. The value is harmless when the if of every caller of that file, inside and outside the repository, compares the value. (2) The if compares the value under one name, and the script writes the value under another name: for example, the if compares env.BODY, which the env of the step sets to \${{ github.event.comment.body }}, and the script writes \${{ github.event.comment.body }}; or the if compares \${{ github.head_ref }}, and the script writes \${{ github.event.pull_request.head.ref }}. The value is harmless when the two names hold the same value in the step; the rule does not check that the two names hold the same value. (3) The if of a step that uses an action compares a value that the with or the env of the same step holds. At the start of the job, the runner runs the pre step of each action from another repository whose action.yml has runs.pre, under the condition runs.pre-if of that action.yml and not under the if of the step. For the pre step, the runner evaluates the with and the env of the step, and the code of the pre step may read the inputs. The runner runs no pre step of a local action (./). The value is harmless when the action has no pre step, or when the code of the pre step does not read the value. In each form, the value is harmless only where the case of the letters does not change what the value names (the undetected form if-compared)
-- callee: a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller
+- callers-unknown: a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller
 - pull-request-target-blocked: a workflow whose on has pull_request_target and no other event (no workflow_call event either), in a repository whose Actions policies block the runs of the workflow on pull_request_target (repo.pull-request-target-allowed false): an event policy that an administrator sets without pull_request_target among the allowed events, or the default policy that GitHub adds to a public repository without an applicable event policy, from the time when GitHub enforces the default policy on the repository. GitHub's documents say that GitHub evaluates the policies before a run, and that a run that a policy does not allow fails with an error. The documents do not say whether a job of such a run starts before the run fails; the rule assumes that no job of such a run starts
 - actions-policy: a run that the Actions policies of the repository block, in four cases where the rule does not take the policies into account. First, an event policy that blocks an event of the attackers other than pull_request_target (such as issue_comment) in a workflow whose on has that event: the rules ask a fact only for pull_request_target. Second, an actor rule that does not allow the account of the attacker (for example, an actor rule that allows only the repository roles with write access): repo.pull-request-target-allowed is one value for all the runs of a workflow file on pull_request_target, and an actor rule blocks a run by the account that starts the run, so the fact cannot tell what an actor rule blocks. Third, a workflow whose on has pull_request_target and another event: the rule does not ask repo.pull-request-target-allowed for such a workflow, because a run on the other event can reach the job. When the if of the job is false on the other event, so that the job runs only on pull_request_target, and a policy blocks pull_request_target, the finding is a false positive. Fourth, a reusable workflow (on workflow_call) or an action that only workflows on pull_request_target call: the rule asks repo.pull-request-target-allowed only of a workflow whose on has pull_request_target, not of the reusable workflow or the action, so a finding in the reusable workflow or the action is still reported when the policies block the runs of every caller
 - refused-actor: a job or a step whose if lets in only the workflow runs whose actor is a bot (such as github.actor == 'dependabot&#91;bot]'), where the step of claude-code-action has no input allowed_bots: the rule does not know the actor of a workflow run that an account other than the account of the attacker starts, such as the workflow run that starts when a maintainer adds a label to the issue of the attacker, so the rule reads the if as an if that may let in the workflow run that the account other than the account of the attacker starts, and reads the check of claude-code-action that the actor of the workflow run is a human as a check that lets in the workflow run that the account other than the account of the attacker starts. claude-code-action checks that the actor of each workflow run is a human, and claude-code-action stops in a workflow run whose actor is a bot that the input allowed_bots does not list (https://github.com/anthropics/claude-code-action/blob/6fed3ca145920b639991cb756090506e1bcaf515/src/github/validation/actor.ts), so the agent starts in no workflow run that the if lets in
@@ -3486,7 +3486,7 @@ Another rule declares each of these with the same text: the text is under shared
                 prompt: "Triage the issue"
                 claude_args: --append-system-prompt "${{ github.event.issue.title }}"
       ```
-  - callee
+  - callers-unknown
     - finding kinds: ai-action-excessive-tools.auto-mode, ai-action-excessive-tools.run-code, ai-action-excessive-tools.write-token, ai-action-excessive-tools.send-network, ai-action-excessive-tools.setting-value
     - disposition: todo (needs: repo-file)
     - example: .github/workflows/called.yml (workflow, false-positive)
@@ -6372,7 +6372,7 @@ Another rule declares each of these with the same text: the text is under shared
             - run: npm ci
               working-directory: ${{ runner.temp }}
       ```
-  - callee
+  - callers-unknown
     - finding kinds: ai-action-execution-order.edited-code, ai-action-execution-order.later-secrets
     - disposition: todo (needs: repo-file)
     - example: .github/workflows/called.yml (workflow, false-positive)
@@ -8507,7 +8507,7 @@ Another rule declares each of these with the same text: the text is under shared
                 anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
                 prompt: "Triage this issue: ${{ github.event.issue.title }}"
       ```
-  - callee
+  - callers-unknown
     - finding kinds: ai-action-prompt-injection.prompt, ai-action-prompt-injection.env
     - disposition: todo (needs: repo-file)
     - example: .github/workflows/called.yml (workflow, false-positive)
@@ -11313,7 +11313,7 @@ Another rule declares each of these with the same text: the text is under shared
                 with:
                   repo-token: ${{ secrets.LABELER_PAT }}
         ```
-  - callee
+  - callers-unknown
     - finding kinds: ai-action-unrestricted-trigger.any-user, ai-action-unrestricted-trigger.labeler-token-owner, ai-action-unrestricted-trigger.any-bot, ai-action-unrestricted-trigger.unchecked
     - disposition: todo (needs: repo-file)
     - example: .github/workflows/called.yml (workflow, false-positive)
@@ -12885,7 +12885,7 @@ Another rule declares each of these with the same text: the text is under shared
                 prompt: Triage the issue by the guide in the env GUIDE
                 claude_args: --dangerously-skip-permissions
       ```
-  - callee
+  - callers-unknown
     - finding kinds: ai-action-unsafe-sandbox.commands, ai-action-unsafe-sandbox.privileges
     - disposition: todo (needs: repo-file)
     - example: .github/workflows/called.yml (workflow, false-positive)
@@ -16517,10 +16517,10 @@ Another rule declares each of these with the same text: the text is under shared
                 BODY: ${{ github.event.comment.body }}
               run: tar -xf archive.tar notes.txt "${{ github.event.comment.body }}"
       ```
-  - callee
+  - callers-unknown
     - finding kinds: argument-injection.option, argument-injection.wiki
     - disposition: todo (needs: repo-file)
-    - example: callee.yml (workflow, false-positive)
+    - example: callers-unknown.yml (workflow, false-positive)
       ```yaml
       # situation: a reusable workflow that passes the title of an issue to tar
       #   after the file names, through env and inside quotes, and that only the
@@ -20299,7 +20299,7 @@ Another rule declares each of these with the same text: the text is under shared
             - run: npm ci
               working-directory: ${{ runner.temp }}
       ```
-  - callee
+  - callers-unknown
     - finding kinds: artifact-poisoning.executed, artifact-poisoning.download
     - disposition: todo (needs: repo-file)
     - example: .github/workflows/called.yml (workflow, false-positive)
@@ -22809,7 +22809,7 @@ Another rule declares each of these with the same text: the text is under shared
           uses: example-org/bot-conditions-unknown/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
       ```
 - false positive forms:
-  - callee
+  - callers-unknown
     - finding kinds: bot-conditions.dependabot
     - disposition: todo (needs: repo-file)
     - example: .github/workflows/called.yml (workflow, false-positive)
@@ -26371,7 +26371,7 @@ Another rule declares each of these with the same text: the text is under shared
                 with:
                   repo-token: ${{ secrets.LABELER_PAT }}
         ```
-  - callee
+  - callers-unknown
     - finding kinds: cache-poisoning.writable-job, cache-poisoning.saved-checkout, cache-poisoning.attacker-key, cache-poisoning.attacker-path
     - disposition: todo (needs: repo-file)
     - example: .github/workflows/called.yml (workflow, false-positive)
@@ -32486,10 +32486,10 @@ Another rule declares each of these with the same text: the text is under shared
                 declare "$n=echo safe"
                 eval "$TITLE"
       ```
-  - callee
+  - callers-unknown
     - finding kinds: code-injection.controlled, code-injection.env-variable, code-injection.env-variable-wiki, code-injection.wiki
     - disposition: todo (needs: repo-file)
-    - example: callee.yml (workflow, false-positive)
+    - example: callers-unknown.yml (workflow, false-positive)
       ```yaml
       # situation: a reusable workflow that reads the title of an issue, and that
       #   only the repository's own workflows call, all of them on push.
@@ -40808,10 +40808,10 @@ Another rule declares each of these with the same text: the text is under shared
                 echo "$V" >> "$out" || true
             - run: git status
       ```
-  - callee
+  - callers-unknown
     - finding kinds: envpath-injection.controlled, envpath-injection.wiki
     - disposition: todo (needs: repo-file)
-    - example: callee.yml (workflow, false-positive)
+    - example: callers-unknown.yml (workflow, false-positive)
       ```yaml
       # situation: a reusable workflow that reads the title of an issue, and that
       #   only the repository's own workflows call, all of them on push.
@@ -44267,10 +44267,10 @@ Another rule declares each of these with the same text: the text is under shared
                 if false; then out=$GITHUB_ENV; fi
                 echo "V=$V" >> "$out" || true
       ```
-  - callee
+  - callers-unknown
     - finding kinds: envvar-injection.controlled, envvar-injection.wiki
     - disposition: todo (needs: repo-file)
-    - example: callee.yml (workflow, false-positive)
+    - example: callers-unknown.yml (workflow, false-positive)
       ```yaml
       # situation: a reusable workflow that reads the title of an issue, and that
       #   only the repository's own workflows call, all of them on push.
@@ -49820,10 +49820,10 @@ Another rule declares each of these with the same text: the text is under shared
                 W: ${{ steps.s.outputs.v }}
               run: echo "$W"
       ```
-  - callee
+  - callers-unknown
     - finding kinds: output-clobbering.controlled, output-clobbering.wiki
     - disposition: todo (needs: repo-file)
-    - example: callee.yml (workflow, false-positive)
+    - example: callers-unknown.yml (workflow, false-positive)
       ```yaml
       # situation: a reusable workflow that reads the title of an issue, and that
       #   only the repository's own workflows call, all of them on push.
@@ -53430,10 +53430,10 @@ Another rule declares each of these with the same text: the text is under shared
               run: |
                 curl -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" "https://${{ github.event.comment.body }}/report"
       ```
-  - callee
+  - callers-unknown
     - finding kinds: request-forgery.action-input, request-forgery.credential-host, request-forgery.runner-network
     - disposition: todo (needs: repo-file)
-    - example: callee.yml (workflow, false-positive)
+    - example: callers-unknown.yml (workflow, false-positive)
       ```yaml
       # situation: a reusable workflow sends a request with curl and the secret
       #   DEPLOY_TOKEN to the host github.event.issue.title names.
@@ -62941,10 +62941,10 @@ Another rule declares each of these with the same text: the text is under shared
                 echo "::stop-6a1f2c::"
             - run: ./release.sh "${{ steps.p.outputs.tag }}"
       ```
-  - callee
+  - callers-unknown
     - finding kinds: set-output-injection.controlled
     - disposition: todo (needs: repo-file)
-    - example: callee.yml (workflow, false-positive)
+    - example: callers-unknown.yml (workflow, false-positive)
       ```yaml
       # situation: a reusable workflow prints the title of an issue in the step p,
       #   whose output tag the release step writes into its script, and only the
@@ -67911,10 +67911,10 @@ Another rule declares each of these with the same text: the text is under shared
                 echo "::stop-6a1f2c::"
             - run: echo next
       ```
-  - callee
+  - callers-unknown
     - finding kinds: unsecure-commands.controlled, unsecure-commands.wiki
     - disposition: todo (needs: repo-file)
-    - example: callee.yml (workflow, false-positive)
+    - example: callers-unknown.yml (workflow, false-positive)
       ```yaml
       # situation: a reusable workflow that sets ACTIONS_ALLOW_UNSECURE_COMMANDS
       #   to true and prints the title of an issue, and that only the
@@ -70650,7 +70650,7 @@ Another rule declares each of these with the same text: the text is under shared
               env:
                 TOKEN: ${{ secrets.DEPLOY_TOKEN }}
       ```
-  - callee
+  - callers-unknown
     - finding kinds: unsound-contains.substring, unsound-contains.superstring
     - disposition: todo (needs: repo-file)
     - example: called/action.yml (action-metadata, false-positive)
@@ -76357,7 +76357,7 @@ Another rule declares each of these with the same text: the text is under shared
                 with:
                   repo-token: ${{ secrets.LABELER_PAT }}
         ```
-  - callee
+  - callers-unknown
     - finding kinds: untrusted-checkout.executed, untrusted-checkout.checkout
     - disposition: todo (needs: repo-file)
     - example: .github/workflows/called.yml (workflow, false-positive)
@@ -77897,7 +77897,7 @@ Another rule declares each of these with the same text: the text is under shared
           uses: example-org/untrusted-checkout-toctou-unknown/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
       ```
 - false positive forms:
-  - callee
+  - callers-unknown
     - finding kinds: untrusted-checkout-toctou.mutable-ref
     - disposition: todo (needs: repo-file)
     - example: .github/workflows/called.yml (workflow, false-positive)

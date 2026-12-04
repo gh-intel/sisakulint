@@ -15,7 +15,7 @@ func withRemoteCallee(fs []lint.UndetectedForm) []lint.UndetectedForm {
 }
 
 // withCalleeUndetected is fs, lint.RemoteCalleeForm and remoteCallerForm,
-// which each rule that withCallee gives the form callee declares: such a
+// which each rule that withCallee gives the form callers-unknown declares: such a
 // rule reads a reusable workflow or a composite action through its callers,
 // and a caller in another repository is not read (TestCalleeRemoteCaller).
 func withCalleeUndetected(fs []lint.UndetectedForm) []lint.UndetectedForm {
@@ -86,14 +86,14 @@ func checkedOutLocalLimits(what string) []lint.UndetectedForm {
 	}
 }
 
-// withCallee is fs and the form callee of kinds (calleeFalsePositive),
+// withCallee is fs and the form callers-unknown of kinds (calleeFalsePositive),
 // which each rule that reads the events of the callers of a reusable
 // workflow or a composite action declares (the precondition callers-events).
 func withCallee(fs []lint.FalsePositiveForm, kinds ...lint.FindingKindID) []lint.FalsePositiveForm {
 	return append(slices.Clip(fs), calleeFalsePositive(kinds...))
 }
 
-// calleeFalsePositive is the false positive form callee, of kinds: a rule
+// calleeFalsePositive is the false positive form callers-unknown, of kinds: a rule
 // may read a reusable workflow or a composite action on every event when
 // the rule does not know all of the callers, on its own path or on the path
 // of a caller of a caller (taint.Callers, calls.Graph.Coverage), and the
@@ -101,5 +101,5 @@ func withCallee(fs []lint.FalsePositiveForm, kinds ...lint.FindingKindID) []lint
 // the events of the workflows that run it in the same repository would give
 // no finding of kinds. withCallee is the one place that declares it.
 func calleeFalsePositive(kinds ...lint.FindingKindID) lint.FalsePositiveForm {
-	return lint.FalsePositiveForm{ID: lint.MustFalsePositiveFormID("callee"), Text: "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller", FindingKinds: kinds, Disposition: lint.Todo(lint.NeedRepoFile)}
+	return lint.FalsePositiveForm{ID: lint.MustFalsePositiveFormID("callers-unknown"), Text: "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller", FindingKinds: kinds, Disposition: lint.Todo(lint.NeedRepoFile)}
 }

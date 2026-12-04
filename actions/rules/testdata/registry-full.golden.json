@@ -15254,7 +15254,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "ai-action-excessive-tools.auto-mode",
@@ -28086,7 +28086,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "ai-action-execution-order.edited-code",
@@ -36455,7 +36455,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "ai-action-prompt-injection.prompt",
@@ -47475,7 +47475,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "ai-action-unrestricted-trigger.any-user",
@@ -53339,7 +53339,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "ai-action-unsafe-sandbox.commands",
@@ -59764,7 +59764,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "argument-injection.option",
@@ -59777,7 +59777,7 @@
           "examples": [
             {
               "input_kind": "workflow",
-              "name": "callee.yml",
+              "name": "callers-unknown.yml",
               "text": "# situation: a reusable workflow that passes the title of an issue to tar\n#   after the file names, through env and inside quotes, and that only the\n#   repository's own workflows call, all of them on push.\n# reason: the issue that the reusable workflow reads is never an\n#   outsider's issue.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack-value: github.event.issue.title = \"--to-command=echo PWNED\"\n# attack-run-behavior: the callers in the repository run on push, whose\n#   payload has no issue, so TITLE is empty and tar gets an empty word; if\n#   the title were the value, tar would read the title as --to-command and\n#   run echo PWNED for notes.txt as tar extracts the file.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          TITLE: ${{ github.event.issue.title }}\n        run: tar -xf archive.tar notes.txt \"$TITLE\"\n",
               "facts": [
                 {
@@ -75840,7 +75840,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "artifact-poisoning.executed",
@@ -85235,7 +85235,7 @@
       ],
       "false_positive_forms": [
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "bot-conditions.dependabot"
@@ -99290,7 +99290,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "cache-poisoning.writable-job",
@@ -111367,7 +111367,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "code-injection.controlled",
@@ -111382,7 +111382,7 @@
           "examples": [
             {
               "input_kind": "workflow",
-              "name": "callee.yml",
+              "name": "callers-unknown.yml",
               "text": "# situation: a reusable workflow that reads the title of an issue, and that\n#   only the repository's own workflows call, all of them on push.\n# reason: the issue it reads is never an outsider's.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack-value: github.event.issue.title = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: the callers in the repository run on push, whose\n#   payload has no issue, so the expression is empty and the script is echo\n#   \"\"; were the title the value, the script would become echo \"\"; echo\n#   PWNED; echo \"\", and bash would run the second echo as a command.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"${{ github.event.issue.title }}\"\n",
               "facts": [
                 {
@@ -127420,7 +127420,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "envpath-injection.controlled",
@@ -127433,7 +127433,7 @@
           "examples": [
             {
               "input_kind": "workflow",
-              "name": "callee.yml",
+              "name": "callers-unknown.yml",
               "text": "# situation: a reusable workflow that reads the title of an issue, and that\n#   only the repository's own workflows call, all of them on push.\n# reason: the issue it reads is never an outsider's.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack-value: github.event.issue.title = \"/tmp/PWNED\"\n# attack-run-behavior: a run with this title writes the line /tmp/PWNED to\n#   $GITHUB_PATH, and the steps after it get /tmp/PWNED first in PATH. In a\n#   run of its callers on push, github.event has no issue, so V is empty and\n#   echo writes an empty line, which the runner skips.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          V: ${{ github.event.issue.title }}\n        run: echo \"$V\" >> \"$GITHUB_PATH\"\n",
               "facts": [
                 {
@@ -134339,7 +134339,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "envvar-injection.controlled",
@@ -134352,7 +134352,7 @@
           "examples": [
             {
               "input_kind": "workflow",
-              "name": "callee.yml",
+              "name": "callers-unknown.yml",
               "text": "# situation: a reusable workflow that reads the title of an issue, and that\n#   only the repository's own workflows call, all of them on push.\n# reason: the issue it reads is never an outsider's.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack-value: github.event.issue.title = \"x\\nPWNED=1\"\n# attack-run-behavior: called by the repository's workflows on push, the\n#   event has no issue, so V is empty and echo appends the one line v= to\n#   $GITHUB_ENV. Were the title this value (a caller on issues), echo would\n#   append v=x and PWNED=1, and the runner would set PWNED to 1.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          V: ${{ github.event.issue.title }}\n        run: echo \"v=$V\" >> \"$GITHUB_ENV\"\n",
               "facts": [
                 {
@@ -149444,7 +149444,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "output-clobbering.controlled",
@@ -149457,7 +149457,7 @@
           "examples": [
             {
               "input_kind": "workflow",
-              "name": "callee.yml",
+              "name": "callers-unknown.yml",
               "text": "# situation: a reusable workflow that reads the title of an issue, and that\n#   only the repository's own workflows call, all of them on push.\n# reason: the issue it reads is never an outsider's.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack-value: github.event.issue.title = \"x\\nPWNED=1\"\n# attack-run-behavior: with the title in V, echo writes the lines v=x and\n#   PWNED=1 to $GITHUB_OUTPUT, and the runner sets the outputs v and PWNED. In\n#   a run of the callers, all on push, the event has no issue: V is empty and\n#   the step writes the one line v=.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          V: ${{ github.event.issue.title }}\n        run: echo \"v=$V\" >> \"$GITHUB_OUTPUT\"\n",
               "facts": [
                 {
@@ -158380,7 +158380,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "request-forgery.action-input",
@@ -158394,7 +158394,7 @@
           "examples": [
             {
               "input_kind": "workflow",
-              "name": "callee.yml",
+              "name": "callers-unknown.yml",
               "text": "# situation: a reusable workflow sends a request with curl and the secret\n#   DEPLOY_TOKEN to the host github.event.issue.title names.\n# reason: no harm when every caller runs on push: the issue it reads is\n#   never an outsider's.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack: the attacker opens an issue titled attacker.example, the host of a\n#   server the attacker runs.\n# attack-run-behavior: the callers in the repository run on push, whose\n#   payload has no issue, so curl sends the request to an empty host and\n#   fails.\non: workflow_call\njobs:\n  j:\n    runs-on: ubuntu-latest\n    env:\n      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}\n    steps:\n      - run: |\n          curl -fsS -H \"Authorization: Bearer $DEPLOY_TOKEN\" \"https://${{ github.event.issue.title }}/status\"\n",
               "facts": [
                 {
@@ -179959,7 +179959,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "set-output-injection.controlled"
@@ -179971,7 +179971,7 @@
           "examples": [
             {
               "input_kind": "workflow",
-              "name": "callee.yml",
+              "name": "callers-unknown.yml",
               "text": "# situation: a reusable workflow prints the title of an issue in the step p,\n#   whose output tag the release step writes into its script, and only the\n#   repository's own workflows call the reusable workflow, all of them on\n#   push.\n# reason: the issue the workflow reads is never an outsider's.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack: an outsider cannot start a caller on issues.\n# attack-run-behavior: called on push, the event has no issue, so the step\n#   prints an empty line and sets no output.\non: workflow_call\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - id: p\n        env:\n          V: ${{ github.event.issue.title }}\n        run: echo \"$V\"\n      - run: ./release.sh \"${{ steps.p.outputs.tag }}\"\n",
               "facts": [
                 {
@@ -189266,7 +189266,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "unsecure-commands.controlled",
@@ -189279,7 +189279,7 @@
           "examples": [
             {
               "input_kind": "workflow",
-              "name": "callee.yml",
+              "name": "callers-unknown.yml",
               "text": "# situation: a reusable workflow that sets ACTIONS_ALLOW_UNSECURE_COMMANDS\n#   to true and prints the title of an issue, and that only the\n#   repository's own workflows call, all of them on push.\n# reason: the issue the workflow reads is never an outsider's.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack: an outsider cannot start a caller on issues.\n# attack-run-behavior: called on push, the event has no issue, so the step\n#   prints an empty line and nothing is set.\non: workflow_call\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    env:\n      ACTIONS_ALLOW_UNSECURE_COMMANDS: true\n    steps:\n      - env:\n          V: ${{ github.event.issue.title }}\n        run: echo \"$V\"\n      - run: echo next\n",
               "facts": [
                 {
@@ -195258,7 +195258,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "unsound-contains.substring",
@@ -217199,7 +217199,7 @@
           ]
         },
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "untrusted-checkout.executed",
@@ -222728,7 +222728,7 @@
       ],
       "false_positive_forms": [
         {
-          "id": "callee",
+          "id": "callers-unknown",
           "text": "a reusable workflow or a composite action when all of the following are true: the rule does not know all of the callers of the reusable workflow or the composite action; every workflow that runs the reusable workflow or the composite action (directly, or through another reusable workflow or composite action) is a workflow in the same repository; and the rule would report no finding of the finding kind if the rule read the reusable workflow or the composite action only on the events on which the workflows in the same repository run the reusable workflow or the composite action (for example, every workflow that runs the reusable workflow or the composite action runs only on push). When the rule does not know all of the callers, the rule can read the reusable workflow or the composite action on every event (the worst case). For example, the rule does not know all of the callers when no caller is among the inputs; when the inputs are not the whole repository; for a composite action, when an input is excluded or cannot be read; when a caller names the reusable workflow or the composite action by a name of the form owner/repo/path@ref instead of by a ./ path, in which owner/repo is the repository that the --repo flag names, or is any repository when no --repo flag is given; when a step names the composite action by a ./ path, and either no checkout step runs before that step or the last checkout step before that step is not a plain checkout step (a plain checkout step has no ref input, no repository input and no path input); when a step inside a composite action names another composite action by a ./ path; or when the rule does not know all of the callers of a caller",
           "finding_kinds": [
             "untrusted-checkout-toctou.mutable-ref"
