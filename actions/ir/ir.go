@@ -69,6 +69,7 @@ type IR struct {
 	registryCredentials       []*RegistryCredentials
 	jobTimeouts               []*JobTimeout
 	jobNeverTrueIfs           []*JobNeverTrueIf
+	stepNeverTrueIfs          []*StepNeverTrueIf
 	appKeySecrets             []*AppKeySecret
 	cacheRestoreSaves         []*CacheRestoreSave
 	dependencyReviewSteps     []*DependencyReviewStep

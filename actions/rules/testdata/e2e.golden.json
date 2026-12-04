@@ -9385,9 +9385,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1431,
-        "end": 1433,
-        "line": 53,
+        "start": 1651,
+        "end": 1653,
+        "line": 62,
         "column": 47,
         "exact": true,
         "via": []
@@ -9426,9 +9426,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1574,
-        "end": 1580,
-        "line": 57,
+        "start": 1794,
+        "end": 1800,
+        "line": 66,
         "column": 36,
         "exact": true,
         "via": []
@@ -17892,9 +17892,9 @@
             "file": {
               "input": ".github/workflows/quality.yml"
             },
-            "start": 1431,
-            "end": 1433,
-            "line": 53,
+            "start": 1651,
+            "end": 1653,
+            "line": 62,
             "column": 47,
             "exact": true,
             "via": []
@@ -17906,9 +17906,9 @@
             "file": {
               "input": ".github/workflows/quality.yml"
             },
-            "start": 1574,
-            "end": 1580,
-            "line": 57,
+            "start": 1794,
+            "end": 1800,
+            "line": 66,
             "column": 36,
             "exact": true,
             "via": []
@@ -18874,15 +18874,42 @@
       "fingerprint": "26cfa8b67baaa12e7e17f35fc944d784a6e651d5970c2f482957e62219eb0e1b"
     },
     {
+      "rule": "never-true-job-if",
+      "certainty": "confirmed",
+      "location": {
+        "file": {
+          "input": ".github/workflows/quality.yml"
+        },
+        "start": 1531,
+        "end": 1553,
+        "line": 58,
+        "column": 13,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "never-true-job-if.step",
+        "job": "windows-step",
+        "condition": "matrix.os == 'windows'",
+        "reason": "no value of matrix.os that the job's matrix gives makes the if true"
+      },
+      "detected": "the if matrix.os == 'windows' of a step of the job windows-step is false in every run: no value of matrix.os that the job's matrix gives makes the if true",
+      "consequence": "GitHub skips the step in every run, so the step never runs",
+      "remedy": "write the if so that a value of the matrix, or the payload of an event the workflow runs on, makes it true, or remove the step or the if",
+      "related": [],
+      "evidence": [],
+      "fingerprint": "44817b4fb5c53ac19eb614eb389ccf95319adb6cb506d8483b9785c228ad7a61"
+    },
+    {
       "rule": "missing-timeout-minutes",
       "certainty": "confirmed",
       "location": {
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1336,
-        "end": 1345,
-        "line": 50,
+        "start": 1556,
+        "end": 1565,
+        "line": 59,
         "column": 3,
         "exact": true,
         "via": []
@@ -18905,9 +18932,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1431,
-        "end": 1433,
-        "line": 53,
+        "start": 1651,
+        "end": 1653,
+        "line": 62,
         "column": 47,
         "exact": true,
         "via": []
@@ -18946,9 +18973,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1431,
-        "end": 1433,
-        "line": 53,
+        "start": 1651,
+        "end": 1653,
+        "line": 62,
         "column": 47,
         "exact": true,
         "via": []
@@ -18979,9 +19006,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1431,
-        "end": 1433,
-        "line": 53,
+        "start": 1651,
+        "end": 1653,
+        "line": 62,
         "column": 47,
         "exact": true,
         "via": []
@@ -19033,9 +19060,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1470,
-        "end": 1481,
-        "line": 55,
+        "start": 1690,
+        "end": 1701,
+        "line": 64,
         "column": 23,
         "exact": true,
         "via": []
@@ -19074,9 +19101,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1508,
-        "end": 1538,
-        "line": 56,
+        "start": 1728,
+        "end": 1758,
+        "line": 65,
         "column": 24,
         "exact": true,
         "via": []
@@ -19099,9 +19126,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1574,
-        "end": 1580,
-        "line": 57,
+        "start": 1794,
+        "end": 1800,
+        "line": 66,
         "column": 36,
         "exact": true,
         "via": []
@@ -19140,9 +19167,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1574,
-        "end": 1580,
-        "line": 57,
+        "start": 1794,
+        "end": 1800,
+        "line": 66,
         "column": 36,
         "exact": true,
         "via": []
@@ -19173,9 +19200,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1574,
-        "end": 1580,
-        "line": 57,
+        "start": 1794,
+        "end": 1800,
+        "line": 66,
         "column": 36,
         "exact": true,
         "via": []
@@ -19227,9 +19254,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1622,
-        "end": 1652,
-        "line": 59,
+        "start": 1842,
+        "end": 1872,
+        "line": 68,
         "column": 28,
         "exact": true,
         "via": []

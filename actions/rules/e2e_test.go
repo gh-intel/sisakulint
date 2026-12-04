@@ -116,6 +116,15 @@ jobs:
     if: github.event.pull_request.merged == true
     steps:
       - run: ./release.sh
+  windows-step:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - run: ./windows-only.ps1
+        if: matrix.os == 'windows'
   app-token:
     runs-on: ubuntu-latest
     steps:

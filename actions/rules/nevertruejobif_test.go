@@ -20,6 +20,12 @@ func TestNeverTrueJobIf(t *testing.T) {
 		{"literal", "on: push\njobs:\n  a:\n    runs-on: x\n    if: false\n    steps: [{run: a}]\n  b:\n    runs-on: x\n    if: ${{ false }}\n    steps: [{run: a}]\n", nil},
 		{"needs", "on: push\njobs:\n  a:\n    runs-on: x\n    if: false\n    steps: [{run: a}]\n  b:\n    needs: a\n    runs-on: x\n    steps: [{run: a}]\n  c:\n    needs: a\n    runs-on: x\n    if: failure()\n    steps: [{run: a}]\n", nil},
 		{"unread", "on: push\njobs:\n  a:\n    runs-on: x\n    if: pull_request ${{ github.event.pull_request.merged }}\n    steps: [{run: a}]\n", nil},
+		{"step-matrix", "on: push\njobs:\n  a:\n    runs-on: x\n    strategy:\n      matrix:\n        os: [ubuntu-latest, windows-latest]\n    steps:\n      - run: a\n        if: matrix.os == 'windows'\n",
+			[]string{"never-true-job-if.step: the if matrix.os == 'windows' of a step of the job a is false in every run: no value of matrix.os that the job's matrix gives makes the if true"}},
+		{"step-matrix-true", "on: push\njobs:\n  a:\n    runs-on: x\n    strategy:\n      matrix:\n        os: [ubuntu-latest, windows-latest]\n    steps:\n      - run: a\n        if: matrix.os == 'windows-latest'\n", nil},
+		{"step-literal", "on: push\njobs:\n  a:\n    runs-on: x\n    strategy:\n      matrix:\n        os: [ubuntu-latest, windows-latest]\n    steps:\n      - run: a\n        if: false\n", nil},
+		{"step-job-off", "on: push\njobs:\n  a:\n    runs-on: x\n    if: false\n    strategy:\n      matrix:\n        os: [ubuntu-latest, windows-latest]\n    steps:\n      - run: a\n        if: matrix.os == 'windows'\n", nil},
+		{"step-expression-matrix", "on: push\njobs:\n  a:\n    runs-on: x\n    strategy:\n      matrix: ${{ fromJSON(vars.M) }}\n    steps:\n      - run: a\n        if: matrix.os == 'windows'\n", nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := qualityKinds(t, NeverTrueJobIfID, tc.src)

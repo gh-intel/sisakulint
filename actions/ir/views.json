@@ -493,7 +493,10 @@
         "job-never-true-if.job",
         "job-never-true-if.condition",
         "job-never-true-if.events",
-        "job-never-true-if.reason"
+        "job-never-true-if.reason",
+        "step-never-true-if.job",
+        "step-never-true-if.condition",
+        "step-never-true-if.reason"
       ],
       "fixes": []
     },

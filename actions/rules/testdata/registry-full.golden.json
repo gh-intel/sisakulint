@@ -240189,7 +240189,7 @@
     {
       "id": "never-true-job-if",
       "default_run": "always",
-      "problem": "the if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported)",
+      "problem": "the if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported), or the if of a run step is false in every run, by the values of the matrix of its job or the payload of every event",
       "expected": "the if of every job is true for the payload of at least one event that the workflow runs on",
       "citations": [
         "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idif",
@@ -240442,6 +240442,125 @@
               }
             }
           ]
+        },
+        {
+          "id": "never-true-job-if.step",
+          "detected": "the if {condition} of a step of the job {job} is false in every run: {reason}",
+          "consequence": "GitHub skips the step in every run, so the step never runs",
+          "remedy": "write the if so that a value of the matrix, or the payload of an event the workflow runs on, makes it true, or remove the step or the if",
+          "fact_kinds": [],
+          "true_positives": [
+            {
+              "input_kind": "workflow",
+              "name": "step.matrix.yml",
+              "text": "# situation: a job runs on ubuntu-latest and windows-latest, and a step runs\n#   only on Windows: if: matrix.os == 'windows'.\n# reason: the values of matrix.os are ubuntu-latest and windows-latest, and\n#   neither is equal to windows, so the if is false in every run: GitHub\n#   skips the step in every run.\non: push\npermissions: {contents: read}\njobs:\n  build:\n    runs-on: ${{ matrix.os }}\n    timeout-minutes: 10\n    strategy:\n      matrix:\n        os: [ubuntu-latest, windows-latest]\n    steps:\n      - run: ./build.sh\n      - run: ./windows-only.ps1\n        if: matrix.os == 'windows'\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a job runs on ubuntu-latest and windows-latest, and a step runs only on Windows: if: matrix.os == 'windows'.",
+                "reason": "the values of matrix.os are ubuntu-latest and windows-latest, and neither is equal to windows, so the if is false in every run: GitHub skips the step in every run."
+              }
+            }
+          ],
+          "true_negatives": [
+            {
+              "input_kind": "workflow",
+              "name": "step.job-never-runs.yml",
+              "text": "# situation: a job never runs by its own literal if: false, and its step has\n#   an if that no matrix value makes true.\n# reason: the job is skipped for its own if, which is a literal and not\n#   reported; the step inside is not reported for the reason of the job.\non: push\npermissions: {contents: read}\njobs:\n  build:\n    runs-on: ${{ matrix.os }}\n    timeout-minutes: 10\n    if: false\n    strategy:\n      matrix:\n        os: [ubuntu-latest]\n    steps:\n      - run: ./windows-only.ps1\n        if: matrix.os == 'windows'\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a job never runs by its own literal if: false, and its step has an if that no matrix value makes true.",
+                "reason": "the job is skipped for its own if, which is a literal and not reported; the step inside is not reported for the reason of the job."
+              }
+            },
+            {
+              "input_kind": "workflow",
+              "name": "step.literal-false.yml",
+              "text": "# situation: a step is turned off with a literal if: false, and another with\n#   if: ${{ false }}.\n# reason: a literal if turns a step off on purpose, and the rule does not\n#   report it.\non: push\npermissions: {contents: read}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./off.sh\n        if: false\n      - run: ./off.sh\n        if: ${{ false }}\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a step is turned off with a literal if: false, and another with if: ${{ false }}.",
+                "reason": "a literal if turns a step off on purpose, and the rule does not report it."
+              }
+            },
+            {
+              "input_kind": "workflow",
+              "name": "step.matrix.yml",
+              "text": "# situation: a job runs on ubuntu-latest and windows-latest, and a step runs\n#   only on Windows: if: matrix.os == 'windows-latest'.\n# reason: one value of matrix.os makes the if true, so GitHub runs the step\n#   in one of the jobs of the matrix.\non: push\npermissions: {contents: read}\njobs:\n  build:\n    runs-on: ${{ matrix.os }}\n    timeout-minutes: 10\n    strategy:\n      matrix:\n        os: [ubuntu-latest, windows-latest]\n    steps:\n      - run: ./build.sh\n      - run: ./windows-only.ps1\n        if: matrix.os == 'windows-latest'\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                }
+              ],
+              "notes": {
+                "situation": "a job runs on ubuntu-latest and windows-latest, and a step runs only on Windows: if: matrix.os == 'windows-latest'.",
+                "reason": "one value of matrix.os makes the if true, so GitHub runs the step in one of the jobs of the matrix."
+              }
+            }
+          ]
         }
       ],
       "undetected_forms": [
@@ -240449,7 +240568,8 @@
           "id": "remote-callee",
           "text": "a job or a step inside a reusable workflow of another repository (uses: owner/repo/.github/workflows/<file>@<ref>) whose content the fact workflow.definition does not give. For every rule: a run that does not ask the fact (a run without --online and without the answer in --facts). For a quality rule, also: a run where the linter asked the fact and got no answer (an answer of unknown: the GitHub API did not give the file), and a call deeper than the 3 levels of reusable workflows that the linter reads, for which the linter does not ask the fact. The rule reads a reusable workflow of another repository only from the answer of workflow.definition. For a rule that is not a quality rule (a rule with a threat), the last two forms are the inconclusive kind remote-callee-unknown, not this form",
           "finding_kinds": [
-            "never-true-job-if.job"
+            "never-true-job-if.job",
+            "never-true-job-if.step"
           ],
           "disposition": "todo",
           "needs": [

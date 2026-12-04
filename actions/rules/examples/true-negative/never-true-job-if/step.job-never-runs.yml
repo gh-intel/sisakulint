@@ -1,0 +1,17 @@
+# situation: a job never runs by its own literal if: false, and its step has
+#   an if that no matrix value makes true.
+# reason: the job is skipped for its own if, which is a literal and not
+#   reported; the step inside is not reported for the reason of the job.
+on: push
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    if: false
+    strategy:
+      matrix:
+        os: [ubuntu-latest]
+    steps:
+      - run: ./windows-only.ps1
+        if: matrix.os == 'windows'

@@ -61,7 +61,11 @@ func (r Reach) AlwaysSkipped() bool {
 	if skippedOnEvery(r.w, r.ifs) {
 		return true
 	}
-	return r.step != nil && matrixSkipped(r.w, r.j, *r.step)
+	if r.step == nil {
+		return false
+	}
+	_, skipped := matrixSkipped(r.w, r.j, *r.step)
+	return skipped
 }
 
 // skippedOnEvery is whether one of ifs is false on every event and
@@ -96,15 +100,18 @@ const maxMatrixCombinations = 1024
 // string, and as the number or boolean it may be read as), and null, for
 // a combination without the name; exclude only takes combinations away.
 // A matrix that is a ${{ }}, or a name whose values are not known before
-// the run (workflow.MatrixVariable.Known), is not read so.
-func matrixSkipped(w *workflow.Workflow, j *workflow.Job, p attacker.PlacedIf) bool {
+// the run (workflow.MatrixVariable.Known), is not read so. The names are
+// those that the if reads on the events whose payload alone does not make
+// it false, each once.
+func matrixSkipped(w *workflow.Workflow, j *workflow.Job, p attacker.PlacedIf) ([]string, bool) {
 	if j.Matrix.Status != workflow.Present {
-		return false
+		return nil, false
 	}
 	evs, _, known := taint.WorkflowEvents(w)
 	if !known || len(evs) == 0 {
-		return false
+		return nil, false
 	}
+	var read []string
 	for _, e := range evs {
 		// Read first with the matrix not known: the matrix paths that
 		// the reading asks for are the ones its truth may depend on.
@@ -125,11 +132,14 @@ func matrixSkipped(w *workflow.Workflow, j *workflow.Job, p attacker.PlacedIf) b
 			continue
 		}
 		if !ok || len(names) == 0 {
-			return false
+			return nil, false
+		}
+		for _, n := range names {
+			read = appendName(read, n)
 		}
 		values, ok := matrixValues(j, names)
 		if !ok {
-			return false
+			return nil, false
 		}
 		combo := make([]int, len(names))
 		for {
@@ -144,7 +154,7 @@ func matrixSkipped(w *workflow.Workflow, j *workflow.Job, p attacker.PlacedIf) b
 				return expr.Value{}, false
 			})
 			if t != expr.TruthFalse {
-				return false
+				return nil, false
 			}
 			i := 0
 			for ; i < len(combo); i++ {
@@ -159,7 +169,7 @@ func matrixSkipped(w *workflow.Workflow, j *workflow.Job, p attacker.PlacedIf) b
 			}
 		}
 	}
-	return true
+	return read, true
 }
 
 func appendName(names []string, n string) []string {
@@ -305,4 +315,44 @@ func OwnIfSkipped(w *workflow.Workflow, j *workflow.Job) OwnIf {
 	}
 	none := func([]expr.PathElem) (expr.Value, bool) { return expr.Value{}, false }
 	return OwnIf{Never: true, Literal: expr.PartialWith(tree, none, nil).Truthy() == expr.TruthFalse}
+}
+
+// StepIfReason is why the if of a run step is false in every run.
+type StepIfReason struct {
+	Matrix []string // the names of the matrix that the if reads: no value of them makes it true
+	Event  bool     // the payload of every event makes the if false, by the step's if alone
+}
+
+// NeverTrueStepIf is why GitHub skips the run step s of the job j of w in
+// every run by its own if, when it does, as StepReach reads it, and the job
+// j itself is not skipped in every run. A literal if (if: false), one the
+// model does not read, and a step skipped only through the if of its job
+// are not read so. The second result is whether it does.
+func NeverTrueStepIf(w *workflow.Workflow, j *workflow.Job, s *workflow.Step) (StepIfReason, bool) {
+	if s.Uses.Status != workflow.Absent || s.If.Status != workflow.Present || JobReach(w, j).AlwaysSkipped() {
+		return StepIfReason{}, false
+	}
+	tree, ok := attacker.IfTree(s.If)
+	if !ok {
+		return StepIfReason{}, false
+	}
+	if _, literal := tree.(*expr.Literal); literal {
+		return StepIfReason{}, false
+	}
+	none := func([]expr.PathElem) (expr.Value, bool) { return expr.Value{}, false }
+	if expr.PartialWith(tree, none, nil).Truthy() == expr.TruthFalse {
+		return StepIfReason{}, false // a constant if, such as ${{ !true }}, is written to turn the step off
+	}
+	p := attacker.StepIf(w, j, s.If)
+	if !StepReach(w, j, s).AlwaysSkipped() {
+		return StepIfReason{}, false
+	}
+	if skippedOnEvery(w, []attacker.PlacedIf{p}) {
+		return StepIfReason{Event: true}, true
+	}
+	names, ok := matrixSkipped(w, j, p)
+	if !ok || len(names) == 0 {
+		return StepIfReason{}, false // skipped together with the if of the job: that is not the step's own
+	}
+	return StepIfReason{Matrix: names}, true
 }

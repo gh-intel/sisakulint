@@ -15265,6 +15265,45 @@
       }
     },
     {
+      "rule": "never-true-job-if",
+      "certainty": "confirmed",
+      "kind_id": "never-true-job-if.step",
+      "detected": "the if matrix.os == 'windows' of a step of the job windows-step is false in every run: no value of matrix.os that the job's matrix gives makes the if true",
+      "consequence": "GitHub skips the step in every run, so the step never runs",
+      "remedy": "write the if so that a value of the matrix, or the payload of an event the workflow runs on, makes it true, or remove the step or the if",
+      "fingerprint": "44817b4fb5c53ac19eb614eb389ccf95319adb6cb506d8483b9785c228ad7a61",
+      "args": {
+        "kind_id": "never-true-job-if.step",
+        "job": "windows-step",
+        "condition": "matrix.os == 'windows'",
+        "reason": "no value of matrix.os that the job's matrix gives makes the if true"
+      },
+      "path": [
+        {
+          "role": "finding",
+          "input": ".github/workflows/quality.yml",
+          "line": 89,
+          "column": 13,
+          "key_path": "jobs.windows-step.steps[0].if",
+          "job": "windows-step",
+          "step": "#1",
+          "source": "        if: matrix.os == 'windows'",
+          "snippet": [
+            {
+              "line": 88,
+              "text": "      - run: ./windows-only.ps1"
+            },
+            {
+              "line": 89,
+              "text": "        if: matrix.os == 'windows'",
+              "at": true
+            }
+          ]
+        }
+      ],
+      "related": []
+    },
+    {
       "rule": "allowed-actions",
       "certainty": "confirmed",
       "kind_id": "allowed-actions.unpinned-action",
@@ -16471,7 +16510,16 @@
         "          private-key: ${{ secrets.APP_PRIVATE_KEY }}",
         "      - uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1",
         "        with:",
-        "          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}"
+        "          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}",
+        "  windows-step:",
+        "    runs-on: ${{ matrix.os }}",
+        "    timeout-minutes: 10",
+        "    strategy:",
+        "      matrix:",
+        "        os: [ubuntu-latest, windows-latest]",
+        "    steps:",
+        "      - run: ./windows-only.ps1",
+        "        if: matrix.os == 'windows'"
       ]
     },
     {
