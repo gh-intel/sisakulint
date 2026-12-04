@@ -801,7 +801,7 @@ func (p *printer) revision(rep lint.Report) {
 			p.line("the base is %s past the merge base: the run read the head, without those commits; run again after updating the head with the base", count(pr.BehindBy, "commit"))
 		}
 		if pr.BaseChangeCount > 0 {
-			p.line("%s that the base changed after the merge base %s: bit 16", count(pr.BaseChangeCount, "path"), plural(pr.BaseChangeCount, "is a workflow, an action.yml or a file the run read", "are workflows, action.yml files or files the run read"))
+			p.line("%s that the base changed after the merge base %s: adds 16 to the exit code", count(pr.BaseChangeCount, "path"), plural(pr.BaseChangeCount, "is a workflow, an action.yml or a file the run read", "are workflows, action.yml files or files the run read"))
 		}
 		if u := pr.UnreportedCount; u.Findings+u.QualityFindings+u.Inconclusive > 0 {
 			p.line("the PATHs leave out %d findings (%d of the findings inconclusive) and %d quality findings of the changed inputs; with --pull-request, unlike --read-all, the bits of the exit code count the findings left out too; run without PATHs to see them", u.Findings, u.Inconclusive, u.QualityFindings)

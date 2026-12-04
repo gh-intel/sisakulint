@@ -19,7 +19,7 @@ const AcceptancesSchema = "sisakulint/acceptances/v0"
 // Acceptance is the place of a finding whose certainty is
 // CertaintyInconclusive that a person looked at and accepted, and why. It
 // matches the findings whose rule, inconclusive kind, input, KeyPath,
-// SpanText and SpanLines are its own; such a place does not set bit 8
+// SpanText and SpanLines are its own; such a place does not add 8 to the exit code
 // (Classify).
 type Acceptance struct {
 	Rule      RuleID
