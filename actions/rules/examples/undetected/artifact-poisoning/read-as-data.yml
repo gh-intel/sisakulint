@@ -12,7 +12,7 @@
 #   npx surge. In those files, artifact-poisoning reports executed for
 #   another reason: npx surge --project ./ runs in the workspace where the
 #   artifact is.
-# reason: a todo (the same file): the artifact's file is read as a value,
+# reason: the artifact's file is read as a value,
 #   which may run as code; following the value would find it.
 # cause: the value's way through the shell is not followed.
 # attack-value: the file pr-id.txt in the artifact of the pull request's ci run = "1$(echo PWNED)"

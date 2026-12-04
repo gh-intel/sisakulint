@@ -1,7 +1,7 @@
 # situation: on issues opened, on a self-hosted runner, claude-code-action
 #   lets anyone start the agent and allows it Bash; a later step runs
 #   actions/github-script, whose github-token defaults to the job's token.
-# reason: a todo (a fact): the later step holds the job's token by its
+# reason: the later step holds the job's token by its
 #   default, which the agent's step does not hold.
 # cause: the rule counts only the secrets the workflow writes, not an
 #   input's default in a remote action metadata file.

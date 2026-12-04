@@ -1,7 +1,7 @@
 # situation: on issues, a step on a GitHub-hosted runner sends a request
 #   with curl to the host the issue's title names, with a header the issue's
 #   body writes, and no credential.
-# reason: a todo (a fact): the metadata service of the runner's cloud
+# reason: the metadata service of the runner's cloud
 #   answers a request with the header Metadata: true, and whether the
 #   response reaches the attacker was not tried.
 # cause: the rule reports a request without a credential only from a

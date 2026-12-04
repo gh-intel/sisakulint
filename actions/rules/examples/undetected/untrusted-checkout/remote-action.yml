@@ -11,7 +11,7 @@
 #   via default setting sources, and unconditionally enabling all project
 #   MCP servers via `enableAllProjectMcpServers`"); the advisory names no
 #   workflow, and the job is the automatic trigger it describes.
-# reason: a todo (a fact): the checkout is in an action of another
+# reason: the checkout is in an action of another
 #   repository.
 # cause: the rule does not read the action.yml of another repository.
 # attack-value: the file prettier.config.js in the pull request's head = "console.log(\"PWNED\"); module.exports = {};\n"

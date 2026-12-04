@@ -3,7 +3,7 @@
 #   example-org/gemini-label-composite@v1 of another repository. A step of
 #   the composite action runs run-gemini-cli, and the prompt tells the agent
 #   to read ISSUE_BODY.
-# reason: a todo (the same file): the agent's process gets the env of the
+# reason: the agent's process gets the env of the
 #   job that runs the composite action, but the rule reads a step of a
 #   composite action with the env of the step alone.
 # cause: the rule reads the composite action in its own file, apart from

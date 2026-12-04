@@ -1,6 +1,6 @@
 # situation: on issues, a job sets ACTIONS_ALLOW_UNSECURE_COMMANDS to true,
 #   and a step of pwsh prints the title of the issue.
-# reason: a todo (the same file): the runner reads the line pwsh prints as a
+# reason: the runner reads the line pwsh prints as a
 #   command.
 # cause: the rule reads runs of bash and sh.
 # attack: the attacker titles the issue ##[set-env name=BASH_ENV;]$(id).

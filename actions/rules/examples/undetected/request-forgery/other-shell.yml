@@ -1,6 +1,6 @@
 # situation: on issues, a step of pwsh sends a request with curl and the
 #   secret DEPLOY_TOKEN to the host the issue's title names.
-# reason: a todo (the same file): the request goes to the attacker's host
+# reason: the request goes to the attacker's host
 #   with the secret.
 # cause: the rule reads runs of bash and sh only.
 # attack: the attacker opens an issue titled attacker.example, the host of a

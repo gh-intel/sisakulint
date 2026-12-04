@@ -1,6 +1,6 @@
 # situation: on pull_request_target, a job checks out the head of the pull
 #   request and runs pnpm --dir /opt/tool install.
-# reason: a todo (the same file): pnpm runs in /opt/tool, out of the pull request, and loads the
+# reason: pnpm runs in /opt/tool, out of the pull request, and loads the
 #   .pnpmfile.cjs and the package.json of /opt/tool, so pnpm runs no code
 #   of the pull request.
 # cause: the rule reads the absolute path /opt/tool as a path that may name

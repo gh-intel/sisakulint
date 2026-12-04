@@ -1,7 +1,7 @@
 # situation: on pull_request_target labeled, claude-code-action may edit
 #   the workspace and run pnpm -C ../tool install, on a checkout of the pull
 #   request's code.
-# reason: a todo (the same file): pnpm runs in ../tool, beside the
+# reason: pnpm runs in ../tool, beside the
 #   workspace, and reads the .pnpmfile.cjs and the package.json of ../tool,
 #   so the permission lets the agent run no code of the workspace.
 # cause: the rule also reads a tool whose directory is out of the tree as

@@ -1,6 +1,6 @@
 # situation: on push, a step sends the secret API_KEY to hooks.example.com
 #   with curl, in an arm of case.
-# reason: a todo (the same file): the request carries the key to the host.
+# reason: the request carries the key to the host.
 # cause: the rule does not walk the commands of an arm of case.
 # attack: the attacker takes over the server of the destination, by a breach
 #   of the vendor or by registering the domain when the domain lapses.

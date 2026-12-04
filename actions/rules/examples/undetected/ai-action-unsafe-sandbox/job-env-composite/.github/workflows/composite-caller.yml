@@ -4,7 +4,7 @@
 #   ./.github/actions/triage of the repository. A step of the composite
 #   action runs claude-code-action, and the prompt tells the agent to follow
 #   the guide in the env GUIDE. The permission checks of the agent are off.
-# reason: a todo (the same file): an attacker who can write the variables of
+# reason: an attacker who can write the variables of
 #   the repository (the added attacker variables-writer) writes the guide;
 #   the next workflow run for an issue that the owner opened gives the guide
 #   to the process of the agent, which gets the env of the job that runs the

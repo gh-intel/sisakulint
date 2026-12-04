@@ -1,7 +1,7 @@
 # situation: on push with write-all, a command writes the token into
 #   .git/config (git clone with it in the URL), and actions/upload-artifact
 #   uploads the workspace.
-# reason: a todo (the same file): reading the command would find the
+# reason: reading the command would find the
 #   credential.
 # cause: the rule does not read the commands of a run.
 # attack: a reader of the repository's artifacts (anyone, in a public

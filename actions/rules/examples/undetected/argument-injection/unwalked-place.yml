@@ -2,7 +2,7 @@
 #   members that match the pull request's title with tar -xv inside $( ) in
 #   the word of case, passing the title through env and inside quotes, and
 #   prints a line when tar lists a member.
-# reason: a todo (the same file): the tar in $( ) runs as a command, and
+# reason: the tar in $( ) runs as a command, and
 #   walking the word of case would find the tar.
 # cause: the rule walks the commands of the script and their $( ), but not $(
 #   ) in the words of case.

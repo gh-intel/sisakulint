@@ -1,6 +1,6 @@
 # situation: on pull_request_target, a job checks out the head of the pull
 #   request and runs npm --cache view ci.
-# reason: a limitation (run time): npm reads view as the value of the
+# reason: npm reads view as the value of the
 #   option --cache, which takes a value, and runs npm ci, which runs the
 #   script preinstall of the package.json of the pull request; which options take
 #   a value is in the definitions of the npm release that the job uses,

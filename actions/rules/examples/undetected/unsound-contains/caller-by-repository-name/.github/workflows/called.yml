@@ -3,7 +3,7 @@
 #   o/r/.github/workflows/called.yml@main, not by the path
 #   ./.github/workflows/called.yml; the job runs ./deploy.sh with the secret
 #   DEPLOY_TOKEN only if contains('alice bob', the commenter's login) holds.
-# reason: a todo (the same file): when the run of the linter names the
+# reason: when the run of the linter names the
 #   repository (--repo o/r), the call by the name is a call of this file, and
 #   on pull_request_review_comment any login that is a part of 'alice bob',
 #   such as ali, passes the if. A run without --repo reads o/r as another

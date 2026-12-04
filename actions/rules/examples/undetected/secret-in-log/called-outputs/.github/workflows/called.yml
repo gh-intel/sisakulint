@@ -1,7 +1,7 @@
 # situation: the workflow is called by caller.yml on push; the workflow
 #   outputs a substring of the secret TOKEN, and a job of caller.yml after
 #   the call prints the output.
-# reason: a todo (a file of the repository): the header of the step prints the
+# reason: the header of the step prints the
 #   substring, which the runner does not mask.
 # cause: the rule does not read the outputs of a called workflow.
 # attack: one who may read the run's log opens the log and reads the

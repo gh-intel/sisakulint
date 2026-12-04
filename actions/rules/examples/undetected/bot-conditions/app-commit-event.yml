@@ -1,7 +1,7 @@
 # situation: on status, the job runs only when the actor is netlify[bot],
 #   checks out the commit of the status (github.event.sha) and runs a build
 #   with a token that writes.
-# reason: a todo (the same file): when an outside app, here Netlify, writes
+# reason: when an outside app, here Netlify, writes
 #   a status for a commit of a pull request from a fork, the run of status
 #   starts on the default branch, and the actor of the run is the bot of the
 #   app (seen on GitHub for a GitHub App), so the check of the actor lets in

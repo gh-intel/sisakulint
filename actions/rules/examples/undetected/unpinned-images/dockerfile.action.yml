@@ -1,5 +1,5 @@
 # situation: an action runs using: docker with image: Dockerfile.
-# reason: a todo (a file of the repository): the FROM of the Dockerfile is
+# reason: the FROM of the Dockerfile is
 #   the image this action runs. Checkmarx/kics-github-action
 #   4063ea7186bec9fed1bf055e095a4658693f9998 action.yml:111-112 ran "using:
 #   docker" with "image: Dockerfile", whose first line was "FROM

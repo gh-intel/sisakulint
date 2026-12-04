@@ -1,6 +1,6 @@
 # situation: on workflow_dispatch, a job with no cache-mode checks out the
 #   ref that ${{ inputs.ref }} names and runs npm tes.
-# reason: a limitation (run time): npm reads tes as the npm command test,
+# reason: npm reads tes as the npm command test,
 #   because tes is the beginning of no other command name or alias name of
 #   the npm release that the job uses, and npm test runs the script test of
 #   the package.json of the ref; which names the npm release has is known when

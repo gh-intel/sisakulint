@@ -1,7 +1,7 @@
 # situation: on push, a step sets U in the 11 arms of an if, the 8th of
 #   which, when the ref name is a8, sets https://hooks.example.com, and
 #   sends the secret API_KEY to "$U/x" with curl.
-# reason: a todo (the same file): on a push to a8, U holds
+# reason: on a push to a8, U holds
 #   https://hooks.example.com when curl runs, so the request carries the
 #   secret to hooks.example.com.
 # cause: the rule judges at most 8 of the assignments of a variable that

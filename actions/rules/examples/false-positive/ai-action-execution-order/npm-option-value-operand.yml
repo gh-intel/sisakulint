@@ -1,7 +1,7 @@
 # situation: on issues opened, codex-action lets anyone start the agent,
 #   in its default sandbox, which edits the workspace; a later step runs
 #   npm version --preid beta.
-# reason: a todo (the same file): npm version with no operand prints the
+# reason: npm version with no operand prints the
 #   version of the package.json and runs no script of the workspace that the agent may edit; beta is the
 #   value of the option --preid.
 # cause: the rule reads beta as an operand of npm version, so the rule

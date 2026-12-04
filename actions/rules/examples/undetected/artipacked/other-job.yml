@@ -1,6 +1,6 @@
 # situation: on push with write-all, a job uses the local composite action
 #   ./.github/actions/checkout-and-upload.
-# reason: a todo (a file of the repository): the upload is in another job
+# reason: the upload is in another job
 #   than the step that left the credential (a job that downloads the
 #   artifact of the first and uploads it again), or in a composite action
 #   the job calls.

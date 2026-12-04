@@ -1,5 +1,5 @@
 # situation: on push, a job runs on a runner group.
-# reason: a todo (a fact): the group may be of self-hosted runners or of
+# reason: the group may be of self-hosted runners or of
 #   larger runners.
 # cause: a group is not a label, and the rule reads the label self-hosted
 #   only.

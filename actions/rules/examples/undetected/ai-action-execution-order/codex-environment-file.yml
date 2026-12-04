@@ -1,6 +1,6 @@
 # situation: on issues opened, codex-action lets anyone start the agent in
 #   its default sandbox; a later step holds NPM_TOKEN.
-# reason: a limitation: if the sandbox lets codex write $GITHUB_ENV, its
+# reason: if the sandbox lets codex write $GITHUB_ENV, its
 #   BASH_ENV runs in the later step with NPM_TOKEN.
 # cause: the rule holds that workspace-write cannot write the environment
 #   files, and reads codex as an agent that only edits.

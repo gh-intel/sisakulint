@@ -1,7 +1,7 @@
 # situation: on issue_comment, a step runs the comment's body, through env
 #   and outside quotes, as the command to which it passes -xf archive.tar
 #   notes.txt.
-# reason: a todo (the same file): the attacker names the command and puts
+# reason: the attacker names the command and puts
 #   its options before the script's words; reading the value at the place
 #   of the command's name would find it.
 # cause: the rule reads the words of a command it knows by its name, and

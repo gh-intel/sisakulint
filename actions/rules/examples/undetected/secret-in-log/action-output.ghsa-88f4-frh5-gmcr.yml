@@ -8,7 +8,7 @@
 #   file of credentials in the INI form, of which the parse error quoted the
 #   head of the second line (aws_access_key_id = and the first characters of
 #   the value).
-# reason: a limitation (the run decides): a parse error of compose-lint up
+# reason: a parse error of compose-lint up
 #   to 0.31.0 quotes about 30 characters around the place where the YAML
 #   parser fails in .compose-lint.yml, so the log has the first characters
 #   of the value of the secret and not the whole value; the runner masks a

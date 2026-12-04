@@ -1,7 +1,7 @@
 # situation: on push, a step sets A to https://hooks.example.com when the
 #   ref is refs/heads/main and to https://api.github.com otherwise, copies
 #   A to U, and sends the secret API_KEY to "$U/x" with curl.
-# reason: a todo (the same file): on a push to main, U holds
+# reason: on a push to main, U holds
 #   https://hooks.example.com when curl runs, so the request carries the
 #   secret to hooks.example.com.
 # cause: the rule judges the assignments of U that reach the request, and

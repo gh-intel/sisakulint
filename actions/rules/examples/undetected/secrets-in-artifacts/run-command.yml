@@ -1,6 +1,6 @@
 # situation: a command writes a key into key.json in the workspace, and
 #   actions/upload-artifact uploads it.
-# reason: a todo (the same file): reading the command would find the key.
+# reason: reading the command would find the key.
 # cause: the rule does not read the commands of a run.
 # attack: a reader of the repository's artifacts (anyone, in a public
 #   repository) downloads the artifact through the API, and takes the key

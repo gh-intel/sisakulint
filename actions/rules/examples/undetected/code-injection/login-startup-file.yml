@@ -1,7 +1,7 @@
 # situation: on an opened issue, a step appends the issue's title to
 #   ~/.bash_profile, and a later step runs a script whose shell: is
 #   bash -l {0}.
-# reason: a todo (the same file): bash -l runs the startup files of a login
+# reason: bash -l runs the startup files of a login
 #   shell, ~/.bash_profile among them, before the script of the later step,
 #   so the title runs as code in the later step.
 # cause: the rule does not read the write to the startup file as a write of

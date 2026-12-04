@@ -1,7 +1,7 @@
 # situation: on pull_request_target, a job checks out the base
 #   repository into the workspace and the head of the pull request into the
 #   directory pr, and runs pytest tests in the root of the workspace.
-# reason: a todo (the same file): pytest collects the tests of tests, a
+# reason: pytest collects the tests of tests, a
 #   directory of the base repository, and loads no conftest.py of pr, so
 #   pytest runs no code of the pull request.
 # cause: the rule reads the directory that pytest runs in, and every

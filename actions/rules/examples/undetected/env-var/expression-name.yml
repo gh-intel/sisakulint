@@ -1,6 +1,6 @@
 # situation: the job sets an env key written with a ${{ }}, whose value is
 #   A=B.
-# reason: a limitation (run time): the key is known when the workflow runs,
+# reason: the key is known when the workflow runs,
 #   and has = in it.
 # cause: the rule does not read a key with a ${{ }}.
 on: push

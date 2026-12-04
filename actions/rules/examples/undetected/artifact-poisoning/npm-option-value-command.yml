@@ -1,6 +1,6 @@
 # situation: on push, a job downloads the artifact out of the latest run of
 #   the workflow into the workspace and runs npm --cache view ci.
-# reason: a limitation (run time): npm reads view as the value of the
+# reason: npm reads view as the value of the
 #   option --cache, which takes a value, and runs npm ci, which runs the
 #   script preinstall of the package.json of the artifact; which options take
 #   a value is in the definitions of the npm release that the job uses,

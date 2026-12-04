@@ -5,7 +5,7 @@
 #   that changes a file under site/; labeled.yml runs on pull_request_target
 #   on labeled when contains('safe-to-test', github.event.label.name) is
 #   true, which the label test makes true.
-# reason: a limitation (run time): npm reads tes as the npm command test,
+# reason: npm reads tes as the npm command test,
 #   because tes is the beginning of no other command name or alias name of
 #   the npm release that the job uses, and npm test runs the script test of
 #   the package.json of the pull request, which can fail the step, so that

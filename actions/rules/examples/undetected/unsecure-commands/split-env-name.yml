@@ -1,7 +1,7 @@
 # situation: on issues opened, a job with ACTIONS_ALLOW_UNSECURE_COMMANDS
 #   true has a step with the env key T=X with the issue's title, which
 #   prints $T, and a step after it.
-# reason: a todo (the same file): the runner sets the variable T to X= and
+# reason: the runner sets the variable T to X= and
 #   the title, and a title with ##[set-env name=…;] sets an environment
 #   variable of the step after it.
 # cause: the rule reads a variable of env by a key equal to its name, and

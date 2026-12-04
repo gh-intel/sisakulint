@@ -2,7 +2,7 @@
 #   true in the env of its job and calls this composite action on issues
 #   with the title of the issue; the action prints the input in one step
 #   and has a step after.
-# reason: a todo (a file of the repository): the runner reads the flag in
+# reason: the runner reads the flag in
 #   the env context of each step; whether the steps of a composite action
 #   get the flag of the job of the caller was not checked.
 # cause: the rule reads the flag in the env of the steps of the action and

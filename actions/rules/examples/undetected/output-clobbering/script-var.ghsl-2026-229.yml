@@ -7,7 +7,7 @@
 #   ipdxco/unified-github-workflows (commit
 #   e08e90c46d931f457e5d8e292ffa988c0c0b5b70, lines 68-103 and 154-184),
 #   written in the calling workflow.
-# reason: a todo (the same file): following the variable that the script
+# reason: following the variable that the script
 #   sets from the file would find it.
 # cause: the value goes through a variable that the script sets from a file
 #   of the pull request, and the rule does not follow the variable.

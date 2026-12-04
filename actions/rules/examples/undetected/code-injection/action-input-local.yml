@@ -1,6 +1,6 @@
 # situation: on issues, a step gives the issue's title to an input of a
 #   local action (./, in the workspace of the job).
-# reason: a todo (a file of the repository): what the action does with the
+# reason: what the action does with the
 #   input is in the action.yml of ./.github/actions/greet.
 # cause: the run reads only this workflow file (a file named on the command
 #   line, without --read-all), and the rule reads the steps of an action.yml

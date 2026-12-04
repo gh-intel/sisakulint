@@ -6,7 +6,7 @@
 #   release-check.yml of ipdxco/unified-github-workflows (commit
 #   e08e90c46d931f457e5d8e292ffa988c0c0b5b70, lines 68-103 and 154-184),
 #   written in the calling workflow.
-# reason: a todo (the same file): the e flag of the s command of GNU sed runs
+# reason: the e flag of the s command of GNU sed runs
 #   a command; reading the value inside the program of sed would find it.
 # cause: the rule reads a value only where the command can read the value as
 #   an option: at the head of a word, or outside quotes, where a blank in the

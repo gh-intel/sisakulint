@@ -1,6 +1,6 @@
 # situation: on push, a job downloads the artifact out of the latest run of
 #   the workflow into the workspace and runs npm web ci.
-# reason: a todo (the same file): npm stops with an error at web, the
+# reason: npm stops with an error at web, the
 #   first word that is not an option, because web is not the name, an alias
 #   name or the beginning of exactly one name of an npm command, and npm
 #   runs no code of the artifact.

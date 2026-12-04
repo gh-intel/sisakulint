@@ -2,7 +2,7 @@
 #   script of sed, through env and inside quotes. This is the example of the
 #   help of CodeQL's query of argument injection
 #   (https://github.com/github/codeql/blob/35510a53689cb54aa6fc664b169b1e44920fb88e/actions/ql/src/experimental/Security/CWE-088/ArgumentInjectionCritical.md).
-# reason: a todo (the same file): sed reads its first word that is not an
+# reason: sed reads its first word that is not an
 #   option as its script, and the e command of GNU sed's script runs a
 #   command; reading the value inside the script of sed (or the program of
 #   awk) would find it.

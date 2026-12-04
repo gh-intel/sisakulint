@@ -1,6 +1,6 @@
 # situation: on issues opened, codex-action lets anyone start the agent in
 #   its default sandbox; a later step uploads the workspace as an artifact.
-# reason: a limitation: the artifact carries the attacker's edits to what
+# reason: the artifact carries the attacker's edits to what
 #   reads it, as a person's review of a pull request would see them.
 # cause: the rule counts a later step that runs the edits, not one that
 #   sends them on.

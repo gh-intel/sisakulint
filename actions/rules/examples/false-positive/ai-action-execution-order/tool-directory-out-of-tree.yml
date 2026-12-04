@@ -1,7 +1,7 @@
 # situation: on issues opened, codex-action lets anyone start the agent,
 #   in its default sandbox, which edits the workspace, and a later step runs npm ci with the
 #   working-directory ${{ runner.temp }}.
-# reason: a todo (the same file): npm ci runs in runner.temp, out of
+# reason: npm ci runs in runner.temp, out of
 #   the workspace that the agent may edit, and reads the package.json of runner.temp, so npm runs no
 #   code of the workspace that the agent may edit.
 # cause: the rule also reads a tool whose directory is out of the tree as

@@ -1,6 +1,6 @@
 # situation: on issues labeled, base-action allows the agent npm test only,
 #   on a checkout whose .claude/settings.json sets defaultMode acceptEdits.
-# reason: a todo (a file of the repository): the CLI takes a defaultMode
+# reason: the CLI takes a defaultMode
 #   other than auto and bypassPermissions from the repository's settings,
 #   so the agent may edit package.json and then run npm test, which runs
 #   what it wrote.

@@ -1,7 +1,7 @@
 # situation: on push with write-all, an action outside the table that may
 #   write a credential into .git/config of the workspace runs before
 #   actions/upload-artifact uploads it.
-# reason: a todo (a fact): a fact of whether the action writes a credential
+# reason: a fact of whether the action writes a credential
 #   would tell.
 # cause: the rule reads the actions of its table as leaving a credential,
 #   and no other.

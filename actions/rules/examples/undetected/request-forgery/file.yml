@@ -1,7 +1,7 @@
 # situation: on issues, a step writes the secret DEPLOY_TOKEN into
 #   headers.txt and sends a request with curl to the host the issue's title
 #   names, with the headers of the file.
-# reason: a todo (the same file): the file has the secret, so the secret
+# reason: the file has the secret, so the secret
 #   goes to the attacker's host.
 # cause: the rule does not follow a secret through a file.
 # attack: the attacker opens an issue titled attacker.example, the host of a

@@ -1,6 +1,6 @@
 # situation: on pull_request_target, actions/cache/restore restores
 #   node_modules, and npm test runs.
-# reason: a todo (the same file): the pull request's code comes in a cache
+# reason: the pull request's code comes in a cache
 #   another run wrote, not by a checkout.
 # cause: the rule does not read caches.
 # attack: code of the pull request, run in another run that shares the base

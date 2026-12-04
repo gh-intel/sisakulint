@@ -1,7 +1,7 @@
 # situation: on pull_request_target labeled, claude-code-action may edit
 #   the workspace and run pytest /opt/tests, on a checkout of the pull
 #   request's code.
-# reason: a todo (the same file): pytest collects the tests of /opt/tests
+# reason: pytest collects the tests of /opt/tests
 #   only, and loads no conftest.py of the workspace, so the permission lets
 #   the agent run no code of the workspace.
 # cause: the rule reads the directory that pytest runs in as a directory

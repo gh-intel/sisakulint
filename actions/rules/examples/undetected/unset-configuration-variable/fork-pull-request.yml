@@ -1,6 +1,6 @@
 # situation: the workflow runs on pull_request, and its step reads the
 #   configuration variable LINT_LEVEL, which the repository level defines.
-# reason: a todo (a fact): in a run of a pull request from a fork, GitHub
+# reason: in a run of a pull request from a fork, GitHub
 #   may give the empty string for LINT_LEVEL; the documentation of GitHub
 #   does not say, and the authors of the rule did not try such a run.
 # cause: the rule reads a defined name as defined in every run.

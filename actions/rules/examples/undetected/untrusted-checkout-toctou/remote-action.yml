@@ -3,7 +3,7 @@
 #   Ultralytics incident (ultralytics/actions
 #   eb1201bd933b9f6096c64525ccaee3684c91bf14, action.yml:94: repository: ${{
 #   github.event.pull_request.head.repo.full_name || github.repository }}).
-# reason: a todo (a fact): the checkout is in an action of another
+# reason: the checkout is in an action of another
 #   repository.
 # cause: the rule does not read the action.yml of another repository.
 # attack-value: the file prettier.config.js in the pull request's head = "console.log(\"PWNED\"); module.exports = {};\n"

@@ -1,6 +1,6 @@
 # situation: on push, a step writes the secret API_KEY into headers.txt and
 #   sends the headers of the file to hooks.example.com with curl.
-# reason: a todo (the same file): the file has the secret.
+# reason: the file has the secret.
 # cause: the rule does not follow a secret through a file.
 # attack: the attacker takes over the server of the destination, by a breach
 #   of the vendor or by registering the domain when the domain lapses.

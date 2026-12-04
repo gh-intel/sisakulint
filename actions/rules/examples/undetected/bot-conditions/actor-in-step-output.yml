@@ -1,6 +1,6 @@
 # situation: on pull_request_target, a step writes github.actor to its
 #   output, and the next step merges when the output is dependabot[bot].
-# reason: a todo (the same file): following the output would find the
+# reason: following the output would find the
 #   comparison.
 # cause: the actor reaches the if through the output of a step, which the
 #   rule does not follow.

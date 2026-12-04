@@ -1,5 +1,5 @@
 # situation: on gollum, a job with write-all runs.
-# reason: a todo (a fact): an edit of the wiki triggers it, only where
+# reason: an edit of the wiki triggers it, only where
 #   anyone may edit it.
 # cause: gollum is not among the privileged events the rule
 #   reads.

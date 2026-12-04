@@ -1,7 +1,7 @@
 # situation: on push, the script of a step builds an image from the
 #   Dockerfile of the repository and pushes the image; the FROM of the
 #   Dockerfile names alpine:3 by a tag, without a digest.
-# reason: a todo (a file of the repository): the build starts from the image
+# reason: the build starts from the image
 #   that the FROM of the Dockerfile names, runs the commands of the
 #   Dockerfile in a container of that image, and copies files out of the
 #   image that a COPY --from names.

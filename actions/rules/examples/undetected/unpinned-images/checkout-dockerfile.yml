@@ -2,7 +2,7 @@
 #   SHA, and the script of a later step builds an image from the Dockerfile
 #   of that repository, whose FROM names alpine:3 by a tag, without a
 #   digest.
-# reason: a todo (a fact): the commit decides the content of the
+# reason: the commit decides the content of the
 #   Dockerfile, and a fact that gives a file of another repository would
 #   let the rule read the FROM of the Dockerfile.
 # cause: no fact gives the rule a file of another repository other than the

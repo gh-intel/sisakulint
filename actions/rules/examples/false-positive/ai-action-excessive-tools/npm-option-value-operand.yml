@@ -1,7 +1,7 @@
 # situation: on pull_request_target labeled, claude-code-action may edit
 #   the workspace and run npm version --preid beta, on a checkout of the
 #   pull request's code.
-# reason: a todo (the same file): npm version with no operand prints the
+# reason: npm version with no operand prints the
 #   version of the package.json and runs no script, so the permission lets
 #   the agent run no code of the workspace; beta is the value of the option
 #   --preid.

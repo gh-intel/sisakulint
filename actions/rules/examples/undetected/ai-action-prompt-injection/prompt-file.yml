@@ -1,6 +1,6 @@
 # situation: on issues opened, a step writes the issue's title into a file,
 #   and codex-action reads its prompt from the file.
-# reason: a todo (a file of the repository): what the file holds is not
+# reason: what the file holds is not
 #   read.
 # cause: the rule reads the inputs that are the prompt, not those that name
 #   a file of it.

@@ -1,7 +1,7 @@
 # situation: on issues opened, codex-action lets anyone start the agent
 #   with the sandbox off as the last step, after a deploy action that
 #   takes a token in its with and uses it again in its post step.
-# reason: a todo (a fact): the post step runs after the agent, from the
+# reason: the post step runs after the agent, from the
 #   source the agent may overwrite, with the token of its with, which the
 #   agent's step does not hold (if the action leaves no file of it).
 # cause: the rule does not read the post steps, which the remote action

@@ -1,7 +1,7 @@
 # situation: on push to main, the env of the job has the JSON secret DB under
 #   DB, and the run of a step takes the password out of
 #   case(github.ref == 'refs/heads/main', env, vars).DB with fromJSON.
-# reason: a todo (the same file): on main, the value of case is the env, and
+# reason: on main, the value of case is the env, and
 #   the run has the password, which the runner does not mask.
 # cause: the rule reads a value that case gives as the env in some runs as a
 #   value without the variables of the env.

@@ -1,6 +1,6 @@
 # situation: on pull_request_target, a job checks out the head of the pull
 #   request and runs npm version --preid beta.
-# reason: a todo (the same file): npm version with no operand prints the
+# reason: npm version with no operand prints the
 #   version of the package.json and runs no script of the pull request; beta is the
 #   value of the option --preid.
 # cause: the rule reads beta as an operand of npm version, so the rule

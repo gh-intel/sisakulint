@@ -2,7 +2,7 @@
 #   in its default sandbox, which edits the directory web of the workspace
 #   (working-directory: web); a later step runs
 #   cd ${{ runner.temp }} && npm ci.
-# reason: a todo (the same file): the step changes its directory to runner.temp,
+# reason: the step changes its directory to runner.temp,
 #   out of the directory web that the agent may edit, and npm ci reads the
 #   package.json of runner.temp, so npm runs no code that the agent edits.
 # cause: the rule does not read the directory that a cd command changes

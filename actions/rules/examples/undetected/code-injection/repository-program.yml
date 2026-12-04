@@ -14,7 +14,7 @@
 #   action runs npm install with the name of a package that it reads from the
 #   body, so the install scripts of the package run with the token of the
 #   job.
-# reason: a limitation (run time): what the program does with the value is in
+# reason: what the program does with the value is in
 #   the code of the program, and the run script only passes the value as data.
 # cause: the rule reads the scripts of runs and of actions/github-script, not
 #   the code of other programs.

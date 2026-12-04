@@ -1,7 +1,7 @@
 # situation: on issues opened, the env of the step p has the name T=X
 #   with the title of the issue, the step p prints $T, and the release
 #   step writes the output tag of the step p into its script.
-# reason: a todo (the same file): the runner makes the variable T, whose
+# reason: the runner makes the variable T, whose
 #   value is X= and the title, so the printed value holds the title.
 # cause: the rule reads the name T=X as written, and no variable of that
 #   name is printed.

@@ -1,6 +1,6 @@
 # situation: on push, a step's whole env is the JSON secret DB read by
 #   fromJSON.
-# reason: a todo (the same file): whether GitHub takes such an env, and the
+# reason: whether GitHub takes such an env, and the
 #   runner prints each of its values in the step's header, was not checked.
 # cause: the rule takes a secret read whole by fromJSON as an object, which
 #   it does not print.

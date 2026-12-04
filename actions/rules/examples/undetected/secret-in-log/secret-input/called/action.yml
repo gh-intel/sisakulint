@@ -2,7 +2,7 @@
 #   inputs.key, takes the private key out with jq and prints the private key;
 #   ci.yml calls the action on push and gives the secret GCP_SA_KEY as key
 #   under with:.
-# reason: a todo (a file of the repository): the runner masks the whole JSON
+# reason: the runner masks the whole JSON
 #   where the whole JSON is in the log, not the private key that jq extracts
 #   from the JSON, so the private key is in the log as the private key is.
 # cause: the rule does not follow the value under with: of the caller into

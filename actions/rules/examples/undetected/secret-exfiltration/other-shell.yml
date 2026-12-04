@@ -1,6 +1,6 @@
 # situation: on push, a step of pwsh sends the secret API_KEY to
 #   hooks.example.com with curl.
-# reason: a todo (the same file): the request carries the key.
+# reason: the request carries the key.
 # cause: the rule reads runs of bash and sh only.
 # attack: the attacker takes over the server of the destination, by a breach
 #   of the vendor or by registering the domain when the domain lapses.

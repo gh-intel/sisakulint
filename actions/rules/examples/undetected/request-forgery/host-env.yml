@@ -1,7 +1,7 @@
 # situation: on pull_request_target, a step runs SonarSource's scanner with
 #   SONAR_TOKEN, and sets SONAR_HOST_URL in its env from the name of the pull
 #   request's head branch.
-# reason: a todo (the same file): the scanner sends SONAR_TOKEN to the server
+# reason: the scanner sends SONAR_TOKEN to the server
 #   SONAR_HOST_URL names, and the author of the pull request names the branch.
 # cause: the rule reads the inputs of the table, not the env of the step.
 # attack: the author of a pull request from a fork names the branch

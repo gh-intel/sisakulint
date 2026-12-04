@@ -1,6 +1,6 @@
 # situation: on issues, octokit/graphql-action gets the issue's body as
 #   variables, with GITHUB_TOKEN.
-# reason: a todo (the same file): the body can write the key baseUrl, which
+# reason: the body can write the key baseUrl, which
 #   becomes an option of the request, so the token goes to the host the body
 #   names.
 # cause: the rule reads route and url of octokit/request-action, and no

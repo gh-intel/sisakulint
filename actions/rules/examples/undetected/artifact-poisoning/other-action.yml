@@ -1,6 +1,6 @@
 # situation: on workflow_run, aochmann/actions-download-artifact downloads
 #   the artifact of ci.yml, and ./run.sh runs.
-# reason: a todo (a fact): an action of neither table downloads the
+# reason: an action of neither table downloads the
 #   artifact; what its inputs mean is in its action.yml, another
 #   repository's.
 # cause: the rule reads the downloads of actions/download-artifact and

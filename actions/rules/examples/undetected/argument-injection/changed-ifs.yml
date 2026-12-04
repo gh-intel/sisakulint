@@ -1,7 +1,7 @@
 # situation: on pull_request_target, a step sets IFS to : and passes the
 #   label of the pull request's head (owner:branch) to tar after the file
 #   names, through env and outside quotes.
-# reason: a todo (the same file): the shell splits a value outside quotes
+# reason: the shell splits a value outside quotes
 #   at the characters of IFS, so with IFS=: the shell splits the label into
 #   the login and the name of the branch, and the name of the branch can
 #   begin with -.

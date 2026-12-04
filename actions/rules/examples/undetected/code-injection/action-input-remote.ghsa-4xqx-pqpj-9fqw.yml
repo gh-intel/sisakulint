@@ -15,7 +15,7 @@
 #   of the first commit of a push to the input args of
 #   Ilshidur/action-discord@master, which the page says reads the input as a
 #   lodash template.
-# reason: a todo (a fact): what an action of another repository does with an
+# reason: what an action of another repository does with an
 #   input is in its code; gajira-create v2.0.0 reads the inputs summary and
 #   description as lodash templates (_.template, with {{ }} as the
 #   interpolation), which run what is between {{ and }} as JavaScript.

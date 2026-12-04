@@ -2,7 +2,7 @@
 #   starts when the app makes a status of a deployment, the job writes the
 #   description of the deployment (github.event.deployment.description)
 #   where the rule reads it.
-# reason: a todo (a fact): no run of deployment_status started when a GitHub
+# reason: no run of deployment_status started when a GitHub
 #   App made a deployment and a status of the deployment for a commit of a
 #   pull request from a fork (seen on GitHub), and why the run did not start
 #   was not found.

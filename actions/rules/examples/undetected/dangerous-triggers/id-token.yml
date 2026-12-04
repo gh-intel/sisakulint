@@ -1,5 +1,5 @@
 # situation: on issues, a job has id-token write alone.
-# reason: a todo (the same file): code run here takes an OIDC token for the
+# reason: code run here takes an OIDC token for the
 #   clouds that trust the repository.
 # cause: the analysis of the token counts id-token write as no write.
 # attack: the attacker opens an issue, and a flaw in the job's steps runs

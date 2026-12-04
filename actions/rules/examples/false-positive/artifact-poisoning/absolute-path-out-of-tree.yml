@@ -1,6 +1,6 @@
 # situation: on push, a job downloads the artifact out of the latest run of
 #   the workflow under runner.temp and runs pnpm --dir /opt/tool install.
-# reason: a todo (the same file): pnpm runs in /opt/tool, out of the artifact, and loads the
+# reason: pnpm runs in /opt/tool, out of the artifact, and loads the
 #   .pnpmfile.cjs and the package.json of /opt/tool, so pnpm runs no code
 #   of the artifact, which the download puts under runner.temp.
 # cause: the rule reads the absolute path /opt/tool as a path that may name

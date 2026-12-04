@@ -1,6 +1,6 @@
 # situation: on pull_request_review, a job with cache-mode: write saves
 #   build under a key that has the review's body.
-# reason: a todo (the same file, a fact): anyone who may comment reviews a
+# reason: anyone who may comment reviews a
 #   pull request from a branch of the repository, and the job saves a cache
 #   under the key the attacker wrote; the scope of a cache that a run of a
 #   review saves was not seen, and the rule reads it as the merge ref of

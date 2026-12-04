@@ -8,7 +8,7 @@
 #   is added here: the advisory put -a into [ -z $message ], an operator of
 #   test that runs no program, to pass the check on its way to a line
 #   break in $GITHUB_ENV.
-# reason: a todo (the same file): message holds the attacker's text, and
+# reason: message holds the attacker's text, and
 #   following a value through what the script makes of it would find it.
 # cause: the rule reads a value through ${{ }} and through the variables of
 #   the workflow's env; message is one the script sets from $( ).

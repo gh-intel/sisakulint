@@ -1,6 +1,6 @@
 # situation: on issues, a step sends a request with httpie to the host the
 #   issue's title names, with the secret DEPLOY_TOKEN in a header.
-# reason: a todo (the same file): httpie sends the header to the attacker's
+# reason: httpie sends the header to the attacker's
 #   host as curl does.
 # cause: the rule reads the requests of curl, wget and gh api only.
 # attack: the attacker opens an issue titled attacker.example, the host of a

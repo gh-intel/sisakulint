@@ -2,7 +2,7 @@
 #   author_association is MEMBER prints the body of the issue in the
 #   step p, and the release step writes the output tag of the step p
 #   into its script.
-# reason: a todo (a fact): a member of the organization, who may have read
+# reason: a member of the organization, who may have read
 #   access only, passes this if (in an organization that lets anyone become a
 #   member, such as by a bot that invites whoever asks, an outsider becomes such
 #   a member), and gets the token and the secrets of the job past what the Read

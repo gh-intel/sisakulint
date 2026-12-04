@@ -1,6 +1,6 @@
 # situation: a job passes a secret to key of shimataro/ssh-key-action, an
 #   input that the action describes as a private SSH key.
-# reason: a todo (the same file): a private key that does not expire sits in
+# reason: a private key that does not expire sits in
 #   the secrets of the repository as in the true positive ssh-key.release.yml.
 # cause: the rule reads only private-key of actions/create-github-app-token,
 #   ssh-key of actions/checkout and ssh-private-key of webfactory/ssh-agent.

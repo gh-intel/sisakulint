@@ -1,6 +1,6 @@
 # situation: on issues opened, codex-action lets anyone start the agent,
 #   with its codex-home in the repository.
-# reason: a todo (a file of the repository): an execpolicy rule in
+# reason: an execpolicy rule in
 #   codex-home may allow a command outside the sandbox.
 # cause: the rule reads no permission of codex-action; its rules are in
 #   files.

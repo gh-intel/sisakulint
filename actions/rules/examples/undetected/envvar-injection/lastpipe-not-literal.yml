@@ -1,7 +1,7 @@
 # situation: on issues opened, a step turns lastpipe on with shopt -s and
 #   the option name in a variable, sets out to $GITHUB_ENV in the last command
 #   of a pipeline, and writes V=$V to "$out".
-# reason: a todo (the same file): with lastpipe, bash runs the last command
+# reason: with lastpipe, bash runs the last command
 #   of the pipeline in the shell itself, so out stays $GITHUB_ENV after the
 #   pipeline and the value goes to $GITHUB_ENV.
 # cause: the rule follows lastpipe only after shopt -s lastpipe written as

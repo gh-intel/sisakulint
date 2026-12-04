@@ -1,6 +1,6 @@
 # situation: on gollum, a step sends a request with a secret to the host
 #   that the summary of the wiki page names.
-# reason: a limitation (run time): GitHub decides the summary of a wiki page
+# reason: GitHub decides the summary of a wiki page
 #   when the event happens. The gollum payloads that the authors of the
 #   linter saw had a null summary each time, for pages made and edited on
 #   the web interface and pushed by git; an edit by an account with no role

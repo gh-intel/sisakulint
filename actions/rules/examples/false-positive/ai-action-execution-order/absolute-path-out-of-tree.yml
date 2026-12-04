@@ -1,7 +1,7 @@
 # situation: on issues opened, codex-action lets anyone start the agent,
 #   in its default sandbox, which edits the workspace; a later step runs
 #   pnpm --dir /opt/tool install.
-# reason: a todo (the same file): pnpm runs in /opt/tool, out of the workspace, and loads the
+# reason: pnpm runs in /opt/tool, out of the workspace, and loads the
 #   .pnpmfile.cjs and the package.json of /opt/tool, so pnpm runs no code
 #   of the workspace.
 # cause: the rule reads the absolute path /opt/tool as a path that may name

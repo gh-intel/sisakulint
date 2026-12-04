@@ -2,7 +2,7 @@
 #   toJSON(secrets) to an action. ci.yml of the repository calls it passing
 #   DEPLOY_TOKEN by name; a workflow of another repository of the
 #   organization calls it with secrets: inherit.
-# reason: a limitation (decided by remote-caller): the caller in the other
+# reason: the caller in the other
 #   repository passes every secret it has, and the job's toJSON(secrets)
 #   reads them all, so GitHub sends that run's job every one.
 # cause: the rule reads the callers in the repository only, which all pass

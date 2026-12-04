@@ -1,6 +1,6 @@
 # situation: on push, a run of pwsh prints the first twelve characters of
 #   the secret TOKEN.
-# reason: a todo (the same file): Substring prints a part of the token,
+# reason: Substring prints a part of the token,
 #   which the runner does not mask.
 # cause: the rule reads runs of bash and sh only.
 # attack: one who may read the run's log opens the log and reads the

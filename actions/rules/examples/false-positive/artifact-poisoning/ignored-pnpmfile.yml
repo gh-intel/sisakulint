@@ -1,7 +1,7 @@
 # situation: on push, a job downloads the artifact out of the latest run of
 #   the workflow into the workspace and runs pnpm
 #   --config.ignore-pnpmfile=true store prune.
-# reason: a todo (the same file): pnpm loads no .pnpmfile.cjs of the tree
+# reason: pnpm loads no .pnpmfile.cjs of the tree
 #   when the pnpm setting ignore-pnpmfile is true, and the pnpm command
 #   store prune runs no script of the package.json, so pnpm runs no code of
 #   the artifact; the job still puts the files of the artifact in the

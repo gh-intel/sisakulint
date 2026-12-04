@@ -1,7 +1,7 @@
 # situation: on pull_request, the job test checks out the pull request and
 #   runs npm test; the job deploy downloads the artifact site and runs
 #   ./site/deploy.sh.
-# reason: a limitation (run time): a step of the run that has
+# reason: a step of the run that has
 #   ACTIONS_RUNTIME_TOKEN replaces the artifact another job downloads; which
 #   code has it is decided at run time.
 # cause: the download has no run-id, so the rule reads it as of the current

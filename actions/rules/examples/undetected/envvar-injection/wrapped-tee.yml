@@ -1,6 +1,6 @@
 # situation: on issues, a run writes the issue's title to $GITHUB_ENV by
 #   sudo tee, command tee and /usr/bin/tee.
-# reason: a todo (the same file): reading tee through another command or by
+# reason: reading tee through another command or by
 #   its path would find it.
 # cause: the rule reads tee by its name alone.
 # attack-value: github.event.issue.title = "x\nPWNED=1"

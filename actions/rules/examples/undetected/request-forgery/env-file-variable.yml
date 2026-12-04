@@ -1,7 +1,7 @@
 # situation: on issues, a step writes the first word of the issue's title to
 #   $GITHUB_ENV as HOST, and the next step sends a request with curl and the
 #   secret DEPLOY_TOKEN to the host HOST names.
-# reason: a todo (the same file): HOST has the attacker's word, so the
+# reason: HOST has the attacker's word, so the
 #   secret goes to the attacker's host.
 # cause: the rule reads the variables of the workflow's env, not what a step
 #   before writes to $GITHUB_ENV.

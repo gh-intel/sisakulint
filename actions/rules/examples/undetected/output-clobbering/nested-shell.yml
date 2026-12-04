@@ -1,6 +1,6 @@
 # situation: on issues, a run writes the issue's title to $GITHUB_OUTPUT
 #   through eval, bash -c and python -c.
-# reason: a todo (the same file): reading what another shell or program
+# reason: reading what another shell or program
 #   writes to the environment file would find it.
 # cause: the tree does not read the code of eval, nor that of bash -c
 #   written as two words in single quotes, and python reads the value from

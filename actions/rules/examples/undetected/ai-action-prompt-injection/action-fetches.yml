@@ -1,6 +1,6 @@
 # situation: on issue_comment, claude-code-action runs in its tag mode (no
 #   prompt input) when a comment mentions it.
-# reason: a todo (the same file): the action fetches the issue's title,
+# reason: the action fetches the issue's title,
 #   body and comments into the prompt itself, with no ${{ }} in the file.
 # cause: the rule reads the ${{ }} of the step, not what the action
 #   fetches.

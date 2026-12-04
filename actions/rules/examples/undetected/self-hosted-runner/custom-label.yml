@@ -1,5 +1,5 @@
 # situation: on push, a job runs on labels of its own without self-hosted.
-# reason: a todo (a fact): a runner may be made without the default labels,
+# reason: a runner may be made without the default labels,
 #   so whether these name a self-hosted runner is not known. pytorch/pytorch
 #   c913f3857fb6a8ff8a32174db1da1b4f808f178f
 #   .github/workflows/generated-linux-binary-libtorch-cxx11-abi-nightly.yml:805

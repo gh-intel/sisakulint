@@ -1,7 +1,7 @@
 # situation: on push to main, ai-inference's prompt has the message of the
 #   head commit, which may be of an attacker's pull request a maintainer
 #   merged.
-# reason: a todo (the same file): the run's actor is the maintainer, so a
+# reason: the run's actor is the maintainer, so a
 #   check of the actor lets it in, and the message the attacker wrote
 #   reaches the agent.
 # cause: the rule reads the events of the attacker run table, which has no

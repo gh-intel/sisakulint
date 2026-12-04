@@ -2,7 +2,7 @@
 #   title of an issue names, with inputs.token in an Authorization header;
 #   ci.yml calls the action on issues and gives the secret DEPLOY_TOKEN as
 #   token.
-# reason: a todo (a file of the repository): anyone who can open an issue
+# reason: anyone who can open an issue
 #   writes the title, so the attacker names a host of the attacker's own, and
 #   curl sends the header with the secret to the host.
 # cause: the rule does not follow the value under with: of the caller into
