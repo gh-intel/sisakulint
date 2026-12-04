@@ -132,7 +132,7 @@
 - pull-request-target-blocked: a workflow whose on has pull_request_target and no other event (no workflow_call event either), in a repository whose Actions policies block the runs of the workflow on pull_request_target (repo.pull-request-target-allowed false): an event policy that an administrator sets without pull_request_target among the allowed events, or the default policy that GitHub adds to a public repository without an applicable event policy, from the time when GitHub enforces the default policy on the repository. GitHub's documents say that GitHub evaluates the policies before a run, and that a run that a policy does not allow fails with an error. The documents do not say whether a job of such a run starts before the run fails; the rule assumes that no job of such a run starts
 - actions-policy: a run that the Actions policies of the repository block, in four cases where the rule does not take the policies into account. First, an event policy that blocks an event of the attackers other than pull_request_target (such as issue_comment) in a workflow whose on has that event: the rules ask a fact only for pull_request_target. Second, an actor rule that does not allow the account of the attacker (for example, an actor rule that allows only the repository roles with write access): repo.pull-request-target-allowed is one value for all the runs of a workflow file on pull_request_target, and an actor rule blocks a run by the account that starts the run, so the fact cannot tell what an actor rule blocks. Third, a workflow whose on has pull_request_target and another event: the rule does not ask repo.pull-request-target-allowed for such a workflow, because a run on the other event can reach the job. When the if of the job is false on the other event, so that the job runs only on pull_request_target, and a policy blocks pull_request_target, the finding is a false positive. Fourth, a reusable workflow (on workflow_call) or an action that only workflows on pull_request_target call: the rule asks repo.pull-request-target-allowed only of a workflow whose on has pull_request_target, not of the reusable workflow or the action, so a finding in the reusable workflow or the action is still reported when the policies block the runs of every caller
 - refused-actor: a job or a step whose if lets in only the workflow runs whose actor is a bot (such as github.actor == 'dependabot&#91;bot]'), where the step of claude-code-action has no input allowed_bots: the rule does not know the actor of a workflow run that an account other than the account of the attacker starts, such as the workflow run that starts when a maintainer adds a label to the issue of the attacker, so the rule reads the if as an if that may let in the workflow run that the account other than the account of the attacker starts, and reads the check of claude-code-action that the actor of the workflow run is a human as a check that lets in the workflow run that the account other than the account of the attacker starts. claude-code-action checks that the actor of each workflow run is a human, and claude-code-action stops in a workflow run whose actor is a bot that the input allowed_bots does not list (https://github.com/anthropics/claude-code-action/blob/6fed3ca145920b639991cb756090506e1bcaf515/src/github/validation/actor.ts), so the agent starts in no workflow run that the if lets in
-- fork-pull-request: a job that runs only for a pull request from a fork (pull_request, pull_request_review or pull_request_review_comment, with an if that compares github.event.pull_request.head.repo.fork with true, or github.event.pull_request.head.repo.full_name with github.repository), in a repository that is not a fork, in a run of the linter that adds variables-writer or secrets-writer: the rule reads each value of vars and secrets as a value that the attacker writes in every workflow run of the event; the workflow run for a pull request from a fork has no secret except GITHUB_TOKEN and a GITHUB_TOKEN that only reads, unless the settings of a private repository send secrets or a GITHUB_TOKEN that writes to such workflow runs (the facts repo.fork-pr-secrets and repo.fork-pr-write-tokens), and the attacker who writes a variable or a secret gets nothing from the job that the author of the pull request does not get from the code of the pull request. A job with no such if, in a repository where every pull request comes from a fork, is a false positive in the same way. The linter does not tell a workflow run for a pull request from a fork from a workflow run for a pull request from a branch of the repository. A fix: the linter splits the workflow runs of the three events into the runs for a pull request from a fork and the runs for a pull request from a branch of the repository, reads the comparisons of the if with the fork in each, and counts a run for a pull request from a fork only when the facts repo.fork-pr-secrets or repo.fork-pr-write-tokens say that the run gets secrets or a GITHUB_TOKEN that writes. A job with no such if keeps the runs for a pull request from a branch of the repository, and the finding stays. A fact of the rulesets of the repository (a ruleset with the rule Restrict creations on every branch and no actor that may bypass the ruleset) could say that no new branch, and so no pull request from a new branch, can be made, and remove a part of the false positives of a job with no such if; the actors that may bypass a ruleset, the branches made before the ruleset and the names of branches outside the patterns of the ruleset remain. The fix is not observed on GitHub
+- fork-pull-request: a job that runs only for a pull request from a fork (pull_request, pull_request_review or pull_request_review_comment, with an if that compares github.event.pull_request.head.repo.fork with true, or github.event.pull_request.head.repo.full_name with github.repository), in a repository that is not a fork, in a run of the linter that adds variables-writer or secrets-writer: the rule reads each value of vars and secrets as a value that the attacker writes in every workflow run of the event; the workflow run for a pull request from a fork has no secret except GITHUB_TOKEN, and the GITHUB_TOKEN of such a workflow run only reads, unless the settings of a private repository send secrets, or a GITHUB_TOKEN with write access, to the workflow runs for pull requests from forks (the facts repo.fork-pr-secrets and repo.fork-pr-write-tokens), and the attacker who writes a variable or a secret gets nothing from the job that the author of the pull request does not get from the code of the pull request. A job with no such if, in a repository where every pull request comes from a fork, is a false positive in the same way. The linter reads a workflow run for a pull request from a fork and a workflow run for a pull request from a branch of the repository in the same way. A fix: the linter splits the workflow runs of the three events into the runs for a pull request from a fork and the runs for a pull request from a branch of the repository, reads the comparisons of the if with the fork in each, and counts a run for a pull request from a fork only when the facts repo.fork-pr-secrets or repo.fork-pr-write-tokens say that the run gets secrets or a GITHUB_TOKEN with write access. A job with no such if keeps the runs for a pull request from a branch of the repository, and the finding stays. A fact of the rulesets of the repository (a ruleset with the rule Restrict creations on every branch and no actor that may bypass the ruleset) could say that no new branch, and so no pull request from a new branch, can be made, and remove a part of the false positives of a job with no such if; the actors that may bypass a ruleset, the branches made before the ruleset and the names of branches outside the patterns of the ruleset remain. The fix is not observed on GitHub
 - refused-actor-value-run: in a run of the linter that adds variables-writer or secrets-writer, a job or a step in which a value of vars or secrets reaches the agent, and whose if lets in only the workflow runs whose actor is a bot (such as github.actor == 'dependabot&#91;bot]'), where the step of claude-code-action has no input allowed_bots: claude-code-action stops in a workflow run whose actor is a bot that the input allowed_bots does not list (https://github.com/anthropics/claude-code-action/blob/6fed3ca145920b639991cb756090506e1bcaf515/src/github/validation/actor.ts). The rule evaluates the if with the values of github.event_name and github.event.action only, and reads every other value in the if as unknown; then the rule reads every workflow run of an event on which the if is not false by the values of github.event_name and github.event.action alone as a workflow run that an account with write access to the repository starts and that the checks of claude-code-action let in. On GitHub, the if lets in only the workflow runs whose actor is a bot, and claude-code-action stops in each of those workflow runs because the step that uses claude-code-action has no input allowed_bots, so the agent starts in no workflow run that the if lets in
 - cd-out-of-tree: a run step with a command that changes the directory of the shell or of a tool (cd, pushd, popd, env -C, sudo -D, and in pwsh a word that is Set-Location or one of its aliases), in which a tool runs in a directory out of the checked out tree (for example, cd \${{ runner.temp }} && npm ci, after a checkout of the tree into the directory pr). The rule does not read the directory that the command changes to, and reads every tool of the step as a tool that may run in any directory.
 - unmatchable-pattern: a label of the configuration of actions/labeler whose globs or regular expressions match no path or no branch name, such as the glob pages/\*\* together with the negated glob !pages/\*\*: the rule reads each glob and each regular expression as one that a pull request can match
@@ -16740,22 +16740,23 @@ Another rule declares each of these with the same text: the text is under shared
       #   secrets-writer, the rule reads each value of vars and secrets as a
       #   value that the attacker writes. In a repository that is not a fork,
       #   the job runs only for a pull request from a fork, and such a workflow
-      #   run has no secret except GITHUB_TOKEN and a GITHUB_TOKEN that only
-      #   reads, unless the settings of a private repository send secrets or a
-      #   GITHUB_TOKEN that writes to the workflow runs for pull requests from
-      #   forks (the facts repo.fork-pr-secrets and repo.fork-pr-write-tokens).
+      #   run has no secret except GITHUB_TOKEN, and the GITHUB_TOKEN of such a
+      #   workflow run only reads, unless the settings of a private repository
+      #   send secrets, or a GITHUB_TOKEN with write access, to the workflow runs
+      #   for pull requests from forks (the facts repo.fork-pr-secrets and
+      #   repo.fork-pr-write-tokens).
       #   The attacker who writes a variable or a secret gets nothing from the
       #   job that the author of the pull request does not get from the code of
       #   the pull request.
       # cause: the rule counts every workflow run of the event pull_request, and
-      #   does not tell a workflow run for a pull request from a fork from a
-      #   workflow run for a pull request from a branch of the repository.
+      #   reads a workflow run for a pull request from a fork and a workflow run
+      #   for a pull request from a branch of the repository in the same way.
       # attack-value: vars.NAME = "--to-command=echo PWNED"
       # attack-run-behavior: a pull request from a branch of the repository does
       #   not start the job, as the head repository of such a pull request is the
-      #   repository itself; a pull request from a fork starts the job with no
-      #   secret and a GITHUB_TOKEN that only reads, so the value reaches no
-      #   secret and no token that writes.
+      #   repository itself; a pull request from a fork starts the job with a
+      #   GITHUB_TOKEN that only reads and with no other secret, so the value
+      #   reaches no secret and no token that writes.
       on: pull_request
       jobs:
         j:
@@ -32704,22 +32705,23 @@ Another rule declares each of these with the same text: the text is under shared
       #   secrets-writer, the rule reads each value of vars and secrets as a
       #   value that the attacker writes. In a repository that is not a fork,
       #   the job runs only for a pull request from a fork, and such a workflow
-      #   run has no secret except GITHUB_TOKEN and a GITHUB_TOKEN that only
-      #   reads, unless the settings of a private repository send secrets or a
-      #   GITHUB_TOKEN that writes to the workflow runs for pull requests from
-      #   forks (the facts repo.fork-pr-secrets and repo.fork-pr-write-tokens).
+      #   run has no secret except GITHUB_TOKEN, and the GITHUB_TOKEN of such a
+      #   workflow run only reads, unless the settings of a private repository
+      #   send secrets, or a GITHUB_TOKEN with write access, to the workflow runs
+      #   for pull requests from forks (the facts repo.fork-pr-secrets and
+      #   repo.fork-pr-write-tokens).
       #   The attacker who writes a variable or a secret gets nothing from the
       #   job that the author of the pull request does not get from the code of
       #   the pull request.
       # cause: the rule counts every workflow run of the event pull_request, and
-      #   does not tell a workflow run for a pull request from a fork from a
-      #   workflow run for a pull request from a branch of the repository.
+      #   reads a workflow run for a pull request from a fork and a workflow run
+      #   for a pull request from a branch of the repository in the same way.
       # attack-value: vars.NAME = "\"; echo PWNED; echo \""
       # attack-run-behavior: a pull request from a branch of the repository does
       #   not start the job, as the head repository of such a pull request is the
-      #   repository itself; a pull request from a fork starts the job with no
-      #   secret and a GITHUB_TOKEN that only reads, so the value reaches no
-      #   secret and no token that writes.
+      #   repository itself; a pull request from a fork starts the job with a
+      #   GITHUB_TOKEN that only reads and with no other secret, so the value
+      #   reaches no secret and no token that writes.
       on: pull_request
       jobs:
         j:
@@ -41051,22 +41053,23 @@ Another rule declares each of these with the same text: the text is under shared
       #   secrets-writer, the rule reads each value of vars and secrets as a
       #   value that the attacker writes. In a repository that is not a fork,
       #   the job runs only for a pull request from a fork, and such a workflow
-      #   run has no secret except GITHUB_TOKEN and a GITHUB_TOKEN that only
-      #   reads, unless the settings of a private repository send secrets or a
-      #   GITHUB_TOKEN that writes to the workflow runs for pull requests from
-      #   forks (the facts repo.fork-pr-secrets and repo.fork-pr-write-tokens).
+      #   run has no secret except GITHUB_TOKEN, and the GITHUB_TOKEN of such a
+      #   workflow run only reads, unless the settings of a private repository
+      #   send secrets, or a GITHUB_TOKEN with write access, to the workflow runs
+      #   for pull requests from forks (the facts repo.fork-pr-secrets and
+      #   repo.fork-pr-write-tokens).
       #   The attacker who writes a variable or a secret gets nothing from the
       #   job that the author of the pull request does not get from the code of
       #   the pull request.
       # cause: the rule counts every workflow run of the event pull_request, and
-      #   does not tell a workflow run for a pull request from a fork from a
-      #   workflow run for a pull request from a branch of the repository.
+      #   reads a workflow run for a pull request from a fork and a workflow run
+      #   for a pull request from a branch of the repository in the same way.
       # attack-value: vars.NAME = "x\n/tmp/PWNED\ny"
       # attack-run-behavior: a pull request from a branch of the repository does
       #   not start the job, as the head repository of such a pull request is the
-      #   repository itself; a pull request from a fork starts the job with no
-      #   secret and a GITHUB_TOKEN that only reads, so the value reaches no
-      #   secret and no token that writes.
+      #   repository itself; a pull request from a fork starts the job with a
+      #   GITHUB_TOKEN that only reads and with no other secret, so the value
+      #   reaches no secret and no token that writes.
       on: pull_request
       jobs:
         j:
@@ -44502,22 +44505,23 @@ Another rule declares each of these with the same text: the text is under shared
       #   secrets-writer, the rule reads each value of vars and secrets as a
       #   value that the attacker writes. In a repository that is not a fork,
       #   the job runs only for a pull request from a fork, and such a workflow
-      #   run has no secret except GITHUB_TOKEN and a GITHUB_TOKEN that only
-      #   reads, unless the settings of a private repository send secrets or a
-      #   GITHUB_TOKEN that writes to the workflow runs for pull requests from
-      #   forks (the facts repo.fork-pr-secrets and repo.fork-pr-write-tokens).
+      #   run has no secret except GITHUB_TOKEN, and the GITHUB_TOKEN of such a
+      #   workflow run only reads, unless the settings of a private repository
+      #   send secrets, or a GITHUB_TOKEN with write access, to the workflow runs
+      #   for pull requests from forks (the facts repo.fork-pr-secrets and
+      #   repo.fork-pr-write-tokens).
       #   The attacker who writes a variable or a secret gets nothing from the
       #   job that the author of the pull request does not get from the code of
       #   the pull request.
       # cause: the rule counts every workflow run of the event pull_request, and
-      #   does not tell a workflow run for a pull request from a fork from a
-      #   workflow run for a pull request from a branch of the repository.
+      #   reads a workflow run for a pull request from a fork and a workflow run
+      #   for a pull request from a branch of the repository in the same way.
       # attack-value: secrets.TOKEN = "x\nPWNED=1"
       # attack-run-behavior: a pull request from a branch of the repository does
       #   not start the job, as the head repository of such a pull request is the
-      #   repository itself; a pull request from a fork starts the job with no
-      #   secret and a GITHUB_TOKEN that only reads, so the value reaches no
-      #   secret and no token that writes.
+      #   repository itself; a pull request from a fork starts the job with a
+      #   GITHUB_TOKEN that only reads and with no other secret, so the value
+      #   reaches no secret and no token that writes.
       on: pull_request
       jobs:
         j:
@@ -50250,22 +50254,23 @@ Another rule declares each of these with the same text: the text is under shared
       #   secrets-writer, the rule reads each value of vars and secrets as a
       #   value that the attacker writes. In a repository that is not a fork,
       #   the job runs only for a pull request from a fork, and such a workflow
-      #   run has no secret except GITHUB_TOKEN and a GITHUB_TOKEN that only
-      #   reads, unless the settings of a private repository send secrets or a
-      #   GITHUB_TOKEN that writes to the workflow runs for pull requests from
-      #   forks (the facts repo.fork-pr-secrets and repo.fork-pr-write-tokens).
+      #   run has no secret except GITHUB_TOKEN, and the GITHUB_TOKEN of such a
+      #   workflow run only reads, unless the settings of a private repository
+      #   send secrets, or a GITHUB_TOKEN with write access, to the workflow runs
+      #   for pull requests from forks (the facts repo.fork-pr-secrets and
+      #   repo.fork-pr-write-tokens).
       #   The attacker who writes a variable or a secret gets nothing from the
       #   job that the author of the pull request does not get from the code of
       #   the pull request.
       # cause: the rule counts every workflow run of the event pull_request, and
-      #   does not tell a workflow run for a pull request from a fork from a
-      #   workflow run for a pull request from a branch of the repository.
+      #   reads a workflow run for a pull request from a fork and a workflow run
+      #   for a pull request from a branch of the repository in the same way.
       # attack-value: secrets.TOKEN = "x\nPWNED=1"
       # attack-run-behavior: a pull request from a branch of the repository does
       #   not start the job, as the head repository of such a pull request is the
-      #   repository itself; a pull request from a fork starts the job with no
-      #   secret and a GITHUB_TOKEN that only reads, so the value reaches no
-      #   secret and no token that writes.
+      #   repository itself; a pull request from a fork starts the job with a
+      #   GITHUB_TOKEN that only reads and with no other secret, so the value
+      #   reaches no secret and no token that writes.
       on: pull_request
       jobs:
         j:
@@ -53877,22 +53882,23 @@ Another rule declares each of these with the same text: the text is under shared
       #   secrets-writer, the rule reads each value of vars and secrets as a
       #   value that the attacker writes. In a repository that is not a fork,
       #   the job runs only for a pull request from a fork, and such a workflow
-      #   run has no secret except GITHUB_TOKEN and a GITHUB_TOKEN that only
-      #   reads, unless the settings of a private repository send secrets or a
-      #   GITHUB_TOKEN that writes to the workflow runs for pull requests from
-      #   forks (the facts repo.fork-pr-secrets and repo.fork-pr-write-tokens).
+      #   run has no secret except GITHUB_TOKEN, and the GITHUB_TOKEN of such a
+      #   workflow run only reads, unless the settings of a private repository
+      #   send secrets, or a GITHUB_TOKEN with write access, to the workflow runs
+      #   for pull requests from forks (the facts repo.fork-pr-secrets and
+      #   repo.fork-pr-write-tokens).
       #   The attacker who writes a variable or a secret gets nothing from the
       #   job that the author of the pull request does not get from the code of
       #   the pull request.
       # cause: the rule counts every workflow run of the event pull_request, and
-      #   does not tell a workflow run for a pull request from a fork from a
-      #   workflow run for a pull request from a branch of the repository.
+      #   reads a workflow run for a pull request from a fork and a workflow run
+      #   for a pull request from a branch of the repository in the same way.
       # attack-value: vars.DEPLOY_HOST = "attacker.example"
       # attack-run-behavior: a pull request from a branch of the repository does
       #   not start the job, as the head repository of such a pull request is the
-      #   repository itself; a pull request from a fork starts the job with no
-      #   secret and a GITHUB_TOKEN that only reads, so the value reaches no
-      #   secret and no token that writes.
+      #   repository itself; a pull request from a fork starts the job with a
+      #   GITHUB_TOKEN that only reads and with no other secret, so the value
+      #   reaches no secret and no token that writes.
       on: pull_request
       jobs:
         j:
@@ -63378,22 +63384,23 @@ Another rule declares each of these with the same text: the text is under shared
       #   secrets-writer, the rule reads each value of vars and secrets as a
       #   value that the attacker writes. In a repository that is not a fork,
       #   the job runs only for a pull request from a fork, and such a workflow
-      #   run has no secret except GITHUB_TOKEN and a GITHUB_TOKEN that only
-      #   reads, unless the settings of a private repository send secrets or a
-      #   GITHUB_TOKEN that writes to the workflow runs for pull requests from
-      #   forks (the facts repo.fork-pr-secrets and repo.fork-pr-write-tokens).
+      #   run has no secret except GITHUB_TOKEN, and the GITHUB_TOKEN of such a
+      #   workflow run only reads, unless the settings of a private repository
+      #   send secrets, or a GITHUB_TOKEN with write access, to the workflow runs
+      #   for pull requests from forks (the facts repo.fork-pr-secrets and
+      #   repo.fork-pr-write-tokens).
       #   The attacker who writes a variable or a secret gets nothing from the
       #   job that the author of the pull request does not get from the code of
       #   the pull request.
       # cause: the rule counts every workflow run of the event pull_request, and
-      #   does not tell a workflow run for a pull request from a fork from a
-      #   workflow run for a pull request from a branch of the repository.
+      #   reads a workflow run for a pull request from a fork and a workflow run
+      #   for a pull request from a branch of the repository in the same way.
       # attack-value: vars.RELEASE_TAG = "::set-output name=tag::v9.9.9-PWNED"
       # attack-run-behavior: a pull request from a branch of the repository does
       #   not start the job, as the head repository of such a pull request is the
-      #   repository itself; a pull request from a fork starts the job with no
-      #   secret and a GITHUB_TOKEN that only reads, so the value reaches no
-      #   secret and no token that writes.
+      #   repository itself; a pull request from a fork starts the job with a
+      #   GITHUB_TOKEN that only reads and with no other secret, so the value
+      #   reaches no secret and no token that writes.
       on: pull_request
       permissions: {}
       jobs:
@@ -68360,22 +68367,23 @@ Another rule declares each of these with the same text: the text is under shared
       #   secrets-writer, the rule reads each value of vars and secrets as a
       #   value that the attacker writes. In a repository that is not a fork,
       #   the job runs only for a pull request from a fork, and such a workflow
-      #   run has no secret except GITHUB_TOKEN and a GITHUB_TOKEN that only
-      #   reads, unless the settings of a private repository send secrets or a
-      #   GITHUB_TOKEN that writes to the workflow runs for pull requests from
-      #   forks (the facts repo.fork-pr-secrets and repo.fork-pr-write-tokens).
+      #   run has no secret except GITHUB_TOKEN, and the GITHUB_TOKEN of such a
+      #   workflow run only reads, unless the settings of a private repository
+      #   send secrets, or a GITHUB_TOKEN with write access, to the workflow runs
+      #   for pull requests from forks (the facts repo.fork-pr-secrets and
+      #   repo.fork-pr-write-tokens).
       #   The attacker who writes a variable or a secret gets nothing from the
       #   job that the author of the pull request does not get from the code of
       #   the pull request.
       # cause: the rule counts every workflow run of the event pull_request, and
-      #   does not tell a workflow run for a pull request from a fork from a
-      #   workflow run for a pull request from a branch of the repository.
+      #   reads a workflow run for a pull request from a fork and a workflow run
+      #   for a pull request from a branch of the repository in the same way.
       # attack-value: vars.RELEASE_TAG = "::add-path::/tmp/PWNED"
       # attack-run-behavior: a pull request from a branch of the repository does
       #   not start the job, as the head repository of such a pull request is the
-      #   repository itself; a pull request from a fork starts the job with no
-      #   secret and a GITHUB_TOKEN that only reads, so the value reaches no
-      #   secret and no token that writes.
+      #   repository itself; a pull request from a fork starts the job with a
+      #   GITHUB_TOKEN that only reads and with no other secret, so the value
+      #   reaches no secret and no token that writes.
       on: pull_request
       permissions: {}
       jobs:
