@@ -30,6 +30,7 @@ type RunCheckoutSite struct {
 	Span       shell.Span // of the command in the run that changes the tree: gh pr checkout, or git checkout
 	Number     workflow.Part
 	NumberText string               // the ${{ }} or the literal number, as written
+	MovingRef  string               // the ref its author can move, as written: refs/pull/<n>/head or /merge, or the name of the branch of the pull request; empty when Unknown
 	Events     []workflow.EventName // the events on which the number names a pull request
 
 	// Unknown is whether the ref the git checkout switches to is one a git
@@ -169,7 +170,7 @@ func RunCheckouts(w *workflow.Workflow, job *workflow.Job, x workflow.Step, m *s
 		}
 		sp := shell.Span{Start: c.Words[0].Span.Start, End: c.Words[len(c.Words)-1].Span.End}
 		if n := words[i]; n.Known && literalNumber(n.Text) {
-			out = append(out, RunCheckoutSite{Step: x, Text: text[sp.Start:sp.End], Span: sp, NumberText: n.Text, Events: prCodeEvents, Mutable: true})
+			out = append(out, RunCheckoutSite{Step: x, Text: text[sp.Start:sp.End], Span: sp, NumberText: n.Text, MovingRef: "refs/pull/" + n.Text + "/head", Events: prCodeEvents, Mutable: true})
 			return
 		}
 		p, ok := wholeExpr(v, c.Words[i])
@@ -184,7 +185,7 @@ func RunCheckouts(w *workflow.Workflow, job *workflow.Job, x workflow.Step, m *s
 		if !ok {
 			return
 		}
-		out = append(out, RunCheckoutSite{Step: x, Text: text[sp.Start:sp.End], Span: sp, Number: p, NumberText: v.Text()[p.Span.Start:p.Span.End], Events: row.events, Mutable: true})
+		out = append(out, RunCheckoutSite{Step: x, Text: text[sp.Start:sp.End], Span: sp, Number: p, NumberText: v.Text()[p.Span.Start:p.Span.End], MovingRef: "refs/pull/" + v.Text()[p.Span.Start:p.Span.End] + "/head", Events: row.events, Mutable: true})
 	})
 	return oneUnknown(out)
 }
@@ -265,6 +266,7 @@ type fetchedRef struct {
 	text       string        // the git fetch as written
 	number     workflow.Part // the ${{ }} of the number; unset for a literal number or a head value
 	numberText string        // the ${{ }} of the number or of the head value, or the literal number
+	movingRef  string        // the ref its author can move, as written; empty for a ref not known or a commit
 	events     []workflow.EventName
 	unknown    bool // the refspec is not known: numberText is the refspec as written
 	mutable    bool // the ref of a pull request or its branch, which its author can move
@@ -313,7 +315,7 @@ func (g *gitCheckouts) read(c *shell.Simple, words []shell.CommandWord) (RunChec
 			return RunCheckoutSite{}, false
 		}
 		sp := shell.Span{Start: c.Words[0].Span.Start, End: c.Words[len(c.Words)-1].Span.End}
-		return RunCheckoutSite{Step: g.step, Text: f.text, Span: sp, Number: f.number, NumberText: f.numberText, Events: f.events, Unknown: f.unknown, Mutable: f.mutable}, true
+		return RunCheckoutSite{Step: g.step, Text: f.text, Span: sp, Number: f.number, NumberText: f.numberText, MovingRef: f.movingRef, Events: f.events, Unknown: f.unknown, Mutable: f.mutable}, true
 	}
 	return RunCheckoutSite{}, false
 }
@@ -405,13 +407,13 @@ func (g *gitCheckouts) refspec(sw shell.Word, cw shell.CommandWord) (f *fetchedR
 	src, dst, _ := strings.Cut(t, ":")
 	known = !strings.Contains(dst, exprMark)
 	dst = strings.TrimPrefix(dst, "refs/heads/")
-	n, ok := pullRefNumber(src)
+	n, kind, ok := pullRefNumber(src)
 	if !ok {
 		return nil, dst, known
 	}
 	switch {
 	case literalNumber(n):
-		return &fetchedRef{numberText: n, events: prCodeEvents, mutable: true}, dst, known
+		return &fetchedRef{numberText: n, movingRef: "refs/pull/" + n + "/" + kind, events: prCodeEvents, mutable: true}, dst, known
 	case n == exprMark: // the first ${{ }} of the word, as src starts it
 		p := exprs[0]
 		if p.Tree == nil {
@@ -425,23 +427,24 @@ func (g *gitCheckouts) refspec(sw shell.Word, cw shell.CommandWord) (f *fetchedR
 		if !ok {
 			return nil, dst, known
 		}
-		return &fetchedRef{number: p, numberText: g.v.Text()[p.Span.Start:p.Span.End], events: row.events, mutable: true}, dst, known
+		return &fetchedRef{number: p, numberText: g.v.Text()[p.Span.Start:p.Span.End], movingRef: "refs/pull/" + g.v.Text()[p.Span.Start:p.Span.End] + "/" + kind, events: row.events, mutable: true}, dst, known
 	}
 	return nil, dst, known
 }
 
 // pullRefNumber is the <n> of the ref of a pull request src names in a
-// refspec: pull/<n>/head, refs/pull/<n>/head, or the /merge of either.
-func pullRefNumber(src string) (string, bool) {
+// refspec, and which of head and merge it is: pull/<n>/head,
+// refs/pull/<n>/head, or the /merge of either.
+func pullRefNumber(src string) (string, string, bool) {
 	rest, ok := strings.CutPrefix(strings.TrimPrefix(src, "refs/"), "pull/")
 	if !ok {
-		return "", false
+		return "", "", false
 	}
 	n, kind, ok := strings.Cut(rest, "/")
 	if !ok || n == "" || (kind != "head" && kind != "merge") {
-		return "", false
+		return "", "", false
 	}
-	return n, true
+	return n, kind, true
 }
 
 // markedWord is the text of the word sw, whose text in masked is cw, with
@@ -620,7 +623,16 @@ func headExpr(p workflow.Part, text string) (string, fetchedRef, bool) {
 	if !ok {
 		return "", fetchedRef{}, false
 	}
-	return strings.Join(row.path, "."), fetchedRef{numberText: text[p.Span.Start:p.Span.End], events: row.events, mutable: row.kind == refBranch}, true
+	return strings.Join(row.path, "."), fetchedRef{numberText: text[p.Span.Start:p.Span.End], movingRef: movingBranch(row.kind, text[p.Span.Start:p.Span.End]), events: row.events, mutable: row.kind == refBranch}, true
+}
+
+// movingBranch is the ref a head value names that its author can move: the
+// value as written when it is the branch of the pull request.
+func movingBranch(kind refKind, value string) string {
+	if kind == refBranch {
+		return value
+	}
+	return ""
 }
 
 // headRow is the row of treeRefs that path is when it names a commit or a

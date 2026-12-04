@@ -113,7 +113,7 @@ func reportRunToctou(ctx context.Context, c *lint.RuleContext, s ir.UntrustedChe
 	}
 	f := lint.FindingDraft{
 		Location: c.At(s.At()),
-		Args:     UntrustedCheckoutToctouMutableRef{Uses: s.Text(), CheckoutRef: s.NumberText(), PRCodeOn: eventsOf(s.PRCodeOn()), Approval: approvalKind},
+		Args:     UntrustedCheckoutToctouMutableRef{Uses: s.Text(), CheckoutRef: s.MovingRef(), PRCodeOn: eventsOf(s.PRCodeOn()), Approval: approvalKind},
 		NoFix:    &lint.NoFix{Reason: ir.NoFixReasonManual, Note: "fetch and check out " + ir.HeadSHAContext + " of the approved event in place of gh pr checkout, pull/<n>/head or the pull request's branch"},
 	}
 	if approvalKind == analysis.ApprovalEnvironment {

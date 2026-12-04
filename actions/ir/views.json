@@ -746,6 +746,7 @@
         "run-checkout-site.text",
         "run-checkout-site.number-text",
         "run-checkout-site.unknown",
+        "run-checkout-site.moving-ref",
         "run-checkout-site.mutable",
         "run-checkout-site.pr-code-on",
         "run-checkout-site.approval",
