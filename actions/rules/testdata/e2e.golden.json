@@ -10620,7 +10620,7 @@
       "key_path": "jobs.notify.steps[0].run",
       "span_text": "$TITLE",
       "span_lines": "- run: echo \"$TITLE\"",
-      "fingerprint": "3f66faa86bcb9bdf313ae8166cb57bd97ef8861a03b7a3dc9f9f04f585197269"
+      "fingerprint": "a02d1f130c3145ea41b9a802bb86557cd4b1c148772e3297ae17b219d4a6c34d"
     },
     {
       "rule": "code-injection",
@@ -10730,7 +10730,7 @@
       "key_path": "jobs.notify.steps[2].run",
       "span_text": "$NAME",
       "span_lines": "- run: echo \"$NAME\"",
-      "fingerprint": "33ea37c77144d25b159d3d830f97574e019cacf5bc7019c49b7dc837ecedaa74"
+      "fingerprint": "1617a69ef1036639f05f2c711436c55677223aae032eb42c3b83f8e6d6f92d96"
     },
     {
       "rule": "known-vulnerable-actions",
