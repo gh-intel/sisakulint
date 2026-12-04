@@ -2121,7 +2121,7 @@ var kindNeverTrueJobIfStep = lint.MustFindingKindID("never-true-job-if.step")
 // textNeverTrueJobIfStep is what the kind never-true-job-if.step says, for its rule's Meta.
 var textNeverTrueJobIfStep = lint.FindingText{ID: kindNeverTrueJobIfStep, Detected: "the if {condition} of a step of the job {job} is false in every run: {reason}", Consequence: "GitHub skips the step in every run, so the step never runs", Remedy: "write the if so that a value of the matrix, or the payload of an event the workflow runs on, makes it true, or remove the step or the if", Arguments: []lint.KindArgument{{Name: lint.MustKindArgumentName("condition"), Text: "The if of the step, as written.", InDetected: true}, {Name: lint.MustKindArgumentName("job"), Text: "The ID of the job of the step.", InDetected: true}, {Name: lint.MustKindArgumentName("reason"), Text: "Why the if is false in every run: no value of the matrix names that the if reads makes the if true, or the payload of every event makes the if false.", InDetected: true}}}
 
-// NeverTrueJobIfStep is the finding never-true-job-if.step: A run step whose own if is false in every run, by every value of the matrix of its job that the if reads, or by the payload of every event its workflow starts a run on.
+// NeverTrueJobIfStep is the finding never-true-job-if.step: A step whose own if is false in every run, by every value of the matrix of its job that the if reads, or by the payload of every event its workflow starts a run on.
 type NeverTrueJobIfStep struct {
 	Job       string
 	Condition string

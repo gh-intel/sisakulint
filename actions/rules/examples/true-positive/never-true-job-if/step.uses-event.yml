@@ -1,0 +1,14 @@
+# situation: a workflow runs on push, and a uses step runs only when
+#   github.event.pull_request.merged == true.
+# reason: the payload of push has no pull_request, so the if is false in
+#   every run: GitHub skips the step in every run.
+on: push
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: ./build.sh
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        if: github.event.pull_request.merged == true

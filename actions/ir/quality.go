@@ -83,7 +83,7 @@ func (x *IR) allJobNeverTrueIfs() []*JobNeverTrueIf {
 	return x.jobNeverTrueIfs
 }
 
-// allStepNeverTrueIfs are the run steps of the workflow whose own if is
+// allStepNeverTrueIfs are the steps of the workflow whose own if is
 // false in every run (job.NeverTrueStepIf), in a job that is not itself
 // skipped in every run: the job is reported by its own if, or not at all.
 func (x *IR) allStepNeverTrueIfs() []*StepNeverTrueIf {

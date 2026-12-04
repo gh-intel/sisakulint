@@ -1,0 +1,17 @@
+# situation: a job runs on ubuntu-latest and windows-latest, and a uses step
+#   runs only on Windows: if: matrix.os == 'windows'.
+# reason: neither value of matrix.os is equal to windows, so the if is false
+#   in every run: GitHub skips the step in every run.
+on: push
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - run: ./build.sh
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        if: matrix.os == 'windows'

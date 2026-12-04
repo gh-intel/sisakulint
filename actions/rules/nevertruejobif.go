@@ -13,7 +13,7 @@ import (
 // github.event.action, and the properties that the payload of an event
 // lacks, such as github.event.pull_request on push) gives the if no true
 // value.
-// The rule also reports a run step whose own if is false in every run: no
+// The rule also reports a step whose own if is false in every run: no
 // value of the matrix of its job that the if reads makes it true, or the
 // payload of every event does not. A step of a job that never runs is not
 // reported again. A literal if (if: false, if: ${{ false }}) is written to
@@ -42,7 +42,7 @@ func (neverTrueJobIf) Check(_ context.Context, c *lint.RuleContext, v ir.NeverTr
 
 var neverTrueJobIfMeta = lint.QualityMeta{
 	ID:       NeverTrueJobIfID,
-	Problem:  "the if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported), or the if of a run step is false in every run, by the values of the matrix of its job or the payload of every event",
+	Problem:  "the if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported), or the if of a step is false in every run, by the values of the matrix of its job or the payload of every event",
 	Expected: "the if of every job is true for the payload of at least one event that the workflow runs on",
 	Citations: []lint.Citation{
 		lint.MustCitation("https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idif"),

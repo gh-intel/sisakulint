@@ -50049,7 +50049,7 @@
     {
       "id": "never-true-job-if",
       "default_run": "always",
-      "problem": "the if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported), or the if of a run step is false in every run, by the values of the matrix of its job or the payload of every event",
+      "problem": "the if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported), or the if of a step is false in every run, by the values of the matrix of its job or the payload of every event",
       "expected": "the if of every job is true for the payload of at least one event that the workflow runs on",
       "citations": [
         "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idif",
@@ -50111,6 +50111,16 @@
               "input_kind": "workflow",
               "name": "step.matrix.yml",
               "text": "# situation: a job runs on ubuntu-latest and windows-latest, and a step runs\n#   only on Windows: if: matrix.os == 'windows'.\n# reason: the values of matrix.os are ubuntu-latest and windows-latest, and\n#   neither is equal to windows, so the if is false in every run: GitHub\n#   skips the step in every run.\non: push\npermissions: {contents: read}\njobs:\n  build:\n    runs-on: ${{ matrix.os }}\n    timeout-minutes: 10\n    strategy:\n      matrix:\n        os: [ubuntu-latest, windows-latest]\n    steps:\n      - run: ./build.sh\n      - run: ./windows-only.ps1\n        if: matrix.os == 'windows'\n"
+            },
+            {
+              "input_kind": "workflow",
+              "name": "step.uses-event.yml",
+              "text": "# situation: a workflow runs on push, and a uses step runs only when\n#   github.event.pull_request.merged == true.\n# reason: the payload of push has no pull_request, so the if is false in\n#   every run: GitHub skips the step in every run.\non: push\npermissions: {contents: read}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./build.sh\n      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0\n        if: github.event.pull_request.merged == true\n"
+            },
+            {
+              "input_kind": "workflow",
+              "name": "step.uses-matrix.yml",
+              "text": "# situation: a job runs on ubuntu-latest and windows-latest, and a uses step\n#   runs only on Windows: if: matrix.os == 'windows'.\n# reason: neither value of matrix.os is equal to windows, so the if is false\n#   in every run: GitHub skips the step in every run.\non: push\npermissions: {contents: read}\njobs:\n  build:\n    runs-on: ${{ matrix.os }}\n    timeout-minutes: 10\n    strategy:\n      matrix:\n        os: [ubuntu-latest, windows-latest]\n    steps:\n      - run: ./build.sh\n      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0\n        if: matrix.os == 'windows'\n"
             }
           ],
           "true_negatives": [
@@ -50128,6 +50138,11 @@
               "input_kind": "workflow",
               "name": "step.matrix.yml",
               "text": "# situation: a job runs on ubuntu-latest and windows-latest, and a step runs\n#   only on Windows: if: matrix.os == 'windows-latest'.\n# reason: one value of matrix.os makes the if true, so GitHub runs the step\n#   in one of the jobs of the matrix.\non: push\npermissions: {contents: read}\njobs:\n  build:\n    runs-on: ${{ matrix.os }}\n    timeout-minutes: 10\n    strategy:\n      matrix:\n        os: [ubuntu-latest, windows-latest]\n    steps:\n      - run: ./build.sh\n      - run: ./windows-only.ps1\n        if: matrix.os == 'windows-latest'\n"
+            },
+            {
+              "input_kind": "workflow",
+              "name": "step.uses-literal-false.yml",
+              "text": "# situation: a uses step is turned off with a literal if: false.\n# reason: a literal if turns a step off on purpose, and the rule does not\n#   report it.\non: push\npermissions: {contents: read}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./build.sh\n      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0\n        if: false\n"
             }
           ]
         }
