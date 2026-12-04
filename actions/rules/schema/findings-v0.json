@@ -530,6 +530,7 @@
         {"$ref": "#/$defs/unmasked-secret-exposure.public"},
         {"$ref": "#/$defs/unpinned-images.mutable"},
         {"$ref": "#/$defs/unpinned-images.service"},
+        {"$ref": "#/$defs/unsatisfiable-job-if.never-true"},
         {"$ref": "#/$defs/unsecure-commands.controlled"},
         {"$ref": "#/$defs/unsecure-commands.wiki"},
         {"$ref": "#/$defs/unset-configuration-variable.empty-value"},
@@ -1854,6 +1855,19 @@
       "x-detected": "{image} of the service {service} is not pinned by a digest",
       "x-consequence": "whoever can push the image's tag decides what runs beside the job: it reads the service's env and what the job sends it, and answers the job; no tag or latest, and a tag of a version series, also move on normal releases, unreviewed",
       "x-remedy": "pin the image by its digest, as name@sha256:…"
+    },
+    "unsatisfiable-job-if.never-true": {
+      "description": "The if of a job that no event or activity type of the on of its workflow makes true.",
+      "type": "object",
+      "properties": {
+        "kind_id": {"const": "unsatisfiable-job-if.never-true"},
+        "condition": {"description": "The value of the if, as written.", "type": "string", "minLength": 1}
+      },
+      "required": ["kind_id", "condition"],
+      "additionalProperties": false,
+      "x-detected": "the if {condition} of the job is false on every event and activity type that the on of the workflow starts a run on: the event name, the activity type, or the payload of each such event (such as a push, whose payload has no pull_request) makes the if false",
+      "x-consequence": "GitHub skips the job in every run, and the jobs that need the job are skipped too unless their if calls a status function; the work that the job was written for never happens, and the run can still succeed",
+      "x-remedy": "add to on the event or the activity type that the if waits for (such as types: [closed] for github.event.pull_request.merged), or change the if to read what the events of on give; delete the job when it is no longer needed"
     },
     "unsecure-commands.controlled": {
       "description": "A value an attacker controls, printed to the log of a step where ACTIONS_ALLOW_UNSECURE_COMMANDS is true.",

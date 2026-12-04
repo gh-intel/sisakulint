@@ -5,7 +5,7 @@ high      commit-sha.unpinned-path-action  ×1  .github/workflows/quality.yml:62
 conditional   impostor-commit.fork-commit  ×2, 2 unknowns  (not in the file of facts)
 inputs        24 read  (every workflow and action.yml under --root)
 
-rules  2 of 47 ran: commit-sha, impostor-commit
+rules  2 of 48 ran: commit-sha, impostor-commit
 not read  .github/actions/unversioned/action.yml:6:13 example-org/example-action@2222222222222222222222222222222222222222: action.definition: not in the file of facts
 not read  .github/workflows/agent.yml:10:15 anthropics/claude-code-action@6fed3ca145920b639991cb756090506e1bcaf515: action.definition: not in the file of facts
 not read  .github/workflows/agent.yml:19:15 openai/codex-action@bdf19a4a223ec2549a3e2274a0cf61556bc07675: action.definition: not in the file of facts

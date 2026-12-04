@@ -120,6 +120,11 @@ jobs:
       - uses: webfactory/ssh-agent@v0.9.1
         with:
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+  triage:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'issues'
+    steps:
+      - run: echo
 `)},
 	".github/actions/old-node/action.yml": {Data: []byte(`name: old-node
 description: an action that declares node20

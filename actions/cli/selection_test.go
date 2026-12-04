@@ -107,7 +107,7 @@ func TestSelectionUsage(t *testing.T) {
 		{"a kind", "a kind of finding is not taken yet", args("--root", dir, "--rule", "commit-sha.unpinned")},
 		{"both flags", "--rule and --skip-rule", args("--root", dir, "--rule", "commit-sha", "--skip-rule", "impostor-commit")},
 		{"an unknown ID", `--skip-rule: no rule has the ID "comit-sha" (the rules are action-list, ai-action-excessive-tools, ai-action-execution-order, ai-action-prompt-injection, ai-action-unrestricted-trigger, ai-action-unsafe-sandbox, allowed-actions, archived-uses, argument-injection, artifact-poisoning, artipacked, bot-conditions, cache-bloat, cache-poisoning, code-injection,`, args("--root", dir, "--skip-rule", "comit-sha")},
-		{"no rule left", "no rule is left to run", args("--root", dir, "--skip-rule", "action-list,ai-action-excessive-tools,ai-action-execution-order,ai-action-prompt-injection,ai-action-unrestricted-trigger,ai-action-unsafe-sandbox,argument-injection,artifact-poisoning,artipacked,bot-conditions,cache-poisoning,code-injection,commit-sha,credentials,dangerous-triggers,envpath-injection,envvar-injection,impostor-commit,known-vulnerable-actions,output-clobbering,permissions,request-forgery,secret-exfiltration,secret-exposure,secret-in-log,secrets-in-artifacts,secrets-inherit,self-hosted-runner,set-output-injection,unmasked-secret-exposure,unpinned-images,unsecure-commands,unsound-contains,untrusted-checkout,untrusted-checkout-toctou,archived-uses,cache-bloat,dependabot-github-actions,dependency-review-settings,deprecated-node-runtime,missing-timeout-minutes,private-key-in-secrets,cond,env-var,deprecated-commands,uses-path,expression,allowed-actions")},
+		{"no rule left", "no rule is left to run", args("--root", dir, "--skip-rule", "action-list,ai-action-excessive-tools,ai-action-execution-order,ai-action-prompt-injection,ai-action-unrestricted-trigger,ai-action-unsafe-sandbox,argument-injection,artifact-poisoning,artipacked,bot-conditions,cache-poisoning,code-injection,commit-sha,credentials,dangerous-triggers,envpath-injection,envvar-injection,impostor-commit,known-vulnerable-actions,output-clobbering,permissions,request-forgery,secret-exfiltration,secret-exposure,secret-in-log,secrets-in-artifacts,secrets-inherit,self-hosted-runner,set-output-injection,unmasked-secret-exposure,unpinned-images,unsecure-commands,unsound-contains,untrusted-checkout,untrusted-checkout-toctou,archived-uses,cache-bloat,dependabot-github-actions,dependency-review-settings,deprecated-node-runtime,missing-timeout-minutes,private-key-in-secrets,cond,env-var,deprecated-commands,uses-path,expression,allowed-actions,unsatisfiable-job-if")},
 		{"with the registry", "--registry", raw("--registry", "--rule", "commit-sha")},
 		{"with explain", "--explain", raw("--explain=commit-sha", "--skip-rule", "commit-sha")},
 	} {
@@ -142,11 +142,11 @@ func TestTextRules(t *testing.T) {
 		golden(t, c.golden, run(t, c.env).stdout)
 	}
 	skip := run(t, raw("--root", dir, "--facts", facts, "--color", "never", "--skip-rule", "impostor-commit"))
-	if !strings.Contains(skip.stdout, "rules  46 of 47 ran; skipped: impostor-commit\n") {
+	if !strings.Contains(skip.stdout, "rules  47 of 48 ran; skipped: impostor-commit\n") {
 		t.Errorf("no rules line in the normal text:\n%s", skip.stdout)
 	}
 	only := run(t, raw("--root", dir, "--facts", facts, "--color", "never", "--rule", "commit-sha,impostor-commit"))
-	if !strings.Contains(only.stdout, "rules  2 of 47 ran: commit-sha, impostor-commit\n") {
+	if !strings.Contains(only.stdout, "rules  2 of 48 ran: commit-sha, impostor-commit\n") {
 		t.Errorf("no rules line:\n%s", only.stdout)
 	}
 	if all := run(t, raw("--root", dir, "--facts", facts, "--color", "never")); strings.Contains(all.stdout, "\nrules  ") {
@@ -158,7 +158,7 @@ func TestTextRules(t *testing.T) {
 		t.Errorf("a rules line for a rule of DefaultRunNamed:\n%s", skipped.stdout)
 	}
 	named := run(t, raw("--root", dir, "--facts", facts, "--color", "never", "--rule", "missing-timeout-minutes"))
-	if !strings.Contains(named.stdout, "rules  1 of 48 ran: missing-timeout-minutes\n") || !strings.Contains(named.stdout, "missing-timeout-minutes.job") {
+	if !strings.Contains(named.stdout, "rules  1 of 49 ran: missing-timeout-minutes\n") || !strings.Contains(named.stdout, "missing-timeout-minutes.job") {
 		t.Errorf("a rule of DefaultRunNamed named:\n%s", named.stdout)
 	}
 }

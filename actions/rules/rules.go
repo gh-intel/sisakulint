@@ -112,6 +112,7 @@ func Quality() []lint.QualityRule {
 		ExpressionRule,
 		MissingTimeoutMinutes,
 		PrivateKeyInSecrets,
+		UnsatisfiableJobIf,
 		UnsetConfigurationVariable,
 		UsesPath,
 	}

@@ -1,0 +1,19 @@
+# situation: a workflow runs on push, its job build has if: false, and its
+#   job release needs build and has no if.
+# reason: GitHub skips release only because the job that release needs is
+#   skipped; release has no if of its own that the event makes false.
+on: push
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: false
+    steps:
+      - run: make
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: ./release.sh

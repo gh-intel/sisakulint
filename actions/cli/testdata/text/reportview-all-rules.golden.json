@@ -15237,6 +15237,31 @@
       }
     },
     {
+      "rule": "unsatisfiable-job-if",
+      "certainty": "confirmed",
+      "kind_id": "unsatisfiable-job-if.never-true",
+      "detected": "the if github.event_name == 'issues' of the job is false on every event and activity type that the on of the workflow starts a run on: the event name, the activity type, or the payload of each such event (such as a push, whose payload has no pull_request) makes the if false",
+      "consequence": "GitHub skips the job in every run, and the jobs that need the job are skipped too unless their if calls a status function; the work that the job was written for never happens, and the run can still succeed",
+      "remedy": "add to on the event or the activity type that the if waits for (such as types: [closed] for github.event.pull_request.merged), or change the if to read what the events of on give; delete the job when it is no longer needed",
+      "fingerprint": "e8de34dbb802157a5636bb64f6cbb6e2c1dbe53b55da40437b0514d9eacea95f",
+      "args": {
+        "kind_id": "unsatisfiable-job-if.never-true",
+        "condition": "github.event_name == 'issues'"
+      },
+      "path": [
+        {
+          "role": "finding",
+          "input": ".github/workflows/quality.yml",
+          "line": 76,
+          "column": 5,
+          "key_path": "jobs.triage",
+          "job": "triage",
+          "source": "    runs-on: ubuntu-latest"
+        }
+      ],
+      "related": []
+    },
+    {
       "rule": "allowed-actions",
       "certainty": "confirmed",
       "kind_id": "allowed-actions.unpinned-action",
@@ -16437,7 +16462,13 @@
         "          private-key: ${{ secrets.APP_PRIVATE_KEY }}",
         "      - uses: webfactory/ssh-agent@a6f90b1f127823b31d4d4a8d96047790581349bd # v0.9.1",
         "        with:",
-        "          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}"
+        "          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}",
+        "  triage:",
+        "    runs-on: ubuntu-latest",
+        "    timeout-minutes: 10",
+        "    if: github.event_name == 'issues'",
+        "    steps:",
+        "      - run: echo"
       ]
     },
     {

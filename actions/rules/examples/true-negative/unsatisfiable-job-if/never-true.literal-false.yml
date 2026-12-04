@@ -1,0 +1,13 @@
+# situation: a workflow runs on push, and its job release has if: false.
+# reason: an if that is false by its value alone is written to turn the job
+#   off on purpose; the event and its payload are not why the job is
+#   skipped, so the rule does not report it.
+on: push
+permissions: {contents: read}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: false
+    steps:
+      - run: ./release.sh

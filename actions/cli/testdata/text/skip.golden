@@ -75,7 +75,7 @@ conditional   untrusted-checkout-toctou.mutable-ref  ×1, 1 unknown  (not in the
 inconclusive  25 findings (known-vulnerable-actions)
 inputs        24 read  (every workflow and action.yml under --root)
 
-rules  46 of 47 ran; skipped: impostor-commit
+rules  47 of 48 ran; skipped: impostor-commit
 not read  .github/actions/unversioned/action.yml:6:13 example-org/example-action@2222222222222222222222222222222222222222: action.definition: not in the file of facts
 not read  .github/workflows/agent.yml:10:15 anthropics/claude-code-action@6fed3ca145920b639991cb756090506e1bcaf515: action.definition: not in the file of facts
 not read  .github/workflows/agent.yml:19:15 openai/codex-action@bdf19a4a223ec2549a3e2274a0cf61556bc07675: action.definition: not in the file of facts
@@ -117,5 +117,5 @@ not read  .github/workflows/vulnerable.yml:14:15 lycheeverse/lychee-action@2bb23
 not read  .github/workflows/vulnerable.yml:15:15 Azure/setup-kubectl@6025c840858f1afa584a5190a4426c338f59e503: action.definition: not in the file of facts
 not read  .github/workflows/vulnerable.yml:16:15 example-org/example-action@1111111111111111111111111111111111111111: action.definition: not in the file of facts
 161 findings: 90 confirmed (critical 24, high 62, medium 2, low 2), 46 conditional, 25 inconclusive
-90 quality findings: the exit code does not count quality findings
+91 quality findings: the exit code does not count quality findings
 exit code 11 = 1 (confirmed findings) + 2 (conditional findings) + 8 (inconclusive findings)

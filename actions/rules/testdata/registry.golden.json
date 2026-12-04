@@ -49326,6 +49326,78 @@
       "false_positive_forms": []
     },
     {
+      "id": "unsatisfiable-job-if",
+      "default_run": "always",
+      "problem": "the if of a job is false on every event and activity type that the on of its workflow starts a run on, read by the event name, the activity type and what the payload of each event has (a push has no pull_request), so GitHub skips the job in every run; an if that is false by its value alone (if: false, if: ${{ false }}) is written to turn the job off and is not reported, nor is a job that is skipped only because a job it needs is skipped, nor an if that the linter does not read",
+      "expected": "the if of every job is true on some event and activity type of the on of its workflow",
+      "citations": [
+        "https://github.com/github/docs/blob/44a609d0382839fdfe455de859774cfebb7f2d83/content/actions/reference/workflows-and-actions/workflow-syntax.md",
+        "https://github.com/github/docs/blob/44a609d0382839fdfe455de859774cfebb7f2d83/content/actions/reference/workflows-and-actions/events-that-trigger-workflows.md"
+      ],
+      "targets": [
+        "workflow"
+      ],
+      "finding_kinds": [
+        {
+          "id": "unsatisfiable-job-if.never-true",
+          "detected": "the if {condition} of the job is false on every event and activity type that the on of the workflow starts a run on: the event name, the activity type, or the payload of each such event (such as a push, whose payload has no pull_request) makes the if false",
+          "consequence": "GitHub skips the job in every run, and the jobs that need the job are skipped too unless their if calls a status function; the work that the job was written for never happens, and the run can still succeed",
+          "remedy": "add to on the event or the activity type that the if waits for (such as types: [closed] for github.event.pull_request.merged), or change the if to read what the events of on give; delete the job when it is no longer needed",
+          "fact_kinds": [],
+          "true_positives": [
+            {
+              "input_kind": "workflow",
+              "name": "never-true.synchronize.yml",
+              "text": "# situation: a workflow runs on pull_request with types: [synchronize]\n#   alone, and its job release runs only when\n#   github.event.pull_request.merged is true.\n# reason: a pull request is merged only when it is closed, and GitHub sends\n#   no synchronize for a closed pull request, so\n#   github.event.pull_request.merged is false in every run: GitHub skips\n#   the job release in every run.\non:\n  pull_request:\n    types: [synchronize]\npermissions: {contents: read}\njobs:\n  release:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: github.event.pull_request.merged == true\n    steps:\n      - run: ./release.sh\n"
+            },
+            {
+              "input_kind": "workflow",
+              "name": "never-true.yml",
+              "text": "# situation: a workflow runs on push, and its job release runs only when\n#   github.event.pull_request.merged is true.\n# reason: the payload of a push has no pull_request, so\n#   github.event.pull_request.merged is null and the if is false in every\n#   run: GitHub skips the job release on every push, and the release is\n#   never made.\non: push\npermissions: {contents: read}\njobs:\n  release:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: github.event.pull_request.merged == true\n    steps:\n      - run: ./release.sh\n"
+            }
+          ],
+          "true_negatives": [
+            {
+              "input_kind": "workflow",
+              "name": "never-true.literal-false.yml",
+              "text": "# situation: a workflow runs on push, and its job release has if: false.\n# reason: an if that is false by its value alone is written to turn the job\n#   off on purpose; the event and its payload are not why the job is\n#   skipped, so the rule does not report it.\non: push\npermissions: {contents: read}\njobs:\n  release:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: false\n    steps:\n      - run: ./release.sh\n"
+            },
+            {
+              "input_kind": "workflow",
+              "name": "never-true.needs.yml",
+              "text": "# situation: a workflow runs on push, its job build has if: false, and its\n#   job release needs build and has no if.\n# reason: GitHub skips release only because the job that release needs is\n#   skipped; release has no if of its own that the event makes false.\non: push\npermissions: {contents: read}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: false\n    steps:\n      - run: make\n  release:\n    needs: build\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./release.sh\n"
+            },
+            {
+              "input_kind": "workflow",
+              "name": "never-true.yml",
+              "text": "# situation: a workflow runs on pull_request with types: [closed], and its\n#   job release runs only when github.event.pull_request.merged is true.\n# reason: a closed pull request may be merged, so the if is true when a\n#   pull request is merged, and the job release runs then.\non:\n  pull_request:\n    types: [closed]\npermissions: {contents: read}\njobs:\n  release:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: github.event.pull_request.merged == true\n    steps:\n      - run: ./release.sh\n"
+            }
+          ]
+        }
+      ],
+      "undetected_forms": [
+        {
+          "id": "remote-callee-if",
+          "text": "the if of a job of a reusable workflow of another repository (uses: owner/repo/.github/workflows/<file>@<ref>), even when the fact workflow.definition answers its content: the jobs of the reusable workflow run on the event of the calling job, which the on of the reusable workflow does not give, and the rule reads the if of a job only on the events of the on of its own workflow",
+          "finding_kinds": [
+            "unsatisfiable-job-if.never-true"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "same-file"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "remote-callee-if.yml",
+              "text": "# situation: a job calls the reusable workflow .github/workflows/w.yml of\n#   the repository example-org/unsatisfiable-job-if-remote, which the fact\n#   workflow.definition answers with the workflow of the true positive\n#   never-true (never-true.yml) of the rule, with on: workflow_call in place\n#   of the on of never-true.yml: its job release runs only when\n#   github.event.pull_request.merged is true.\n# reason: the jobs of a reusable workflow run on the event that started the\n#   run of the calling job, a push, whose payload has no pull_request, so\n#   GitHub skips the job release in every run.\n# cause: the rule reads the if of a job only on the events of the on of\n#   the workflow of the job, and a reusable workflow of another repository\n#   runs on the events of its caller.\non: push\npermissions: {}\njobs:\n  c:\n    uses: example-org/unsatisfiable-job-if-remote/.github/workflows/w.yml@v1\n"
+            }
+          ]
+        }
+      ],
+      "false_positive_forms": []
+    },
+    {
       "id": "unset-configuration-variable",
       "default_run": "given-facts",
       "default_run_fact_kinds": [

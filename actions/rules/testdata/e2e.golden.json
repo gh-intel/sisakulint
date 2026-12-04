@@ -11328,6 +11328,7 @@
     "expression",
     "missing-timeout-minutes",
     "private-key-in-secrets",
+    "unsatisfiable-job-if",
     "unset-configuration-variable",
     "uses-path"
   ],
@@ -19217,6 +19218,56 @@
       "related": [],
       "evidence": [],
       "fingerprint": "dbf0032bde95c00af4d86aac5cab427e5d8a3af3e3ed2025d68407cf02eeae13"
+    },
+    {
+      "rule": "missing-timeout-minutes",
+      "certainty": "confirmed",
+      "location": {
+        "file": {
+          "input": ".github/workflows/quality.yml"
+        },
+        "start": 1508,
+        "end": 1514,
+        "line": 54,
+        "column": 3,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "missing-timeout-minutes.job",
+        "job": "triage"
+      },
+      "detected": "the job triage has no timeout-minutes",
+      "consequence": "a job that stops making progress runs until GitHub cancels the job after 360 minutes, and the job uses the runner for the whole 360 minutes",
+      "remedy": "write timeout-minutes on the job, a little above the time that the job usually takes",
+      "related": [],
+      "evidence": [],
+      "fingerprint": "ab3961955ee5fde81e41ae8eb040a07f36e57d6b54a1a4c7639aa1a61639ff92"
+    },
+    {
+      "rule": "unsatisfiable-job-if",
+      "certainty": "confirmed",
+      "location": {
+        "file": {
+          "input": ".github/workflows/quality.yml"
+        },
+        "start": 1520,
+        "end": 1609,
+        "line": 55,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "unsatisfiable-job-if.never-true",
+        "condition": "github.event_name == 'issues'"
+      },
+      "detected": "the if github.event_name == 'issues' of the job is false on every event and activity type that the on of the workflow starts a run on: the event name, the activity type, or the payload of each such event (such as a push, whose payload has no pull_request) makes the if false",
+      "consequence": "GitHub skips the job in every run, and the jobs that need the job are skipped too unless their if calls a status function; the work that the job was written for never happens, and the run can still succeed",
+      "remedy": "add to on the event or the activity type that the if waits for (such as types: [closed] for github.event.pull_request.merged), or change the if to read what the events of on give; delete the job when it is no longer needed",
+      "related": [],
+      "evidence": [],
+      "fingerprint": "e8de34dbb802157a5636bb64f6cbb6e2c1dbe53b55da40437b0514d9eacea95f"
     },
     {
       "rule": "missing-timeout-minutes",

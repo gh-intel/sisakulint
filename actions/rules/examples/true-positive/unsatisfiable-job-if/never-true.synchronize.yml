@@ -1,0 +1,18 @@
+# situation: a workflow runs on pull_request with types: [synchronize]
+#   alone, and its job release runs only when
+#   github.event.pull_request.merged is true.
+# reason: a pull request is merged only when it is closed, and GitHub sends
+#   no synchronize for a closed pull request, so
+#   github.event.pull_request.merged is false in every run: GitHub skips
+#   the job release in every run.
+on:
+  pull_request:
+    types: [synchronize]
+permissions: {contents: read}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event.pull_request.merged == true
+    steps:
+      - run: ./release.sh

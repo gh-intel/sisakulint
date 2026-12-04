@@ -1,0 +1,15 @@
+# situation: a workflow runs on pull_request with types: [closed], and its
+#   job release runs only when github.event.pull_request.merged is true.
+# reason: a closed pull request may be merged, so the if is true when a
+#   pull request is merged, and the job release runs then.
+on:
+  pull_request:
+    types: [closed]
+permissions: {contents: read}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event.pull_request.merged == true
+    steps:
+      - run: ./release.sh

@@ -224,8 +224,11 @@ func TestRemoteCalleeExamplesGenerated(t *testing.T) {
 
 // notReadingRemote are the rules that read workflows but not the reusable
 // workflows of other repositories (lint.RuleContext.RemoteCalled): the
-// update tool of the repository does not update another repository.
-var notReadingRemote = []lint.RuleID{DependabotGitHubActionsID}
+// update tool of the repository does not update another repository, and
+// the if of a job of a reusable workflow of another repository runs on
+// the events of its caller, which ir.OwnIf does not read
+// (unsatisfiable-job-if declares the form remote-callee-if).
+var notReadingRemote = []lint.RuleID{DependabotGitHubActionsID, UnsatisfiableJobIfID}
 
 // TestRemoteCalleeDeclared: each rule that reads workflows declares
 // lint.RemoteCalleeForm, and each that is not a quality rule also
