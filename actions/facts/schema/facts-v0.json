@@ -235,6 +235,19 @@
       "x-provider": "github",
       "x-permission": "contents: read"
     },
+    "workflow.enabled": {
+      "description": "Whether GitHub runs the workflow at path (the path of the file in the repository, such as .github/workflows/ci.yml) of the repository repo: the workflow is active, not disabled by a person (disabled_manually) or by GitHub for inactivity (disabled_inactivity). A disabled workflow starts no run on any event until someone with write access enables it. The REST API gives it: GET /repos/{owner}/{repo}/actions/workflows/{file}, state active (any other state is false); any token reads it for a public repository. Absent is never answered by the API: a workflow that GitHub has not seen (no run, no push of the file) answers 404 like a file that is not there, and the answer is then unknown; a file of facts or --fact may answer absent.",
+      "type": "object",
+      "properties": {
+        "kind": {"const": "workflow.enabled"},
+        "repo": {"$ref": "#/$defs/repo"},
+        "path": {"$ref": "#/$defs/input-path"}
+      },
+      "required": ["kind", "repo", "path"],
+      "additionalProperties": false,
+      "x-value": {"type": "boolean"},
+      "x-provider": "github"
+    },
     "action.runs-using": {
       "description": "The runs.using of the action that the runner runs for uses: <repo>/<path>@<ref> (without path, the action at the root of repo). The ref is read as the fact kind git.ref-commit reads it, the tag when a tag and a branch have the same name, and the metadata is read at that commit: action.yml, else action.yaml, at path; with neither, the runs.using of an action with a Dockerfile (or dockerfile) there is docker. Absent when the ref is not there, or none of these files is there.",
       "type": "object",
@@ -717,7 +730,8 @@
         {"$ref": "#/$defs/test.list"},
         {"$ref": "#/$defs/test.repo-flag"},
         {"$ref": "#/$defs/test.text"},
-        {"$ref": "#/$defs/workflow.definition"}
+        {"$ref": "#/$defs/workflow.definition"},
+        {"$ref": "#/$defs/workflow.enabled"}
       ]
     },
     "provider": {

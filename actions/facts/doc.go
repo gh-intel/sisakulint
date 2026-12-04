@@ -47,7 +47,7 @@
 //	              generate (actions/internal/enumgen)
 //	internal/factsgen  the program that makes query_gen.go
 //	github/       the Resolver of the GitHub REST API (git.*, package.advisories, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks, repo.merge-commit-app-checks and repo.action-list, action.runs-using,
-//	              action.definition, workflow.definition), where a token is
+//	              action.definition, workflow.definition, workflow.enabled), where a token is
 //
 // The kinds of the provider repo-file (dependabot.version-updates,
 // renovate.manager-enabled) are answered by package actions/repofile, out

@@ -345,6 +345,10 @@ How readily a finding's threat comes about, for the table of severity: the ease 
   - provider: github: A GitHub API.
   - --online answers the facts of the kind
   - answer that removes the finding: none
+- workflow.enabled: Whether GitHub runs the workflow at path (the path of the file in the repository, such as .github/workflows/ci.yml) of the repository repo: the workflow is active, not disabled by a person (disabled_manually) or by GitHub for inactivity (disabled_inactivity). A disabled workflow starts no run on any event until someone with write access enables it. The REST API gives it: GET /repos/{owner}/{repo}/actions/workflows/{file}, state active (any other state is false); any token reads it for a public repository. Absent is never answered by the API: a workflow that GitHub has not seen (no run, no push of the file) answers 404 like a file that is not there, and the answer is then unknown; a file of facts or --fact may answer absent.
+  - provider: github: A GitHub API.
+  - --online answers the facts of the kind
+  - answer that removes the finding: none
 
 ### CVSS
 
