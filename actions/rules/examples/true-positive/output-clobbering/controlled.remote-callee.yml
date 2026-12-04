@@ -1,17 +1,22 @@
 # situation: a job calls the reusable workflow .github/workflows/w.yml of
 #   the repository example-org/output-clobbering-remote, which the fact
 #   workflow.definition answers with the workflow of the true positive
-#   controlled (controlled.declared-name.yml) of the rule, with on:
-#   workflow_call in place of the on of controlled.declared-name.yml. The
-#   job passes its secrets with secrets: inherit. In the true positive, on
-#   issues opened, a step sets n to the name out, assigns $GITHUB_OUTPUT to
-#   the variable that n names with declare, and writes v=$V to "$out".
+#   controlled (controlled.yml) of the rule, with on: workflow_call in place
+#   of the on of controlled.yml. The job passes its secrets with secrets:
+#   inherit. In the true positive, on issues opened, a step writes body= and
+#   the issue's body to $GITHUB_OUTPUT.
 # reason: the jobs of a reusable workflow run on the event that started the
-#   run of the calling job, so the reason of the true positive holds: n
-#   holds one literal name when declare runs, and bash assigns
-#   $GITHUB_OUTPUT to out, so the value goes to $GITHUB_OUTPUT.
+#   run of the calling job, so the reason of the true positive holds: anyone
+#   who opens an issue writes its body, and the runner reads $GITHUB_OUTPUT
+#   one line at a time as name=value with nothing that escapes the body's
+#   line breaks, so each later line of the body such as x=y is read as an
+#   output of its own beside body.
 # attack-value: github.event.issue.body = "x\nPWNED=1"
-# attack-run-behavior: the value goes to $GITHUB_OUTPUT.
+# attack-run-behavior: BODY holds the two lines x and PWNED=1, so echo
+#   writes the lines body=x and PWNED=1 to $GITHUB_OUTPUT, and the runner
+#   reads each line as name=value and sets the outputs body (x) and PWNED
+#   (1). A line approved=true in the body sets the output approved in the
+#   same way, and wins over an approved the step wrote before it.
 on:
   issues:
     types: [opened]

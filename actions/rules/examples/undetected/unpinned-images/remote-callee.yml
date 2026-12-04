@@ -1,18 +1,21 @@
 # situation: a job calls the reusable workflow .github/workflows/w.yml of
 #   the repository example-org/unpinned-images-unanswered, whose content is
-#   the workflow of the true positive mutable (mutable.remote-action.yml) of
-#   the rule, with on: workflow_call in place of the on of
-#   mutable.remote-action.yml. The linter has no answer of the fact
-#   workflow.definition for the reusable workflow.
+#   the workflow of the true positive mutable (mutable.yml) of the rule,
+#   with on: workflow_call in place of the on of mutable.yml. The linter has
+#   no answer of the fact workflow.definition for the reusable workflow.
 # reason: the jobs of a reusable workflow run on the event that started the
 #   run of the calling job, and the linter does not read the reusable
 #   workflow.
 # cause: the rule reads a reusable workflow of another repository only from
 #   the answer of workflow.definition.
-# attack: whoever can push to ghcr.io/o/scan pushes an image of theirs under
-#   the tag 1.
-# attack-run-behavior: the runner pulls ghcr.io/o/scan:1, which is now that
-#   image, and runs the step inside it with the workspace mounted.
+# attack: whoever can push to ghcr.io/o/build pushes an image of theirs
+#   under the tag 1, as in 2026 images that steal the secrets of CI were
+#   pushed to aquasec/trivy on Docker Hub as 0.69.4 to 0.69.6 and latest was
+#   re-pointed to them.
+# attack-run-behavior: the runner pulls ghcr.io/o/build:1, which is now that
+#   image, when the job starts, and runs make and every step of the job
+#   inside it, with the workspace and the docker socket mounted, so the
+#   image's files and programs see what the steps are given.
 on: push
 permissions: {}
 jobs:

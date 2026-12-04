@@ -24,30 +24,34 @@ import (
 // <rule>-unanswered none, <rule>-unknown unknown.
 const remoteCalleeLabel = "remote-callee"
 
-// remoteSource is the first true positive of m, in the order of its kinds
-// and of their examples, that splitExample splits; ok is false when none
-// is.
+// remoteSource is the first true positive of m that splitExample splits:
+// in the order of the kinds, the main example of a kind (<kind>.yml), and
+// only when the kind has none that it splits, a labeled example in the
+// order of the examples, so that a labeled true positive added to a rule
+// does not change the source; ok is false when none is.
 func remoteSource(m lint.Meta) (k lint.FindingKind, e lint.Example, called, head string, ok bool) {
 	for _, k := range m.FindingKinds {
-		for _, e := range k.TruePositives {
-			// the true positive on status, check_suite or check_run
-			// (<kind>.status-commit.yml) shows the runs of an outside app,
-			// and a labeled true positive of an advisory (labeledAdvisory)
-			// the form of the advisory, not the form of the kind, which the
-			// others show; a true positive of an added attacker gives no
-			// finding in the run that adds no attacker, which checks the
-			// examples made of the source
-			if e.InputKind != lint.InputKindWorkflow || len(e.Others) != 0 || labeledAdvisory(e) || len(e.Notes.AddedAttackers) != 0 || strings.HasSuffix(e.Name.String(), "."+remoteCalleeLabel+".yml") || strings.HasSuffix(e.Name.String(), ".status-commit.yml") {
-				continue
-			}
-			// a true positive whose facts answer input.repository
-			// (exampleRepoFacts) shows the owner of the repository, which
-			// the facts of a remote callee do not name
-			if _, ok := exampleRepoFacts["true-positive/"+m.ID.String()+"/"+strings.TrimSuffix(e.Name.String(), ".yml")][facts.KindInputRepository]; ok {
-				continue
-			}
-			if called, head, ok := splitExample(e.Text); ok {
-				return k, e, called, head, true
+		plain := strings.TrimPrefix(k.ID.String(), m.ID.String()+".") + ".yml"
+		for _, labeled := range []bool{false, true} {
+			for _, e := range k.TruePositives {
+				if !labeled && path.Base(e.Name.String()) != plain {
+					continue
+				}
+				// a true positive of an added attacker gives no finding in
+				// the run that adds no attacker, which checks the examples
+				// made of the source
+				if e.InputKind != lint.InputKindWorkflow || len(e.Others) != 0 || len(e.Notes.AddedAttackers) != 0 || strings.HasSuffix(e.Name.String(), "."+remoteCalleeLabel+".yml") {
+					continue
+				}
+				// a true positive whose facts answer input.repository
+				// (exampleRepoFacts) shows the owner of the repository, which
+				// the facts of a remote callee do not name
+				if _, ok := exampleRepoFacts["true-positive/"+m.ID.String()+"/"+strings.TrimSuffix(e.Name.String(), ".yml")][facts.KindInputRepository]; ok {
+					continue
+				}
+				if called, head, ok := splitExample(e.Text); ok {
+					return k, e, called, head, true
+				}
 			}
 		}
 	}
@@ -254,4 +258,30 @@ func labeledAdvisory(e lint.Example) bool {
 	id, _ := strings.CutSuffix(path.Base(e.Name.String()), ".yml")
 	id, _ = strings.CutSuffix(id, ".action")
 	return len(e.Notes.Advisories) != 0 && strings.Contains(id, ".")
+}
+
+// TestRemoteSourceIgnoresLabeledExamples: a labeled true positive added
+// to a kind that has a main example, named so that it sorts before the others, does not change
+// the source remoteSource chooses.
+func TestRemoteSourceIgnoresLabeledExamples(t *testing.T) {
+	for _, m := range allMetas() {
+		k0, e0, _, _, ok := remoteSource(m)
+		// a kind without a main example takes its first labeled one
+		if !ok || path.Base(e0.Name.String()) != strings.TrimPrefix(k0.ID.String(), m.ID.String()+".")+".yml" {
+			continue
+		}
+		kinds := slices.Clone(m.FindingKinds)
+		for i, k := range kinds {
+			if k.ID != k0.ID {
+				continue
+			}
+			l := e0
+			l.Name = facts.MustCleanInputPath(path.Join(path.Dir(e0.Name.String()), strings.TrimPrefix(k.ID.String(), m.ID.String()+".")+".0.yml"))
+			kinds[i].TruePositives = append([]lint.Example{l}, k.TruePositives...)
+		}
+		m.FindingKinds = kinds
+		if k, e, _, _, _ := remoteSource(m); k.ID != k0.ID || e.Name != e0.Name {
+			t.Errorf("%s: remoteSource chose %s after a labeled true positive was added, not %s", m.ID, e.Name, e0.Name)
+		}
+	}
 }

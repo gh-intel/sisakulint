@@ -41,16 +41,17 @@ func lastBlockIsJobs(text string) bool {
 }
 
 // actionsNotAllowedSource is the first true positive of m, in the order of
-// its kinds that declare actions-not-allowed and of their examples, that is
-// one workflow whose last top key is jobs: first one without a label
+// its kinds that declare actions-not-allowed, that is one workflow whose
+// last top key is jobs: of each kind, first the one without a label
 // (<kind>.yml), then any but a labeled example of an advisory (labeledAdvisory).
+// remoteSource chooses its source by the same rule.
 func actionsNotAllowedSource(m lint.Meta, kinds []lint.FindingKindID) (lint.FindingKind, lint.Example, bool) {
-	for _, labeled := range []bool{false, true} {
-		for _, k := range m.FindingKinds {
-			if !slices.Contains(kinds, k.ID) {
-				continue
-			}
-			plain := strings.TrimPrefix(k.ID.String(), m.ID.String()+".") + ".yml"
+	for _, k := range m.FindingKinds {
+		if !slices.Contains(kinds, k.ID) {
+			continue
+		}
+		plain := strings.TrimPrefix(k.ID.String(), m.ID.String()+".") + ".yml"
+		for _, labeled := range []bool{false, true} {
 			for _, e := range k.TruePositives {
 				if e.InputKind != lint.InputKindWorkflow || len(e.Others) != 0 || labeledAdvisory(e) || !lastBlockIsJobs(e.Text) || !labeled && path.Base(e.Name.String()) != plain {
 					continue
