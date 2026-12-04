@@ -27,6 +27,8 @@ func (r *Registry) Explain(ids []RuleID, commit string) ([]byte, error) {
 	var w mdWriter
 	w.heading(1, "sisakulint rules")
 	w.list([]mdItem{{text: nCommit.is(md(commit))}, {text: nTerms.is(md("sisakulint --explain=terms"))}})
+	sh := r.sharing(len(ids) == 0)
+	sh.write(&w)
 	for _, rule := range r.rules {
 		if len(ids) != 0 && !slices.Contains(ids, rule.Meta().ID) {
 			continue
@@ -36,10 +38,10 @@ func (r *Registry) Explain(ids []RuleID, commit string) ([]byte, error) {
 			return nil, err
 		}
 		if r.IsQuality(m.ID) {
-			explainQualityRule(&w, m)
+			explainQualityRule(&w, m, sh)
 			continue
 		}
-		explainRule(&w, m, r.findingFiles(m.ID))
+		explainRule(&w, m, r.findingFiles(m.ID), sh)
 	}
 	return []byte(w.b.String()), nil
 }
@@ -106,15 +108,16 @@ func (r *Registry) ExplainRule(id RuleID) ([]byte, error) {
 		return nil, fmt.Errorf("no rule %s in the registry", id)
 	}
 	var w mdWriter
+	sh := r.sharing(false)
 	if r.IsQuality(id) {
-		explainQualityRule(&w, m.withoutExamples())
+		explainQualityRule(&w, m.withoutExamples(), sh)
 	} else {
-		explainRule(&w, m.withoutExamples(), nil)
+		explainRule(&w, m.withoutExamples(), nil, sh)
 	}
 	return []byte(w.b.String()), nil
 }
 
-func explainRule(w *mdWriter, m Meta, files exampleFiles) {
+func explainRule(w *mdWriter, m Meta, files exampleFiles, sh sharing) {
 	w.heading(2, md(m.ID.String()))
 	items := []mdItem{
 		{text: nProblem.is(md(m.Problem))},
@@ -125,7 +128,7 @@ func explainRule(w *mdWriter, m Meta, files exampleFiles) {
 	}
 	items = append(items, mdItem{text: nDefaultRun.is(m.DefaultRun.markdown())})
 	w.list(items)
-	var kinds, fixes, undetected, inconclusive, falsePositives, citations []mdItem
+	var kinds, fixes, inconclusive, citations []mdItem
 	for _, k := range m.FindingKinds {
 		sub := argumentsField([]mdItem{{text: nDetected.is(md(k.Detected))}}, k.FindingText)
 		sub = append(sub, mdItem{text: nConsequence.is(md(k.Consequence))}, mdItem{text: nRemedy.is(md(k.Remedy))},
@@ -156,11 +159,18 @@ func explainRule(w *mdWriter, m Meta, files exampleFiles) {
 		}
 		fixes = append(fixes, mdItem{text: md(f.ID.String()) + ": " + md(f.Title), sub: sub})
 	}
-	undetected = undetectedItems(m)
+	undetected, sharedUndetected := undetectedItems(m, sh)
+	var sharedInconclusive []mdItem
 	for _, k := range m.InconclusiveKinds {
-		inconclusive = append(inconclusive, mdItem{text: md(k.ID.String()) + ": " + md(k.Text), sub: exampleField([]mdItem{{text: nDisposition.is(k.Disposition.markdown())}}, k.Examples, ExampleInconclusive, nil)})
+		shared := sh.has(sharedInconclusiveKind, k.ID.String(), k.Text)
+		it := mdItem{text: sh.head(k.ID.String(), k.Text, shared), sub: exampleField([]mdItem{{text: nDisposition.is(k.Disposition.markdown())}}, k.Examples, ExampleInconclusive, nil)}
+		if shared {
+			sharedInconclusive = append(sharedInconclusive, it)
+		} else {
+			inconclusive = append(inconclusive, it)
+		}
 	}
-	falsePositives = falsePositiveItems(m, files)
+	falsePositives, sharedFalsePositives := falsePositiveItems(m, files, sh)
 	for _, c := range m.citations() {
 		citations = append(citations, mdItem{text: autolink(c)})
 	}
@@ -169,6 +179,7 @@ func explainRule(w *mdWriter, m Meta, files exampleFiles) {
 	w.group(nUndetectedForms.name, undetected)
 	w.group(nInconclusive.name, inconclusive)
 	w.group(nFalsePositiveForms.name, falsePositives)
+	sh.group(w, sharedUndetected, sharedInconclusive, sharedFalsePositives)
 	w.group(nThreat.name, threatItems(m.Threat))
 	w.heading(3, nCVSS.name)
 	for _, k := range m.FindingKinds {
@@ -180,7 +191,7 @@ func explainRule(w *mdWriter, m Meta, files exampleFiles) {
 
 // explainQualityRule writes the quality rule m (QualityMeta.AsMeta): as a
 // rule, without severity, facets, fixes, inconclusive kinds, threat or CVSS.
-func explainQualityRule(w *mdWriter, m Meta) {
+func explainQualityRule(w *mdWriter, m Meta, sh sharing) {
 	w.heading(2, md(m.ID.String()))
 	items := []mdItem{
 		{text: nProblem.is(md(m.Problem))},
@@ -203,8 +214,11 @@ func explainQualityRule(w *mdWriter, m Meta) {
 		citations = append(citations, mdItem{text: autolink(c)})
 	}
 	w.group(nFindingKinds.name, kinds)
-	w.group(nUndetectedForms.name, undetectedItems(m))
-	w.group(nFalsePositiveForms.name, falsePositiveItems(m, nil))
+	undetected, sharedUndetected := undetectedItems(m, sh)
+	falsePositives, sharedFalsePositives := falsePositiveItems(m, nil, sh)
+	w.group(nUndetectedForms.name, undetected)
+	w.group(nFalsePositiveForms.name, falsePositives)
+	sh.group(w, sharedUndetected, nil, sharedFalsePositives)
 	w.group(nCitations.name, citations)
 }
 
@@ -234,21 +248,27 @@ func argumentsField(items []mdItem, t FindingText) []mdItem {
 	return append(items, it)
 }
 
-// undetectedItems are the items of m's undetected forms.
-func undetectedItems(m Meta) []mdItem {
-	var out []mdItem
+// undetectedItems are the items of m's undetected forms that are specific
+// to m, and those that are shared (sharing).
+func undetectedItems(m Meta, sh sharing) (specific, shared []mdItem) {
 	for _, l := range m.UndetectedForms {
 		sub := []mdItem{{text: nFindingKinds.is(mdJoin(strs(m.UndetectedKinds(l))))}, {text: nDisposition.is(l.Disposition.markdown())}}
 		sub = field(sub, nAddedAttackers, strs(l.AddedAttackers))
-		out = append(out, mdItem{text: md(l.ID.String()) + ": " + md(l.Text), sub: exampleField(sub, l.Examples, ExampleUndetected, nil)})
+		isShared := sh.has(sharedUndetectedForm, l.ID.String(), l.Text)
+		it := mdItem{text: sh.head(l.ID.String(), l.Text, isShared), sub: exampleField(sub, l.Examples, ExampleUndetected, nil)}
+		if isShared {
+			shared = append(shared, it)
+		} else {
+			specific = append(specific, it)
+		}
 	}
-	return out
+	return specific, shared
 }
 
-// falsePositiveItems are the items of m's false positive forms; files
-// finds the files of the findings of an example of several files.
-func falsePositiveItems(m Meta, files exampleFiles) []mdItem {
-	var out []mdItem
+// falsePositiveItems are the items of m's false positive forms that are
+// specific to m, and those that are shared (sharing); files finds the files
+// of the findings of an example of several files.
+func falsePositiveItems(m Meta, files exampleFiles, sh sharing) (specific, shared []mdItem) {
 	for _, f := range m.FalsePositiveForms {
 		sub := []mdItem{{text: nFindingKinds.is(mdJoin(strs(f.FindingKinds)))}}
 		if !f.Disposition.IsZero() {
@@ -263,9 +283,144 @@ func falsePositiveItems(m Meta, files exampleFiles) []mdItem {
 			sub = append(sub, it)
 		}
 		sub = exampleField(sub, f.Examples, ExampleFalsePositive, found(files, f.FindingKinds, m.FalsePositiveFlip(f)))
-		out = append(out, mdItem{text: md(f.ID.String()) + ": " + md(f.Text), sub: sub})
+		isShared := sh.has(sharedFalsePositiveForm, f.ID.String(), f.Text)
+		it := mdItem{text: sh.head(f.ID.String(), f.Text, isShared), sub: sub}
+		if isShared {
+			shared = append(shared, it)
+		} else {
+			specific = append(specific, it)
+		}
 	}
-	return out
+	return specific, shared
+}
+
+// sharedKind is the kind of declaration a limitation is.
+type sharedKind int
+
+const (
+	sharedUndetectedForm sharedKind = iota
+	sharedInconclusiveKind
+	sharedFalsePositiveForm
+)
+
+// sharedKinds are the kinds of a limitation, with the name of the group each
+// has in --explain.
+var sharedKinds = []struct {
+	kind sharedKind
+	name itemName
+}{
+	{sharedUndetectedForm, nUndetectedForms},
+	{sharedInconclusiveKind, nInconclusive},
+	{sharedFalsePositiveForm, nFalsePositiveForms},
+}
+
+// sharedLimitations is the title of the group of the limitations that two
+// or more rules declare with the same ID and the same text.
+const sharedLimitations = "shared limitations"
+
+// sharing is which limitations (UndetectedForm, InconclusiveKind and
+// FalsePositiveForm) two or more rules declare with the same ID and the
+// same text, and whether Explain writes the text of each once in a section
+// of its own (collapse) or in full under each rule. The zero sharing has no
+// shared limitation.
+type sharing struct {
+	shared   map[sharedKey]string // each shared limitation, with its text
+	order    []sharedKey          // the shared limitations in the order of the registry
+	collapse bool
+}
+
+type sharedKey struct {
+	kind     sharedKind
+	id, text string
+}
+
+// sharing finds the limitations that two or more rules of r declare with
+// the same ID and the same text.
+func (r *Registry) sharing(collapse bool) sharing {
+	count := map[sharedKey]int{}
+	var seen []sharedKey
+	for _, rule := range r.rules {
+		m := r.meta[rule.Meta().ID]
+		var ks []sharedKey
+		for _, l := range m.UndetectedForms {
+			ks = append(ks, sharedKey{sharedUndetectedForm, l.ID.String(), l.Text})
+		}
+		for _, k := range m.InconclusiveKinds {
+			ks = append(ks, sharedKey{sharedInconclusiveKind, k.ID.String(), k.Text})
+		}
+		for _, f := range m.FalsePositiveForms {
+			ks = append(ks, sharedKey{sharedFalsePositiveForm, f.ID.String(), f.Text})
+		}
+		for _, k := range ks {
+			if count[k] == 0 {
+				seen = append(seen, k)
+			}
+			count[k]++
+		}
+	}
+	sh := sharing{shared: map[sharedKey]string{}, collapse: collapse}
+	for _, k := range seen {
+		if count[k] >= 2 {
+			sh.shared[k] = k.text
+			sh.order = append(sh.order, k)
+		}
+	}
+	return sh
+}
+
+// has is whether the limitation of the kind with the id and the text is
+// shared.
+func (sh sharing) has(kind sharedKind, id, text string) bool {
+	_, ok := sh.shared[sharedKey{kind, id, text}]
+	return ok
+}
+
+// head is the text of the item of a limitation: the ID and the text, or the
+// ID alone when the limitation is shared and its text is in the section of
+// the shared limitations.
+func (sh sharing) head(id, text string, shared bool) string {
+	if shared && sh.collapse {
+		return md(id)
+	}
+	return md(id) + ": " + md(text)
+}
+
+// write is the section of the shared limitations of all the rules, the
+// text of each once; nothing when the rules are not collapsed or share none.
+func (sh sharing) write(w *mdWriter) {
+	if !sh.collapse || len(sh.order) == 0 {
+		return
+	}
+	w.heading(2, sharedLimitations)
+	for _, g := range sharedKinds {
+		var items []mdItem
+		for _, k := range sh.order {
+			if k.kind == g.kind {
+				items = append(items, mdItem{text: md(k.id) + ": " + md(k.text)})
+			}
+		}
+		w.group(g.name.name, items)
+	}
+}
+
+// group is the group of the shared limitations of a rule, the items of each
+// kind under the name of the kind; nothing when the rule has none. When the
+// texts are in the section of the shared limitations, the group says so.
+func (sh sharing) group(w *mdWriter, undetected, inconclusive, falsePositives []mdItem) {
+	var items []mdItem
+	for i, subs := range [][]mdItem{undetected, inconclusive, falsePositives} {
+		if len(subs) != 0 {
+			items = append(items, mdItem{text: sharedKinds[i].name.name + ":", sub: subs})
+		}
+	}
+	if len(items) == 0 {
+		return
+	}
+	w.heading(3, sharedLimitations)
+	if sh.collapse {
+		w.paragraph("Another rule declares each of these with the same text: the text is under " + sharedLimitations + " at the head of this document.")
+	}
+	w.list(items)
 }
 
 // factKindText is the kind of fact k with its provider.

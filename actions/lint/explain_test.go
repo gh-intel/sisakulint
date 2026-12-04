@@ -450,3 +450,32 @@ func TestExplainFindingFileFlipped(t *testing.T) {
 		t.Errorf("no\n%s\nin\n%s", want, b)
 	}
 }
+
+// TestExplainSharedLimitations: a limitation two rules declare with the same
+// ID and the same text has its text once in the shared limitations of all,
+// and each rule names it; with one rule asked, the text is in full under the
+// rule, in a group of its own; the same ID with another text is not shared.
+func TestExplainSharedLimitations(t *testing.T) {
+	form := func(text string) []UndetectedForm {
+		return []UndetectedForm{{ID: MustUndetectedFormID("o"), Text: text, Disposition: NoAddedGain(), Examples: []Example{withCause(exampleOf("o.yml"))}}}
+	}
+	a, b, c := ruleOf("a-rule"), ruleOf("b-rule"), ruleOf("c-rule")
+	a.UndetectedForms, b.UndetectedForms, c.UndetectedForms = form("same text"), form("same text"), form("other text")
+	all := explainOf(t, nil, a, b, c)
+	if n := strings.Count(all, "\n- o: same text\n"); n != 1 {
+		t.Errorf("shared text %d times in all, want 1:\n%s", n, all)
+	}
+	if n := strings.Count(all, "### shared limitations\n"); n != 2 {
+		t.Errorf("%d groups of shared limitations in all, want 2 (one per rule):\n%s", n, all)
+	}
+	if n := strings.Count(all, "\n  - o\n"); n != 2 {
+		t.Errorf("the rules name the shared form %d times, want 2:\n%s", n, all)
+	}
+	if !strings.Contains(all, "\n- o: other text\n") {
+		t.Errorf("the form of c-rule is not in full under it:\n%s", all)
+	}
+	one := explainOf(t, []RuleID{a.ID}, a, b, c)
+	if !strings.Contains(one, "### shared limitations\n\n- undetected forms:\n  - o: same text\n") || strings.Contains(one, "\n## shared limitations") {
+		t.Errorf("one rule asked:\n%s", one)
+	}
+}
