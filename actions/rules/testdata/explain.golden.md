@@ -41,7 +41,7 @@
 - deployment-status: a value of the payload of deployment_status, such as the SHA of the deployment (deployment.sha), when an app outside GitHub Actions makes a deployment and a status of the deployment for a commit of a pull request from a fork: no run of deployment_status started when the authors of the linter tried this, and why the run did not start was not found; the rule does not read deployment_status as an event that an attacker starts
 - outside-caller: a reusable workflow or composite action that has a caller outside the inputs or outside the repository, which is the condition that separates this form from the false positive form callers-unknown (every caller is among the inputs and in the same repository): a caller in another repository runs it on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's
 - not-attacker: secrets, vars, runner, the outcome of a step, the result of a job. A run of the linter that adds the attacker variables-writer reports a reference of vars where the rule reads the value as written by the attacker, and a run of the linter that adds the attacker secrets-writer reports such a reference of secrets except secrets.GITHUB_TOKEN (--add-attacker); no run reports runner, the outcome of a step or the result of a job
-- compared: a context compared, negated, or given to contains, startsWith, endsWith or hashFiles: what is written out is a bool or a hash
+- compared: a sub-expression that is a bool or a hash, because the context is compared, negated, or given to contains, startsWith, endsWith or hashFiles: only that sub-expression is exempt, and a context that && or || writes out as the value itself (github.event.issue.title || 'x') is still reported
 - new-activity-type: an activity type GitHub added after the schemas the tables are made from, written in types: a value of types the tables do not have is dropped, as GitHub drops one it has no such activity type for
 - insider-association: an if that lets in MEMBER or COLLABORATOR by the author_association of the issue, the pull request or the discussion the run is of, which the following pass: a member or a collaborator whose repository role is Read only, who gets, in the run, a token that writes and the secrets, more than what the Read role gives; the account of such a member or collaborator, taken over; and an outsider who becomes a MEMBER with the Read role, in an organization that lets anyone become a member (a bot that invites whoever asks). A member or a collaborator whose role is Triage or above holds a credential that can add a label or write to the repository, which the credential premise assumes no attacker holds. Who is a member, and with what role, is not in the workflow
 - run-command: a credential a command of a run writes into the workspace (git clone with a token in the URL, git config), or files a command uploads (gh release upload)
@@ -49,7 +49,7 @@
 - unlisted-action: an action outside the table that writes a credential into the workspace
 - other-job: a credential left in one job and put in an artifact in another (an artifact downloaded and uploaded again), or left and uploaded inside a composite action the job calls, whose steps are paired only when its action.yml is an input on its own
 - combined-credentials: a job that runs only when a label is added to a pull request (pull_request_target with the activity type labeled), whose if needs both a label and the author_association MEMBER or COLLABORATOR of the author of the pull request, in a run of the linter that adds read-member and writer-pull-requests-token or app-installation-token, and does not add triage-account: one attacker who holds both credentials opens the pull request from the account with the read role and adds the label with the token, and the job runs for the pull request of the attacker in the same way that the job runs for a pull request after a person who can add labels adds the label to approve the pull request. The linter runs the rules once for each added attacker alone and reads each added attacker as a separate attacker, so no run lets one attacker past both the if of author_association and the approval by the label. A run that adds triage-account reports the job, as an account with the triage role both has the author_association MEMBER or COLLABORATOR and adds a label
-- script-var: a shell variable no env of the workflow sets: one the script sets (from a file, an artifact, an API), a positional parameter of a function the script calls with the value, or the runner
+- script-var: a shell variable no env of the workflow sets: one the script sets (from a file, an artifact, an API), a positional parameter of a function the script calls with the value, or the runner (a variable the runner exports, such as RUNNER_TEMP)
 - lastpipe-not-literal: an assignment or an exec in the last command of a pipeline after a shopt -s lastpipe whose option name the script does not write as a literal word (shopt -s "\$o"): bash runs the last command of the pipeline in the shell that runs the pipeline, so the assignment or the exec stays after the pipeline, and the rule reads the last command as a command in a subshell
 - name-not-literal: an assignment whose variable name the script does not write as a literal word, and whose name n does not hold one literal name on every path to it (n=\$(printf key); declare "\$n=\$X"; or read -r "\$n"): bash assigns the word after = (with declare) or the line that read reads (with read) to the variable whose name is the value of n, and the rule does not read the assignment
 - recursive-unset-local: a variable that a shell function unsets inside a recursive call of a function, where a function between the two calls made the variable local (f() { if &#91; -z "\$inner" ]; then inner=1; h; else g; fi; }; h() { s=x; local s=y; f; }; g() { unset s; }): bash takes away the local of the nearest calling function that made the variable local, and the variable then holds the value from before the nearest calling function made the variable local; the rule reads the recursive call where the first call of the function runs, without the calls in between, and does not read the value that the unset reveals
@@ -61,7 +61,7 @@
 - github-output: a value written to \$GITHUB_OUTPUT
 - split-env-name: a variable named by the part of a key of env before the first =, such as A for the key A=B, which the runner sets to the rest of the key, =, and the value (in a step in a job's container, to the rest of the key alone): the rule reads a variable of env by a key equal to the name of the variable
 - no-line-break: a context that cannot hold a line break, written after the = of a line or in the body of name&lt;&lt;DELIM: a SHA, a number, a date, the name of an account, a repository or a branch, the description of a fork (github.event.forkee.description), a URL (before the =, any value an attacker controls is reported)
-- line-free: a value written through \$( ) whose pipeline starts with echo or printf '%s' of it and ends with tr -d with \\n in the set, or tr turning \\n into another byte
+- line-free: a variable of the env that the script reads, written through \$( ) whose pipeline starts with echo or printf '%s' of it and ends with tr -d with \\n in the set, or tr turning \\n into another byte (a \${{ }} written directly in \$( ) is the form tr-in-substitution)
 - random-delimiter: the body of name&lt;&lt;DELIM whose delimiter is \$GHA_DELIM, set before it to ghadelimiter\_ and 16 random bytes in hex as the fix writes it
 - github-script: core.exportVariable and core.setOutput of actions/github-script: @actions/core writes a random delimiter, and refuses a value that has it
 - other-file: a value written to the file \$GITHUB_STATE, which the post step of a JavaScript action reads
@@ -150,7 +150,7 @@
 - label-name-if: a job whose if compares github.event.label.name with == to a string that is not empty, in a workflow on pull_request_target whose types have labeled and an activity type whose payload has no label, such as types: &#91;labeled, opened] (the payload of opened, synchronize and reopened has no label): on that activity type, github.event.label.name is an empty string, and the if is false, so the job runs only after a label is added; the rule does not read github.event.label.name as an empty string on that activity type, and reports the job as a job that runs on that activity type without an approval
 - branch-not-run: an assignment in a branch of if, after && or ||, in the body of a loop, or in the body of a function called there, that bash does not run (if false; then s=\$KEY; fi): the rule does not read the value of a condition, so the rule reads the assignment as one that may run, and reads the variable as one that may hold the value of the assignment
 - tr-in-substitution: a \${{ }} written in a \$( ) whose tr takes out the line breaks: the whole substitution is read as the attacker's value
-- own-random-delimiter: a heredoc delimiter the author made random, such as D=\$(uuidgen): the rule reads only its own fix's form as random
+- own-random-delimiter: a heredoc delimiter the author made random, such as D=\$(uuidgen): the rule accepts as random only the delimiter of its own fix, ghadelimiter\_ and 16 random bytes in hex set in a variable before the heredoc, and still reports a random delimiter of another form
 - guard-not-read: a value the script tests before the write and exits on a value with a line break, in a form other than &#91;&#91; \$V =\~ ^...\$ ]] with exit at the top of the script (if ! &#91;&#91; ]]; then ...; exit; fi, or &#91;&#91; ]] || exit) whose regular expression is written out and matches no line break: a case (case "\$T" in \*&#91;!0-9]\*) exit 1;; esac), a regular expression held in a variable (&#91;&#91; \$T =\~ \$re ]]), a test inside a function or a branch, or a script that may set the variable again after the test (eval, source, a function, a trap): the rule reads the value as the attacker's
 - stopped-commands: a value printed between ::stop-commands::TOKEN and ::TOKEN::, where TOKEN is a value the step chooses at random for each run, and the runner reads no command
 
@@ -29857,7 +29857,7 @@ Another rule declares each of these with the same text: the text is under shared
   - safety: review
   - possible side effects:
     - value-not-read-as-script: The value of the \${{ }} expression is no longer parsed by the program that reads the script (the shell, or the JavaScript runtime of actions/github-script) as part of the script text: characters of the value that the program interpreted before the fix (such as \$, \`, \\, double quotes and line breaks) are taken as plain characters, and a workflow that relied on the program interpreting those characters runs differently.
-- env-var-review: move the expressions into the env of the step and read them as "\${NAME}" where they were unquoted (bash and sh), as \$env:NAME (pwsh) or as process.env.NAME (github-script); take the line breaks out of what is written to \$GITHUB_ENV or \$GITHUB_OUTPUT, or make the delimiter of name&lt;&lt;DELIM random
+- env-var-review: for a script (code-injection): move the expressions into the env of the step and read them as "\${NAME}" where they were unquoted (bash and sh), as \$env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to \$GITHUB_ENV or \$GITHUB_OUTPUT, or make the delimiter of name&lt;&lt;DELIM random
   - safety: review
   - possible side effects:
     - unquoted-one-word: An unquoted place becomes one word: a value with blanks is no longer read as several words, and outside &#91;&#91; ]] is no longer globbed.
@@ -32835,7 +32835,7 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: the code reads the job's secrets and GITHUB_TOKEN
   - cites: none
 - VI: H
-  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI
+  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI
   - cites:
     - <https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630>
 - VA: L
@@ -32973,7 +32973,7 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: the code reads the job's secrets and GITHUB_TOKEN
   - cites: none
 - VI: H
-  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI
+  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI
   - cites:
     - <https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630>
 - VA: L
@@ -38488,8 +38488,8 @@ Another rule declares each of these with the same text: the text is under shared
   - arguments:
     - {expr_ref}: The reference as written: a context in \${{ }}, such as github.event.issue.title, or a variable of env, such as \$TITLE.
     - {controlled_on}: The events on which an attacker controls the value of the expression, each event named once.
-  - consequence: an executable of the attacker's in that directory runs for a command the steps after it call by name, and as the shell of their run steps
-  - remedy: write a fixed path, not one made of the value: no part of the line may be the attacker's
+  - consequence: an executable of the attacker's in that directory runs for a command the steps after it call by name, and, named bash or sh, in place of the shell that runs their run steps
+  - remedy: write a fixed path, not one made of the value: no part of the line may be the attacker's, except a structured value under a fixed parent (the false positive form fixed-parent)
   - severity: high (found from the CVSS metrics below by the table)
   - fact kinds: repo.pull-request-target-allowed (provider: repo-setting), repo.fork-pr-app-checks (provider: repo-setting), repo.merge-commit-app-checks (provider: repo-setting)
   - attackers: fork-pr-author, issue-author, commenter, merged-commit-author, anyone-who-forks
@@ -38910,8 +38910,8 @@ Another rule declares each of these with the same text: the text is under shared
   - detected: {expr_ref} is written to \$GITHUB_PATH, and an attacker who controls it on gollum chooses a directory of the PATH of the steps after it
   - arguments:
     - {expr_ref}: The reference as written.
-  - consequence: an executable of the attacker's in that directory runs for a command the steps after it call by name, and as the shell of their run steps
-  - remedy: write a fixed path, not one made of the value: no part of the line may be the attacker's
+  - consequence: an executable of the attacker's in that directory runs for a command the steps after it call by name, and, named bash or sh, in place of the shell that runs their run steps
+  - remedy: write a fixed path, not one made of the value: no part of the line may be the attacker's, except a structured value under a fixed parent (the false positive form fixed-parent)
   - severity: high (found from the CVSS metrics below by the table)
   - fact kinds: repo.wiki-open (provider: repo-setting)
   - attackers: wiki-editor
@@ -39233,7 +39233,7 @@ Another rule declares each of these with the same text: the text is under shared
               BODY: ${{ github.event.issue.body }}
             run: echo "$BODY" >> "$GITHUB_PATH"
     ```
-- fixed-parent: a structured value under a fixed parent, such as \$HOME/tools/ and a branch name, which git keeps from holding ..
+- fixed-parent: a structured value under a fixed parent, such as \$HOME/tools/ and a branch name, which git keeps from holding .., so that the attacker cannot leave the parent; the remedy of a fixed path still applies to any other part the attacker writes
   - finding kinds: envpath-injection.controlled
   - disposition: todo (needs: same-file)
   - example: fixed-parent.yml (workflow, false-positive)
@@ -41190,7 +41190,7 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: the code reads the job's secrets and GITHUB_TOKEN
   - cites: none
 - VI: H
-  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI
+  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI
   - cites:
     - <https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630>
 - VA: L
@@ -41237,7 +41237,7 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: the code reads the job's secrets and GITHUB_TOKEN
   - cites: none
 - VI: H
-  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI
+  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI
   - cites:
     - <https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630>
 - VA: L
@@ -41292,7 +41292,7 @@ Another rule declares each of these with the same text: the text is under shared
     - {expr_ref}: The reference as written: a context in \${{ }}, such as github.event.issue.body, or a variable of env, such as \$BODY.
     - {controlled_on}: The events on which an attacker controls the value of the expression where the value can start a name (with line breaks after the =, with any value before the =), each event named once.
   - consequence: a line break in the value, or a name before its =, sets other environment variables of the steps after it
-  - remedy: keep the value after the = and take its line breaks out, or write it as name&lt;&lt;DELIM with a random delimiter
+  - remedy: write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name&lt;&lt;DELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter\_ and 16 random bytes); name&lt;&lt;DELIM does not help when the attacker writes the part before the &lt;<
   - severity: critical (found from the CVSS metrics below by the table)
   - fix kinds: env-var-review
   - fact kinds: repo.pull-request-target-allowed (provider: repo-setting), repo.fork-pr-app-checks (provider: repo-setting), repo.merge-commit-app-checks (provider: repo-setting)
@@ -42196,7 +42196,7 @@ Another rule declares each of these with the same text: the text is under shared
   - arguments:
     - {expr_ref}: The reference as written.
   - consequence: a line break in the value, or a name before its =, sets other environment variables of the steps after it
-  - remedy: keep the value after the = and take its line breaks out, or write it as name&lt;&lt;DELIM with a random delimiter
+  - remedy: write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name&lt;&lt;DELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter\_ and 16 random bytes); name&lt;&lt;DELIM does not help when the attacker writes the part before the &lt;<
   - severity: critical (found from the CVSS metrics below by the table)
   - fix kinds: env-var-review
   - fact kinds: repo.wiki-open (provider: repo-setting)
@@ -42250,7 +42250,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 ### fix kinds
 
-- env-var-review: move the expressions into the env of the step and read them as "\${NAME}" where they were unquoted (bash and sh), as \$env:NAME (pwsh) or as process.env.NAME (github-script); take the line breaks out of what is written to \$GITHUB_ENV or \$GITHUB_OUTPUT, or make the delimiter of name&lt;&lt;DELIM random
+- env-var-review: for a script (code-injection): move the expressions into the env of the step and read them as "\${NAME}" where they were unquoted (bash and sh), as \$env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to \$GITHUB_ENV or \$GITHUB_OUTPUT, or make the delimiter of name&lt;&lt;DELIM random
   - safety: review
   - possible side effects:
     - unquoted-one-word: An unquoted place becomes one word: a value with blanks is no longer read as several words, and outside &#91;&#91; ]] is no longer globbed.
@@ -44552,7 +44552,7 @@ Another rule declares each of these with the same text: the text is under shared
 ### threat
 
 - precondition runner-reads-lines: the runner reads \$GITHUB_ENV and \$GITHUB_OUTPUT after the step by lines split at \\n alone; a line whose first = comes before any &lt;< is name=value, and name&lt;&lt;DELIM takes the lines up to the first that is DELIM
-  - observed: 2026-09-25, runner 2.337.0: a value ending in a line break and approved=true, written to \$GITHUB_OUTPUT or \$GITHUB_ENV as name=value or in name&lt;&lt;EOF_SISAKULINT, set approved; with x&lt;&lt;EOF_SISAKULINT after it the step still succeeded
+  - observed: 2026-09-25, runner 2.337.0: a value ending in a line break and approved=true, written to \$GITHUB_OUTPUT or \$GITHUB_ENV as name=value or in name&lt;&lt;EOF_SISAKULINT, set approved; with x&lt;&lt;EOF_SISAKULINT after it, a line that lets the runner accept a delimiter line closing an open name&lt;&lt;DELIM, the step still succeeded
   - observed: 2026-09-27, runner 2.337.0: the same value with its line breaks taken out by tr -d set no other name; written in name&lt;&lt;DELIM whose delimiter was ghadelimiter\_ and 16 random bytes, it set none either, on ubuntu, macos and windows
   - cites:
     - <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#multiline-strings>
@@ -44645,7 +44645,7 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: the code reads the job's secrets and GITHUB_TOKEN
   - cites: none
 - VI: H
-  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI
+  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI
   - cites:
     - <https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630>
 - VA: L
@@ -44692,7 +44692,7 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: the code reads the job's secrets and GITHUB_TOKEN
   - cites: none
 - VI: H
-  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI
+  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI
   - cites:
     - <https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630>
 - VA: L
@@ -47482,7 +47482,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 ## output-clobbering
 
-- problem: a value an attacker writes with line breaks is written to \$GITHUB_OUTPUT, where each line break starts another output of the step
+- problem: a value an attacker writes with line breaks is written to \$GITHUB_OUTPUT, where each line break starts another output of the step; a value before the =, where the name is, is reported without a line break too
 - expected: no value an attacker writes with line breaks is written to \$GITHUB_OUTPUT with its line breaks, or with a delimiter an attacker can write
 - severity: critical (the worst of its kinds)
 - targets: workflow, action-metadata
@@ -47499,7 +47499,7 @@ Another rule declares each of these with the same text: the text is under shared
     - {expr_ref}: The reference as written: a context in \${{ }}, or a variable of env.
     - {controlled_on}: The events on which an attacker controls the value of the expression where the value can start a name (with line breaks after the =, with any value before the =), each event named once.
   - consequence: a line break in the value, or a name before its =, sets other outputs of the step
-  - remedy: keep the value after the = and take its line breaks out, or write it as name&lt;&lt;DELIM with a random delimiter
+  - remedy: write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name&lt;&lt;DELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter\_ and 16 random bytes); name&lt;&lt;DELIM does not help when the attacker writes the part before the &lt;<
   - severity: critical (found from the CVSS metrics below by the table)
   - fix kinds: env-var-review
   - fact kinds: repo.pull-request-target-allowed (provider: repo-setting), repo.fork-pr-app-checks (provider: repo-setting), repo.merge-commit-app-checks (provider: repo-setting)
@@ -47990,7 +47990,7 @@ Another rule declares each of these with the same text: the text is under shared
   - arguments:
     - {expr_ref}: The reference as written.
   - consequence: a line break in the value, or a name before its =, sets other outputs of the step
-  - remedy: keep the value after the = and take its line breaks out, or write it as name&lt;&lt;DELIM with a random delimiter
+  - remedy: write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name&lt;&lt;DELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter\_ and 16 random bytes); name&lt;&lt;DELIM does not help when the attacker writes the part before the &lt;<
   - severity: critical (found from the CVSS metrics below by the table)
   - fix kinds: env-var-review
   - fact kinds: repo.wiki-open (provider: repo-setting)
@@ -48043,7 +48043,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 ### fix kinds
 
-- env-var-review: move the expressions into the env of the step and read them as "\${NAME}" where they were unquoted (bash and sh), as \$env:NAME (pwsh) or as process.env.NAME (github-script); take the line breaks out of what is written to \$GITHUB_ENV or \$GITHUB_OUTPUT, or make the delimiter of name&lt;&lt;DELIM random
+- env-var-review: for a script (code-injection): move the expressions into the env of the step and read them as "\${NAME}" where they were unquoted (bash and sh), as \$env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to \$GITHUB_ENV or \$GITHUB_OUTPUT, or make the delimiter of name&lt;&lt;DELIM random
   - safety: review
   - possible side effects:
     - unquoted-one-word: An unquoted place becomes one word: a value with blanks is no longer read as several words, and outside &#91;&#91; ]] is no longer globbed.
@@ -50307,7 +50307,7 @@ Another rule declares each of these with the same text: the text is under shared
 ### threat
 
 - precondition runner-reads-lines: the runner reads \$GITHUB_ENV and \$GITHUB_OUTPUT after the step by lines split at \\n alone; a line whose first = comes before any &lt;< is name=value, and name&lt;&lt;DELIM takes the lines up to the first that is DELIM
-  - observed: 2026-09-25, runner 2.337.0: a value ending in a line break and approved=true, written to \$GITHUB_OUTPUT or \$GITHUB_ENV as name=value or in name&lt;&lt;EOF_SISAKULINT, set approved; with x&lt;&lt;EOF_SISAKULINT after it the step still succeeded
+  - observed: 2026-09-25, runner 2.337.0: a value ending in a line break and approved=true, written to \$GITHUB_OUTPUT or \$GITHUB_ENV as name=value or in name&lt;&lt;EOF_SISAKULINT, set approved; with x&lt;&lt;EOF_SISAKULINT after it, a line that lets the runner accept a delimiter line closing an open name&lt;&lt;DELIM, the step still succeeded
   - observed: 2026-09-27, runner 2.337.0: the same value with its line breaks taken out by tr -d set no other name; written in name&lt;&lt;DELIM whose delimiter was ghadelimiter\_ and 16 random bytes, it set none either, on ubuntu, macos and windows
   - cites:
     - <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#multiline-strings>
@@ -68533,7 +68533,7 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: the code reads the job's secrets and GITHUB_TOKEN
   - cites: none
 - VI: H
-  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI
+  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI
   - cites:
     - <https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630>
 - VA: L
@@ -68580,7 +68580,7 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: the code reads the job's secrets and GITHUB_TOKEN
   - cites: none
 - VI: H
-  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI
+  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI
   - cites:
     - <https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630>
 - VA: L

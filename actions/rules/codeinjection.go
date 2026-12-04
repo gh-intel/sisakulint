@@ -131,7 +131,7 @@ var controlledBase = lint.CVSS{
 	PR: metric(lint.PrivilegesRequiredNone, "nothing of the repository is needed"),
 	UI: metric(lint.UserInteractionNone, "issues and comments trigger the workflow with nobody doing anything; the worst case of the rule (a commit message needs a merge)"),
 	VC: metric(lint.ImpactHigh, "the code reads the job's secrets and GITHUB_TOKEN"),
-	VI: metric(lint.ImpactHigh, "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI", ultralytics),
+	VI: metric(lint.ImpactHigh, "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI", ultralytics),
 	VA: metric(lint.ImpactLow, "the code can fail or stop the job"),
 	SC: metric(lint.ImpactHigh, "the secrets open what is past the job: clouds, registries, other repositories"),
 	SI: metric(lint.ImpactHigh, "what the job publishes (releases, packages) reaches those who use it"),
@@ -330,7 +330,7 @@ var (
 	stepFixKinds = []lint.FixKind{
 		{ID: EnvVarID, Title: "move the expressions into the env of the step, and read the variables where they were, quoted as the shell needs (bash and sh)", Safety: lint.SafetyReview,
 			PossibleSideEffects: []ir.SideEffect{ir.SideEffectValueNotReadAsScript}},
-		{ID: EnvVarReviewID, Title: "move the expressions into the env of the step and read them as \"${NAME}\" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name<<DELIM random", Safety: lint.SafetyReview,
+		{ID: EnvVarReviewID, Title: "for a script (code-injection): move the expressions into the env of the step and read them as \"${NAME}\" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name<<DELIM random", Safety: lint.SafetyReview,
 			PossibleSideEffects: []ir.SideEffect{ir.SideEffectUnquotedOneWord, ir.SideEffectPatternLiteral, ir.SideEffectPwshUnchecked, ir.SideEffectGitHubScriptUnchecked, ir.SideEffectLineBreaksRemoved, ir.SideEffectRandomDelimiter, ir.SideEffectValueNotReadAsScript}},
 	}
 )

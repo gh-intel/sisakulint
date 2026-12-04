@@ -10136,7 +10136,7 @@
         },
         {
           "id": "compared",
-          "text": "a context compared, negated, or given to contains, startsWith, endsWith or hashFiles: what is written out is a bool or a hash",
+          "text": "a sub-expression that is a bool or a hash, because the context is compared, negated, or given to contains, startsWith, endsWith or hashFiles: only that sub-expression is exempt, and a context that && or || writes out as the value itself (github.event.issue.title || 'x') is still reported",
           "finding_kinds": [
             "argument-injection.option",
             "argument-injection.wiki"
@@ -17052,7 +17052,7 @@
               {
                 "metric": "VI",
                 "value": "H",
-                "reason": "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI",
+                "reason": "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI",
                 "cites": [
                   "https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630"
                 ]
@@ -17948,7 +17948,7 @@
               {
                 "metric": "VI",
                 "value": "H",
-                "reason": "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI",
+                "reason": "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI",
                 "cites": [
                   "https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630"
                 ]
@@ -18041,7 +18041,7 @@
         },
         {
           "id": "env-var-review",
-          "title": "move the expressions into the env of the step and read them as \"${NAME}\" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name<<DELIM random",
+          "title": "for a script (code-injection): move the expressions into the env of the step and read them as \"${NAME}\" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name<<DELIM random",
           "fact_kinds": [],
           "safety": "review",
           "possible_side_effects": [
@@ -18733,7 +18733,7 @@
         },
         {
           "id": "compared",
-          "text": "a context compared, negated, or given to contains, startsWith, endsWith or hashFiles: what is written out is a bool or a hash",
+          "text": "a sub-expression that is a bool or a hash, because the context is compared, negated, or given to contains, startsWith, endsWith or hashFiles: only that sub-expression is exempt, and a context that && or || writes out as the value itself (github.event.issue.title || 'x') is still reported",
           "finding_kinds": [
             "code-injection.controlled",
             "code-injection.env-variable",
@@ -22740,8 +22740,8 @@
         {
           "id": "envpath-injection.controlled",
           "detected": "{expr_ref} is written to $GITHUB_PATH, and an attacker who controls it on {controlled_on} chooses a directory of the PATH of the steps after it",
-          "consequence": "an executable of the attacker's in that directory runs for a command the steps after it call by name, and as the shell of their run steps",
-          "remedy": "write a fixed path, not one made of the value: no part of the line may be the attacker's",
+          "consequence": "an executable of the attacker's in that directory runs for a command the steps after it call by name, and, named bash or sh, in place of the shell that runs their run steps",
+          "remedy": "write a fixed path, not one made of the value: no part of the line may be the attacker's, except a structured value under a fixed parent (the false positive form fixed-parent)",
           "severity": "high",
           "severity_basis": {
             "impact": {
@@ -22805,7 +22805,7 @@
               {
                 "metric": "VI",
                 "value": "H",
-                "reason": "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI",
+                "reason": "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI",
                 "cites": [
                   "https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630"
                 ]
@@ -22963,8 +22963,8 @@
         {
           "id": "envpath-injection.wiki",
           "detected": "{expr_ref} is written to $GITHUB_PATH, and an attacker who controls it on gollum chooses a directory of the PATH of the steps after it",
-          "consequence": "an executable of the attacker's in that directory runs for a command the steps after it call by name, and as the shell of their run steps",
-          "remedy": "write a fixed path, not one made of the value: no part of the line may be the attacker's",
+          "consequence": "an executable of the attacker's in that directory runs for a command the steps after it call by name, and, named bash or sh, in place of the shell that runs their run steps",
+          "remedy": "write a fixed path, not one made of the value: no part of the line may be the attacker's, except a structured value under a fixed parent (the false positive form fixed-parent)",
           "severity": "high",
           "severity_basis": {
             "impact": {
@@ -23028,7 +23028,7 @@
               {
                 "metric": "VI",
                 "value": "H",
-                "reason": "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI",
+                "reason": "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI",
                 "cites": [
                   "https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630"
                 ]
@@ -23312,7 +23312,7 @@
         },
         {
           "id": "compared",
-          "text": "a context compared, negated, or given to contains, startsWith, endsWith or hashFiles: what is written out is a bool or a hash",
+          "text": "a sub-expression that is a bool or a hash, because the context is compared, negated, or given to contains, startsWith, endsWith or hashFiles: only that sub-expression is exempt, and a context that && or || writes out as the value itself (github.event.issue.title || 'x') is still reported",
           "finding_kinds": [
             "envpath-injection.controlled",
             "envpath-injection.wiki"
@@ -23366,7 +23366,7 @@
         },
         {
           "id": "script-var",
-          "text": "a shell variable no env of the workflow sets: one the script sets (from a file, an artifact, an API), a positional parameter of a function the script calls with the value, or the runner",
+          "text": "a shell variable no env of the workflow sets: one the script sets (from a file, an artifact, an API), a positional parameter of a function the script calls with the value, or the runner (a variable the runner exports, such as RUNNER_TEMP)",
           "finding_kinds": [
             "envpath-injection.controlled",
             "envpath-injection.wiki"
@@ -24232,7 +24232,7 @@
         },
         {
           "id": "fixed-parent",
-          "text": "a structured value under a fixed parent, such as $HOME/tools/ and a branch name, which git keeps from holding ..",
+          "text": "a structured value under a fixed parent, such as $HOME/tools/ and a branch name, which git keeps from holding .., so that the attacker cannot leave the parent; the remedy of a fixed path still applies to any other part the attacker writes",
           "finding_kinds": [
             "envpath-injection.controlled"
           ],
@@ -24587,7 +24587,7 @@
               {
                 "date": "2026-09-25",
                 "runner": "2.337.0",
-                "what": "a value ending in a line break and approved=true, written to $GITHUB_OUTPUT or $GITHUB_ENV as name=value or in name<<EOF_SISAKULINT, set approved; with x<<EOF_SISAKULINT after it the step still succeeded"
+                "what": "a value ending in a line break and approved=true, written to $GITHUB_OUTPUT or $GITHUB_ENV as name=value or in name<<EOF_SISAKULINT, set approved; with x<<EOF_SISAKULINT after it, a line that lets the runner accept a delimiter line closing an open name<<DELIM, the step still succeeded"
               },
               {
                 "date": "2026-09-27",
@@ -24715,7 +24715,7 @@
           "id": "envvar-injection.controlled",
           "detected": "{expr_ref} is written to $GITHUB_ENV, and an attacker who controls it on {controlled_on} can start a name of their own",
           "consequence": "a line break in the value, or a name before its =, sets other environment variables of the steps after it",
-          "remedy": "keep the value after the = and take its line breaks out, or write it as name<<DELIM with a random delimiter",
+          "remedy": "write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name<<DELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter_ and 16 random bytes); name<<DELIM does not help when the attacker writes the part before the <<",
           "severity": "critical",
           "severity_basis": {
             "impact": {
@@ -24779,7 +24779,7 @@
               {
                 "metric": "VI",
                 "value": "H",
-                "reason": "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI",
+                "reason": "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI",
                 "cites": [
                   "https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630"
                 ]
@@ -25044,7 +25044,7 @@
           "id": "envvar-injection.wiki",
           "detected": "{expr_ref} is written to $GITHUB_ENV, and an attacker who controls it on gollum can start a name of their own",
           "consequence": "a line break in the value, or a name before its =, sets other environment variables of the steps after it",
-          "remedy": "keep the value after the = and take its line breaks out, or write it as name<<DELIM with a random delimiter",
+          "remedy": "write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name<<DELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter_ and 16 random bytes); name<<DELIM does not help when the attacker writes the part before the <<",
           "severity": "critical",
           "severity_basis": {
             "impact": {
@@ -25108,7 +25108,7 @@
               {
                 "metric": "VI",
                 "value": "H",
-                "reason": "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI",
+                "reason": "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI",
                 "cites": [
                   "https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630"
                 ]
@@ -25190,7 +25190,7 @@
       "fix_kinds": [
         {
           "id": "env-var-review",
-          "title": "move the expressions into the env of the step and read them as \"${NAME}\" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name<<DELIM random",
+          "title": "for a script (code-injection): move the expressions into the env of the step and read them as \"${NAME}\" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name<<DELIM random",
           "fact_kinds": [],
           "safety": "review",
           "possible_side_effects": [
@@ -25408,7 +25408,7 @@
         },
         {
           "id": "compared",
-          "text": "a context compared, negated, or given to contains, startsWith, endsWith or hashFiles: what is written out is a bool or a hash",
+          "text": "a sub-expression that is a bool or a hash, because the context is compared, negated, or given to contains, startsWith, endsWith or hashFiles: only that sub-expression is exempt, and a context that && or || writes out as the value itself (github.event.issue.title || 'x') is still reported",
           "finding_kinds": [
             "envvar-injection.controlled",
             "envvar-injection.wiki"
@@ -25482,7 +25482,7 @@
         },
         {
           "id": "line-free",
-          "text": "a value written through $( ) whose pipeline starts with echo or printf '%s' of it and ends with tr -d with \\n in the set, or tr turning \\n into another byte",
+          "text": "a variable of the env that the script reads, written through $( ) whose pipeline starts with echo or printf '%s' of it and ends with tr -d with \\n in the set, or tr turning \\n into another byte (a ${{ }} written directly in $( ) is the form tr-in-substitution)",
           "finding_kinds": [
             "envvar-injection.controlled",
             "envvar-injection.wiki"
@@ -25514,7 +25514,7 @@
         },
         {
           "id": "script-var",
-          "text": "a shell variable no env of the workflow sets: one the script sets (from a file, an artifact, an API), a positional parameter of a function the script calls with the value, or the runner",
+          "text": "a shell variable no env of the workflow sets: one the script sets (from a file, an artifact, an API), a positional parameter of a function the script calls with the value, or the runner (a variable the runner exports, such as RUNNER_TEMP)",
           "finding_kinds": [
             "envvar-injection.controlled",
             "envvar-injection.wiki"
@@ -26339,7 +26339,7 @@
         },
         {
           "id": "own-random-delimiter",
-          "text": "a heredoc delimiter the author made random, such as D=$(uuidgen): the rule reads only its own fix's form as random",
+          "text": "a heredoc delimiter the author made random, such as D=$(uuidgen): the rule accepts as random only the delimiter of its own fix, ghadelimiter_ and 16 random bytes in hex set in a variable before the heredoc, and still reports a random delimiter of another form",
           "finding_kinds": [
             "envvar-injection.controlled"
           ],
@@ -28224,7 +28224,7 @@
     {
       "id": "output-clobbering",
       "default_run": "always",
-      "problem": "a value an attacker writes with line breaks is written to $GITHUB_OUTPUT, where each line break starts another output of the step",
+      "problem": "a value an attacker writes with line breaks is written to $GITHUB_OUTPUT, where each line break starts another output of the step; a value before the =, where the name is, is reported without a line break too",
       "expected": "no value an attacker writes with line breaks is written to $GITHUB_OUTPUT with its line breaks, or with a delimiter an attacker can write",
       "facets": {
         "weakness": [
@@ -28402,7 +28402,7 @@
               {
                 "date": "2026-09-25",
                 "runner": "2.337.0",
-                "what": "a value ending in a line break and approved=true, written to $GITHUB_OUTPUT or $GITHUB_ENV as name=value or in name<<EOF_SISAKULINT, set approved; with x<<EOF_SISAKULINT after it the step still succeeded"
+                "what": "a value ending in a line break and approved=true, written to $GITHUB_OUTPUT or $GITHUB_ENV as name=value or in name<<EOF_SISAKULINT, set approved; with x<<EOF_SISAKULINT after it, a line that lets the runner accept a delimiter line closing an open name<<DELIM, the step still succeeded"
               },
               {
                 "date": "2026-09-27",
@@ -28515,7 +28515,7 @@
           "id": "output-clobbering.controlled",
           "detected": "{expr_ref} is written to $GITHUB_OUTPUT, and an attacker who controls it on {controlled_on} can start a name of their own",
           "consequence": "a line break in the value, or a name before its =, sets other outputs of the step",
-          "remedy": "keep the value after the = and take its line breaks out, or write it as name<<DELIM with a random delimiter",
+          "remedy": "write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name<<DELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter_ and 16 random bytes); name<<DELIM does not help when the attacker writes the part before the <<",
           "severity": "critical",
           "severity_basis": {
             "impact": {
@@ -28748,7 +28748,7 @@
           "id": "output-clobbering.wiki",
           "detected": "{expr_ref} is written to $GITHUB_OUTPUT, and an attacker who controls it on gollum can start a name of their own",
           "consequence": "a line break in the value, or a name before its =, sets other outputs of the step",
-          "remedy": "keep the value after the = and take its line breaks out, or write it as name<<DELIM with a random delimiter",
+          "remedy": "write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name<<DELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter_ and 16 random bytes); name<<DELIM does not help when the attacker writes the part before the <<",
           "severity": "critical",
           "severity_basis": {
             "impact": {
@@ -28888,7 +28888,7 @@
       "fix_kinds": [
         {
           "id": "env-var-review",
-          "title": "move the expressions into the env of the step and read them as \"${NAME}\" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name<<DELIM random",
+          "title": "for a script (code-injection): move the expressions into the env of the step and read them as \"${NAME}\" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name<<DELIM random",
           "fact_kinds": [],
           "safety": "review",
           "possible_side_effects": [
@@ -29106,7 +29106,7 @@
         },
         {
           "id": "compared",
-          "text": "a context compared, negated, or given to contains, startsWith, endsWith or hashFiles: what is written out is a bool or a hash",
+          "text": "a sub-expression that is a bool or a hash, because the context is compared, negated, or given to contains, startsWith, endsWith or hashFiles: only that sub-expression is exempt, and a context that && or || writes out as the value itself (github.event.issue.title || 'x') is still reported",
           "finding_kinds": [
             "output-clobbering.controlled",
             "output-clobbering.wiki"
@@ -29180,7 +29180,7 @@
         },
         {
           "id": "line-free",
-          "text": "a value written through $( ) whose pipeline starts with echo or printf '%s' of it and ends with tr -d with \\n in the set, or tr turning \\n into another byte",
+          "text": "a variable of the env that the script reads, written through $( ) whose pipeline starts with echo or printf '%s' of it and ends with tr -d with \\n in the set, or tr turning \\n into another byte (a ${{ }} written directly in $( ) is the form tr-in-substitution)",
           "finding_kinds": [
             "output-clobbering.controlled",
             "output-clobbering.wiki"
@@ -29212,7 +29212,7 @@
         },
         {
           "id": "script-var",
-          "text": "a shell variable no env of the workflow sets: one the script sets (from a file, an artifact, an API), a positional parameter of a function the script calls with the value, or the runner",
+          "text": "a shell variable no env of the workflow sets: one the script sets (from a file, an artifact, an API), a positional parameter of a function the script calls with the value, or the runner (a variable the runner exports, such as RUNNER_TEMP)",
           "finding_kinds": [
             "output-clobbering.controlled",
             "output-clobbering.wiki"
@@ -30006,7 +30006,7 @@
         },
         {
           "id": "own-random-delimiter",
-          "text": "a heredoc delimiter the author made random, such as D=$(uuidgen): the rule reads only its own fix's form as random",
+          "text": "a heredoc delimiter the author made random, such as D=$(uuidgen): the rule accepts as random only the delimiter of its own fix, ghadelimiter_ and 16 random bytes in hex set in a variable before the heredoc, and still reports a random delimiter of another form",
           "finding_kinds": [
             "output-clobbering.controlled"
           ],
@@ -32237,7 +32237,7 @@
         },
         {
           "id": "compared",
-          "text": "a context compared, negated, or given to contains, startsWith, endsWith or hashFiles: what is written out is a bool or a hash",
+          "text": "a sub-expression that is a bool or a hash, because the context is compared, negated, or given to contains, startsWith, endsWith or hashFiles: only that sub-expression is exempt, and a context that && or || writes out as the value itself (github.event.issue.title || 'x') is still reported",
           "finding_kinds": [
             "request-forgery.action-input",
             "request-forgery.credential-host",
@@ -38121,7 +38121,7 @@
         },
         {
           "id": "compared",
-          "text": "a context compared, negated, or given to contains, startsWith, endsWith or hashFiles: what is written out is a bool or a hash",
+          "text": "a sub-expression that is a bool or a hash, because the context is compared, negated, or given to contains, startsWith, endsWith or hashFiles: only that sub-expression is exempt, and a context that && or || writes out as the value itself (github.event.issue.title || 'x') is still reported",
           "finding_kinds": [
             "set-output-injection.controlled"
           ],
@@ -40914,7 +40914,7 @@
               {
                 "metric": "VI",
                 "value": "H",
-                "reason": "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI",
+                "reason": "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI",
                 "cites": [
                   "https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630"
                 ]
@@ -41112,7 +41112,7 @@
               {
                 "metric": "VI",
                 "value": "H",
-                "reason": "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI",
+                "reason": "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI",
                 "cites": [
                   "https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630"
                 ]
@@ -41470,7 +41470,7 @@
         },
         {
           "id": "compared",
-          "text": "a context compared, negated, or given to contains, startsWith, endsWith or hashFiles: what is written out is a bool or a hash",
+          "text": "a sub-expression that is a bool or a hash, because the context is compared, negated, or given to contains, startsWith, endsWith or hashFiles: only that sub-expression is exempt, and a context that && or || writes out as the value itself (github.event.issue.title || 'x') is still reported",
           "finding_kinds": [
             "unsecure-commands.controlled",
             "unsecure-commands.wiki"
