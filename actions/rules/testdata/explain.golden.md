@@ -47276,6 +47276,188 @@ Another rule declares each of these with the same text: the text is under shared
 - <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idtimeout-minutes>
 - <https://docs.github.com/en/actions/reference/limits>
 
+## never-true-job-if
+
+- problem: the if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported)
+- expected: the if of every job is true for the payload of at least one event that the workflow runs on
+- targets: workflow
+- quality rule: a finding of the quality rule alone gives no attacker a gain, and the findings of the quality rule set no bit of the exit code
+- default run: always: in a run without --rule, the rule runs unless --skip-rule names the rule
+
+### finding kinds
+
+- never-true-job-if.job
+  - detected: the if {condition} of the job {job} is false on every event the workflow runs on ({events}): {reason}
+  - arguments:
+    - {condition}: The if of the job, as written.
+    - {job}: The job's ID.
+    - {events}: The events and activity types that the on of the workflow starts a run on, each once.
+    - {reason}: Why the if is false on every event listed: the success() that GitHub adds to an if without a status check function, or the payload of each event.
+  - consequence: GitHub skips the job in every run, so the job never runs, and the steps of the job and the jobs that need it do not run either
+  - remedy: write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if
+  - true positives:
+    - job.remote-callee.yml (workflow, true-positive)
+      ```yaml
+      # situation: a job calls the reusable workflow .github/workflows/w.yml of
+      #   the repository example-org/never-true-job-if-remote, which the fact
+      #   workflow.definition answers with the workflow of the true positive job
+      #   (job.yml) of the rule, with on: workflow_call in place of the on of
+      #   job.yml. The job passes its secrets with secrets: inherit. In the true
+      #   positive, a workflow runs on push, and a job runs only when a pull
+      #   request was merged: if: github.event.pull_request.merged == true.
+      # reason: the jobs of a reusable workflow run on the event that started the
+      #   run of the calling job, so the reason of the true positive holds: the
+      #   payload of push has no pull_request, so github.event.pull_request.merged
+      #   is null, which is not true: GitHub skips the job in every run.
+      on: push
+      permissions: {contents: read}
+      jobs:
+        c:
+          uses: example-org/never-true-job-if-remote/.github/workflows/w.yml@v1
+          secrets: inherit
+      ```
+    - job.synchronize.yml (workflow, true-positive)
+      ```yaml
+      # situation: a workflow runs on pull_request with types: [synchronize]
+      #   alone, and a job runs only when a pull request was merged:
+      #   if: github.event.pull_request.merged == true.
+      # reason: synchronize happens only on an open pull request, which is not
+      #   merged, so github.event.pull_request.merged is false in every run:
+      #   GitHub skips the job in every run.
+      on:
+        pull_request:
+          types: [synchronize]
+      permissions: {contents: read}
+      jobs:
+        release:
+          runs-on: ubuntu-latest
+          timeout-minutes: 10
+          if: github.event.pull_request.merged == true
+          steps:
+            - run: ./release.sh
+      ```
+    - job.yml (workflow, true-positive)
+      ```yaml
+      # situation: a workflow runs on push, and a job runs only when a pull
+      #   request was merged: if: github.event.pull_request.merged == true.
+      # reason: the payload of push has no pull_request, so
+      #   github.event.pull_request.merged is null, which is not true: GitHub
+      #   skips the job in every run.
+      on: push
+      permissions: {contents: read}
+      jobs:
+        release:
+          runs-on: ubuntu-latest
+          timeout-minutes: 10
+          if: github.event.pull_request.merged == true
+          steps:
+            - run: ./release.sh
+      ```
+  - true negatives:
+    - job.literal-false.yml (workflow, true-negative)
+      ```yaml
+      # situation: a job is turned off with a literal if: false, and another with
+      #   if: ${{ false }}.
+      # reason: a literal if turns a job off on purpose, and the rule does not
+      #   report it (the if says it in one word).
+      on: push
+      permissions: {contents: read}
+      jobs:
+        off:
+          runs-on: ubuntu-latest
+          timeout-minutes: 10
+          if: false
+          steps:
+            - run: ./release.sh
+        off-expression:
+          runs-on: ubuntu-latest
+          timeout-minutes: 10
+          if: ${{ false }}
+          steps:
+            - run: ./release.sh
+      ```
+    - job.needs.yml (workflow, true-negative)
+      ```yaml
+      # situation: a workflow runs on push, and the job build is turned off with
+      #   if: false. The job deploy needs build and has no if of its own, and the
+      #   job report needs build and has the if failure().
+      # reason: GitHub skips deploy and report only because build is skipped: no
+      #   if of their own is false by the payload, so the rule reports none of them.
+      on: push
+      permissions: {contents: read}
+      jobs:
+        build:
+          runs-on: ubuntu-latest
+          timeout-minutes: 10
+          if: false
+          steps:
+            - run: make
+        deploy:
+          needs: build
+          runs-on: ubuntu-latest
+          timeout-minutes: 10
+          steps:
+            - run: ./deploy.sh
+        report:
+          needs: build
+          runs-on: ubuntu-latest
+          timeout-minutes: 10
+          if: failure()
+          steps:
+            - run: ./report.sh
+      ```
+    - job.yml (workflow, true-negative)
+      ```yaml
+      # situation: a workflow runs on push and on pull_request, and a job runs
+      #   only when a pull request was merged: if: github.event.pull_request.merged == true.
+      # reason: the payload of pull_request with the type closed can have merged
+      #   true, so the payload of an event the workflow runs on makes the if true.
+      on:
+        push:
+        pull_request:
+          types: [closed]
+      permissions: {contents: read}
+      jobs:
+        release:
+          runs-on: ubuntu-latest
+          timeout-minutes: 10
+          if: github.event.pull_request.merged == true
+          steps:
+            - run: ./release.sh
+      ```
+
+### shared limitations
+
+Another rule declares each of these with the same text: the text is under shared limitations at the head of this document.
+
+- undetected forms:
+  - remote-callee
+    - finding kinds: never-true-job-if.job
+    - disposition: todo (needs: fact)
+    - example: remote-callee.yml (workflow, undetected)
+      ```yaml
+      # situation: a job calls the reusable workflow .github/workflows/w.yml of
+      #   the repository example-org/never-true-job-if-unanswered, whose content
+      #   is the workflow of the true positive job (job.yml) of the rule, with on:
+      #   workflow_call in place of the on of job.yml. The linter has no answer of
+      #   the fact workflow.definition for the reusable workflow.
+      # reason: the jobs of a reusable workflow run on the event that started the
+      #   run of the calling job, and the linter does not read the reusable
+      #   workflow.
+      # cause: the rule reads a reusable workflow of another repository only from
+      #   the answer of workflow.definition.
+      on: push
+      permissions: {}
+      jobs:
+        c:
+          uses: example-org/never-true-job-if-unanswered/.github/workflows/w.yml@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+      ```
+
+### citations
+
+- <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idif>
+- <https://docs.github.com/en/webhooks/webhook-events-and-payloads>
+
 ## output-clobbering
 
 - problem: a value an attacker writes with line breaks is written to \$GITHUB_OUTPUT, where each line break starts another output of the step

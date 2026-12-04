@@ -1,0 +1,27 @@
+# situation: a workflow runs on push, and the job build is turned off with
+#   if: false. The job deploy needs build and has no if of its own, and the
+#   job report needs build and has the if failure().
+# reason: GitHub skips deploy and report only because build is skipped: no
+#   if of their own is false by the payload, so the rule reports none of them.
+on: push
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: false
+    steps:
+      - run: make
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: ./deploy.sh
+  report:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: failure()
+    steps:
+      - run: ./report.sh

@@ -110,6 +110,12 @@ jobs:
       - uses: actions/setup-node/./@v5
       - uses: actions/setup-node/../v4@v5
       - uses: ./../repo/.github/actions/old-node
+  merged:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event.pull_request.merged == true
+    steps:
+      - run: ./release.sh
   app-token:
     runs-on: ubuntu-latest
     steps:

@@ -506,6 +506,7 @@
         {"$ref": "#/$defs/known-vulnerable-actions.advisory-medium"},
         {"$ref": "#/$defs/known-vulnerable-actions.advisory-unknown"},
         {"$ref": "#/$defs/missing-timeout-minutes.job"},
+        {"$ref": "#/$defs/never-true-job-if.job"},
         {"$ref": "#/$defs/output-clobbering.controlled"},
         {"$ref": "#/$defs/output-clobbering.wiki"},
         {"$ref": "#/$defs/permissions.unwritten"},
@@ -1499,6 +1500,22 @@
       "x-detected": "the job {job} has no timeout-minutes",
       "x-consequence": "a job that stops making progress runs until GitHub cancels the job after 360 minutes, and the job uses the runner for the whole 360 minutes",
       "x-remedy": "write timeout-minutes on the job, a little above the time that the job usually takes"
+    },
+    "never-true-job-if.job": {
+      "description": "A job whose own if is false in every run, by the payload of every event and activity type its workflow starts a run on.",
+      "type": "object",
+      "properties": {
+        "kind_id": {"const": "never-true-job-if.job"},
+        "job": {"description": "The job's ID.", "type": "string", "minLength": 1},
+        "condition": {"description": "The if of the job, as written.", "type": "string", "minLength": 1},
+        "events": {"description": "The events and activity types that the on of the workflow starts a run on, each once.", "type": "string", "minLength": 1},
+        "reason": {"description": "Why the if is false on every event listed: the success() that GitHub adds to an if without a status check function, or the payload of each event.", "type": "string", "minLength": 1}
+      },
+      "required": ["kind_id", "job", "condition", "events", "reason"],
+      "additionalProperties": false,
+      "x-detected": "the if {condition} of the job {job} is false on every event the workflow runs on ({events}): {reason}",
+      "x-consequence": "GitHub skips the job in every run, so the job never runs, and the steps of the job and the jobs that need it do not run either",
+      "x-remedy": "write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if"
     },
     "output-clobbering.controlled": {
       "description": "A value an attacker controls, line breaks and all, written to $GITHUB_OUTPUT.",
