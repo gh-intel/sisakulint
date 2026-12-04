@@ -14,7 +14,7 @@ import (
 // inconclusive finding that an entry of --accept matched tagged with the
 // reason of the entry; then a line for each quality finding, whose severity
 // is the word quality; then the inputs not valid or not read, the internal
-// errors, and why the fixes failed, so that bits 2, 4 and 8 and the exit
+// errors, and why the fixes failed, so that 2, 4 and 8 and the exit
 // code 70 have their reasons here. The count is left out. It is not a
 // contract; --format json is.
 func writeLines(w io.Writer, rep lint.Report, in lint.Inputs, reg *lint.Registry, color bool) error {

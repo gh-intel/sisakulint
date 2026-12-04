@@ -35,7 +35,7 @@ type Report struct {
 	// (confirmed, conditional and inconclusive: FindingsWith), in the order
 	// of their places. A
 	// finding whose certainty is inconclusive that no acceptance matched
-	// sets bit 8 in Classify when the severity of its rule is at or above
+	// adds 8 to the exit code in Classify when the severity of its rule is at or above
 	// the threshold.
 	Findings []Finding
 	// QualityRules are the quality rules that ran, by ID; QualityFindings,

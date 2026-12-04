@@ -441,9 +441,9 @@ func (p *printer) accepted(gaps []lint.Finding, d detail) {
 	if len(gaps) == 0 {
 		return
 	}
-	what := count(len(gaps), "inconclusive finding") + " that an entry of --accept matches; the finding does not set bit 8"
+	what := count(len(gaps), "inconclusive finding") + " that an entry of --accept matches; the finding does not add 8 to the exit code"
 	if len(gaps) > 1 {
-		what = count(len(gaps), "inconclusive finding") + " that entries of --accept match; the findings do not set bit 8"
+		what = count(len(gaps), "inconclusive finding") + " that entries of --accept match; the findings do not add 8 to the exit code"
 	}
 	switch d {
 	case detailSummary:
@@ -717,21 +717,21 @@ func (p *printer) summary(rep lint.Report, threshold lint.Severity) {
 	}
 	p.line("%s", line)
 	if n := len(rep.QualityFindings); n > 0 {
-		p.line("%s: the bits do not count quality findings", count(n, "quality finding"))
+		p.line("%s: the exit code does not count quality findings", count(n, "quality finding"))
 	}
 	if below > 0 {
-		p.line("%d below --fail-on %s: they count for nothing in the bits", below, threshold)
+		p.line("%d below --fail-on %s: they count for nothing in the exit code", below, threshold)
 	}
 	if n := inconclusiveBelow(rep, threshold); n > 0 {
 		if n == 1 {
-			p.line("1 inconclusive finding is of a rule whose severity is below --fail-on %s, and does not count toward bit 8", threshold)
+			p.line("1 inconclusive finding is of a rule whose severity is below --fail-on %s, and does not count toward the 8 of the exit code", threshold)
 		} else {
-			p.line("%d inconclusive findings are of rules whose severity is below --fail-on %s, and do not count toward bit 8", n, threshold)
+			p.line("%d inconclusive findings are of rules whose severity is below --fail-on %s, and do not count toward the 8 of the exit code", n, threshold)
 		}
 	}
 	code := lint.Classify(rep, threshold)
 	if code == 0 {
-		p.line("bits 0: nothing at or above %s", threshold)
+		p.line("exit code 0: nothing at or above %s", threshold)
 		return
 	}
 	var why []string
@@ -751,7 +751,7 @@ func (p *printer) summary(rep lint.Report, threshold lint.Severity) {
 	if code&lint.UnreadBit != 0 {
 		why = append(why, "16 ("+strings.Join(reasons[lint.UnreadBit], ", ")+")")
 	}
-	p.line("bits %d = %s", code, strings.Join(why, " + "))
+	p.line("exit code %d = %s", code, strings.Join(why, " + "))
 }
 
 // notRun is a line for each rule a DefaultRun of facts left out
@@ -812,7 +812,7 @@ func (p *printer) revision(rep lint.Report) {
 			p.line("the base is %s past the merge base: the run read the head, without those commits; run again after updating the head with the base", count(pr.BehindBy, "commit"))
 		}
 		if pr.BaseChangeCount > 0 {
-			p.line("%s that the base changed after the merge base %s: bit 16", count(pr.BaseChangeCount, "path"), plural(pr.BaseChangeCount, "is a workflow, an action.yml or a file the run read", "are workflows, action.yml files or files the run read"))
+			p.line("%s that the base changed after the merge base %s: adds 16 to the exit code", count(pr.BaseChangeCount, "path"), plural(pr.BaseChangeCount, "is a workflow, an action.yml or a file the run read", "are workflows, action.yml files or files the run read"))
 		}
 		if u := pr.UnreportedCount; u.Findings+u.QualityFindings+u.Inconclusive > 0 {
 			p.line("the PATHs leave out %d findings (%d of the findings inconclusive) and %d quality findings of the changed inputs; with --pull-request, unlike --read-all, the bits of the exit code count the findings left out too; run without PATHs to see them", u.Findings, u.Inconclusive, u.QualityFindings)

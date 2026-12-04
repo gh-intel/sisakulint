@@ -112,7 +112,7 @@ func TestTextSections(t *testing.T) {
 		"  known-vulnerable-actions  advisories-unknown 9", // offline: the advisories of each uses are not known
 		"inputs  5 read, 1 invalid  (every workflow and action.yml under --root)",
 		"  invalid ×1: diagnostics",
-		"bits 27 = 1 (confirmed findings) + 2 (conditional findings) + 8 (inconclusive findings) + 16 (inputs not valid)",
+		"exit code 27 = 1 (confirmed findings) + 2 (conditional findings) + 8 (inconclusive findings) + 16 (inputs not valid)",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("no %q in\n%s", want, got)
@@ -178,7 +178,7 @@ func TestTextErrorsAndFix(t *testing.T) {
 func TestTextNoInput(t *testing.T) {
 	rep, in := runText(t, t.TempDir())
 	got := textOf(t, rep, in, textOptions{threshold: lint.SeverityInfo})
-	for _, want := range []string{"inputs  no input", "0 findings", "bits 2 = 2 (no input)"} {
+	for _, want := range []string{"inputs  no input", "0 findings", "exit code 2 = 2 (no input)"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("no %q in\n%s", want, got)
 		}
@@ -293,8 +293,8 @@ func TestTextSummary(t *testing.T) {
 		"not read  .github/workflows/wiki.yml:6:15 actions/checkout@v4: action.definition: offline: pass --facts or --online\n" +
 		"not read  .github/workflows/wiki.yml:7:15 actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7: action.definition: offline: pass --facts or --online\n" +
 		"25 findings: 13 confirmed (critical 6, high 7), 2 conditional, 10 inconclusive\n" +
-		"30 quality findings: the bits do not count quality findings\n" +
-		"bits 27 = 1 (confirmed findings) + 2 (conditional findings) + 8 (inconclusive findings) + 16 (inputs not valid)\n"
+		"30 quality findings: the exit code does not count quality findings\n" +
+		"exit code 27 = 1 (confirmed findings) + 2 (conditional findings) + 8 (inconclusive findings) + 16 (inputs not valid)\n"
 	if got != want {
 		t.Errorf("summary =\n%s\nwant\n%s", got, want)
 	}
@@ -304,7 +304,7 @@ func TestTextSummary(t *testing.T) {
 func TestTextSummaryEmpty(t *testing.T) {
 	rep, in := runText(t, t.TempDir())
 	got := textOf(t, rep, in, textOptions{detail: detailSummary, threshold: lint.SeverityInfo})
-	if want := "inputs        no input\n\n0 findings\nbits 2 = 2 (no input)\n"; got != want {
+	if want := "inputs        no input\n\n0 findings\nexit code 2 = 2 (no input)\n"; got != want {
 		t.Errorf("summary of no input =\n%q\nwant\n%q", got, want)
 	}
 }

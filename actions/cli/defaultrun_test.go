@@ -164,8 +164,8 @@ func TestInconclusiveBitAlone(t *testing.T) {
 		want   int
 		line   string
 	}{
-		{"info", 8, "bits 8 = 8 (inconclusive findings)\n"},
-		{"critical", 0, "1 inconclusive finding is of a rule whose severity is below --fail-on critical, and does not count toward bit 8\n"},
+		{"info", 8, "exit code 8 = 8 (inconclusive findings)\n"},
+		{"critical", 0, "1 inconclusive finding is of a rule whose severity is below --fail-on critical, and does not count toward the 8 of the exit code\n"},
 	} {
 		for _, format := range []string{"text", "line", "json"} {
 			got := run(t, raw("--root", dir, "--fail-on", c.failOn, "--format", format, "--color", "never"))
