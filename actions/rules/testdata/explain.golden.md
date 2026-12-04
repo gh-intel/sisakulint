@@ -56649,7 +56649,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 ## secret-in-log
 
-- problem: a value the shell made from a secret is printed to the log of the run; the runner registers the secret, each line of the secret and encoded forms of the secret such as the base64 of the secret, and masks only those strings
+- problem: a value the shell made from a secret is printed to the log of the run; the runner masks only what it registers (derived-unmasked)
 - expected: either no value made from a secret is printed, or each line of a value made from a secret is registered with ::add-mask:: before the value is printed
 - severity: critical (the worst of its kinds)
 - targets: workflow, action-metadata
@@ -57950,7 +57950,7 @@ Another rule declares each of these with the same text: the text is under shared
           steps:
             - run: echo "${{ needs.make.outputs.prefix }}"
       ```
-- multi-line-mask: a value of more than one line that the script registers with ::add-mask:: and one variable (not a secret of the secrets context): ::add-mask:: registers the first line of the value alone, and the echo of ::add-mask:: prints the lines after the first, which stay unmasked; the rule takes the value as masked, as the rule does not know how many lines the value has
+- multi-line-mask: a value of more than one line that the script registers with ::add-mask:: and one variable (not a secret of the secrets context): the runner registers the first line of the value alone (mask-after), and the echo of ::add-mask:: prints the lines after the first; the rule takes the value as masked, as the rule does not know how many lines the value has
   - finding kinds: secret-in-log.private, secret-in-log.public
   - disposition: todo (needs: same-file)
   - example: multi-line-mask.yml (workflow, undetected)
@@ -58414,7 +58414,7 @@ Another rule declares each of these with the same text: the text is under shared
               (sleep 5; echo "P=${DEPLOY_TOKEN:1}" >> "$GITHUB_ENV") &
           - run: echo done
     ```
-- masked-encoding: a value the shell made that is a form the runner registers: the base64 of the value without a line break and not folded (base64 -w0, echo -n), the base64 of a value whose length is a multiple of 3, with the line break base64 writes (the head of the output is the base64 of the value, which the runner masks; the last characters left in the log encode the line break alone), or jq -c . of a secret whose JSON is already in the form jq -c writes
+- masked-encoding: a value the shell made that is a form the runner registers (derived-unmasked): the base64 of the value without a line break and not folded (base64 -w0, echo -n), the base64 of a value whose length is a multiple of 3, with the line break base64 writes (the head of the output is the base64 of the value; the last characters left in the log encode the line break alone), or jq -c . of a secret whose JSON is already in the form jq -c writes
   - finding kinds: secret-in-log.public, secret-in-log.private
   - disposition: todo (needs: same-file)
   - example: masked-encoding.yml (workflow, false-positive)
@@ -58437,7 +58437,7 @@ Another rule declares each of these with the same text: the text is under shared
               API_KEY: ${{ secrets.API_KEY }}
             run: echo "$(printf '%s' "$API_KEY" | base64 -w0)"
     ```
-- secret-lines: whole lines of a secret of the secrets context with more than one line, taken by head, tail, grep or sed -n: for a secret of the secrets context, the runner registers each line of the secret
+- secret-lines: whole lines of a secret of the secrets context with more than one line, taken by head, tail, grep or sed -n: each line of a secret of the secrets context is registered (derived-unmasked)
   - finding kinds: secret-in-log.public, secret-in-log.private
   - disposition: limitation (decided by: run-time)
   - example: secret-lines.yml (workflow, false-positive)
@@ -58460,7 +58460,7 @@ Another rule declares each of these with the same text: the text is under shared
               PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
             run: echo "$PRIVATE_KEY" | head -n 1
     ```
-- other-mask: a value registered by a ::add-mask:: of an expression or of another variable holding the same value, by core.setSecret of actions/github-script, or by an action
+- other-mask: a value registered (derived-unmasked) by a ::add-mask:: of an expression or of another variable holding the same value, by core.setSecret of actions/github-script, or by an action
   - finding kinds: secret-in-log.public, secret-in-log.private
   - disposition: todo (needs: same-file)
   - example: other-mask.yml (workflow, false-positive)
@@ -58487,7 +58487,7 @@ Another rule declares each of these with the same text: the text is under shared
               PASSWORD=$(jq -r .password <<< "$DB")
               echo "password: $PASSWORD"
     ```
-- unchanged-value: a command or an expansion that gives a value of one line as the value was: tr -d '\\n', head -n1, sort or uniq of one line, \${X%\$'\\n'}, a sed that does not match; the runner masks the value of the secret
+- unchanged-value: a command or an expansion that gives a value of one line as the value was: tr -d '\\n', head -n1, sort or uniq of one line, \${X%\$'\\n'}, a sed that does not match; the value is masked as derived-unmasked says
   - finding kinds: secret-in-log.public, secret-in-log.private
   - disposition: todo (needs: same-file)
   - example: unchanged-value.yml (workflow, false-positive)
@@ -58536,7 +58536,7 @@ Another rule declares each of these with the same text: the text is under shared
             run: |
               jq -e 'type == "array"' <<< "$DOMAINS"
     ```
-- function-calls: the body of a function that prints an argument or a variable, where the call that carries the value made from a secret sends the output to a file, or where a ::add-mask:: that comes before the call, but after the body in the text, registers the value: the rule reads the body with the arguments of every call, and compares a ::add-mask:: with the body by the place in the text
+- function-calls: the body of a function that prints an argument or a variable, where the call that carries the value made from a secret sends the output to a file, or where a ::add-mask:: that comes before the call, but after the body in the text, registers the value (mask-after): the rule reads the body with the arguments of every call, and compares a ::add-mask:: with the body by the place in the text
   - finding kinds: secret-in-log.public, secret-in-log.private
   - disposition: todo (needs: same-file)
   - example: function-calls.yml (workflow, false-positive)
@@ -58968,12 +58968,13 @@ Another rule declares each of these with the same text: the text is under shared
 
 ### threat
 
-- precondition derived-unmasked: the runner masks what is registered (the value of each secret the job gets, each line of the value, the forms the encoders of the runner make of the value, and what ::add-mask:: registers) where the registered value is in a line of the log as it is; a value the shell makes from a secret (a substring, a value with a part replaced or the case changed, what jq takes out, a base64 of the value with a line break or folded at 76 characters, a hex dump, the value reversed or folded) is printed as it is; a digest does not give the value, so the rule does not report a digest
+- precondition derived-unmasked: the runner masks what is registered (the value of each secret the job gets, each line of the value, the forms the encoders of the runner make of the value such as Base64, a JSON escape and a value without its quotes, and what ::add-mask:: registers) where the registered value is in a line of the log as it is; it does not mask a part of a registered value, or a value made from one: a value the shell makes from a secret (a substring, a value with a part replaced or the case changed, what jq takes out, a base64 of the value with a line break or folded at 76 characters, a hex dump, the value reversed or folded) is printed as it is; a digest does not give the value, so the rule does not report a digest
   - observed: 2026-10-20, runner 2.337.0: the value of a secret, the value through an assignment or \$(echo ...), and the value with more around the value were masked; \${S:0:10}, \${S#probe-}, \${S//-/\_}, \${S^^}, jq -r .pass, jq ., rev, xxd -p, fold -w 9, the base64 of a 13-character and a 14-character value with a line break, and the base64 of a 67-character value folded at 76 characters were printed as they are
   - cites:
     - <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Sdk/DTLogging/Logging/SecretMasker.cs>
     - <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Sdk/DTLogging/Logging/ValueEncoders.cs>
     - <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Worker/Worker.cs>
+    - <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Common/HostContext.cs>
     - <https://github.com/github/docs/blob/ba6f6f9b9b31c4f0a991fbcb1005080526424804/content/actions/reference/security/secure-use.md>
 - precondition printed-places: the log has what the script writes to the standard output and error it inherits, the trace on the standard error that set -x or the -x option in the shell: value of the step turns on, and the job summary; the header of each step after a step that writes \$GITHUB_ENV prints the variables written in the env of the header, and the header of a step prints the run of the step with each \${{ }} evaluated, the env of the step and the with of the step, outputs of steps and jobs included
   - observed: 2026-10-20, runner 2.337.0: set -x printed an assignment of a value made from a secret; a value made from a secret written to \$GITHUB_ENV was in the env of the header of the next step, and one written to \$GITHUB_OUTPUT was in the header of a later step that read the output in the run and the env of the step, and of a step of another job that read the job's output
@@ -59094,6 +59095,7 @@ Another rule declares each of these with the same text: the text is under shared
 - <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Sdk/DTLogging/Logging/SecretMasker.cs>
 - <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Sdk/DTLogging/Logging/ValueEncoders.cs>
 - <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Worker/Worker.cs>
+- <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Common/HostContext.cs>
 - <https://github.com/github/docs/blob/ba6f6f9b9b31c4f0a991fbcb1005080526424804/content/actions/reference/security/secure-use.md>
 - <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Worker/Handlers/ScriptHandler.cs>
 - <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Worker/FileCommandManager.cs>
@@ -64235,7 +64237,7 @@ Another rule declares each of these with the same text: the text is under shared
           - if: fromJSON(env.CONFIG).user != ''
             run: ./deploy.sh
     ```
-- output-with-secret: an output of a job whose value the rule reads as having a value that the runner masks in every run, while the value has no value that the runner masks in some runs: a whole secret that is empty in some runs (a secret that is not set). The rule assumes that the runner drops the output, and so the rule does not follow the output to the jobs that read the output; in a run where the value has no value that the runner masks, the value taken out of a secret reaches the later job
+- output-with-secret: an output of a job whose value the rule reads as having a masked value (part-unmasked) in every run, while the value has none in some runs: a whole secret that is empty in some runs (a secret that is not set). The rule assumes that the runner drops the output, and so the rule does not follow the output to the jobs that read the output; in a run where the value has no value that the runner masks, the value taken out of a secret reaches the later job
   - finding kinds: unmasked-secret-exposure.private, unmasked-secret-exposure.public
   - disposition: todo (needs: same-file)
   - example: output-with-secret.yml (workflow, undetected)
@@ -64350,7 +64352,7 @@ Another rule declares each of these with the same text: the text is under shared
         steps:
           - run: echo print
     ```
-- escaped-twice: toJSON(secrets), toJSON(secrets.X), or toJSON(env.X) where the variable X of the env holds a whole secret, in the env of the job's container or of a service: the runner prints the docker create command with each value of the JSON escaped a second time, the mask does not match a value escaped twice, and so the runner prints a secret that has a double quote in its value unmasked. Whether unmasked-secret-exposure reports a toJSON in the env of a container or of a service is not decided, because the harm depends on whether a secret has a double quote in its value, which the workflow does not show. secret-exposure reports toJSON(secrets) for a different harm, every secret reaching the job; no rule reports toJSON(secrets.X) or toJSON(env.X) in the env of a container
+- escaped-twice: toJSON(secrets), toJSON(secrets.X), or toJSON(env.X) where the variable X of the env holds a whole secret, in the env of the job's container or of a service: the runner prints the docker create command with each value of the JSON escaped a second time, the masking of part-unmasked does not match a value escaped twice, and so the runner prints a secret that has a double quote in its value unmasked. Whether unmasked-secret-exposure reports a toJSON in the env of a container or of a service is not decided, because the harm depends on whether a secret has a double quote in its value, which the workflow does not show. secret-exposure reports toJSON(secrets) for a different harm, every secret reaching the job; no rule reports toJSON(secrets.X) or toJSON(env.X) in the env of a container
   - finding kinds: unmasked-secret-exposure.private, unmasked-secret-exposure.public
   - disposition: todo (needs: same-file)
   - example: escaped-twice.yml (workflow, undetected)
@@ -64525,7 +64527,7 @@ Another rule declares each of these with the same text: the text is under shared
               DB: ${{ secrets.DB }}
             run: echo "password is $(jq -r .password <<<"$DB")"
     ```
-- json-scalar: a secret whose value is a JSON number, or a JSON string of 8 characters or fewer with its quotes, read whole by fromJSON: the runner masks a value without its quotes only when it is longer than 8 characters, and the rule takes the value as an object it does not print
+- json-scalar: a secret whose value is a JSON number, or a JSON string of 8 characters or fewer with its quotes, read whole by fromJSON: a value without its quotes is masked (part-unmasked) only when it is longer than 8 characters, and the rule takes the value as an object it does not print
   - finding kinds: unmasked-secret-exposure.private, unmasked-secret-exposure.public
   - disposition: todo (needs: same-file)
   - example: json-scalar.yml (workflow, undetected)
@@ -64624,7 +64626,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 ### false positive forms
 
-- registered-earlier: a value an earlier step of the job registered with ::add-mask::, in the env, with, run or name of a later step: the runner masks the value there. The runner does not mask, and so this rule reports with no false positive, a value in the env of the job or of the workflow, because the header of the step that registers the value prints that env before the registration, and a value in the env or in the username of the credentials of a container, because the runner prints those at the start of the job, before any step runs
+- registered-earlier: a value an earlier step of the job registered with ::add-mask::, in the env, with, run or name of a later step: the value is masked there (part-unmasked). It is not masked, and so this rule reports with no false positive, a value in the env of the job or of the workflow, because the header of the step that registers the value prints that env before the registration, and a value in the env or in the username of the credentials of a container, because the runner prints those at the start of the job, before any step runs
   - finding kinds: unmasked-secret-exposure.public, unmasked-secret-exposure.private
   - disposition: todo (needs: same-file)
   - example: registered-earlier.yml (workflow, false-positive)
@@ -64652,7 +64654,7 @@ Another rule declares each of these with the same text: the text is under shared
               PASSWORD: ${{ fromJSON(secrets.DB).password }}
             run: ./migrate.sh
     ```
-- registered-output: a value that a step of a job registered with ::add-mask::, in an output of the job, which a later job reads with needs: the runner drops an output whose value contains a value that the runner masks, and the later job gets an empty value
+- registered-output: a value that a step of a job registered with ::add-mask::, in an output of the job, which a later job reads with needs: the runner drops an output whose value contains a value masked as part-unmasked says, and the later job gets an empty value
   - finding kinds: unmasked-secret-exposure.public, unmasked-secret-exposure.private
   - disposition: todo (needs: same-file)
   - example: registered-output.yml (workflow, false-positive)
@@ -64688,7 +64690,7 @@ Another rule declares each of these with the same text: the text is under shared
         steps:
           - run: echo "${{ needs.read.outputs.password }}"
     ```
-- env-object-key: a value that fromJSON reads back out of the JSON of the whole env, such as fromJSON(toJSON(env)).TOKEN, where the variable TOKEN of the env holds the whole secret TOKEN or toJSON(secrets): the value is the whole secret TOKEN or the JSON of the secrets context, whose values the runner masks; the rule reads the JSON of the whole env as a JSON secret, and reads each value that fromJSON reads out of the JSON of the whole env as a value taken out of a secret
+- env-object-key: a value that fromJSON reads back out of the JSON of the whole env, such as fromJSON(toJSON(env)).TOKEN, where the variable TOKEN of the env holds the whole secret TOKEN or toJSON(secrets): the value is the whole secret TOKEN or the JSON of the secrets context, masked as part-unmasked says; the rule reads the JSON of the whole env as a JSON secret, and reads each value that fromJSON reads out of the JSON of the whole env as a value taken out of a secret
   - finding kinds: unmasked-secret-exposure.public, unmasked-secret-exposure.private
   - disposition: todo (needs: same-file)
   - example: env-object-key.yml (workflow, false-positive)
@@ -64716,7 +64718,7 @@ Another rule declares each of these with the same text: the text is under shared
               TOKEN_AGAIN: ${{ fromJSON(toJSON(env)).TOKEN }}
             run: ./deploy.sh
     ```
-- masked-alternative: an output of a job whose value has A || B where A is a whole secret and B is not a literal, such as \${{ secrets.TOKEN || github.ref }}-\${{ fromJSON(secrets.DB).pass }}: a secret that is set is not empty, so A || B is the secret in every run, and the runner drops the output; the rule reads A || B as the secret in every run only when A is secrets.NAME or secrets&#91;'NAME'] and each operand after A is a literal, such as secrets.TOKEN || '', and otherwise reads A || B as either A or B, and so reads the output as an output that the runner may keep. When the secret is not set, the output has no value that the runner masks, and the finding is right
+- masked-alternative: an output of a job whose value has A || B where A is a whole secret and B is not a literal, such as \${{ secrets.TOKEN || github.ref }}-\${{ fromJSON(secrets.DB).pass }}: a secret that is set is not empty, so A || B is the secret in every run, and the output has a masked value (part-unmasked), so the runner drops it; the rule reads A || B as the secret in every run only when A is secrets.NAME or secrets&#91;'NAME'] and each operand after A is a literal, such as secrets.TOKEN || '', and otherwise reads A || B as either A or B, and so reads the output as an output that the runner may keep. When the secret is not set, the output has no value that the runner masks, and the finding is right
   - finding kinds: unmasked-secret-exposure.public, unmasked-secret-exposure.private
   - disposition: todo (needs: same-file)
   - example: masked-alternative.yml (workflow, false-positive)
@@ -65165,9 +65167,11 @@ Another rule declares each of these with the same text: the text is under shared
 
 ### threat
 
-- precondition part-unmasked: the runner masks the values of the secrets its job gets, each of their lines, and the forms its encoders make of them (Base64, a JSON escape, a value without its quotes), not a part of one: a value fromJSON takes out of a secret, or a JSON fromJSON and toJSON write anew, is printed as it is
+- precondition part-unmasked: the runner masks what is registered (the value of each secret the job gets, each line of the value, the forms the encoders of the runner make of the value such as Base64, a JSON escape and a value without its quotes, and what ::add-mask:: registers) where the registered value is in a line of the log as it is; it does not mask a part of a registered value, or a value made from one: a value fromJSON takes out of a secret, or a JSON fromJSON and toJSON write anew, is printed as it is
   - observed: 2026-10-14, runner 2.337.0: a secret holding a JSON was masked whole; its user and pass taken out by fromJSON were printed as they are in the env of the workflow, the job and the step, a run, a with, a step's name, and in the values of case() and ||
   - cites:
+    - <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Sdk/DTLogging/Logging/SecretMasker.cs>
+    - <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Sdk/DTLogging/Logging/ValueEncoders.cs>
     - <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Worker/Worker.cs>
     - <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Common/HostContext.cs>
     - <https://github.com/github/docs/blob/ba6f6f9b9b31c4f0a991fbcb1005080526424804/content/actions/reference/security/secure-use.md>
@@ -65288,6 +65292,8 @@ Another rule declares each of these with the same text: the text is under shared
 ### citations
 
 - <https://www.first.org/cvss/v4.0/specification-document>
+- <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Sdk/DTLogging/Logging/SecretMasker.cs>
+- <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Sdk/DTLogging/Logging/ValueEncoders.cs>
 - <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Worker/Worker.cs>
 - <https://github.com/actions/runner/blob/397b032cbf865e9c3ddfab89d533ec19325e1273/src/Runner.Common/HostContext.cs>
 - <https://github.com/github/docs/blob/ba6f6f9b9b31c4f0a991fbcb1005080526424804/content/actions/reference/security/secure-use.md>
