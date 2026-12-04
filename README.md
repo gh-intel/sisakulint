@@ -42,7 +42,7 @@ sisakulint reads GitHub Actions workflows and action.yml files, reports the writ
 | `untrusted-checkout` | critical | A privileged job that nobody approves (`pull_request_target`, `workflow_run`, `issue_comment`) brings the code of a PR in with `actions/checkout`, and a later step can execute the code (pwn request) |
 | `untrusted-checkout-toctou` | medium | A job that a person approves (a label, a reviewer of an environment) checks out a ref that the author of the PR can move after the approval |
 
-The explanation of each rule (`Threat`, `UndetectedForm`, the kinds of `Inconclusive`, `Fix`) can be read with `--explain=all`.
+The explanation of each rule (`Threat`, `UndetectedForm`, the kinds of `Inconclusive`, `Fix`) can be read with `--explain=all`. `--explain=all` writes the text of each limitation that two or more rules declare with the same ID and the same text (an `UndetectedForm`, an `Inconclusive` kind or a false positive form) once, under `shared limitations` at the head, and each rule names those by ID; `--explain=<rule>` writes them in full, in a group `shared limitations` apart from the limitations of the rule.
 
 ### Quality rules
 

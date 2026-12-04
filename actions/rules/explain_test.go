@@ -371,9 +371,11 @@ func TestExplainFindingFile(t *testing.T) {
 	// actions-policy, named-reads, no-attacker-value-caller and
 	// pull-request-target-blocked: called.yml and ci.yml, the finding on ci.yml;
 	// the true negative local.named-reads has no finding. The line of a
-	// true positive is indented by 6 spaces and the line of a false
-	// positive by 4, so the count of the 4 spaces holds both
-	if strings.Count(got, "      - finding on: .github/workflows/ci.yml\n") != 1 || strings.Count(got, "    - finding on: .github/workflows/ci.yml\n") != 5 || strings.Count(got, "finding on:") != 5 {
+	// true positive is indented by 6 spaces, the line of a false
+	// positive by 4, and the line of a shared false positive (in the group
+	// of the shared limitations) by 6 too, so the count of the 4 spaces
+	// holds all; of the four false positives, two are shared
+	if strings.Count(got, "      - finding on: .github/workflows/ci.yml\n") != 3 || strings.Count(got, "    - finding on: .github/workflows/ci.yml\n") != 5 || strings.Count(got, "finding on:") != 5 {
 		t.Errorf("secrets-inherit does not say the file of the finding of local.nameless and the four several-file false positives alone:\n%s", got)
 	}
 }
