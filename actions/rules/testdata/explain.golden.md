@@ -47300,7 +47300,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 ## never-true-job-if
 
-- problem: the if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported)
+- problem: the if of a job is false on every event and activity type that the on of the workflow starts a run on, so GitHub skips the job in every run (a literal if such as if: false, which turns a job off on purpose, and a job skipped only through the jobs it needs, are not reported), or the if of a run step is false in every run, by the values of the matrix of its job or the payload of every event
 - expected: the if of every job is true for the payload of at least one event that the workflow runs on
 - targets: workflow
 - quality rule: a finding of the quality rule alone gives no attacker a gain, and the findings of the quality rule set no bit of the exit code
@@ -47447,6 +47447,95 @@ Another rule declares each of these with the same text: the text is under shared
           steps:
             - run: ./release.sh
       ```
+- never-true-job-if.step
+  - detected: the if {condition} of a step of the job {job} is false in every run: {reason}
+  - arguments:
+    - {condition}: The if of the step, as written.
+    - {job}: The ID of the job of the step.
+    - {reason}: Why the if is false in every run: no value of the matrix names that the if reads makes the if true, or the payload of every event makes the if false.
+  - consequence: GitHub skips the step in every run, so the step never runs
+  - remedy: write the if so that a value of the matrix, or the payload of an event the workflow runs on, makes it true, or remove the step or the if
+  - true positives:
+    - step.matrix.yml (workflow, true-positive)
+      ```yaml
+      # situation: a job runs on ubuntu-latest and windows-latest, and a step runs
+      #   only on Windows: if: matrix.os == 'windows'.
+      # reason: the values of matrix.os are ubuntu-latest and windows-latest, and
+      #   neither is equal to windows, so the if is false in every run: GitHub
+      #   skips the step in every run.
+      on: push
+      permissions: {contents: read}
+      jobs:
+        build:
+          runs-on: ${{ matrix.os }}
+          timeout-minutes: 10
+          strategy:
+            matrix:
+              os: [ubuntu-latest, windows-latest]
+          steps:
+            - run: ./build.sh
+            - run: ./windows-only.ps1
+              if: matrix.os == 'windows'
+      ```
+  - true negatives:
+    - step.job-never-runs.yml (workflow, true-negative)
+      ```yaml
+      # situation: a job never runs by its own literal if: false, and its step has
+      #   an if that no matrix value makes true.
+      # reason: the job is skipped for its own if, which is a literal and not
+      #   reported; the step inside is not reported for the reason of the job.
+      on: push
+      permissions: {contents: read}
+      jobs:
+        build:
+          runs-on: ${{ matrix.os }}
+          timeout-minutes: 10
+          if: false
+          strategy:
+            matrix:
+              os: [ubuntu-latest]
+          steps:
+            - run: ./windows-only.ps1
+              if: matrix.os == 'windows'
+      ```
+    - step.literal-false.yml (workflow, true-negative)
+      ```yaml
+      # situation: a step is turned off with a literal if: false, and another with
+      #   if: ${{ false }}.
+      # reason: a literal if turns a step off on purpose, and the rule does not
+      #   report it.
+      on: push
+      permissions: {contents: read}
+      jobs:
+        build:
+          runs-on: ubuntu-latest
+          timeout-minutes: 10
+          steps:
+            - run: ./off.sh
+              if: false
+            - run: ./off.sh
+              if: ${{ false }}
+      ```
+    - step.matrix.yml (workflow, true-negative)
+      ```yaml
+      # situation: a job runs on ubuntu-latest and windows-latest, and a step runs
+      #   only on Windows: if: matrix.os == 'windows-latest'.
+      # reason: one value of matrix.os makes the if true, so GitHub runs the step
+      #   in one of the jobs of the matrix.
+      on: push
+      permissions: {contents: read}
+      jobs:
+        build:
+          runs-on: ${{ matrix.os }}
+          timeout-minutes: 10
+          strategy:
+            matrix:
+              os: [ubuntu-latest, windows-latest]
+          steps:
+            - run: ./build.sh
+            - run: ./windows-only.ps1
+              if: matrix.os == 'windows-latest'
+      ```
 
 ### shared limitations
 
@@ -47454,7 +47543,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 - undetected forms:
   - remote-callee
-    - finding kinds: never-true-job-if.job
+    - finding kinds: never-true-job-if.job, never-true-job-if.step
     - disposition: todo (needs: fact)
     - example: remote-callee.yml (workflow, undetected)
       ```yaml

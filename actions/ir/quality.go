@@ -83,6 +83,52 @@ func (x *IR) allJobNeverTrueIfs() []*JobNeverTrueIf {
 	return x.jobNeverTrueIfs
 }
 
+// allStepNeverTrueIfs are the run steps of the workflow whose own if is
+// false in every run (job.NeverTrueStepIf), in a job that is not itself
+// skipped in every run: the job is reported by its own if, or not at all.
+func (x *IR) allStepNeverTrueIfs() []*StepNeverTrueIf {
+	x.once(SummaryStepNeverTrueIf, func() {
+		w := x.workflow
+		if w == nil || w.Jobs.Status != workflow.Present {
+			return
+		}
+		_, eventsKnown := x.neverTrueIfEvents()
+		var out []*StepNeverTrueIf
+		for _, je := range w.Jobs.Value.Entries {
+			if je.Value.Status != workflow.Present || je.Value.Value.Steps.Status != workflow.Present {
+				continue
+			}
+			j := je.Value.Value
+			if x.jobAlwaysSkipped(j.Base) {
+				continue
+			}
+			for i := range j.Steps.Value.Items {
+				st := &j.Steps.Value.Items[i]
+				r, ok := job.NeverTrueStepIf(w, &j, st)
+				if !ok || r.Event && !eventsKnown {
+					continue
+				}
+				reason := stepNeverTrueIfReasonEvent
+				if !r.Event {
+					var names []string
+					for _, n := range r.Matrix {
+						names = append(names, "matrix."+n)
+					}
+					reason = "no value of " + strings.Join(names, ", ") + " that the job's matrix gives makes the if true"
+				}
+				out = append(out, &StepNeverTrueIf{key: keyOf(x.paths, x.input, x.tree, st.If.Value.Base), at: x.handleOf(st.If.Value.Base),
+					job: j.ID.AsString(), condition: st.If.Value.Text(), reason: reason})
+			}
+		}
+		x.stepNeverTrueIfs = out
+	})
+	return x.stepNeverTrueIfs
+}
+
+// stepNeverTrueIfReasonEvent is the reason that a step if is false by the
+// payload of every event.
+const stepNeverTrueIfReasonEvent = "the payload of every event that the workflow runs on makes the if false"
+
 // The reasons that a job if is false on every event: GitHub adds success()
 // to an if with no status check function (a default status check of
 // success() is applied unless you include one of these functions,

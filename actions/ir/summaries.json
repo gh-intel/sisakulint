@@ -2067,6 +2067,21 @@
       "fixes": []
     },
     {
+      "name": "StepNeverTrueIf",
+      "list": "StepNeverTrueIfs",
+      "slug": "step-never-true-if",
+      "doc": "StepNeverTrueIf is the summary of a run step, in a job that is not itself skipped in every run, whose own if the IR answers is false in every run (job.StepReach): by the payload of every event the workflow runs on, or by every value of the matrix of the job that the if reads. A literal if, and an if the IR cannot read (a matrix that is a ${{ }}, values from fromJSON), are not one.",
+      "handles": [
+        {"name": "at", "doc": "the if of the step"}
+      ],
+      "fields": [
+        {"name": "job", "type": "string", "doc": "the ID of the job of the step", "display": true},
+        {"name": "condition", "type": "string", "doc": "the if of the step as written", "display": true},
+        {"name": "reason", "type": "string", "doc": "why the if is false in every run: no value of the matrix names that the if reads makes the if true, or the payload of every event makes the if false", "display": true}
+      ],
+      "fixes": []
+    },
+    {
       "name": "UnreadCallee",
       "list": "UnreadCallees",
       "slug": "unread-callee",

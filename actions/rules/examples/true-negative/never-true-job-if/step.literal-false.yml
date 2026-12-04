@@ -1,0 +1,15 @@
+# situation: a step is turned off with a literal if: false, and another with
+#   if: ${{ false }}.
+# reason: a literal if turns a step off on purpose, and the rule does not
+#   report it.
+on: push
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: ./off.sh
+        if: false
+      - run: ./off.sh
+        if: ${{ false }}

@@ -507,6 +507,7 @@
         {"$ref": "#/$defs/known-vulnerable-actions.advisory-unknown"},
         {"$ref": "#/$defs/missing-timeout-minutes.job"},
         {"$ref": "#/$defs/never-true-job-if.job"},
+        {"$ref": "#/$defs/never-true-job-if.step"},
         {"$ref": "#/$defs/output-clobbering.controlled"},
         {"$ref": "#/$defs/output-clobbering.wiki"},
         {"$ref": "#/$defs/permissions.unwritten"},
@@ -1516,6 +1517,21 @@
       "x-detected": "the if {condition} of the job {job} is false on every event the workflow runs on ({events}): {reason}",
       "x-consequence": "GitHub skips the job in every run, so the job never runs, and the steps of the job and the jobs that need it do not run either",
       "x-remedy": "write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if"
+    },
+    "never-true-job-if.step": {
+      "description": "A run step whose own if is false in every run, by every value of the matrix of its job that the if reads, or by the payload of every event its workflow starts a run on.",
+      "type": "object",
+      "properties": {
+        "kind_id": {"const": "never-true-job-if.step"},
+        "job": {"description": "The ID of the job of the step.", "type": "string", "minLength": 1},
+        "condition": {"description": "The if of the step, as written.", "type": "string", "minLength": 1},
+        "reason": {"description": "Why the if is false in every run: no value of the matrix names that the if reads makes the if true, or the payload of every event makes the if false.", "type": "string", "minLength": 1}
+      },
+      "required": ["kind_id", "job", "condition", "reason"],
+      "additionalProperties": false,
+      "x-detected": "the if {condition} of a step of the job {job} is false in every run: {reason}",
+      "x-consequence": "GitHub skips the step in every run, so the step never runs",
+      "x-remedy": "write the if so that a value of the matrix, or the payload of an event the workflow runs on, makes it true, or remove the step or the if"
     },
     "output-clobbering.controlled": {
       "description": "A value an attacker controls, line breaks and all, written to $GITHUB_OUTPUT.",
