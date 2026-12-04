@@ -1,15 +1,19 @@
 # situation: a job calls the reusable workflow .github/workflows/w.yml of
 #   the repository example-org/output-clobbering-unknown, whose content is
-#   the workflow of the true positive controlled
-#   (controlled.declared-name.yml) of the rule, with on: workflow_call in
-#   place of the on of controlled.declared-name.yml. The linter asked the
-#   fact workflow.definition for the reusable workflow and got no answer.
+#   the workflow of the true positive controlled (controlled.yml) of the
+#   rule, with on: workflow_call in place of the on of controlled.yml. The
+#   linter asked the fact workflow.definition for the reusable workflow and
+#   got no answer.
 # reason: what the jobs of the reusable workflow do is in the file that the
 #   linter could not read; whoever changes the uses, such as the author of a
 #   pull request, can name a reusable workflow that the token that the
 #   linter uses cannot read.
 # attack-value: github.event.issue.body = "x\nPWNED=1"
-# attack-run-behavior: the value goes to $GITHUB_OUTPUT.
+# attack-run-behavior: BODY holds the two lines x and PWNED=1, so echo
+#   writes the lines body=x and PWNED=1 to $GITHUB_OUTPUT, and the runner
+#   reads each line as name=value and sets the outputs body (x) and PWNED
+#   (1). A line approved=true in the body sets the output approved in the
+#   same way, and wins over an approved the step wrote before it.
 on:
   issues:
     types: [opened]

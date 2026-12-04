@@ -1,24 +1,25 @@
 # situation: a job calls the reusable workflow .github/workflows/w.yml of
 #   the repository example-org/action-list-remote, which the fact
 #   workflow.definition answers with the workflow of the true positive
-#   unlisted (unlisted.agentkit-2025.yml) of the rule, with on:
-#   workflow_call in place of the on of unlisted.agentkit-2025.yml. The job
-#   passes its secrets with secrets: inherit. In the true positive, the form
-#   of the pull_request workflow of coinbase/agentkit in March 2025: a step
-#   uses tj-actions/changed-files@v39, and the workflow has no permissions
-#   key; repo.action-list is * and patterns that start with !, among them
-#   !tj-actions/changed-files@v39.
+#   unlisted (unlisted.yml) of the rule, with on: workflow_call in place of
+#   the on of unlisted.yml. The job passes its secrets with secrets:
+#   inherit. In the true positive, the workflow of the upstream sisakulint's
+#   test of action-list: the steps use actions/checkout, actions/setup-go,
+#   untrusted/action@v1 and suspicious/repo@main, and repo.action-list is
+#   actions/checkout@* and actions/setup-go@*, the form of a list of the
+#   upstream sisakulint.
 # reason: the jobs of a reusable workflow run on the event that started the
-#   run of the calling job, so the reason of the true positive holds: the
-#   repository did not list tj-actions/changed-files@v39 as an action that
-#   the repository trusts, and the code of the action runs in the job with
-#   the job's GITHUB_TOKEN.
-# attack: the attacker of agentkit-2025 pointed the tag v39 of
-#   tj-actions/changed-files to a malicious commit made in a fork.
-# attack-run-behavior: the step ran the malicious commit, which leaked the
-#   GITHUB_TOKEN of the job; the token could write, as the workflow had no
-#   permissions key.
-on: pull_request
+#   run of the calling job, so the reason of the true positive holds:
+#   repo.action-list does not allow untrusted/action@v1 and
+#   suspicious/repo@main, so the code of maintainers whom the repository did
+#   not list runs in the job with the job's secrets and GITHUB_TOKEN.
+# attack: the maintainer of untrusted/action, or whoever has taken over an
+#   account that pushes to it, writes code that reads the job's secrets into
+#   the commit that v1 names.
+# attack-run-behavior: when the job runs, the runner downloads the commit of
+#   untrusted/action that v1 names and runs its action as the step, with the
+#   job's secrets and GITHUB_TOKEN in reach.
+on: [push]
 jobs:
   c:
     uses: example-org/action-list-remote/.github/workflows/w.yml@v1

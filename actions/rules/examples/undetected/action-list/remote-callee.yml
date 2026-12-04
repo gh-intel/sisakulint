@@ -1,20 +1,20 @@
 # situation: a job calls the reusable workflow .github/workflows/w.yml of
 #   the repository example-org/action-list-unanswered, whose content is the
-#   workflow of the true positive unlisted (unlisted.agentkit-2025.yml) of
-#   the rule, with on: workflow_call in place of the on of
-#   unlisted.agentkit-2025.yml. The linter has no answer of the fact
-#   workflow.definition for the reusable workflow.
+#   workflow of the true positive unlisted (unlisted.yml) of the rule, with
+#   on: workflow_call in place of the on of unlisted.yml. The linter has no
+#   answer of the fact workflow.definition for the reusable workflow.
 # reason: the jobs of a reusable workflow run on the event that started the
 #   run of the calling job, and the linter does not read the reusable
 #   workflow.
 # cause: the rule reads a reusable workflow of another repository only from
 #   the answer of workflow.definition.
-# attack: the attacker of agentkit-2025 pointed the tag v39 of
-#   tj-actions/changed-files to a malicious commit made in a fork.
-# attack-run-behavior: the step ran the malicious commit, which leaked the
-#   GITHUB_TOKEN of the job; the token could write, as the workflow had no
-#   permissions key.
-on: pull_request
+# attack: the maintainer of untrusted/action, or whoever has taken over an
+#   account that pushes to it, writes code that reads the job's secrets into
+#   the commit that v1 names.
+# attack-run-behavior: when the job runs, the runner downloads the commit of
+#   untrusted/action that v1 names and runs its action as the step, with the
+#   job's secrets and GITHUB_TOKEN in reach.
+on: [push]
 permissions: {}
 jobs:
   c:

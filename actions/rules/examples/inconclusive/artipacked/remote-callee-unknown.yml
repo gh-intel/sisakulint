@@ -1,9 +1,9 @@
 # situation: a job calls the reusable workflow .github/workflows/w.yml of
 #   the repository example-org/artipacked-unknown, whose content is the
-#   workflow of the true positive github-token (github-token.last-step.yml)
-#   of the rule, with on: workflow_call in place of the on of
-#   github-token.last-step.yml. The linter asked the fact
-#   workflow.definition for the reusable workflow and got no answer.
+#   workflow of the true positive github-token (github-token.yml) of the
+#   rule, with on: workflow_call in place of the on of github-token.yml. The
+#   linter asked the fact workflow.definition for the reusable workflow and
+#   got no answer.
 # reason: what the jobs of the reusable workflow do is in the file that the
 #   linter could not read; whoever changes the uses, such as the author of a
 #   pull request, can name a reusable workflow that the token that the
@@ -16,8 +16,8 @@
 # attack-run-behavior: the checkout writes the job's GITHUB_TOKEN, which may
 #   write contents, into .git/config; the upload, with include-hidden-files:
 #   true, puts .git/config in the artifact, which can be downloaded once the
-#   upload ends; the post steps still run after it, and until the job ends
-#   the token pushes to the repository.
+#   upload ends, and while echo after the upload and the post steps run, the
+#   token pushes to the repository.
 on: push
 permissions: {}
 jobs:

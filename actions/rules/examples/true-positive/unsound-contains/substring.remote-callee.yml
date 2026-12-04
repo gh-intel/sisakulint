@@ -1,22 +1,27 @@
 # situation: a job calls the reusable workflow .github/workflows/w.yml of
 #   the repository example-org/unsound-contains-remote, which the fact
 #   workflow.definition answers with the workflow of the true positive
-#   substring (substring.review.yml) of the rule, with on: workflow_call in
-#   place of the on of substring.review.yml. The job passes its secrets with
-#   secrets: inherit. In the true positive, on pull_request_review_comment,
-#   the job runs ./deploy.sh with secrets.DEPLOY_TOKEN only if
-#   contains('alice bob', the commenter's login) holds.
+#   substring (substring.yml) of the rule, with on: workflow_call in place
+#   of the on of substring.yml. The job passes its secrets with secrets:
+#   inherit. In the true positive, on issue_comment, the job runs
+#   ./deploy.sh with secrets.DEPLOY_TOKEN only if contains('alice bob', the
+#   commenter's login) holds. draft-new-release.yml of
+#   thomaseizinger/github-action-gitflow-release-workflow (commit
+#   4eec5c972a744f1da50b9fc9485f39d12f95d400, GHSL-2020-186) runs its job on
+#   issues only if contains('thomaseizinger,yourusername',
+#   github.event.issue.user.login) holds (line 14).
 # reason: the jobs of a reusable workflow run on the event that started the
-#   run of the calling job, so the reason of the true positive holds: any
-#   login that is a part of 'alice bob', such as ali, passes the if, and
-#   anyone with such a login can comment on the diff of a pull request from
-#   a branch of the repository, whose run has the secrets.
+#   run of the calling job, so the reason of the true positive holds:
+#   contains with a string as its first argument looks for a substring, not
+#   a member of a list, so any login that is a part of 'alice bob', such as
+#   ali, passes the if, and anyone with such a login can comment on an
+#   issue.
 # attack-value: github.event.comment.user.login = "ali"
-# attack-run-behavior: a comment by the account ali on the diff of a pull
-#   request whose branch is in the repository starts the job deploy;
-#   contains('alice bob', 'ali') is true, so ./deploy.sh runs with TOKEN set
-#   to DEPLOY_TOKEN's value.
-on: pull_request_review_comment
+# attack-run-behavior: a comment by the account ali on any issue starts the
+#   job deploy on issue_comment; contains('alice bob', 'ali') is true, as
+#   ali is a part of alice, so ./deploy.sh runs with TOKEN set to
+#   DEPLOY_TOKEN's value.
+on: issue_comment
 jobs:
   c:
     uses: example-org/unsound-contains-remote/.github/workflows/w.yml@v1

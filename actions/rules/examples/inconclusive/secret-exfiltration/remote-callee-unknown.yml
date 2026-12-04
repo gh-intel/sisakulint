@@ -1,9 +1,8 @@
 # situation: a job calls the reusable workflow .github/workflows/w.yml of
 #   the repository example-org/secret-exfiltration-unknown, whose content is
 #   the workflow of the true positive untrusted-destination
-#   (untrusted-destination.arithmetic.yml) of the rule, with on:
-#   workflow_call in place of the on of
-#   untrusted-destination.arithmetic.yml. The linter asked the fact
+#   (untrusted-destination.yml) of the rule, with on: workflow_call in place
+#   of the on of untrusted-destination.yml. The linter asked the fact
 #   workflow.definition for the reusable workflow and got no answer.
 # reason: what the jobs of the reusable workflow do is in the file that the
 #   linter could not read; whoever changes the uses, such as the author of a
@@ -11,8 +10,8 @@
 #   linter uses cannot read.
 # attack: the attacker takes over the server of the destination, by a breach
 #   of the vendor or by registering the domain when the domain lapses.
-# attack-run-behavior: curl sends the secret to hooks.example.com, whose
-#   server, now the attacker's, logs the secret.
+# attack-run-behavior: the workflow sends the request as it always does, and
+#   the server, now the attacker's, logs the value of API_KEY.
 on: push
 permissions: {}
 jobs:
