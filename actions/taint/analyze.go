@@ -724,7 +724,7 @@ func (c scope) stepOutput(id, name string) ExprRef {
 		if !c.order.DoneBefore(s.Order, len(c.before)) || s.ID.Status != workflow.Present || id != "" && expr.FoldName(s.ID.Value.AsString()) != id {
 			continue
 		}
-		if id != "" && literalScriptOutput(s, name) {
+		if id != "" && (literalScriptOutput(s, name) || fixedFormOutput(s, name)) {
 			continue
 		}
 		g = max(g, stepGap(s))
@@ -867,6 +867,18 @@ func (c scope) literalStepOutput(id, name string) bool {
 var scriptUnread = []string{"require", "import", "eval", "Function", "setOutput", "GITHUB_OUTPUT", "exec",
 	"console", "process.stdout", "process.stderr", "core.info", "core.notice", "core.warning", "core.error",
 	"core.debug", "core.setFailed", "core.startGroup", "core.group"}
+
+// fixedFormOutput is whether the output name of s is one whose form the
+// action fixes, whatever its inputs: docker/build-push-action's digest
+// (sha256: and hex) and imageid, which BuildKit computes.
+func fixedFormOutput(s workflow.Step, name string) bool {
+	if s.Uses.Status != workflow.Present || name != "digest" && name != "imageid" {
+		return false
+	}
+	return slices.ContainsFunc(s.Uses.Value.Actions(), func(a workflow.UsesAction) bool {
+		return a.Is("docker", "build-push-action", workflow.RootActionPath)
+	})
+}
 
 // literalScriptOutput is whether s uses actions/github-script with an
 // inline script, with no ${{ }}, that sets outputs only by
