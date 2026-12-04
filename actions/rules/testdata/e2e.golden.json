@@ -9385,9 +9385,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1284,
-        "end": 1286,
-        "line": 47,
+        "start": 1431,
+        "end": 1433,
+        "line": 53,
         "column": 47,
         "exact": true,
         "via": []
@@ -9426,9 +9426,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1427,
-        "end": 1433,
-        "line": 51,
+        "start": 1574,
+        "end": 1580,
+        "line": 57,
         "column": 36,
         "exact": true,
         "via": []
@@ -11327,6 +11327,7 @@
     "env-var",
     "expression",
     "missing-timeout-minutes",
+    "never-true-job-if",
     "private-key-in-secrets",
     "unset-configuration-variable",
     "uses-path"
@@ -17891,9 +17892,9 @@
             "file": {
               "input": ".github/workflows/quality.yml"
             },
-            "start": 1284,
-            "end": 1286,
-            "line": 47,
+            "start": 1431,
+            "end": 1433,
+            "line": 53,
             "column": 47,
             "exact": true,
             "via": []
@@ -17905,9 +17906,9 @@
             "file": {
               "input": ".github/workflows/quality.yml"
             },
-            "start": 1427,
-            "end": 1433,
-            "line": 51,
+            "start": 1574,
+            "end": 1580,
+            "line": 57,
             "column": 36,
             "exact": true,
             "via": []
@@ -18845,15 +18846,43 @@
       "fingerprint": "8dde5a1b1bd9f08284b923a862cda401e96f83a214ac4cf02f781d9be753ea7c"
     },
     {
+      "rule": "never-true-job-if",
+      "certainty": "confirmed",
+      "location": {
+        "file": {
+          "input": ".github/workflows/quality.yml"
+        },
+        "start": 1256,
+        "end": 1296,
+        "line": 47,
+        "column": 9,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "never-true-job-if.job",
+        "job": "merged",
+        "condition": "github.event.pull_request.merged == true",
+        "events": "pull_request (opened), pull_request (reopened), pull_request (synchronize), push",
+        "reason": "the payload of each of them makes it false"
+      },
+      "detected": "the if github.event.pull_request.merged == true of the job merged is false on every event the workflow runs on (pull_request (opened), pull_request (reopened), pull_request (synchronize), push): the payload of each of them makes it false",
+      "consequence": "GitHub skips the job in every run, so the job never runs, and the steps of the job and the jobs that need it do not run either",
+      "remedy": "write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if",
+      "related": [],
+      "evidence": [],
+      "fingerprint": "26cfa8b67baaa12e7e17f35fc944d784a6e651d5970c2f482957e62219eb0e1b"
+    },
+    {
       "rule": "missing-timeout-minutes",
       "certainty": "confirmed",
       "location": {
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1189,
-        "end": 1198,
-        "line": 44,
+        "start": 1336,
+        "end": 1345,
+        "line": 50,
         "column": 3,
         "exact": true,
         "via": []
@@ -18876,9 +18905,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1284,
-        "end": 1286,
-        "line": 47,
+        "start": 1431,
+        "end": 1433,
+        "line": 53,
         "column": 47,
         "exact": true,
         "via": []
@@ -18917,9 +18946,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1284,
-        "end": 1286,
-        "line": 47,
+        "start": 1431,
+        "end": 1433,
+        "line": 53,
         "column": 47,
         "exact": true,
         "via": []
@@ -18950,9 +18979,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1284,
-        "end": 1286,
-        "line": 47,
+        "start": 1431,
+        "end": 1433,
+        "line": 53,
         "column": 47,
         "exact": true,
         "via": []
@@ -19004,9 +19033,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1323,
-        "end": 1334,
-        "line": 49,
+        "start": 1470,
+        "end": 1481,
+        "line": 55,
         "column": 23,
         "exact": true,
         "via": []
@@ -19045,9 +19074,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1361,
-        "end": 1391,
-        "line": 50,
+        "start": 1508,
+        "end": 1538,
+        "line": 56,
         "column": 24,
         "exact": true,
         "via": []
@@ -19070,9 +19099,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1427,
-        "end": 1433,
-        "line": 51,
+        "start": 1574,
+        "end": 1580,
+        "line": 57,
         "column": 36,
         "exact": true,
         "via": []
@@ -19111,9 +19140,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1427,
-        "end": 1433,
-        "line": 51,
+        "start": 1574,
+        "end": 1580,
+        "line": 57,
         "column": 36,
         "exact": true,
         "via": []
@@ -19144,9 +19173,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1427,
-        "end": 1433,
-        "line": 51,
+        "start": 1574,
+        "end": 1580,
+        "line": 57,
         "column": 36,
         "exact": true,
         "via": []
@@ -19198,9 +19227,9 @@
         "file": {
           "input": ".github/workflows/quality.yml"
         },
-        "start": 1475,
-        "end": 1505,
-        "line": 53,
+        "start": 1622,
+        "end": 1652,
+        "line": 59,
         "column": 28,
         "exact": true,
         "via": []

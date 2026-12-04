@@ -487,6 +487,17 @@
       "fixes": []
     },
     {
+      "name": "NeverTrueJobIf",
+      "doc": "NeverTrueJobIf is what never-true-job-if reads.",
+      "fields": [
+        "job-never-true-if.job",
+        "job-never-true-if.condition",
+        "job-never-true-if.events",
+        "job-never-true-if.reason"
+      ],
+      "fixes": []
+    },
+    {
       "name": "Permissions",
       "doc": "Permissions is what permissions reads.",
       "fields": [

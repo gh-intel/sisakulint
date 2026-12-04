@@ -1,0 +1,14 @@
+# situation: a workflow runs on push, and a job runs only when a pull
+#   request was merged: if: github.event.pull_request.merged == true.
+# reason: the payload of push has no pull_request, so
+#   github.event.pull_request.merged is null, which is not true: GitHub
+#   skips the job in every run.
+on: push
+permissions: {contents: read}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event.pull_request.merged == true
+    steps:
+      - run: ./release.sh

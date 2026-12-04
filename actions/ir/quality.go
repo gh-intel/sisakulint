@@ -6,6 +6,7 @@ import (
 
 	"github.com/gh-intel/sisakulint/actions/analysis"
 	"github.com/gh-intel/sisakulint/actions/attacker"
+	"github.com/gh-intel/sisakulint/actions/calls"
 	"github.com/gh-intel/sisakulint/actions/expr"
 	"github.com/gh-intel/sisakulint/actions/job"
 	"github.com/gh-intel/sisakulint/actions/prcode"
@@ -37,6 +38,85 @@ func (x *IR) allJobTimeouts() []*JobTimeout {
 		x.jobTimeouts = out
 	})
 	return x.jobTimeouts
+}
+
+// allJobNeverTrueIfs are the jobs of the workflow whose own if is false on
+// every event and activity type the workflow starts a run on (job.NeverTrueIf).
+func (x *IR) allJobNeverTrueIfs() []*JobNeverTrueIf {
+	x.once(SummaryJobNeverTrueIf, func() {
+		w := x.workflow
+		if w == nil || w.Jobs.Status != workflow.Present {
+			return
+		}
+		evs, ok := x.neverTrueIfEvents()
+		if !ok {
+			return
+		}
+		var out []*JobNeverTrueIf
+		for _, je := range w.Jobs.Value.Entries {
+			if je.Value.Status != workflow.Present {
+				continue
+			}
+			j := je.Value.Value
+			if !job.NeverTrueIf(w, &j, evs) {
+				continue
+			}
+			var names []string
+			for _, e := range evs {
+				n := e.Name().String()
+				if e.ActivityType() != workflow.ActivityTypeUnset {
+					n += " (" + e.ActivityType().String() + ")"
+				}
+				if !slices.Contains(names, n) {
+					names = append(names, n)
+				}
+			}
+			reason := neverTrueIfReasonSuccess
+			if job.NeverTrueIfByPayload(&j, evs) {
+				reason = neverTrueIfReasonPayload
+			}
+			out = append(out, &JobNeverTrueIf{key: keyOf(x.paths, x.input, x.tree, j.If.Value.Base), at: x.handleOf(j.If.Value.Base),
+				job: j.ID.AsString(), condition: j.If.Value.Text(), events: strings.Join(names, ", "), reason: reason})
+		}
+		x.jobNeverTrueIfs = out
+	})
+	return x.jobNeverTrueIfs
+}
+
+// The reasons that a job if is false on every event: GitHub adds success()
+// to an if with no status check function (a default status check of
+// success() is applied unless you include one of these functions,
+// https://github.com/github/docs/blob/b32e08ff7345b996e5bb059bfd5bfc11d08bcc36/content/actions/reference/workflows-and-actions/expressions.md),
+// or the payload of each event makes it false.
+const (
+	neverTrueIfReasonSuccess = "GitHub adds success() to an if without a status check function, success() is true only when every job in needs succeeded, and the if is false then"
+	neverTrueIfReasonPayload = "the payload of each of them makes it false"
+)
+
+// neverTrueIfEvents are the events and activity types that the runs of the
+// jobs of x may be on: those of the on of the workflow, when it is not
+// called (a workflow with workflow_call is read through its callers, which
+// the model reads only as far as their ifs let an attacker through, not
+// every run). A remote called workflow runs on the events of the workflow
+// of the input that starts the chain of calls to it, or fewer, when the ifs
+// of the jobs on the chain are false for some of them. None, with false,
+// when the on is not read in full.
+func (x *IR) neverTrueIfEvents() ([]analysis.EventActivity, bool) {
+	w := x.workflow
+	if x.origin != nil {
+		r, ok := x.name.Remote()
+		cl := x.callersOf()
+		if !ok || cl == nil || cl.Graph() == nil {
+			return nil, false
+		}
+		f, ok := cl.Graph().File(calls.InputNode(r.Top))
+		if !ok || f.Workflow == nil {
+			return nil, false
+		}
+		w = f.Workflow
+	}
+	evs, called, known := taint.WorkflowEvents(w)
+	return evs, known && !called
 }
 
 // privateKeyInputs are the inputs that the action.yml of each action

@@ -1,0 +1,19 @@
+# situation: a job is turned off with a literal if: false, and another with
+#   if: ${{ false }}.
+# reason: a literal if turns a job off on purpose, and the rule does not
+#   report it (the if says it in one word).
+on: push
+permissions: {contents: read}
+jobs:
+  off:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: false
+    steps:
+      - run: ./release.sh
+  off-expression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ false }}
+    steps:
+      - run: ./release.sh

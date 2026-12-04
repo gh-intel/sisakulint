@@ -1,0 +1,17 @@
+# situation: a job calls the reusable workflow .github/workflows/w.yml of
+#   the repository example-org/never-true-job-if-remote, which the fact
+#   workflow.definition answers with the workflow of the true positive job
+#   (job.yml) of the rule, with on: workflow_call in place of the on of
+#   job.yml. The job passes its secrets with secrets: inherit. In the true
+#   positive, a workflow runs on push, and a job runs only when a pull
+#   request was merged: if: github.event.pull_request.merged == true.
+# reason: the jobs of a reusable workflow run on the event that started the
+#   run of the calling job, so the reason of the true positive holds: the
+#   payload of push has no pull_request, so github.event.pull_request.merged
+#   is null, which is not true: GitHub skips the job in every run.
+on: push
+permissions: {contents: read}
+jobs:
+  c:
+    uses: example-org/never-true-job-if-remote/.github/workflows/w.yml@v1
+    secrets: inherit
