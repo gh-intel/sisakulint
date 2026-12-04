@@ -26,12 +26,18 @@ type UnsecureFlag struct {
 // LogWrite is a reference an attacker may control that a run of bash or
 // sh prints to its log: a ${{ }} (RefIndex, its index in Sink.Refs) or a
 // variable of env (RefIndex -1: Var, and what env gives it, Env). Span is
-// the reference in the value of the sink.
+// the reference in the value of the sink. Name is the reference as the
+// script writes it, read by its parser (the path of the ${{ }}, or $ and
+// the variable), and Occurrence counts the references of that Name the
+// step prints, from 1 in the order of the script, those not controlled
+// included, so that it does not move with what another reference gives.
 type LogWrite struct {
-	RefIndex int
-	Var      shell.VarName
-	Env      ExprRef
-	Span     expr.Span
+	RefIndex   int
+	Var        shell.VarName
+	Env        ExprRef
+	Span       expr.Span
+	Name       string
+	Occurrence int
 }
 
 // unsecureFlagOf is the flag of the step of c: the step's env, then what a
@@ -118,17 +124,24 @@ func (c scope) unsecureCommands(s *Sink, f *secretFlow) {
 	if (s.UnsecureFlag.State == analysis.UnsecureOff || !s.HasStepAfter) && !s.HasStepID {
 		return
 	}
+	// every reference printed, controlled or not, gets its occurrence;
+	// those not controlled are left out after
+	type printedRef struct {
+		w       LogWrite
+		dropped bool
+	}
+	var all []printedRef
 	seen := map[expr.Span]bool{}
-	add := func(w LogWrite) {
+	add := func(w LogWrite, dropped bool) {
 		if !seen[w.Span] {
 			seen[w.Span] = true
-			s.LogWrites = append(s.LogWrites, w)
+			all = append(all, printedRef{w, dropped})
 		}
 	}
 	hole := func(i int) {
 		for ri, r := range s.Refs {
-			if r.Part == f.holes[i].part && r.Verdict != analysis.NotControlled {
-				add(LogWrite{RefIndex: ri, Span: r.Span})
+			if r.Part == f.holes[i].part {
+				add(LogWrite{RefIndex: ri, Span: r.Span, Name: expr.PathString(r.Path)}, r.Verdict == analysis.NotControlled)
 			}
 		}
 	}
@@ -144,11 +157,13 @@ func (c scope) unsecureCommands(s *Sink, f *secretFlow) {
 			}
 		}
 		name := p.Name.String()
-		if e := expansionOf(*p); e.drop || e.opaque || f.assigned(name, p.Span.Start) {
-			return // not the value of env: a length, or what the script assigns
+		if e := expansionOf(*p); e.drop || e.opaque {
+			return // not the value: a length
 		}
-		if r, ok := c.varRef(name); ok && r.Verdict != analysis.NotControlled {
-			add(LogWrite{RefIndex: -1, Var: p.Name, Env: r, Span: expr.Span{Start: p.Span.Start, End: p.Span.End}})
+		if r, ok := c.varRef(name); ok {
+			// what the script assigns is not the value of env, but counts
+			assigned := f.assigned(name, p.Span.Start)
+			add(LogWrite{RefIndex: -1, Var: p.Name, Env: r, Span: expr.Span{Start: p.Span.Start, End: p.Span.End}, Name: "$" + name}, assigned || r.Verdict == analysis.NotControlled)
 		}
 	}
 	parts := func(ps []shell.Part) {
@@ -250,7 +265,15 @@ func (c scope) unsecureCommands(s *Sink, f *secretFlow) {
 			parts(w.Parts)
 		}
 	}
-	slices.SortFunc(s.LogWrites, func(a, b LogWrite) int { return a.Span.Start - b.Span.Start })
+	slices.SortFunc(all, func(a, b printedRef) int { return a.w.Span.Start - b.w.Span.Start })
+	occurrences := map[string]int{}
+	for _, p := range all {
+		occurrences[p.w.Name]++
+		p.w.Occurrence = occurrences[p.w.Name]
+		if !p.dropped {
+			s.LogWrites = append(s.LogWrites, p.w)
+		}
+	}
 }
 
 // copiesInput is whether x writes its standard input as it is: cat and tee

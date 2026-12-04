@@ -75,6 +75,45 @@ func TestSetOutputInjection(t *testing.T) {
 	}
 }
 
+// TestSetOutputInjectionAnchor: the anchor of a reference is its name as
+// written and its occurrence, so the fingerprint of env.Y keeps when env.X
+// before it is no longer controlled, and does not take env.X's.
+func TestSetOutputInjectionAnchor(t *testing.T) {
+	src := func(x, script string) string {
+		return "on: issues\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    env:\n      ACTIONS_ALLOW_UNSECURE_COMMANDS: true\n      X: " + x + "\n      Y: ${{ github.event.issue.body }}\n    steps:\n      - id: s\n        run: |\n" + script + "      - run: echo next\n"
+	}
+	// the fingerprints of the findings by line
+	prints := func(text string) map[int]string {
+		rep, _, _ := checkRules(t, []lint.Rule{SetOutputInjection}, wfFile(text), nil)
+		out := map[int]string{}
+		for _, f := range rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional) {
+			out[strings.Count(text[:f.Location.Span.Start], "\n")+1] = f.Fingerprint.String()
+		}
+		return out
+	}
+	for _, c := range []struct {
+		name, script string
+		x            int   // the line of env.X
+		ys           []int // the lines of env.Y
+	}{
+		{"expression", "          echo \"${{ env.X }}\"\n          echo \"${{ env.Y }}\"\n", 13, []int{14}},
+		{"twice", "          echo \"${{ env.X }}\"\n          echo \"${{ env.Y }}\"\n          echo \"${{ env.Y }}\"\n", 13, []int{14, 15}},
+		{"variable", "          echo \"$X\"\n          echo \"$Y\"\n          echo \"$Y\"\n", 13, []int{14, 15}},
+	} {
+		before, after := prints(src("${{ github.event.issue.body }}", c.script)), prints(src("fixed", c.script))
+		if len(before) != len(c.ys)+1 || len(after) != len(c.ys) || after[c.x] != "" {
+			t.Fatalf("%s: before %v, after %v", c.name, before, after)
+		}
+		seen := map[string]bool{before[c.x]: true}
+		for _, y := range c.ys {
+			if before[y] == "" || before[y] != after[y] || seen[before[y]] {
+				t.Errorf("%s: line %d: before %q, after %q, env.X %q", c.name, y, before[y], after[y], before[c.x])
+			}
+			seen[before[y]] = true
+		}
+	}
+}
+
 // TestWikiValues: the title of a wiki page holds no -, so no rule that
 // needs a - reports it; the summary of a wiki page is a value nobody
 // writes, so no rule reports it.

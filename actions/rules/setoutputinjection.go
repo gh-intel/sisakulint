@@ -33,14 +33,14 @@ func (setOutputInjection) Check(_ context.Context, c *lint.RuleContext, v ir.Set
 			continue
 		}
 		reportCallsNotRead(c, s.CallsNotRead())
-		refs, seen := s.Refs(), anchors{}
+		refs := s.Refs()
 		for _, w := range s.LogWrites() {
 			ref := w.Var
 			if w.RefIndex >= 0 {
 				ref = refs[w.RefIndex]
 			}
 			at := c.At(w.At)
-			anchor := seen.next(w.Path, ir.FixPlan{}) // every write of a path counts, whatever the write gives
+			anchor := logWriteAnchor(w)
 			// the editor of a wiki is not an attacker of the rule: a value of
 			// gollum gives an inconclusive place
 			cmds := withoutGollum(w.Commands)
@@ -59,6 +59,13 @@ func (setOutputInjection) Check(_ context.Context, c *lint.RuleContext, v ir.Set
 		}
 	}
 	return nil
+}
+
+// logWriteAnchor is the anchor of w: the reference as the script writes
+// it and its occurrence in the step, which the references before it count
+// whatever they give, so that it does not move with what another gives.
+func logWriteAnchor(w ir.LogWrite) string {
+	return fmt.Sprintf("%s#%d", w.Name, w.Occurrence)
 }
 
 var (

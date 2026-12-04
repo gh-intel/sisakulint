@@ -7995,7 +7995,7 @@
       "detected": "the value of $TITLE is printed to the log of a step, the step has an id, and an attacker who controls the value on issues can write a set-output command in the value",
       "consequence": "with or without ACTIONS_ALLOW_UNSECURE_COMMANDS, the runner reads a line that the step prints, when the line holds ##[set-output name=NAME;]value or starts with ::set-output, as a command that sets the output NAME of the step; the runner sets the outputs of a step only when the step has an id; the steps after the step, and the outputs of the job and of an action that name the output, get the value of the attacker as the output of the step, and a step that writes ${{ steps.\u003cid\u003e.outputs.NAME }} into its run script runs code of the attacker",
       "remedy": "do not print the value to the log; if the value must be printed, print the value only between ::stop-commands::TOKEN and ::TOKEN::, where TOKEN is a value the step chooses at random for each run (the rule does not read stop-commands and keeps reporting the step: a known false positive, stopped-commands)",
-      "fingerprint": "a93b1bc2d3cbaa29fb5784ef5878954bbea212a0a92a405bd368a522359ba669",
+      "fingerprint": "3b427eba0fa28a00bcc83da92e3fca5dd1374c1bf6991e4e7c7a0c6121708053",
       "args": {
         "kind_id": "set-output-injection.controlled",
         "expr_ref": "$TITLE",

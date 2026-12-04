@@ -806,6 +806,8 @@ type LogWrite struct {
 	Path              string                   // the reference the value comes from: the context's path, also through env, which the fix of code-injection keeps
 	RefIndex          int                      // of the refs of the sink; -1 when Var is the variable printed
 	Var               ExprRef                  // when RefIndex is -1: the variable printed
+	Name              string                   // the reference as the script writes it, read by its parser: the ${{ }}'s path, or $ and the variable
+	Occurrence        int                      // of the references of Name the step prints, from 1 in the order of the script, those not controlled included
 	Commands          []analysis.EventActivity // the events on which an attacker writes a workflow command of the runner in it: ##[set-env ...] or ##[set-output ...] anywhere in a line, or ::set-env or ::set-output after a line break
 	CommandsUndecided []analysis.EventActivity // the events on which whether an attacker writes one is not known: a structured value not checked
 	PathCommands      []analysis.EventActivity // the events on which an attacker writes an add-path command in it, of a value that holds no command that takes a property (set-env, set-output): the name of a wiki page
@@ -818,6 +820,8 @@ func (x LogWrite) equal(y LogWrite) bool {
 		x.Path == y.Path &&
 		x.RefIndex == y.RefIndex &&
 		x.Var.equal(y.Var) &&
+		x.Name == y.Name &&
+		x.Occurrence == y.Occurrence &&
 		slices.Equal(x.Commands, y.Commands) &&
 		slices.Equal(x.CommandsUndecided, y.CommandsUndecided) &&
 		slices.Equal(x.PathCommands, y.PathCommands)

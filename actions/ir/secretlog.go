@@ -14,7 +14,7 @@ func (x *IR) secretLeakOf(s taint.Sink, l taint.SecretLeak) SecretLeak {
 // logWriteOf is the projection of w, a reference the run s, whose text is
 // text, prints to its log.
 func (x *IR) logWriteOf(s taint.Sink, w taint.LogWrite, text string) LogWrite {
-	o := LogWrite{Text: text[w.Span.Start:w.Span.End], RefIndex: w.RefIndex, At: x.spanOf(s.Value, w.Span)}
+	o := LogWrite{Text: text[w.Span.Start:w.Span.End], RefIndex: w.RefIndex, Name: w.Name, Occurrence: w.Occurrence, At: x.spanOf(s.Value, w.Span)}
 	r := w.Env
 	if w.RefIndex >= 0 {
 		r = s.Refs[w.RefIndex]
