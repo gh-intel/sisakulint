@@ -100844,13 +100844,13 @@
               {
                 "metric": "PR",
                 "value": "N",
-                "reason": "nothing of the repository is needed",
+                "reason": "the attacker needs no role and no token in the repository",
                 "cites": []
               },
               {
                 "metric": "UI",
                 "value": "N",
-                "reason": "issues and comments trigger the workflow with nobody doing anything; the worst case of the rule (a commit message needs a merge)",
+                "reason": "no user other than the attacker has to act: the attacker opens an issue or writes a comment, and the issue or the comment triggers the workflow; the worst case of the rule (a commit message) needs a user other than the attacker to merge",
                 "cites": []
               },
               {
@@ -100876,7 +100876,7 @@
               {
                 "metric": "SC",
                 "value": "H",
-                "reason": "the secrets open what is past the job: clouds, registries, other repositories",
+                "reason": "the secrets of the job give access to systems outside the job, such as clouds, registries and other repositories",
                 "cites": []
               },
               {
@@ -104029,13 +104029,13 @@
               {
                 "metric": "PR",
                 "value": "N",
-                "reason": "nothing of the repository is needed",
+                "reason": "the attacker needs no role and no token in the repository",
                 "cites": []
               },
               {
                 "metric": "UI",
                 "value": "N",
-                "reason": "issues and comments trigger the workflow with nobody doing anything",
+                "reason": "no user other than the attacker has to act: the attacker opens an issue or writes a comment, and the issue or the comment triggers the workflow",
                 "cites": []
               },
               {
@@ -104059,7 +104059,7 @@
               {
                 "metric": "SC",
                 "value": "H",
-                "reason": "the secrets open what is past the job: clouds, registries, other repositories",
+                "reason": "the secrets of the job give access to systems outside the job, such as clouds, registries and other repositories",
                 "cites": []
               },
               {
@@ -105073,13 +105073,13 @@
               {
                 "metric": "PR",
                 "value": "N",
-                "reason": "nothing of the repository is needed where anyone may edit the wiki",
+                "reason": "the attacker needs no role and no token in the repository where anyone may edit the wiki",
                 "cites": []
               },
               {
                 "metric": "UI",
                 "value": "N",
-                "reason": "an edit of the wiki triggers the workflow with nobody doing anything",
+                "reason": "no user other than the attacker has to act: the attacker edits a page of the wiki, and the edit of the wiki triggers the workflow",
                 "cites": []
               },
               {
@@ -105103,7 +105103,7 @@
               {
                 "metric": "SC",
                 "value": "H",
-                "reason": "the secrets open what is past the job: clouds, registries, other repositories",
+                "reason": "the secrets of the job give access to systems outside the job, such as clouds, registries and other repositories",
                 "cites": []
               },
               {
@@ -105288,13 +105288,13 @@
               {
                 "metric": "PR",
                 "value": "N",
-                "reason": "nothing of the repository is needed where anyone may edit the wiki",
+                "reason": "the attacker needs no role and no token in the repository where anyone may edit the wiki",
                 "cites": []
               },
               {
                 "metric": "UI",
                 "value": "N",
-                "reason": "an edit of the wiki triggers the workflow with nobody doing anything",
+                "reason": "no user other than the attacker has to act: the attacker edits a page of the wiki, and the edit of the wiki triggers the workflow",
                 "cites": []
               },
               {
@@ -105320,7 +105320,7 @@
               {
                 "metric": "SC",
                 "value": "H",
-                "reason": "the secrets open what is past the job: clouds, registries, other repositories",
+                "reason": "the secrets of the job give access to systems outside the job, such as clouds, registries and other repositories",
                 "cites": []
               },
               {
