@@ -240,3 +240,29 @@ func matrixValue(s workflow.String, t expr.ValueType) (expr.Value, bool) {
 	}
 	return expr.Value{}, false
 }
+
+// OwnIf is whether the if of a job alone stops it, apart from the jobs
+// that it depends on through needs (Reach reads those too).
+type OwnIf struct {
+	Never   bool // the if is false on every event and activity type of taint.WorkflowEvents of the workflow, by github.event_name and github.event.action alone
+	Literal bool // Never holds by the value of the if alone (if: false, if: ${{ false }}), not by the event or its payload
+}
+
+// OwnIfSkipped is the OwnIf of the job j of w. An if that is not read (an
+// if of text and ${{ }}, an empty one, one the model refuses) is not
+// Never, nor is a workflow without a known on.
+func OwnIfSkipped(w *workflow.Workflow, j *workflow.Job) OwnIf {
+	if w == nil || j.If.Status != workflow.Present {
+		return OwnIf{}
+	}
+	p := attacker.JobIf(nil, j) // no w: the needs of j are not read
+	if !skippedOnEvery(w, []attacker.PlacedIf{p}) {
+		return OwnIf{}
+	}
+	tree, ok := attacker.IfTree(j.If)
+	if !ok {
+		return OwnIf{Never: true}
+	}
+	none := func([]expr.PathElem) (expr.Value, bool) { return expr.Value{}, false }
+	return OwnIf{Never: true, Literal: expr.PartialWith(tree, none, nil).Truthy() == expr.TruthFalse}
+}
