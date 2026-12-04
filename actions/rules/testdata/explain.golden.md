@@ -32820,10 +32820,10 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: on a public repository anyone can open an issue or a pull request from a fork
   - cites: none
 - PR: N
-  - reason: nothing of the repository is needed
+  - reason: the attacker needs no role and no token in the repository
   - cites: none
 - UI: N
-  - reason: issues and comments trigger the workflow with nobody doing anything; the worst case of the rule (a commit message needs a merge)
+  - reason: no user other than the attacker has to act: the attacker opens an issue or writes a comment, and the issue or the comment triggers the workflow; the worst case of the rule (a commit message) needs a user other than the attacker to merge
   - cites: none
 - VC: H
   - reason: the code reads the job's secrets and GITHUB_TOKEN
@@ -32836,7 +32836,7 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: the code can fail or stop the job
   - cites: none
 - SC: H
-  - reason: the secrets open what is past the job: clouds, registries, other repositories
+  - reason: the secrets of the job give access to systems outside the job, such as clouds, registries and other repositories
   - cites: none
 - SI: H
   - reason: what the job publishes (releases, packages) reaches those who use it
@@ -32867,10 +32867,10 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: on a public repository anyone can open an issue or a pull request from a fork
   - cites: none
 - PR: N
-  - reason: nothing of the repository is needed
+  - reason: the attacker needs no role and no token in the repository
   - cites: none
 - UI: N
-  - reason: issues and comments trigger the workflow with nobody doing anything
+  - reason: no user other than the attacker has to act: the attacker opens an issue or writes a comment, and the issue or the comment triggers the workflow
   - cites: none
 - VC: H
   - reason: the code reads the job's secrets and GITHUB_TOKEN
@@ -32882,7 +32882,7 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: the code can fail or stop the job
   - cites: none
 - SC: H
-  - reason: the secrets open what is past the job: clouds, registries, other repositories
+  - reason: the secrets of the job give access to systems outside the job, such as clouds, registries and other repositories
   - cites: none
 - SI: H
   - reason: what the job publishes (releases, packages) reaches those who use it
@@ -32913,10 +32913,10 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: where anyone may edit the wiki, on which the finding holds (repo.wiki-open), nothing more is needed
   - cites: none
 - PR: N
-  - reason: nothing of the repository is needed where anyone may edit the wiki
+  - reason: the attacker needs no role and no token in the repository where anyone may edit the wiki
   - cites: none
 - UI: N
-  - reason: an edit of the wiki triggers the workflow with nobody doing anything
+  - reason: no user other than the attacker has to act: the attacker edits a page of the wiki, and the edit of the wiki triggers the workflow
   - cites: none
 - VC: H
   - reason: the code reads the job's secrets and GITHUB_TOKEN
@@ -32928,7 +32928,7 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: the code can fail or stop the job
   - cites: none
 - SC: H
-  - reason: the secrets open what is past the job: clouds, registries, other repositories
+  - reason: the secrets of the job give access to systems outside the job, such as clouds, registries and other repositories
   - cites: none
 - SI: H
   - reason: what the job publishes (releases, packages) reaches those who use it
@@ -32958,10 +32958,10 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: where anyone may edit the wiki, on which the finding holds (repo.wiki-open), nothing more is needed
   - cites: none
 - PR: N
-  - reason: nothing of the repository is needed where anyone may edit the wiki
+  - reason: the attacker needs no role and no token in the repository where anyone may edit the wiki
   - cites: none
 - UI: N
-  - reason: an edit of the wiki triggers the workflow with nobody doing anything
+  - reason: no user other than the attacker has to act: the attacker edits a page of the wiki, and the edit of the wiki triggers the workflow
   - cites: none
 - VC: H
   - reason: the code reads the job's secrets and GITHUB_TOKEN
@@ -32974,7 +32974,7 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: the code can fail or stop the job
   - cites: none
 - SC: H
-  - reason: the secrets open what is past the job: clouds, registries, other repositories
+  - reason: the secrets of the job give access to systems outside the job, such as clouds, registries and other repositories
   - cites: none
 - SI: H
   - reason: what the job publishes (releases, packages) reaches those who use it

@@ -138,12 +138,31 @@ var controlledBase = lint.CVSS{
 	SA: metric(lint.ImpactNone, "nothing past the job is made unavailable by this as such"),
 }
 
-// envVariableBase is the CVSS of code-injection.env-variable: what the code
-// does in the job is that of controlledBase.
-var envVariableBase = func() lint.CVSS {
+// codeInjectionControlledBase is controlledBase with the PR, UI and SC
+// reasons of code-injection worded so that they are read one way; the other
+// rules keep the wording of controlledBase.
+var codeInjectionControlledBase = func() lint.CVSS {
 	b := controlledBase
+	b.PR = metric(lint.PrivilegesRequiredNone, "the attacker needs no role and no token in the repository")
+	b.UI = metric(lint.UserInteractionNone, "no user other than the attacker has to act: the attacker opens an issue or writes a comment, and the issue or the comment triggers the workflow; the worst case of the rule (a commit message) needs a user other than the attacker to merge")
+	b.SC = metric(lint.ImpactHigh, "the secrets of the job give access to systems outside the job, such as clouds, registries and other repositories")
+	return b
+}()
+
+// codeInjectionWikiOf is wikiOf with the PR and UI reasons of code-injection.
+func codeInjectionWikiOf(b lint.CVSS, text string) lint.CVSS {
+	b = wikiOf(b, text)
+	b.PR = metric(lint.PrivilegesRequiredNone, "the attacker needs no role and no token in the repository where anyone may edit the wiki")
+	b.UI = metric(lint.UserInteractionNone, "no user other than the attacker has to act: the attacker edits a page of the wiki, and the edit of the wiki triggers the workflow")
+	return b
+}
+
+// envVariableBase is the CVSS of code-injection.env-variable: what the code
+// does in the job is that of codeInjectionControlledBase.
+var envVariableBase = func() lint.CVSS {
+	b := codeInjectionControlledBase
 	b.AC = metric(lint.AttackComplexityLow, "a command substitution or a command in the text, which the run reads as code through the variable, is all it takes")
-	b.UI = metric(lint.UserInteractionNone, "issues and comments trigger the workflow with nobody doing anything")
+	b.UI = metric(lint.UserInteractionNone, "no user other than the attacker has to act: the attacker opens an issue or writes a comment, and the issue or the comment triggers the workflow")
 	b.VI = metric(lint.ImpactHigh, "with the job's token the code can push, and write releases, artifacts and caches")
 	return b
 }()
@@ -151,7 +170,7 @@ var envVariableBase = func() lint.CVSS {
 // wikiBase is the CVSS of code-injection.wiki: the attacker gets there by
 // an edit of the wiki; what the code does in the job (VC to SA) is that of
 // controlledBase.
-var wikiBase = wikiOf(controlledBase, "a quote and a command")
+var wikiBase = codeInjectionWikiOf(codeInjectionControlledBase, "a quote and a command")
 
 var codeInjectionMeta = lint.Meta{
 	ID:       CodeInjectionID,
@@ -165,7 +184,7 @@ var codeInjectionMeta = lint.Meta{
 			Preconditions:   []lint.PreconditionID{runnerWrites, attackerWrites, attackerEvent, callersEvents, appStatusCheck},
 			Incidents:       []lint.IncidentID{ultralytics2024},
 			Fixes:           []lint.FixKindID{EnvVarID, EnvVarReviewID},
-			CVSS:            controlledBase,
+			CVSS:            codeInjectionControlledBase,
 			ExploitMaturity: metric(lint.ExploitMaturityAttacked, "in 2024-12 pull requests with commands in their branch names ran in a pull_request_target workflow of Ultralytics, which published malicious versions to PyPI", ultralytics),
 		},
 		{
@@ -180,7 +199,7 @@ var codeInjectionMeta = lint.Meta{
 			Attackers:       []lint.Attacker{lint.AttackerWikiEditor},
 			Preconditions:   []lint.PreconditionID{valueReadAsCode, attackerEvent, callersEvents, wikiOpen},
 			FactKinds:       []facts.Kind{facts.KindRepoWikiOpen},
-			CVSS:            wikiOf(envVariableBase, "a command substitution and a command"),
+			CVSS:            codeInjectionWikiOf(envVariableBase, "a command substitution and a command"),
 			ExploitMaturity: metric(lint.ExploitMaturityUnreported, "no report was found of an attack through the title of a wiki page"),
 		},
 		{
