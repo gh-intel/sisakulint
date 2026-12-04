@@ -115,7 +115,7 @@ var (
 // in, and add-path alone, so the executable is still needed, as for
 // envpath-injection.wiki.
 var unsecureWikiBase = func() lint.CVSS {
-	b := wikiOf(unsecureBase, "::add path:: and a directory")
+	b := ultralyticsWikiVI(wikiOf(unsecureBase, "::add path:: and a directory"))
 	b.AT = metric(lint.AttackRequirementsPresent, "an executable of the attacker's must be in the directory, such as an artifact or a cache, which the rule does not look for; the name of a wiki page holds no set-env, which needs none")
 	return b
 }()

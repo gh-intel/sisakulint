@@ -79,7 +79,7 @@ var pathBase = func() lint.CVSS {
 // pathWikiBase is the CVSS of envpath-injection.wiki: the wiki's way in,
 // with the executable still needed.
 var pathWikiBase = func() lint.CVSS {
-	b := wikiOf(pathBase, "the characters of a path")
+	b := ultralyticsWikiVI(wikiOf(pathBase, "the characters of a path"))
 	b.AT = metric(lint.AttackRequirementsPresent, "an executable of the attacker's must be in the directory, such as an artifact or a cache, which the rule does not look for")
 	return b
 }()
@@ -120,7 +120,7 @@ var envpathInjectionMeta = lint.Meta{
 		backgroundWriteFalsePositive("$GITHUB_PATH", "(sleep 5; echo \"$X\" >> \"$GITHUB_PATH\") &", kindEnvpathInjectionControlled, kindEnvpathInjectionWiki),
 		lint.FalsePositiveForm{ID: lint.MustFalsePositiveFormID("no-attacker-executable"), Text: "a job where no file of the attacker's is on the runner to be found by the PATH: the rule holds this as the precondition of AT:P", FindingKinds: []lint.FindingKindID{kindEnvpathInjectionControlled, kindEnvpathInjectionWiki}, Disposition: lint.Limitation(lint.DeciderRunTime)},
 		lint.FalsePositiveForm{ID: lint.MustFalsePositiveFormID("nothing-after"), Text: "a job whose runs-on is ubuntu-latest alone (the string ubuntu-latest, or a list of that one label), with no container and no services, where no self-hosted runner that the repository can use has the label ubuntu-latest, and where the step that writes to $GITHUB_PATH is the last step of the job and no step with uses is before that step: nothing runs with that PATH after that step", FindingKinds: []lint.FindingKindID{kindEnvpathInjectionControlled, kindEnvpathInjectionWiki}, Disposition: lint.Todo(lint.NeedFact)},
-		lint.FalsePositiveForm{ID: lint.MustFalsePositiveFormID("fixed-parent"), Text: "a structured value under a fixed parent, such as $HOME/tools/ and a branch name, which git keeps from holding ..", FindingKinds: []lint.FindingKindID{kindEnvpathInjectionControlled}, Disposition: lint.Todo(lint.NeedSameFile)}), kindEnvpathInjectionControlled, kindEnvpathInjectionWiki),
+		lint.FalsePositiveForm{ID: lint.MustFalsePositiveFormID("fixed-parent"), Text: "a structured value under a fixed parent, such as $HOME/tools/ and a branch name, which git keeps from holding .., so that the attacker cannot leave the parent; the remedy of a fixed path still applies to any other part the attacker writes", FindingKinds: []lint.FindingKindID{kindEnvpathInjectionControlled}, Disposition: lint.Todo(lint.NeedSameFile)}), kindEnvpathInjectionControlled, kindEnvpathInjectionWiki),
 }
 
 // envpathLimits are the forms envpath-injection does not report.

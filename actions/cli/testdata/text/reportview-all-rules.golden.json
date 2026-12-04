@@ -2528,7 +2528,7 @@
       "kind_id": "envvar-injection.controlled",
       "detected": "$BODY is written to $GITHUB_ENV, and an attacker who controls it on issues can start a name of their own",
       "consequence": "a line break in the value, or a name before its =, sets other environment variables of the steps after it",
-      "remedy": "keep the value after the = and take its line breaks out, or write it as name\u003c\u003cDELIM with a random delimiter",
+      "remedy": "write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name\u003c\u003cDELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter_ and 16 random bytes); name\u003c\u003cDELIM does not help when the attacker writes the part before the \u003c\u003c",
       "fingerprint": "6074b6ce20f837c34cd853c576037fcad0a9376dd09c366876d8d24e983e4bb1",
       "args": {
         "kind_id": "envvar-injection.controlled",
@@ -2717,7 +2717,7 @@
       "kind_id": "output-clobbering.controlled",
       "detected": "$BODY is written to $GITHUB_OUTPUT, and an attacker who controls it on issues can start a name of their own",
       "consequence": "a line break in the value, or a name before its =, sets other outputs of the step",
-      "remedy": "keep the value after the = and take its line breaks out, or write it as name\u003c\u003cDELIM with a random delimiter",
+      "remedy": "write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name\u003c\u003cDELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter_ and 16 random bytes); name\u003c\u003cDELIM does not help when the attacker writes the part before the \u003c\u003c",
       "fingerprint": "170731307f942bf791e67ee17a79a3e25550ecfa32d524417b8ca1863ccac1cb",
       "args": {
         "kind_id": "output-clobbering.controlled",
@@ -2910,7 +2910,7 @@
       "kind_id": "envvar-injection.wiki",
       "detected": "$PAGE is written to $GITHUB_ENV, and an attacker who controls it on gollum can start a name of their own",
       "consequence": "a line break in the value, or a name before its =, sets other environment variables of the steps after it",
-      "remedy": "keep the value after the = and take its line breaks out, or write it as name\u003c\u003cDELIM with a random delimiter",
+      "remedy": "write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name\u003c\u003cDELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter_ and 16 random bytes); name\u003c\u003cDELIM does not help when the attacker writes the part before the \u003c\u003c",
       "fingerprint": "31b29181f9d0079c2f01e1323137dc00f390828a12ff5faf610461d12b71498a",
       "args": {
         "kind_id": "envvar-injection.wiki",
@@ -3108,7 +3108,7 @@
       "kind_id": "output-clobbering.wiki",
       "detected": "$PAGE is written to $GITHUB_OUTPUT, and an attacker who controls it on gollum can start a name of their own",
       "consequence": "a line break in the value, or a name before its =, sets other outputs of the step",
-      "remedy": "keep the value after the = and take its line breaks out, or write it as name\u003c\u003cDELIM with a random delimiter",
+      "remedy": "write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name\u003c\u003cDELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter_ and 16 random bytes); name\u003c\u003cDELIM does not help when the attacker writes the part before the \u003c\u003c",
       "fingerprint": "5b7c45792b895a0326a60b862b562e0c12dc143cb09735f3ace48413423177a0",
       "args": {
         "kind_id": "output-clobbering.wiki",
@@ -3466,7 +3466,7 @@
       "kind_id": "envvar-injection.controlled",
       "detected": "github.event.issue.title is written to $GITHUB_ENV, and an attacker who controls it on issues can start a name of their own",
       "consequence": "a line break in the value, or a name before its =, sets other environment variables of the steps after it",
-      "remedy": "keep the value after the = and take its line breaks out, or write it as name\u003c\u003cDELIM with a random delimiter",
+      "remedy": "write the name before the = as a fixed text and put the value after the = only, with its line breaks taken out, or write it as name\u003c\u003cDELIM with a fixed name and a random delimiter of the form the fix writes (ghadelimiter_ and 16 random bytes); name\u003c\u003cDELIM does not help when the attacker writes the part before the \u003c\u003c",
       "fingerprint": "d36d6fa9d8137032d30f0cfbd00f3a21dccd6ac048171573c08fb97bc7e463af",
       "args": {
         "kind_id": "envvar-injection.controlled",
@@ -3624,8 +3624,8 @@
       "certainty": "confirmed",
       "kind_id": "envpath-injection.controlled",
       "detected": "$BODY is written to $GITHUB_PATH, and an attacker who controls it on issues chooses a directory of the PATH of the steps after it",
-      "consequence": "an executable of the attacker's in that directory runs for a command the steps after it call by name, and as the shell of their run steps",
-      "remedy": "write a fixed path, not one made of the value: no part of the line may be the attacker's",
+      "consequence": "an executable of the attacker's in that directory runs for a command the steps after it call by name, and, named bash or sh, in place of the shell that runs their run steps",
+      "remedy": "write a fixed path, not one made of the value: no part of the line may be the attacker's, except a structured value under a fixed parent (the false positive form fixed-parent)",
       "fingerprint": "59b297858142dbe79654bc8ac27001f60cc0f5908ff5bc33e21f5496176c2bdb",
       "args": {
         "kind_id": "envpath-injection.controlled",
@@ -3737,8 +3737,8 @@
       "certainty": "conditional",
       "kind_id": "envpath-injection.wiki",
       "detected": "$PAGE is written to $GITHUB_PATH, and an attacker who controls it on gollum chooses a directory of the PATH of the steps after it",
-      "consequence": "an executable of the attacker's in that directory runs for a command the steps after it call by name, and as the shell of their run steps",
-      "remedy": "write a fixed path, not one made of the value: no part of the line may be the attacker's",
+      "consequence": "an executable of the attacker's in that directory runs for a command the steps after it call by name, and, named bash or sh, in place of the shell that runs their run steps",
+      "remedy": "write a fixed path, not one made of the value: no part of the line may be the attacker's, except a structured value under a fixed parent (the false positive form fixed-parent)",
       "fingerprint": "497d22b6b652250a8403414eda56aba37c9559ae2d9bc22242d51e106d6594ff",
       "args": {
         "kind_id": "envpath-injection.wiki",
