@@ -190,3 +190,34 @@ func TestUnsecureCommandsGollumMixed(t *testing.T) {
 		t.Errorf("sender.email: findings %+v", rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional))
 	}
 }
+
+// TestUnsecureCommandsAnchorSurvivesCleanedReference: env.X made safe
+// removes the finding of env.X alone; the fingerprint of env.Y is the one it
+// was, because the occurrence of a write counts the writes before it
+// whatever they give, and the fingerprint of env.X is not taken by another.
+func TestUnsecureCommandsAnchorSurvivesCleanedReference(t *testing.T) {
+	const tmpl = "on: issues\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    env:\n      ACTIONS_ALLOW_UNSECURE_COMMANDS: true\n      X: %s\n      Y: ${{ github.event.issue.body }}\n    steps:\n      - id: s\n        run: |\n          echo \"${{ env.X }}\"\n          echo \"${{ env.Y }}\"\n      - run: echo next\n"
+	byLine := func(x string) map[int]lint.Fingerprint {
+		src := strings.Replace(tmpl, "%s", x, 1)
+		rep, _, _ := checkRules(t, []lint.Rule{UnsecureCommands}, wfFile(src), exposureFacts{public: ptr(true)})
+		out := map[int]lint.Fingerprint{}
+		for _, f := range rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional) {
+			out[strings.Count(src[:f.Location.Span.Start], "\n")+1] = f.Fingerprint
+		}
+		return out
+	}
+	before, after := byLine("${{ github.event.issue.body }}"), byLine("fixed")
+	const lineX, lineY = 13, 14
+	if len(before) != 2 || len(after) != 1 {
+		t.Fatalf("before: %v, after: %v", before, after)
+	}
+	if _, ok := after[lineX]; ok {
+		t.Errorf("env.X still has a finding: %v", after)
+	}
+	if after[lineY] != before[lineY] {
+		t.Errorf("env.Y moved: %v, before %v", after[lineY], before[lineY])
+	}
+	if after[lineY] == before[lineX] {
+		t.Errorf("env.Y took the fingerprint of env.X")
+	}
+}

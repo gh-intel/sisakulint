@@ -41,14 +41,14 @@ func (unsecureCommands) Check(_ context.Context, c *lint.RuleContext, v ir.Unsec
 			continue
 		}
 		reportCallsNotRead(c, s.CallsNotRead())
-		refs, seen := s.Refs(), anchors{}
+		refs := s.Refs()
 		for _, w := range s.LogWrites() {
 			ref := w.Var
 			if w.RefIndex >= 0 {
 				ref = refs[w.RefIndex]
 			}
 			at := c.At(w.At)
-			anchor := seen.next(w.Path, ir.FixPlan{}) // every write of a path counts, whatever the write gives
+			anchor := logWriteAnchor(w) // every write counts, whatever the write gives
 			switch {
 			case s.UnsecureFlag() == analysis.UnsecureExpression && (ref.Verdict == analysis.Controlled || ref.Verdict == analysis.Inconclusive):
 				c.Inconclusive(lint.InconclusiveDraft{KindID: flagExpressionKind, Location: at,
