@@ -318,6 +318,19 @@ jobs:
 		"run steps.nowhere.outputs.o NotControlled",
 		"run steps.*.outputs.o NotControlled", // an array: Array
 		"run steps.*.outputs.o NotControlled")
+	// the digest and imageid of docker/build-push-action have a fixed form
+	check(t, `on: push
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - id: b
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+      - run: echo "${{ steps.b.outputs.digest }} ${{ steps.b.outputs.imageid }} ${{ steps.b.outputs.metadata }}"
+`, false,
+		"run steps.b.outputs.digest NotControlled",
+		"run steps.b.outputs.imageid NotControlled",
+		"run steps.b.outputs.metadata Inconclusive step-output-remote-action")
 	// a composite action's steps are its own
 	check(t, `runs:
   using: composite
