@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"regexp"
 	"slices"
 	"strings"
 	"sync/atomic"
@@ -110,6 +111,36 @@ func TestSpell(t *testing.T) {
 	}
 }
 
+var commitSHA = regexp.MustCompile(`[0-9a-f]{40}`)
+
+// TestCommandCitationsPinned: every citation of commands.json holds a commit
+// SHA, or says in unpinned why it has none. It does not ask the network.
+func TestCommandCitationsPinned(t *testing.T) {
+	b, err := os.ReadFile("commands.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var f struct {
+		Commands []struct {
+			Names   []string `json:"names"`
+			Sources []struct {
+				Citation string `json:"citation"`
+				Unpinned string `json:"unpinned"`
+			} `json:"sources"`
+		} `json:"commands"`
+	}
+	if err := json.Unmarshal(b, &f); err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range f.Commands {
+		for _, s := range e.Sources {
+			if !commitSHA.MatchString(s.Citation) && s.Unpinned == "" {
+				t.Errorf("%s: %s has no commit SHA and no unpinned reason", e.Names[0], s.Citation)
+			}
+		}
+	}
+}
+
 // TestCommandSources fetches the source of every quote of commands.json and
 // finds its text there, only with ACTIONS_UPSTREAM=1 (it asks the
 // network), before a merge.
@@ -127,6 +158,7 @@ func TestCommandSources(t *testing.T) {
 			Sources []struct {
 				Citation string `json:"citation"`
 				Text     string `json:"text"`
+				Unpinned string `json:"unpinned"`
 			} `json:"sources"`
 		} `json:"commands"`
 	}

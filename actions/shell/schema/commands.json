@@ -108,7 +108,8 @@
         "citation": {"type": "string", "pattern": "^https://"},
         "text": {"type": "string", "minLength": 1},
         "language": {"type": "string", "pattern": "^[a-z]+$"},
-        "retrieved": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+        "retrieved": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "unpinned": {"description": "Why the citation is not fixed to a commit: a source with no commit or revision in its URL. Without it, the citation holds a 40-hex commit SHA.", "type": "string", "minLength": 1}
       },
       "required": ["citation", "text", "language", "retrieved"],
       "additionalProperties": false
