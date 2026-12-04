@@ -174,6 +174,7 @@ func (p *printer) fold(f fold) {
 			}
 			p.line("    %s%s", p.loc(g.results[0].Location), more)
 			p.added(g.results[0].AddedAttackers, "    ")
+			p.disabled(g.results[0].WorkflowDisabled, "    ")
 			p.privateKeys(g.results[0].PrivateKeys, "    ")
 			p.source(snippet(p.in, g.results[0].Location))
 			continue
@@ -186,6 +187,7 @@ func (p *printer) fold(f fold) {
 			}
 			p.line("    %s", p.loc(r.Location))
 			p.added(r.AddedAttackers, "    ")
+			p.disabled(r.WorkflowDisabled, "    ")
 			p.privateKeys(r.PrivateKeys, "    ")
 			p.places(r)
 		}
@@ -276,6 +278,7 @@ func (p *printer) finding(r lint.Finding, tag string) {
 	p.line("  %s", clean(r.Detected()))
 	p.line("  impact: %s", clean(r.Consequence))
 	p.added(r.AddedAttackers, "  ")
+	p.disabled(r.WorkflowDisabled, "  ")
 	p.privateKeys(r.PrivateKeys, "  ")
 	p.places(r)
 }
@@ -295,6 +298,14 @@ func (p *printer) added(vs []lint.AddedAttacker, indent string) {
 		label = "added attackers"
 	}
 	p.line("%s%s: %s", indent, label, strings.Join(names, ", "))
+}
+
+// disabled is the line of a finding in a workflow that GitHub has
+// disabled; none for another.
+func (p *printer) disabled(on bool, indent string) {
+	if on {
+		p.line("%sworkflow disabled", indent)
+	}
 }
 
 // privateKeys is the line of the secrets of a finding that are private

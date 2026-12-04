@@ -257,9 +257,10 @@ func RunWithBarriers(ctx context.Context, in Inputs, reg *Registry, r facts.Reso
 	st.finished = true
 	addCallPaths(&rep, in, callers().Graph())
 	addPrivateKeys(&rep, in, reg)
+	markDisabled(ctx, &rep, in, rec)
 	sortPlaces(&rep)
 	rep.UnreadUses = unreadUsesOf(in, rec)
-	rep.Facts = slices.DeleteFunc(rec.Entries(), inputRepositoryUnfound)
+	rep.Facts = slices.DeleteFunc(rec.Entries(), func(e facts.Entry) bool { return inputRepositoryUnfound(e) || workflowEnabledUnfound(e) })
 	rep.Errors = st.errors
 	return rep
 }

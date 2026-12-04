@@ -64,6 +64,8 @@ type QualityFinding struct {
 	Fingerprint Fingerprint
 	Consequence string // of its kind, from the registry
 	Remedy      string // of its kind, too
+	// WorkflowDisabled is Finding.WorkflowDisabled.
+	WorkflowDisabled bool
 }
 
 // AsMeta is m as the Meta of a rule without a Threat, CVSS or fixes: what

@@ -23,10 +23,14 @@ func writeLines(w io.Writer, rep lint.Report, in lint.Inputs, reg *lint.Registry
 		p.line("%s %s %s: %s%s", p.place(r.Location), p.paint(severityColor[r.Severity], r.Severity.String()), p.paint(bold, r.KindText()), clean(r.Detected()), p.tags(r))
 	}
 	for _, f := range rep.QualityFindings {
-		tag := ""
+		var tags []string
 		if f.Certainty == lint.CertaintyConditional {
-			tag = " " + p.paint(gray, "[conditional]")
+			tags = append(tags, "conditional")
 		}
+		if f.WorkflowDisabled {
+			tags = append(tags, "workflow disabled")
+		}
+		tag := p.tagList(tags)
 		p.line("%s quality %s: %s%s", p.place(f.Location), p.paint(bold, f.Args.KindID().String()), clean(f.Detected()), tag)
 	}
 	for _, i := range rep.ReportedInputs() {
@@ -92,6 +96,14 @@ func (p *printer) tags(r lint.Finding) string {
 	if !r.Location.Exact {
 		tags = append(tags, "not exact")
 	}
+	if r.WorkflowDisabled {
+		tags = append(tags, "workflow disabled")
+	}
+	return p.tagList(tags)
+}
+
+// tagList is the tags, in brackets after what a line detects; none for none.
+func (p *printer) tagList(tags []string) string {
 	if len(tags) == 0 {
 		return ""
 	}
