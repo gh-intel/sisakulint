@@ -1,6 +1,6 @@
 # situation: on issues, a run of pwsh writes the issue's body to
 #   $GITHUB_PATH.
-# reason: a todo (the same file): reading pwsh would find it.
+# reason: reading pwsh would find it.
 # cause: the rule reads runs of bash and sh only.
 # attack-value: github.event.issue.body = "/tmp/PWNED"
 # attack-run-behavior: pwsh's echo writes the line /tmp/PWNED to the file

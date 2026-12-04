@@ -1,6 +1,6 @@
 # situation: on pull_request_target, a job checks out the head of the pull
 #   request into the directory pr and runs ./../other/x.sh.
-# reason: a todo (the same file): ./../other/x.sh names the file x.sh of a
+# reason: ./../other/x.sh names the file x.sh of a
 #   directory other beside the workspace, out of pr, so the step runs no
 #   code of the pull request.
 # cause: the rule reads a path that leaves the workspace by .. as a path

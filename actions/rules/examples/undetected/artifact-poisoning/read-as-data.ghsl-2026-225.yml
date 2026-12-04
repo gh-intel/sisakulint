@@ -5,7 +5,7 @@
 #   These are the steps of commit-dist.yml of actions/attest (commit
 #   60c80190bb1a4fb35e5724ede753db5656412b68, lines 13-79 and 92-110); the
 #   validation of the values and the copy of dist/ are cut.
-# reason: a todo (the same file): following the value from the file of the
+# reason: following the value from the file of the
 #   artifact to the ref of the checkout and of the push would find it.
 # cause: the rule reports the files of an artifact that a step runs, and
 #   does not follow a file that a step reads as a value.

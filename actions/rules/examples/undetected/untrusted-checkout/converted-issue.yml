@@ -1,7 +1,7 @@
 # situation: on issue_comment unpinned, the checkout fetches
 #   refs/pull/<the issue's number>/head, and npm ci runs in it with a
 #   secret.
-# reason: a todo (a fact): if the author of an issue may make it a pull
+# reason: if the author of an issue may make it a pull
 #   request from their fork after a comment on it was pinned, the unpin
 #   comes on a pull request whose head is theirs.
 # cause: the rule reads the issue's number on pinned and unpinned as naming

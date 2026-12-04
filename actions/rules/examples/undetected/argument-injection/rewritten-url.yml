@@ -2,7 +2,7 @@
 #   URL to the local path /tmp/r, and fetches from that URL with the name of
 #   the pull request's head branch after the URL, through env and inside
 #   quotes.
-# reason: a todo (the same file): git fetch reads the word as --upload-pack,
+# reason: git fetch reads the word as --upload-pack,
 #   and git rewrites the URL to /tmp/r by url./tmp/r.insteadOf (the key
 #   url.<base>.insteadOf with /tmp/r as the base), so git runs the program
 #   given as the value of --upload-pack on the runner; reading the git config of

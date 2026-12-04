@@ -1,6 +1,6 @@
 # situation: on push, a step sends a request with curl to hooks.example.com,
 #   with the options of the file ci/curl.conf of the repository.
-# reason: a limitation (run time): the file may hold a header with a
+# reason: the file may hold a header with a
 #   credential.
 # cause: the rule reads the words of the command, not the files curl reads.
 # attack: the attacker takes over the server of the destination, by a breach

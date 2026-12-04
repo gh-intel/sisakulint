@@ -1,7 +1,7 @@
 # situation: runs-on reads the configuration variable RUNNER_LABEL, which
 #   only the environment level of the environment production defines; the
 #   job names production.
-# reason: a todo (a fact): if GitHub reads runs-on before the names of the
+# reason: if GitHub reads runs-on before the names of the
 #   environment level are seen, as it does for the if and the name of a
 #   job, runs-on is empty and the job does not start; the authors of the
 #   rule did not try runs-on.

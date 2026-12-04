@@ -77,6 +77,29 @@ func parseAttackValue(s string) (AttackValue, error) {
 	return AttackValue{c, v}, nil
 }
 
+// startsWithDisposition is whether reason starts with a disposition value
+// as --explain prints it before the example (a todo (a fact): …, a
+// limitation: …).
+func startsWithDisposition(reason string) bool {
+	for _, v := range []string{"todo", "limitation", "no-added-gain", "other-rule"} {
+		for _, art := range []string{"a ", "an "} {
+			rest, ok := strings.CutPrefix(reason, art+v)
+			if !ok {
+				continue
+			}
+			if strings.HasPrefix(rest, ":") {
+				return true
+			}
+			if strings.HasPrefix(rest, " (") {
+				if head, _, ok := strings.Cut(rest, "):"); ok && !strings.Contains(head, "\n") {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
 var noteKeys = []string{"situation", "reason", "cause", "attack", "attack-value", "attack-run-behavior", "advisory", "source", "added-attacker"}
 
 // ParseExampleNotes reads the notes of text, an example's file: the
@@ -245,6 +268,8 @@ func (n ExampleNotes) check(what ExampleWhat, quality bool) error {
 		return errors.New("no situation")
 	case n.Reason == "":
 		return errors.New("no reason")
+	case startsWithDisposition(n.Reason):
+		return errors.New("a reason that starts with a disposition value: --explain prints the disposition of the declaration, so the reason says why in its own words")
 	case quality && (n.Attack != "" || !n.AttackValue.IsZero() || n.AttackRunBehavior != ""):
 		return errors.New("an attack, attack-value or attack-run-behavior: a quality rule has no threat")
 	case quality && len(n.Advisories) != 0:

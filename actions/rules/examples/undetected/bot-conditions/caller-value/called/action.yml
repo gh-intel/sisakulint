@@ -2,7 +2,7 @@
 #   request with the token of the job only if inputs.who is dependabot[bot];
 #   ci.yml calls the action on pull_request_target and gives github.actor as
 #   who.
-# reason: a todo (a file of the repository): github.actor names whoever
+# reason: github.actor names whoever
 #   caused the event, not who wrote the pull request, so the if also lets in a
 #   pull request whose last push Dependabot made, and gh pr merge then merges
 #   the code of the pull request with the token of the job.

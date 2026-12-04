@@ -1,7 +1,7 @@
 # situation: the composite action sends inputs.api-key, and inputs.token,
 #   whose default is the token of the job, to www.virustotal.com with curl;
 #   ci.yml calls the action on push and gives the secret API_KEY as api-key.
-# reason: a todo (a file of the repository): the requests carry the secret
+# reason: the requests carry the secret
 #   and the token to www.virustotal.com, and whoever holds the server can use
 #   the secret and the token.
 # cause: the rule does not follow the value under with: of the caller into

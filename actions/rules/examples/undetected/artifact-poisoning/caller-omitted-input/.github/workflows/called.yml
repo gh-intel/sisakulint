@@ -2,7 +2,7 @@
 #   run; called.yml downloads with dawidd6/action-download-artifact v6 the
 #   artifact named out, from the run that the input run names, and runs
 #   build.sh with bash.
-# reason: a todo (a file of the repository): the input run is not required,
+# reason: the input run is not required,
 #   and the call gives no value, so the input run_id is empty, and the
 #   action searches the runs of the workflow, which takes the run of a
 #   review of a pull request from a fork.

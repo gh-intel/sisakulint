@@ -1,6 +1,6 @@
 # situation: on workflow_run after a run of a pull request, a job with
 #   contents write runs when github.actor is dependabot[bot].
-# reason: a todo (a fact): whether Dependabot's push to the attacker's
+# reason: whether Dependabot's push to the attacker's
 #   branch makes its actor dependabot[bot] is not known.
 # cause: the rule knows no run of Dependabot on workflow_run, so it does not
 #   read the comparison as one Dependabot passes. Nor does it report the

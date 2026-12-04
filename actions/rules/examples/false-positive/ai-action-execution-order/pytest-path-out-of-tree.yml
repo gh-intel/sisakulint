@@ -1,7 +1,7 @@
 # situation: on issues opened, codex-action lets anyone start the agent,
 #   in its default sandbox, which edits the workspace; a later step runs
 #   pytest /opt/tests.
-# reason: a todo (the same file): pytest collects the tests of /opt/tests only, and loads no
+# reason: pytest collects the tests of /opt/tests only, and loads no
 #   conftest.py and no test of the directory it runs in, so pytest runs no
 #   code of the workspace.
 # cause: the rule reads the directory that pytest runs in as a directory

@@ -2,7 +2,7 @@
 #   credential, to the host the body of a comment names; ci.yml calls the
 #   action on issue_comment in a job on a runner labelled self-hosted and
 #   linux.
-# reason: a todo (a file of the repository): anyone who can comment writes
+# reason: anyone who can comment writes
 #   the body, so the attacker names a host of the network of the runner,
 #   and the request reaches the host from the runner.
 # cause: the rule reads runs-on only of the job of the step, and an action

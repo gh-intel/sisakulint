@@ -7,7 +7,7 @@
 #   pull_request_target with github-script and unzips it; there the files
 #   are read with juliangruber/read-file-action and written into a run by
 #   ${{ }} (line 59), not run as a script.
-# reason: a todo (the same file): the script downloads the artifact; reading
+# reason: the script downloads the artifact; reading
 #   the script would find it.
 # cause: scripts are not read for a download: the rule reads
 #   actions/download-artifact and dawidd6/action-download-artifact.

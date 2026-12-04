@@ -1,7 +1,7 @@
 # situation: on gollum, the step p prints the title of a wiki page with
 #   printf, which reads the title as its format, and the release step writes
 #   the output tag of the step p into its script.
-# reason: a todo (the same file): printf turns \055 in the title into -, so
+# reason: printf turns \055 in the title into -, so
 #   the printed line holds ##[set-output name=tag;], which the title as
 #   written cannot hold.
 # cause: the rule reads the title of a wiki page as holding no -, and does

@@ -1,5 +1,5 @@
 # situation: a job of a matrix of OSes sets the env key github_sha.
-# reason: a todo (the same file): on Windows, whose variables have no case,
+# reason: on Windows, whose variables have no case,
 #   the runner writes over the key; on Linux and macOS the key is another
 #   variable.
 # cause: the runs-on is a ${{ }} of the matrix, and the rule does not read

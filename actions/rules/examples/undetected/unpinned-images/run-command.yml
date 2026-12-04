@@ -1,5 +1,5 @@
 # situation: on push, a run pulls and runs an image.
-# reason: a todo (the same file): reading the script would find the image.
+# reason: reading the script would find the image.
 # cause: the script is not read for an image.
 # attack: whoever can push to alpine on Docker Hub pushes an image of theirs
 #   under the tag 3.

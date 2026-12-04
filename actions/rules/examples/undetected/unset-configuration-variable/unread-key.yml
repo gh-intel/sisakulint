@@ -1,6 +1,6 @@
 # situation: the matrix of the job reads its operating systems from the
 #   configuration variable OSES with fromJSON(), and no level defines OSES.
-# reason: a todo: fromJSON() of the empty string fails, so GitHub does not
+# reason: fromJSON() of the empty string fails, so GitHub does not
 #   start the job.
 # cause: the rule does not read a variable of strategy.matrix whose value
 #   is one ${{ }}.

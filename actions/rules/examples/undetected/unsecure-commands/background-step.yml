@@ -2,7 +2,7 @@
 #   in its env; a background step prints the title of the issue, and the
 #   step after the background step starts before the background step is
 #   done.
-# reason: a todo (the same file): the runner reads set-env as the runner
+# reason: the runner reads set-env as the runner
 #   reads the line; whether the env of a step that starts after the line
 #   gets the value was not checked.
 # cause: the rule looks at a step only when a step starts after the step is

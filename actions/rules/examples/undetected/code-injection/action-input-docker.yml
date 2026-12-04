@@ -1,6 +1,6 @@
 # situation: on issues, a step runs docker://alpine:3 with the issue's title
 #   in args.
-# reason: a limitation (run time): the image reads the input when it runs.
+# reason: the image reads the input when it runs.
 # cause: the rule reads a step's run and the script of
 #   actions/github-script, not an input of a Docker image.
 # attack-value: github.event.issue.title = "echo PWNED"

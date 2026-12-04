@@ -1,7 +1,7 @@
 # situation: on push, a step sets A to hooks and B to example.com when the
 #   ref is refs/heads/main, and A to api and B to github.com otherwise, and
 #   sends the secret API_KEY to "https://$A.$B/x" with curl.
-# reason: a todo (the same file): on a push to main, the URL names
+# reason: on a push to main, the URL names
 #   hooks.example.com when curl runs, so the request carries the secret to
 #   hooks.example.com.
 # cause: two variables of the word each have more than one assignment that

@@ -1,7 +1,7 @@
 # situation: on status, which an app outside GitHub Actions starts when the
 #   app writes a status for a commit, an AI agent with a shell tool and
 #   web_fetch reads the message of the commit of the status.
-# reason: a todo (the same file): when an outside CI writes a status for a
+# reason: when an outside CI writes a status for a
 #   commit of a pull request from a fork, the run of status starts on the
 #   default branch with the message of that commit in the payload (seen on
 #   GitHub), and the actor of the run is the app of the CI.

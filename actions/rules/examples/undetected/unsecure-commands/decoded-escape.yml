@@ -1,7 +1,7 @@
 # situation: on gollum, a job sets ACTIONS_ALLOW_UNSECURE_COMMANDS to true,
 #   and a step prints the title of a wiki page with printf, which reads the
 #   title as its format; a step comes after.
-# reason: a todo (the same file): printf turns \055 in the title into -, so
+# reason: printf turns \055 in the title into -, so
 #   the printed line holds ##[set-env name=BASH_ENV;], which the title as
 #   written cannot hold.
 # cause: the rule reads the title of a wiki page as holding no -, and does

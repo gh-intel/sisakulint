@@ -13,7 +13,7 @@
 #   litestar-org/litestar (commit ffaf5616b19f6f0f4128209c8b49dbcb41568aa2,
 #   GHSL-2024-177) runs echo "PR_NUMBER=$(cat docs-preview/.pr_number)" >>
 #   $GITHUB_ENV.
-# reason: a todo (the same file): reading, in the workflow, the command that
+# reason: reading, in the workflow, the command that
 #   copies the file and the step that downloads the file would find it.
 #   artifact-poisoning reports the download of the artifact, and this rule
 #   reports nothing.

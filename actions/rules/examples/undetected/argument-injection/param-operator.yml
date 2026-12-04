@@ -1,7 +1,7 @@
 # situation: on pull_request_target, a step passes the pull request's title
 #   with a leading v taken away, "${TITLE#v}", to tar after the file names,
 #   through env and inside quotes.
-# reason: a todo (the same file): ${TITLE#v} is the title itself when it
+# reason: ${TITLE#v} is the title itself when it
 #   does not begin with v, and reading what the operator leaves would find
 #   it.
 # cause: the rule reads a variable only bare or with an operator that keeps

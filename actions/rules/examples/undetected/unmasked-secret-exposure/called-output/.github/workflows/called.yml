@@ -1,7 +1,7 @@
 # situation: a reusable workflow whose output password has the password of
 #   the JSON secret DB; ci.yml calls this workflow on push in its job
 #   `config`, and the job `print` of ci.yml prints the output.
-# reason: a todo (a file of the repository): the runner does not mask the
+# reason: the runner does not mask the
 #   password, keeps the output, and the job `print` of ci.yml prints the
 #   password in the header of its step.
 # cause: the rule does not follow the outputs of a called workflow to the

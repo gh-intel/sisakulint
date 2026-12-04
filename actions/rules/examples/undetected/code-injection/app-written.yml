@@ -1,7 +1,7 @@
 # situation: on check_run, which an app outside GitHub Actions starts when
 #   the app makes a check run for a commit, the job writes the name of the
 #   check run (github.event.check_run.name) where the rule reads it.
-# reason: a todo (a fact): the app writes the name of the check run, and an
+# reason: the app writes the name of the check run, and an
 #   app may copy a value of a pull request from a fork into the name, such
 #   as the name of a job that a configuration file of the pull request gives
 #   to an outside CI.

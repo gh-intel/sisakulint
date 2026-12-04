@@ -1,7 +1,7 @@
 # situation: on pull_request_target, a step runs awk with the program in
 #   count.awk and passes the pull request's title to it as the file to read,
 #   through env and inside quotes.
-# reason: a todo (the same file): gawk reads options up to its first word
+# reason: gawk reads options up to its first word
 #   that is not one, so a title that begins with - is an option, and its
 #   option --source adds program text, where system() runs a command; an
 #   entry of awk in the table of commands would find it.

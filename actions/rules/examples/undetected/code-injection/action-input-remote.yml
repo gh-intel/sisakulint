@@ -1,7 +1,7 @@
 # situation: on issues, a step gives the issue's title to an input of
 #   some/action, and the issue's body is the github-token of
 #   actions/github-script.
-# reason: a todo (a fact): what an action of another repository does with an
+# reason: what an action of another repository does with an
 #   input, other than the script of actions/github-script, is in its
 #   action.yml.
 # cause: the rule does not read that action.yml.

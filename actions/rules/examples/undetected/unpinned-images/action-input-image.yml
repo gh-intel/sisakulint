@@ -1,7 +1,7 @@
 # situation: on push, the with: of a step gives docker/setup-buildx-action
 #   the image of BuildKit by image= in the input driver-opts, by a tag,
 #   without a digest.
-# reason: a todo (the same file): reading the with: of the step would find
+# reason: reading the with: of the step would find
 #   the image.
 # cause: the rule reads only the images of the container and the services of
 #   a job, of docker:// in uses, and of runs.image in an action metadata

@@ -1,6 +1,6 @@
 # situation: on push, a step prints the first four characters of the
 #   secret DEPLOY_TOKEN with printf and a precision.
-# reason: a todo (the same file): printf %.4s prints four characters of the
+# reason: printf %.4s prints four characters of the
 #   token, which the runner does not mask.
 # cause: the rule reads printf of %s as the value as it is, which the runner
 #   masks, not a precision that cuts the value.

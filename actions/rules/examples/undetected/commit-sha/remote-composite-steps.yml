@@ -2,7 +2,7 @@
 #   example-org/unpinned-step-composite at a full commit SHA, and a step of
 #   that composite action uses actions/setup-go@v5, by a tag. The fact
 #   action.definition gives the action.yml of the composite action.
-# reason: a todo (a fact): the answer of action.definition gives the steps
+# reason: the answer of action.definition gives the steps
 #   of the composite action, and the rule could read the uses of those
 #   steps.
 # cause: the rule does not read the steps of a composite action of another

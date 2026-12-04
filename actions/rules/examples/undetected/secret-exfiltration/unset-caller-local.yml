@@ -2,7 +2,7 @@
 #   point makes s local with safe, calls reset, and sets s to the secret
 #   API_KEY. The step calls point and then sends $s in a header to
 #   hooks.example.com with curl.
-# reason: a todo (the same file): the unset in reset takes away the local that
+# reason: the unset in reset takes away the local that
 #   point made, so the assignment in point after reset sets the s of the step:
 #   the secret, which the request carries to the host.
 # cause: the rule keeps the local of point after the unset in reset, and gives

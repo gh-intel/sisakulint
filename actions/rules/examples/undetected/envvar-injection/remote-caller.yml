@@ -1,6 +1,6 @@
 # situation: a reusable workflow that no workflow given to the linter calls
 #   writes an input of the caller into a script.
-# reason: a limitation (decided by remote-caller): a caller in another
+# reason: a caller in another
 #   repository runs the reusable workflow with its own event, its own token,
 #   its own secrets and its own with values, and the linter reads none of
 #   them.

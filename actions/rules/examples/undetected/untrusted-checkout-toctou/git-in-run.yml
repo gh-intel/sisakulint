@@ -1,7 +1,7 @@
 # situation: on pull_request_target labeled, with an if on the label, a run
 #   checks out the pull request with gh pr checkout of a shell variable set
 #   from the event, and runs npm ci.
-# reason: a todo (the same file): reading the value of a shell variable
+# reason: reading the value of a shell variable
 #   the script sets would find it.
 # cause: the rule reads gh pr checkout only of one whole ${{ }} of the
 #   number of a pull request or of a number written out.

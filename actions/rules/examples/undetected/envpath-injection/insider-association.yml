@@ -2,7 +2,7 @@
 #   author_association is MEMBER downloads a file a URL of the issue's body
 #   names to /tmp/t/git and writes the body to $GITHUB_PATH; git status runs
 #   after.
-# reason: a todo (a fact): a member of the organization, who may have read
+# reason: a member of the organization, who may have read
 #   access only, passes this if (in an organization that lets anyone become a
 #   member, such as by a bot that invites whoever asks, an outsider becomes such
 #   a member), and gets the job's token and secrets past what the Read role

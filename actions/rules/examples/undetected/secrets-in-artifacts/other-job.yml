@@ -1,6 +1,6 @@
 # situation: a job uses the local composite action
 #   ./.github/actions/auth-and-upload.
-# reason: a todo (a file of the repository): the credential is left and
+# reason: the credential is left and
 #   uploaded in a composite action the job calls, or across jobs.
 # cause: the rule pairs the steps of one job or of one composite action read
 #   as an input of its own.

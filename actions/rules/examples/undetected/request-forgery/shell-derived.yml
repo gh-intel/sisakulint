@@ -1,7 +1,7 @@
 # situation: on issues, a step reads the first word of the issue's title
 #   into HOST and sends a request with curl and the secret DEPLOY_TOKEN to
 #   the host HOST names.
-# reason: a todo (the same file): HOST holds the attacker's word, so the
+# reason: HOST holds the attacker's word, so the
 #   secret goes to the attacker's host.
 # cause: the rule reads an attacker's value through ${{ }} and env, not
 #   through what the script assigns.

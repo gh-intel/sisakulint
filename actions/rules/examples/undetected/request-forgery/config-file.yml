@@ -1,7 +1,7 @@
 # situation: on issues, a step sends a request with curl to the host the
 #   issue's title names, with the options of the file ci/curl.conf of the
 #   repository.
-# reason: a limitation (run time): the file may hold a header with a
+# reason: the file may hold a header with a
 #   credential, which then goes to the attacker's host.
 # cause: the rule reads the words of the command, not the files curl reads.
 # attack: the attacker opens an issue titled attacker.example, the host of a

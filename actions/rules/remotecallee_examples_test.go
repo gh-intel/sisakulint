@@ -147,7 +147,7 @@ func remoteCalleeExamples(m lint.Meta, quality bool) map[string]string {
 		attack = ""
 	}
 	out[path.Join("undetected", id, remoteCalleeLabel+".yml")] = noteLines("situation", "a job calls the reusable workflow .github/workflows/w.yml of the repository "+remoteRepoOf(m.ID, "unanswered")+", whose content is "+source+". The linter has no answer of the fact workflow.definition for the reusable workflow.") +
-		noteLines("reason", "a todo (a fact): the jobs of a reusable workflow run on the event that started the run of the calling job, and the linter does not read the reusable workflow.") +
+		noteLines("reason", "the jobs of a reusable workflow run on the event that started the run of the calling job, and the linter does not read the reusable workflow.") +
 		noteLines("cause", "the rule reads a reusable workflow of another repository only from the answer of workflow.definition.") +
 		attack + quiet("unanswered")
 	if !quality {

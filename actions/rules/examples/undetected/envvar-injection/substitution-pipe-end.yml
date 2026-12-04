@@ -1,7 +1,7 @@
 # situation: on issues opened, a step closes the standard error, and inside
 #   a $( ) appends V= and the issue's body to $GITHUB_ENV with a redirect
 #   that duplicates descriptor 2 to descriptor 3.
-# reason: a todo (the same file): bash opens the pipe of the $( ) on the
+# reason: bash opens the pipe of the $( ) on the
 #   lowest closed descriptors, so descriptor 2 inside the $( ) is the end of
 #   the pipe that reads; the duplicate does not fail, and the body goes to
 #   $GITHUB_ENV.

@@ -1,7 +1,7 @@
 # situation: on pull_request_target, a step extracts an archive inside a
 #   clause of case and passes the pull request's title to tar after the
 #   file names, through env and inside quotes.
-# reason: a todo (the same file): the tar in the clause runs as any other
+# reason: the tar in the clause runs as any other
 #   command does, and walking the commands of each clause of case would
 #   find the tar.
 # cause: the parser of the script finds the case statement but does not

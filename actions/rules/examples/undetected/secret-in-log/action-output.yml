@@ -20,7 +20,7 @@
 #   lines of the secret that the action prints in its output. The advisories
 #   name no workflow; the jobs are the configurations that the advisories
 #   describe.
-# reason: a limitation (the run decides): the code of the action prints the
+# reason: the code of the action prints the
 #   part of the token, which the runner does not mask.
 # cause: the rule reads the run scripts of the workflow, not the code of an
 #   action.

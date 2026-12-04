@@ -1,7 +1,7 @@
 # situation: on status, the job runs only if the login of the account of the
 #   author of the commit of the status is in the string 'alice bob', and
 #   deploys with a secret.
-# reason: a todo (the same file): when an outside CI writes a status for a
+# reason: when an outside CI writes a status for a
 #   commit of a pull request from a fork, the run of status starts on the
 #   default branch with the commit in the payload (seen on GitHub), and the
 #   actor of the run is the app of the CI.

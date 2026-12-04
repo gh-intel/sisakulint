@@ -1,7 +1,7 @@
 # situation: on issues, a step sends a request with curl and the secret
 #   DEPLOY_TOKEN to the host the issue's title names, in a $( ) in the word
 #   of case.
-# reason: a todo (the same file): the request goes to the attacker's host
+# reason: the request goes to the attacker's host
 #   with the secret.
 # cause: the rule does not walk a command in the words of case.
 # attack: the attacker opens an issue titled attacker.example, the host of a

@@ -2,7 +2,7 @@
 #   created), allowed_non_write_users of claude-code-action is the actor
 #   of the run, with a github_token, in a job that runs only for a pull
 #   request from a fork.
-# reason: a todo (a fact): the job runs only for a pull request from a
+# reason: the job runs only for a pull request from a
 #   fork. Where a private repository gives secrets or a token that writes
 #   to the runs of pull requests from forks, the run of a review that the
 #   attacker writes on the pull request of another person from a fork has

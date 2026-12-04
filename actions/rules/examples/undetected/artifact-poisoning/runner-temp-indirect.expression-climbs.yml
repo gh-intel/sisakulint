@@ -1,7 +1,7 @@
 # situation: on workflow_run, the artifact is downloaded under runner.temp/a,
 #   and a step runs bash $RUNNER_TEMP/pr/${{ matrix.f }}, where the matrix
 #   gives f the value ../a/x.sh.
-# reason: a todo (the same file): reading the value of the ${{ }} would
+# reason: reading the value of the ${{ }} would
 #   find that the path goes up out of runner.temp/pr into runner.temp/a.
 # cause: the rule reads the ${{ }} of a path as a part that stays under the
 #   directory written before the ${{ }}, runner.temp/pr, and the files are

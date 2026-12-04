@@ -1,7 +1,7 @@
 # situation: on issues, a job on a runner labelled linux.2xlarge sends a
 #   request with curl to the host the issue's title names, without a
 #   credential.
-# reason: a todo (a fact): a label of its own may name a self-hosted runner,
+# reason: a label of its own may name a self-hosted runner,
 #   whose network the request reaches.
 # cause: the rule reads a runner as self-hosted by the label self-hosted
 #   only, as self-hosted-runner does.

@@ -1,7 +1,7 @@
 # situation: on pull_request_target, a step diffs the work tree and passes
 #   the name of the pull request's head branch to git diff, through env and
 #   inside quotes.
-# reason: a todo (the same file): git diff reads a word that begins with -
+# reason: git diff reads a word that begins with -
 #   as an option, and its option --output writes the diff to the file named
 #   in it, over what is there; declaring options that do harm other than
 #   running a program would find it.

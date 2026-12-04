@@ -4,7 +4,7 @@
 #   https://github.com/oorabona/docker-containers/issues/1549); another
 #   writes the issue's title through a positional parameter of a function
 #   and an indirection the script sets.
-# reason: a todo (the same file): following the variables of the script
+# reason: following the variables of the script
 #   would find it.
 # cause: the value goes through a variable the script sets, which the rule
 #   does not follow.

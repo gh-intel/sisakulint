@@ -2,7 +2,7 @@
 #   and calls g on the second call of f; h sets s to the secret API_KEY, makes
 #   s local with safe, and calls f. g unsets s and sends $s in a header to
 #   hooks.example.com with curl.
-# reason: a todo (the same file): in the second call of f, the unset in g
+# reason: in the second call of f, the unset in g
 #   takes away the local that h made, and s holds the value that h set before
 #   h made s local: the secret, which the request carries to the host.
 # cause: the rule reads the second call of f, which f makes through h, where

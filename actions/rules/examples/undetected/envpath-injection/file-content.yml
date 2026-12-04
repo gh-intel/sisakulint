@@ -2,7 +2,7 @@
 #   cat, the content of a file of an artifact that was uploaded by the run
 #   that triggered the workflow, by printing the file, not through a shell
 #   variable.
-# reason: a todo (the same file): reading, in the workflow, the command that
+# reason: reading, in the workflow, the command that
 #   copies the file and the step that downloads the file would find it.
 #   artifact-poisoning reports the download of the artifact, and this rule
 #   reports nothing.

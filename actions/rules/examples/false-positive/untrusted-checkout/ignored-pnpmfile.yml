@@ -1,6 +1,6 @@
 # situation: on pull_request_target, a job checks out the head of the pull
 #   request and runs pnpm --config.ignore-pnpmfile=true store prune.
-# reason: a todo (the same file): pnpm loads no .pnpmfile.cjs of the tree
+# reason: pnpm loads no .pnpmfile.cjs of the tree
 #   when the pnpm setting ignore-pnpmfile is true, and the pnpm command
 #   store prune runs no script of the package.json, so pnpm runs no code of
 #   the pull request; the job still checks out the code of the pull request

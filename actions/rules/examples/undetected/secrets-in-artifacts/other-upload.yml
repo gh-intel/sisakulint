@@ -1,6 +1,6 @@
 # situation: google-github-actions/auth leaves a credential, and
 #   actions/upload-pages-artifact uploads the workspace.
-# reason: a todo (the same file): actions/upload-pages-artifact makes the
+# reason: actions/upload-pages-artifact makes the
 #   workspace readable.
 # cause: the rule reads actions/upload-artifact only.
 # attack: a reader of the repository's artifacts (anyone, in a public

@@ -1,6 +1,6 @@
 # situation: on issues and issue_comment, a step runs ./deploy.sh only if
 #   contains('alice bob', the login of the commenter) holds.
-# reason: a todo (the same file): on issue_comment, contains with the
+# reason: on issue_comment, contains with the
 #   login as the second argument is true for any login that is a part of
 #   'alice bob', such as ali, and anyone can register such a login and
 #   comment on an issue.

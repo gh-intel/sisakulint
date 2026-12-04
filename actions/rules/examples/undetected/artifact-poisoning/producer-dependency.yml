@@ -1,6 +1,6 @@
 # situation: on push, the job build runs npm ci and npm run build and
 #   uploads dist; the job deploy downloads it and runs ./dist/deploy.sh.
-# reason: a limitation (run time): what the producer built with may put what
+# reason: what the producer built with may put what
 #   is bad in the artifact; the bytes of an artifact are not known from the
 #   workflow.
 # cause: the rule reads which run an artifact is of, not what is in it; this

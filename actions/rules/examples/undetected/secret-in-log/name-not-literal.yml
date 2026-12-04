@@ -2,7 +2,7 @@
 #   n to the name PRIVATE_KEY, assigns the private key out of the secret
 #   GCP_SA_KEY to the variable that n names with declare, and prints
 #   PRIVATE_KEY.
-# reason: a todo (the same file): bash assigns the private key to
+# reason: bash assigns the private key to
 #   PRIVATE_KEY, and the runner does not mask the private key.
 # cause: the variable name of the assignment is not a literal word, and n
 #   holds the output of a command substitution, not one literal name, so the

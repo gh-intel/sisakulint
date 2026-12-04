@@ -1,7 +1,7 @@
 # situation: on issues, a step checks out example-org/tools at the branch main
 #   into the workspace, and the next step uses ./helper, a composite action
 #   of that tree whose step runs echo "${{ github.event.issue.title }}".
-# reason: a limitation (decided when the job runs): the commit that main points to when the job runs decides the action.yml of ./helper.
+# reason: the commit that main points to when the job runs decides the action.yml of ./helper.
 # cause: the action.yml of ./helper is a file of example-org/tools, not a
 #   file of the repository of the workflow that the linter reads.
 # attack-value: github.event.issue.title = "\"; echo PWNED; echo \""

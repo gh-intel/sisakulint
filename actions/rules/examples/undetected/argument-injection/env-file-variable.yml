@@ -1,7 +1,7 @@
 # situation: on pull_request_target, a step writes the name of the pull
 #   request's head branch to $GITHUB_ENV as BRANCH, and the next step passes
 #   $BRANCH to tar after the file names, inside quotes.
-# reason: a todo (the same file): BRANCH holds the branch's name in the
+# reason: BRANCH holds the branch's name in the
 #   steps after the first, and reading what a step writes to $GITHUB_ENV
 #   would find it.
 # cause: the rule reads the variables of the workflow's env (workflow, job

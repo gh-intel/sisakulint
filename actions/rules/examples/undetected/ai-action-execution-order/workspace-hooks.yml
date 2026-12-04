@@ -3,7 +3,7 @@
 #   later step commits with git.
 #   The job turns off the subprocess env scrub, which allowed_non_write_users
 #   turns on, with CLAUDE_CODE_SUBPROCESS_ENV_SCRUB 0.
-# reason: a todo (the same file): acceptEdits edits .githooks/pre-commit,
+# reason: acceptEdits edits .githooks/pre-commit,
 #   which is in the working directory and not one of claude's protected
 #   paths (.git and .husky are), and git commit runs it.
 # cause: the rule counts git only for an agent that may write .git.

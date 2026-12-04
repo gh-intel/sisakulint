@@ -1,7 +1,7 @@
 # situation: on push, a step turns lastpipe on with shopt -s and the option
 #   name in a variable, sets key to the secret API_KEY in the last command of
 #   a pipeline, and sends key to hooks.example.com with curl.
-# reason: a todo (the same file): key holds the secret when curl runs, so
+# reason: key holds the secret when curl runs, so
 #   the request carries the secret to the host.
 # cause: the rule follows lastpipe only after shopt -s lastpipe written as
 #   literal words, and reads the last command as a command in a subshell.

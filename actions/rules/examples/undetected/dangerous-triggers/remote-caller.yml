@@ -1,5 +1,5 @@
 # situation: a reusable workflow with write-all gives a secret to a run.
-# reason: a limitation (decided by remote-caller): the rule reads the
+# reason: the rule reads the
 #   events that each workflow given to the linter names in on, and a
 #   workflow_call run has the event of the run of the caller. A caller in
 #   the repository is a job of a workflow given to the linter, and the rule

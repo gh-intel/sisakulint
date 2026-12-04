@@ -1,7 +1,7 @@
 # situation: on push, the job writes the message of the head commit of the
 #   push (github.event.head_commit.message) into the key of a cache that the
 #   job saves.
-# reason: a todo (the same file): when one who can write merges a pull
+# reason: when one who can write merges a pull
 #   request into the default branch, the message of the commit that merges
 #   the pull request can have the title of the pull request, which the
 #   author of the pull request writes, and the push of the merge starts a

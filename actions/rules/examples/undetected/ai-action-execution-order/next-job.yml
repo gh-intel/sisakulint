@@ -1,7 +1,7 @@
 # situation: on issues opened, on a self-hosted runner, codex-action lets
 #   anyone start the agent with the sandbox off as the last step; a later
 #   job on the same runner holds NPM_TOKEN.
-# reason: a todo (the same file): what the agent leaves on the runner runs
+# reason: what the agent leaves on the runner runs
 #   in the later job; self-hosted-runner reports the runner only for a
 #   public repository.
 # cause: the rule reads the steps of the agent's job only.

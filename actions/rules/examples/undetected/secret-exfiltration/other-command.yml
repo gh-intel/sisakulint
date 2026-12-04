@@ -1,6 +1,6 @@
 # situation: on push, a step sends the secret API_KEY with httpie to
 #   hooks.example.com.
-# reason: a todo (the same file): the request carries the key to the host as
+# reason: the request carries the key to the host as
 #   curl's would.
 # cause: the rule reads the requests of curl, wget and gh api only.
 # attack: the attacker takes over the server of the destination, by a breach

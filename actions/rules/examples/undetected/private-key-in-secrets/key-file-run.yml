@@ -1,6 +1,6 @@
 # situation: a run step writes the private key of a GitHub App from a secret
 #   to key.pem and signs the JWT of the App with openssl.
-# reason: a todo (the same file): the private key of the App, which does not
+# reason: the private key of the App, which does not
 #   expire, sits in the secrets of the repository as in the true positive
 #   app-token (app-token.yml).
 # cause: the rule reads only the input private-key of

@@ -1,7 +1,7 @@
 # situation: on pull_request_target, a step runs make all and passes the
 #   pull request's title to make after --, through env and inside quotes.
 #   The makefile runs $(CC) --version in the rule all.
-# reason: a todo (the same file): -- stops make from reading the title as
+# reason: -- stops make from reading the title as
 #   an option, but make reads a word of the form NAME=value as the
 #   assignment of a variable even after --. The title CC=<a command> makes
 #   the recipe of the rule all run that command.

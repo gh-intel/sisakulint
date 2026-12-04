@@ -1,7 +1,7 @@
 # situation: on issues opened, codex-action lets anyone start the agent,
 #   in its default sandbox, which edits the workspace; a later step runs
 #   npm --cache view ci.
-# reason: a limitation (run time): npm reads view as the value of the
+# reason: npm reads view as the value of the
 #   option --cache, which takes a value, and runs npm ci, which runs the
 #   script preinstall of the package.json of the workspace, which the agent may edit; which options take
 #   a value is in the definitions of the npm release that the job uses,

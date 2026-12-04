@@ -1,6 +1,6 @@
 # situation: on workflow_dispatch, a job with no cache-mode checks out the
 #   ref that ${{ inputs.ref }} names and runs npm --cache view ci.
-# reason: a limitation (run time): npm reads view as the value of the
+# reason: npm reads view as the value of the
 #   option --cache, which takes a value, and runs npm ci, which runs the
 #   script preinstall of the package.json of the ref; which options take
 #   a value is in the definitions of the npm release that the job uses,

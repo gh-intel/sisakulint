@@ -3,7 +3,7 @@
 #   is one whole ${{ }} of the variable JOB_ENV of the repository, and runs
 #   claude-code-action, whose prompt tells the agent to follow the guide in
 #   the env GUIDE. The agent may run Bash.
-# reason: a todo (the same file): an attacker who can write the variables of
+# reason: an attacker who can write the variables of
 #   the repository (the added attacker variables-writer) writes JOB_ENV with
 #   the variable GUIDE in it; the process of the agent gets GUIDE, and the
 #   text of the attacker steers the agent.

@@ -1,6 +1,6 @@
 # situation: on issues, a step sends a request with curl and the secret
 #   DEPLOY_TOKEN to api.example.com, with the issue's title in the path.
-# reason: a todo (a fact): the title can name another endpoint of the same
+# reason: the title can name another endpoint of the same
 #   host, and what the secret does there depends on the endpoints of
 #   api.example.com.
 # cause: the rule reports a value that decides the host only.

@@ -1,6 +1,6 @@
 # situation: on workflow_run, gh downloads the artifact of the run
 #   workflow_run follows, and ./out/run.sh runs.
-# reason: a todo (the same file): reading the command would find the
+# reason: reading the command would find the
 #   download.
 # cause: the commands of a run are not read for a download.
 # attack-value: the file out/run.sh in the artifact out of the pull request's ci run = "#!/bin/sh\necho PWNED\n"

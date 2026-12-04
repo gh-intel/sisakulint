@@ -1,6 +1,6 @@
 # situation: on pull_request_target, a job with contents write runs when
 #   endsWith(github.actor, '[bot]').
-# reason: a todo (the same file): the run of Dependabot's push passes it.
+# reason: the run of Dependabot's push passes it.
 # cause: the actor is the first argument, compared with a suffix, which the
 #   rule does not read as a comparison.
 # attack: the attacker enables Dependabot in their fork, opens a pull

@@ -1,6 +1,6 @@
 # situation: on workflow_run, the artifact is downloaded under runner.temp,
 #   and a step reads a file of it into its shell by the source command.
-# reason: a todo (the same file): reading the source command would find
+# reason: reading the source command would find
 #   that the file runs.
 # cause: a command that names $RUNNER_TEMP/... or ${{ runner.temp }}/... is
 #   read as running the file only as a program or as the file of an

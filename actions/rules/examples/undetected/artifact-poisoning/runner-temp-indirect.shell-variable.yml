@@ -1,6 +1,6 @@
 # situation: on workflow_run, the artifact is downloaded under runner.temp,
 #   and a step runs its file by a shell variable that holds the path.
-# reason: a todo (the same file): reading the value of the shell variable,
+# reason: reading the value of the shell variable,
 #   which the env of the step sets, would find that the file runs.
 # cause: only a command that names $RUNNER_TEMP/... or ${{ runner.temp
 #   }}/... is read as running the files; the value of $S is not read.

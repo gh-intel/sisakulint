@@ -1,7 +1,7 @@
 # situation: on comments on the diff, the job runs ./deploy.sh with
 #   secrets.DEPLOY_TOKEN only if contains('alice bob', the login of the
 #   commenter) holds and the pull request is from a fork.
-# reason: a todo (a fact): the job runs only for a pull request from a
+# reason: the job runs only for a pull request from a
 #   fork. Where a private repository gives secrets or a token that writes
 #   to the runs of pull requests from forks, the run of a review that the
 #   attacker writes on the pull request of another person from a fork has

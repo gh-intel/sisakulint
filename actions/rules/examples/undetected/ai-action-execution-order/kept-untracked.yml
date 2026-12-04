@@ -1,6 +1,6 @@
 # situation: on issues opened, codex-action lets anyone start the agent in
 #   its default sandbox; a later checkout with clean: false, then npm test.
-# reason: a todo (the same file): the checkout puts back the tracked files
+# reason: the checkout puts back the tracked files
 #   but keeps a new .npmrc the agent makes, whose node-options npm test
 #   runs.
 # cause: the rule takes every checkout of the workspace for one that takes

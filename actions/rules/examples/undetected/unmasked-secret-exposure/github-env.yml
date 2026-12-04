@@ -1,7 +1,7 @@
 # situation: on push, a step writes the JSON secret DB to $GITHUB_ENV under
 #   the name DB, and a later step takes the password out of env.DB with
 #   fromJSON into the env of the later step.
-# reason: a todo (the same file): the rule reads env.DB only from the env
+# reason: the rule reads env.DB only from the env
 #   written in the workflow file, where no env has DB.
 # cause: the rule does not read the writes of the steps to $GITHUB_ENV.
 # attack: one who may read the log of the run opens the log to read the

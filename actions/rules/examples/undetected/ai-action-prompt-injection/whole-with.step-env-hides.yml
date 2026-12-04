@@ -3,7 +3,7 @@
 #   anyone start the agent, with a prompt that tells the agent to read BODY.
 #   The env of the step of claude-code-action is one whole ${{ }} of the
 #   variable STEP_ENV of the repository, which does not set BODY.
-# reason: a todo (the same file): the env of the step does not set BODY, so
+# reason: the env of the step does not set BODY, so
 #   the process of the agent gets BODY from the env of the job, and the body
 #   that the attacker wrote reaches the agent.
 # cause: an env of the step that is one whole ${{ }} may set a variable

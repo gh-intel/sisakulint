@@ -1,7 +1,7 @@
 # situation: on issues, a job sets ACTIONS_ALLOW_UNSECURE_COMMANDS to true,
 #   and its last step prints the title of the issue; the post step of
 #   actions/checkout runs after it.
-# reason: a todo (a fact): whether set-env reaches the post step of an
+# reason: whether set-env reaches the post step of an
 #   action was not checked.
 # cause: the rule counts the steps of the job, not the post steps of its
 #   actions.

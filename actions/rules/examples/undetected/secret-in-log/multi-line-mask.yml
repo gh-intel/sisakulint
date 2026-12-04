@@ -1,7 +1,7 @@
 # situation: on push, a step takes the private key of more than one line out
 #   of the JSON secret GCP_SA_KEY with jq, registers the private key with
 #   ::add-mask:: and prints the private key.
-# reason: a todo (the same file): the runner reads the line of ::add-mask::
+# reason: the runner reads the line of ::add-mask::
 #   and registers its first line only; the echo of ::add-mask:: prints the
 #   lines after the first, and the last echo prints those lines again.
 # cause: the rule takes a value registered with ::add-mask:: as masked, as

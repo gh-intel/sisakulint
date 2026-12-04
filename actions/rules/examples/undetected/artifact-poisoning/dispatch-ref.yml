@@ -1,7 +1,7 @@
 # situation: on workflow_dispatch, the job build checks out the ref of an
 #   input, builds and uploads an artifact; the job publish downloads it in
 #   the current run and runs ./out/publish.sh.
-# reason: a limitation (decided by dispatcher): whoever dispatches the workflow
+# reason: whoever dispatches the workflow
 #   chooses the ref the job builds, and so what the artifact has.
 # cause: the download has no run-id, so the rule reads it as of the current
 #   run, which no pull request from a fork drives.

@@ -2,7 +2,7 @@
 #   which unsets out; point makes out local with /dev/null, calls reset, and
 #   sets out to $GITHUB_OUTPUT. The step calls point and then writes v= and
 #   "$V" to the file in "$out".
-# reason: a todo (the same file): the unset in reset takes away the local that
+# reason: the unset in reset takes away the local that
 #   point made, so the assignment in point after reset sets the out of the
 #   step: $GITHUB_OUTPUT, which gets the issue's body.
 # cause: the rule keeps the local of point after the unset in reset, and gives

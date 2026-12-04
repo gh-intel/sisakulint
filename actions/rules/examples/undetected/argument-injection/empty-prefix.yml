@@ -1,7 +1,7 @@
 # situation: on pull_request_target, a step passes to tar, after the file
 #   names, a word of the variable ARCHIVE_PREFIX followed by the pull
 #   request's title, through env and inside quotes.
-# reason: a todo (the same file): the variable ARCHIVE_PREFIX may be unset,
+# reason: the variable ARCHIVE_PREFIX may be unset,
 #   and then the word begins with the title; reading whether what is before
 #   the value may be empty would find it.
 # cause: the rule reads a value inside quotes only at the head of its word,

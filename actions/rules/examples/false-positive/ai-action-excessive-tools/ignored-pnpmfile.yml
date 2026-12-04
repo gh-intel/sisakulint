@@ -1,7 +1,7 @@
 # situation: on pull_request_target labeled, claude-code-action may edit
 #   the workspace and run pnpm --config.ignore-pnpmfile=true store prune, on
 #   a checkout of the pull request's code.
-# reason: a todo (the same file): pnpm loads no .pnpmfile.cjs of the
+# reason: pnpm loads no .pnpmfile.cjs of the
 #   workspace when the pnpm setting ignore-pnpmfile is true, and the pnpm
 #   command store prune runs no script of the package.json, so the
 #   permission lets the agent run no code of the workspace.

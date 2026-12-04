@@ -1,7 +1,7 @@
 # situation: on issues, a step sends a request with curl and the secret
 #   DEPLOY_TOKEN to the host the first word of the issue's title names,
 #   through ${TITLE%% *}.
-# reason: a todo (the same file): the first word of the title is the
+# reason: the first word of the title is the
 #   attacker's, so the secret goes to the attacker's host.
 # cause: the rule does not read a variable with an operator that changes its
 #   value.

@@ -8,7 +8,7 @@
 #   GUIDE except for upper and lower case. The agent may run
 #   Bash, and a later step of the job runs a script with the secret
 #   DEPLOY_TOKEN.
-# reason: a limitation (run time): the runner that has the labels
+# reason: the runner that has the labels
 #   self-hosted and windows is a Linux runner that was made without the
 #   default labels and has windows as a custom label. A Linux runner keeps
 #   upper and lower case distinct, so the process of the agent gets both

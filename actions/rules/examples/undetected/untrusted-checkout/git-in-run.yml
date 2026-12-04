@@ -1,7 +1,7 @@
 # situation: on pull_request_target, a run sets the shell variable PR to
 #   ${{ github.event.pull_request.number }}, checks out the pull request
 #   with gh pr checkout "$PR", and runs npm ci.
-# reason: a todo (the same file): following a shell variable to the ${{ }}
+# reason: following a shell variable to the ${{ }}
 #   the script assigns it would find it.
 # cause: the rule reads gh pr checkout only of one whole ${{ }} of the
 #   number of a pull request or of a number written out, not of a variable

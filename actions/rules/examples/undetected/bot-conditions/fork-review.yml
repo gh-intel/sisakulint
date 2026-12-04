@@ -1,7 +1,7 @@
 # situation: on comments on the diff, a step merges the pull request only
 #   if the actor is dependabot[bot], in a job that runs only for a pull
 #   request from a fork.
-# reason: a todo (a fact): the job runs only for a pull request from a
+# reason: the job runs only for a pull request from a
 #   fork. Where a private repository gives secrets or a token that writes
 #   to the runs of pull requests from forks, the run of a review that the
 #   attacker writes on the pull request of another person from a fork has

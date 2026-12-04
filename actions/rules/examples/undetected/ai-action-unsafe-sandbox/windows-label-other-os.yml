@@ -7,7 +7,7 @@
 #   claude-code-action has the variable guide, whose name is the same as
 #   GUIDE except for upper and lower case. The permission
 #   checks of the agent are off.
-# reason: a limitation (run time): the runner that has the labels
+# reason: the runner that has the labels
 #   self-hosted and windows is a Linux runner that was made without the
 #   default labels and has windows as a custom label. A Linux runner keeps
 #   upper and lower case distinct, so the process of the agent gets both

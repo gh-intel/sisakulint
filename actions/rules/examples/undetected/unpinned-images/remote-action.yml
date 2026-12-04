@@ -1,6 +1,6 @@
 # situation: on push, a step uses an action of another repository pinned to
 #   a SHA.
-# reason: a todo (a fact): the action may run an image of its own, which its
+# reason: the action may run an image of its own, which its
 #   action.yml in another repository names.
 # cause: the run has no answer of action.definition for the action, and no
 #   one was asked (no --online, no answer in --facts); the rule reads the

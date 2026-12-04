@@ -1,7 +1,7 @@
 # situation: on push, an output of the job `read` has the password of the
 #   JSON secret DB, and the later job `print` writes the output into the
 #   options of its container.
-# reason: a todo (the same file): the runner prints the docker create
+# reason: the runner prints the docker create
 #   command with the options at the start of the job `print`, and does not
 #   mask the password.
 # cause: the rule inspects only the keys where GitHub allows the secrets

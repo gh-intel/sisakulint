@@ -1,7 +1,7 @@
 # situation: on workflow_run, a step uses a local action that downloads the
 #   artifact (GHSL-2024-314, aws/karpenter-provider-aws: uses:
 #   ./.github/actions/download-artifact), and make snapshot runs.
-# reason: a todo (a file of the repository): the download is in the local
+# reason: the download is in the local
 #   action's action.yml; reading it would find it.
 # cause: its action.yml is another file, which the rule does not read with
 #   the workflow.

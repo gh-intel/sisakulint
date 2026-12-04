@@ -1,7 +1,7 @@
 # situation: on issues of an activity type added_later, a step sends a
 #   request with curl and the secret DEPLOY_TOKEN to the host the issue's
 #   title names.
-# reason: a todo (a pin update): an activity type GitHub added after the
+# reason: an activity type GitHub added after the
 #   pinned schemas is missed until the pins are updated.
 # cause: the analysis drops a value of types it does not know, so the job
 #   has no attacker's event.
