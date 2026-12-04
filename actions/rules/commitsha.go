@@ -156,7 +156,7 @@ func finding(ctx context.Context, c *lint.RuleContext, u ir.CommitSHAOfUses) lin
 			edits = append(edits, cm)
 		}
 	}
-	f.Fix = &lint.Fix{KindID: PinSHAID, Title: "pin " + name + "@" + ref + " to " + a.Value.SHA.String(), Edits: edits}
+	f.Fix = &lint.Fix{KindID: PinSHAID, Title: "pin " + name + "@" + ref + " to " + a.Value.SHA.String(), Edits: edits, SideEffects: []ir.SideEffect{ir.SideEffectRefResolutionAssumed}}
 	return f
 }
 
@@ -263,7 +263,9 @@ var commitSHAMeta = lint.Meta{
 		ID:        PinSHAID,
 		Title:     "pin the ref to the full SHA of the commit the runner runs for it now",
 		FactKinds: []facts.Kind{facts.KindGitRefCommit},
-		Safety:    lint.SafetySafe,
+		Safety:    lint.SafetyReview,
+
+		PossibleSideEffects: []ir.SideEffect{ir.SideEffectRefResolutionAssumed},
 	}},
 	FalsePositiveForms: []lint.FalsePositiveForm{
 		{ID: lint.MustFalsePositiveFormID("immutable-release"), Text: "the tag of an immutable release, which no one can move or delete while the release is there: the rule does not ask", FindingKinds: []lint.FindingKindID{kindCommitSHAUnpinned}, Disposition: lint.Todo(lint.NeedFact)},

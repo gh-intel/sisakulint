@@ -555,7 +555,9 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin inner/action@v2 to ee770a9615648ecfcf3ca4bf8b549375d3be713e",
-        "side_effects": [],
+        "side_effects": [
+          "ref-resolution-assumed"
+        ],
         "edits": [
           {
             "start": 91,
@@ -4084,7 +4086,9 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/checkout@v4 to 11bd71901bbe5b1630ceea73d27597364c9af683",
-        "side_effects": [],
+        "side_effects": [
+          "ref-resolution-assumed"
+        ],
         "edits": [
           {
             "start": 123,
@@ -5499,7 +5503,9 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin owner/repo@main to 019216bb322ee2a2b2259739ceacae26020c46bb",
-        "side_effects": [],
+        "side_effects": [
+          "ref-resolution-assumed"
+        ],
         "edits": [
           {
             "start": 536,
@@ -7411,7 +7417,9 @@
       "fix": {
         "kind_id": "pin-head-sha",
         "title": "check out the commit the approval saw: refs/pull/${{ github.event.pull_request.number }}/head becomes github.event.pull_request.head.sha",
-        "side_effects": [],
+        "side_effects": [
+          "approved-head-assumed"
+        ],
         "edits": [
           {
             "start": 260,
@@ -7564,7 +7572,8 @@
         "kind_id": "pin-head-sha-review",
         "title": "check out the commit the approval saw: refs/pull/${{ github.event.pull_request.number }}/merge becomes github.event.pull_request.head.sha",
         "side_effects": [
-          "merge-commit-replaced"
+          "merge-commit-replaced",
+          "approved-head-assumed"
         ],
         "edits": [
           {

@@ -188,25 +188,25 @@ func TestNotChecked(t *testing.T) {
 	const line = "not checked: untrusted-checkout (skipped; commit-sha.pin-sha changes checkout-site.guard, checkout-site.sha at .github/workflows/w.yml jobs.build.steps[0])"
 	dir := guard(t)
 	facts := dir + "/facts.json"
-	if s := selection(t, run(t, args("--root", dir, "--facts", facts, "--skip-rule", "untrusted-checkout", "--fix")).stdout); s.Fix == nil || strings.Join(s.Fix.Unchecked, ",") != "action-list,allowed-actions,deprecated-node-runtime,known-vulnerable-actions,untrusted-checkout" {
+	if s := selection(t, run(t, args("--root", dir, "--facts", facts, "--skip-rule", "untrusted-checkout", "--fix=review")).stdout); s.Fix == nil || strings.Join(s.Fix.Unchecked, ",") != "action-list,allowed-actions,deprecated-node-runtime,known-vulnerable-actions,untrusted-checkout" {
 		t.Errorf("unchecked_rules: %+v", s.Fix)
 	}
 	dir = guard(t)
-	if text := run(t, raw("--root", dir, "--facts", facts, "--color", "never", "--skip-rule", "untrusted-checkout", "--fix")); !strings.Contains(text.stdout, "  "+line+"\n") {
+	if text := run(t, raw("--root", dir, "--facts", facts, "--color", "never", "--skip-rule", "untrusted-checkout", "--fix=review")); !strings.Contains(text.stdout, "  "+line+"\n") {
 		t.Errorf("text:\n%s", text.stdout)
 	}
 	dir = guard(t)
-	if lines := run(t, raw("--root", dir, "--facts", facts, "--format", "line", "--skip-rule", "untrusted-checkout", "--fix")); !strings.Contains(lines.stdout, "sisakulint: fix: "+line+"\n") {
+	if lines := run(t, raw("--root", dir, "--facts", facts, "--format", "line", "--skip-rule", "untrusted-checkout", "--fix=review")); !strings.Contains(lines.stdout, "sisakulint: fix: "+line+"\n") {
 		t.Errorf("line:\n%s", lines.stdout)
 	}
 	dir = guard(t)
-	dry := run(t, raw("--root", dir, "--facts", facts, "--skip-rule", "untrusted-checkout", "--fix", "--dry-run"))
-	both := run(t, raw("--root", dir, "--facts", facts, "--skip-rule", "untrusted-checkout,untrusted-checkout-toctou", "--fix", "--dry-run"))
+	dry := run(t, raw("--root", dir, "--facts", facts, "--skip-rule", "untrusted-checkout", "--fix=review", "--dry-run"))
+	both := run(t, raw("--root", dir, "--facts", facts, "--skip-rule", "untrusted-checkout,untrusted-checkout-toctou", "--fix=review", "--dry-run"))
 	if !strings.Contains(dry.stderr, "sisakulint: "+line+"\n") || dry.stdout == "" || dry.stdout != both.stdout {
 		t.Errorf("--dry-run: stderr %q, stdout %q; want the line on stderr, and the diff as with toctou skipped too", dry.stderr, dry.stdout)
 	}
 	dir = guard(t)
-	refused := run(t, args("--root", dir, "--facts", facts, "--fix"))
+	refused := run(t, args("--root", dir, "--facts", facts, "--fix=review"))
 	if s := selection(t, refused.stdout); refused.code != ExitFix || s.Fix == nil || len(s.Fix.Unchecked) != 0 {
 		t.Errorf("every rule: exit %d, fix %+v", refused.code, s.Fix)
 	}
@@ -226,7 +226,7 @@ func TestNotCheckedWhenTheFixFails(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { os.Chmod(workflows, 0o755) })
-	got := run(t, raw("--root", dir, "--facts", dir+"/facts.json", "--color", "never", "--skip-rule", "untrusted-checkout", "--fix"))
+	got := run(t, raw("--root", dir, "--facts", dir+"/facts.json", "--color", "never", "--skip-rule", "untrusted-checkout", "--fix=review"))
 	if got.code != ExitFix || !strings.Contains(got.stdout, "error: ") || !strings.Contains(got.stdout, "not checked: untrusted-checkout") {
 		t.Errorf("exit %d:\n%s", got.code, got.stdout)
 	}
@@ -258,7 +258,7 @@ func TestUncheckedTextEscapes(t *testing.T) {
 // pins of the other actions say nothing).
 func TestNotCheckedOfTheExample(t *testing.T) {
 	ex := filepath.Join("..", "rules", "testdata", "all-rules")
-	got := run(t, raw("--root", ex, "--facts", filepath.Join(ex, "facts.json"), "--rule", "commit-sha", "--fix", "--dry-run"))
+	got := run(t, raw("--root", ex, "--facts", filepath.Join(ex, "facts.json"), "--rule", "commit-sha", "--fix=review", "--dry-run"))
 	golden := filepath.Join("testdata", "text", "notchecked-all-rules.golden")
 	if *update {
 		if err := os.WriteFile(golden, []byte(got.stderr), 0o644); err != nil {

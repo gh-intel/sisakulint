@@ -2238,8 +2238,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/checkout@v4 to 11d5960a326750d5838078e36cf38b85af677262",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 10,
@@ -3971,8 +3976,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/github-script@v7 to f28e40c7f34bde8b3046d885e986cb6290c5673b",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 38,
@@ -4078,8 +4088,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/checkout@v4 to 11d5960a326750d5838078e36cf38b85af677262",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 45,
@@ -4293,8 +4308,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/checkout@v4 to 11d5960a326750d5838078e36cf38b85af677262",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 55,
@@ -4650,8 +4670,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/checkout@v4 to 11d5960a326750d5838078e36cf38b85af677262",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 68,
@@ -4849,8 +4874,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/checkout@v4 to 11d5960a326750d5838078e36cf38b85af677262",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 70,
@@ -4956,8 +4986,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin google-github-actions/auth@v2 to c200f3691d83b41bf9bbd8638997a462592937ed",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 75,
@@ -5063,8 +5098,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin google-github-actions/auth@v2 to c200f3691d83b41bf9bbd8638997a462592937ed",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 79,
@@ -5174,8 +5214,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/upload-artifact@v4 to ea165f8d65b6e75b540449e92b4886f43607fa02",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 83,
@@ -6194,8 +6239,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/checkout@v4 to 11d5960a326750d5838078e36cf38b85af677262",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 12,
@@ -6390,8 +6440,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/cache@v4 to 0057852bfaa89a56745cba8c7296529d2fc39830",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 16,
@@ -6543,8 +6598,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/cache@v4 to 0057852bfaa89a56745cba8c7296529d2fc39830",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 20,
@@ -6766,8 +6826,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/download-artifact@v4 to d3f86a106a0bac45b974a628896c90dbdf5c8093",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 14,
@@ -6973,8 +7038,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin dawidd6/action-download-artifact@v6 to bf251b5aa9c2f7eeb574a96ee720e24f801b7c11",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 22,
@@ -7470,8 +7540,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/checkout@v4 to 11d5960a326750d5838078e36cf38b85af677262",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 16,
@@ -7596,8 +7671,13 @@
       "fix": {
         "kind_id": "pin-head-sha",
         "title": "check out the commit the approval saw: refs/pull/${{ github.event.pull_request.number }}/head becomes github.event.pull_request.head.sha",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "approved-head-assumed",
+            "text": "The job checks out the head of the pull request at the time of the event; the fix assumes that the approval is of that commit, and if the approval (as of the reviewers of an environment) is of a newer head, the job runs an older commit than the one the job before the fix ran."
+          }
+        ],
         "edits": [
           {
             "line": 18,
@@ -7867,8 +7947,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin slsa-framework/slsa-github-generator@v2.1.0 to f7dd8c54c2067bafc12ca7a55595d5ee9b75204a",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 20,
@@ -8126,8 +8211,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/cache@v4 to 0057852bfaa89a56745cba8c7296529d2fc39830",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 12,
@@ -8203,8 +8293,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/dependency-review-action@v4 to 2031cfc080254a8a887f58cffee85186f0e49e48",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 22,
@@ -8264,8 +8359,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/setup-node@v5 to a0853c24544627f65ddf259abe73b1d18a591444",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 48,
@@ -8373,8 +8473,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/create-release@v1 to 0cb9c9b65d5d1901c1f53e5e66eaf4afd303e70e",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 52,
@@ -8434,8 +8539,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/setup-node@v5 to a0853c24544627f65ddf259abe73b1d18a591444",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 59,
@@ -8956,8 +9066,13 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin octokit/request-action@v2.4.0 to dad4362715b7fb2ddedf9772c8670824af564f0d",
-        "safety": "safe",
-        "side_effects": [],
+        "safety": "review",
+        "side_effects": [
+          {
+            "id": "ref-resolution-assumed",
+            "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+          }
+        ],
         "edits": [
           {
             "line": 23,

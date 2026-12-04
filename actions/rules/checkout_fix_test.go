@@ -88,25 +88,25 @@ func TestToctouFix(t *testing.T) {
 	}{
 		{"refs/pull head",
 			"        with:\n          ref: refs/pull/${{ github.event.pull_request.number }}/head\n",
-			"        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetySafe},
+			"        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetyReview},
 		{"fork's branch",
 			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.ref }}\n",
-			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetySafe},
+			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetyReview},
 		{"head_ref, any case",
 			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ GitHub.Head_Ref }}\n",
-			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetySafe},
+			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetyReview},
 		{"head_ref by an index",
 			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github['head_ref'] }}\n",
-			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetySafe},
+			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetyReview},
 		{"head.ref with spaces",
 			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github . event . pull_request . head . ref }}\n",
-			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetySafe},
+			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetyReview},
 		{"head_ref with a default is no branch name alone",
 			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github['head_ref'] || 'main' }}\n",
-			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github['head_ref'] || 'main' }}\n", lint.SafetySafe},
+			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github['head_ref'] || 'main' }}\n", lint.SafetyReview},
 		{"the fork alone",
 			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n",
-			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetySafe},
+			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetyReview},
 		{"refs/pull merge",
 			"        with:\n          ref: refs/pull/${{ github.event.pull_request.number }}/merge\n",
 			"        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetyReview},
@@ -145,7 +145,7 @@ func TestToctouEnvironmentUnknown(t *testing.T) {
 	}
 	// protected: toctou's fix, safe
 	r := checkoutFacts{protected: ptr(true)}
-	if got := applied(t, UntrustedCheckoutToctou, src, r, lint.SafetySafe); !strings.Contains(got, "ref: '${{ github.event.pull_request.head.sha }}'") {
+	if got := applied(t, UntrustedCheckoutToctou, src, r, lint.SafetyReview); !strings.Contains(got, "ref: '${{ github.event.pull_request.head.sha }}'") {
 		t.Errorf("protected:\n%s", got)
 	}
 }
@@ -198,7 +198,7 @@ func TestCheckoutAfterCommitSHAFix(t *testing.T) {
 }
 
 // TestFixRefusesAWeakerFinding: the case of testdata/interplay/weak-executed
-// with every rule and the fixes that are safe: the pin of commit-sha makes
+// with every rule and only the pin of commit-sha applied: the pin of commit-sha makes
 // the finding of untrusted-checkout conditional, and --fix refuses it (as
 // the owner decided on 2026-09-29, to be looked at again if the fix is
 // often refused).
@@ -214,7 +214,14 @@ func TestFixRefusesAWeakerFinding(t *testing.T) {
 	}
 	r := storeResolver(t, filepath.Join(dir, "facts.json"))()
 	rep := lint.Run(context.Background(), in, reg, r)
-	_, err = lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SafetySafe)
+	// the fix of untrusted-checkout would close the finding: only the pin
+	// is applied
+	for i := range rep.Findings {
+		if rep.Findings[i].Rule == UntrustedCheckoutID {
+			rep.Findings[i].Fix = nil
+		}
+	}
+	_, err = lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SafetyReview)
 	if err == nil || !strings.Contains(err.Error(), "from confirmed to conditional") || !strings.Contains(err.Error(), "untrusted-checkout") {
 		t.Errorf("err %v", err)
 	}
