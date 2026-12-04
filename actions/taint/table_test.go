@@ -51,6 +51,19 @@ func TestLookup(t *testing.T) {
 		{"pull_request_review_comment", "created", "github.event.comment.commit_id", ControlFixed},
 		{"pull_request_review_comment", "created", "github.event.comment.original_commit_id", ControlFixed},
 		{"pull_request_review_comment", "created", "github.event.comment.body", ControlArbitrary},
+		// a bool or an integer the simple pull request of a review leaves
+		// out, which the pull request of pull_request_target has (overrides.tsv)
+		{"pull_request_review", "submitted", "github.event.pull_request.merged", ControlFixed},
+		{"pull_request_review", "submitted", "github.event['pull_request']['commits']", ControlFixed},
+		{"pull_request_review", "submitted", "github.event.pull_request.rebaseable", ControlFixed},
+		{"pull_request_review", "submitted", "github.event.pull_request.maintainer_can_modify", ControlFixed},
+		{"pull_request_review", "submitted", "github.event.pull_request.additions", ControlFixed},
+		{"pull_request_review", "submitted", "github.event.pull_request.deletions", ControlFixed},
+		{"pull_request_review", "submitted", "github.event.pull_request.changed_files", ControlFixed},
+		{"pull_request_review_comment", "created", "github.event.pull_request.merged", ControlFixed},
+		{"pull_request_review", "submitted", "github.event.pull_request.merged.nope", ControlFixed},
+		{"pull_request_review", "submitted", "github.event.pull_request.merged_by", ControlUnknown},
+		{"pull_request_review", "submitted", "github.event.pull_request.no_such_field", ControlUnknown},
 		{"workflow_run", "", "github.event.workflow_run.head_branch", ControlStructured},
 		// the name of the event of the run that triggered workflow_run, as github.event_name of that run (GHSL-2026-207)
 		{"workflow_run", "", "github.event.workflow_run.event", ControlFixed},

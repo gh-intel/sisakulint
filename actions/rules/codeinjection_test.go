@@ -78,6 +78,52 @@ jobs:
 	}
 }
 
+// TestInjectionReviewPullRequestCounts: on a review, the rule reports
+// nothing on the bools and the integers of the pull request (merged,
+// rebaseable, maintainer_can_modify, commits, additions, deletions,
+// changed_files: boolean, boolean or null, and integer in the schemas
+// pull-request and webhooks_pull_request_5 of @octokit/openapi-webhooks
+// v12.2.0), in each spelling, which the simple pull request of a review
+// leaves out; it still reports the title and the body, and merged_by.login,
+// a string the simple pull request also leaves out, which the line of
+// merged does not match.
+func TestInjectionReviewPullRequestCounts(t *testing.T) {
+	fields := []string{"merged", "rebaseable", "maintainer_can_modify", "commits", "additions", "deletions", "changed_files"}
+	var lines []string
+	for _, f := range fields {
+		lines = append(lines, "          echo \"${{ github.event.pull_request."+f+" }}\"", "          echo \"${{ github.event['pull_request']['"+f+"'] }}\"")
+	}
+	for _, event := range []string{"pull_request_review", "pull_request_review_comment"} {
+		rep, in := injection(t, wfFile(`on: `+event+`
+permissions: {}
+jobs:
+  notice:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+`+strings.Join(lines, "\n")+`
+          echo "${{ github.event.pull_request.title }}"
+          echo "${{ github.event.pull_request.merged_by.login }}x${{ github.event.pull_request.body }}"
+`))
+		want := []string{
+			".github/workflows/w.yml github.event.pull_request.body",
+			".github/workflows/w.yml github.event.pull_request.merged_by.login",
+			".github/workflows/w.yml github.event.pull_request.title",
+		}
+		if got := at(t, rep, in); !slices.Equal(got, want) {
+			t.Errorf("%s: findings at\n%s\nwant\n%s", event, strings.Join(got, "\n"), strings.Join(want, "\n"))
+		}
+		for _, f := range rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional) {
+			if f.Severity != lint.SeverityCritical || f.Certainty != lint.CertaintyConfirmed {
+				t.Errorf("%s: %+v: want a confirmed finding of critical severity", event, f)
+			}
+		}
+		if len(rep.FindingsWith(lint.CertaintyInconclusive)) != 0 {
+			t.Errorf("%s: inconclusive places %+v, want none", event, rep.FindingsWith(lint.CertaintyInconclusive))
+		}
+	}
+}
+
 // TestInjectionPositions: where the expression is, in each style of scalar. The
 // place is in the input's bytes: an escape in the reference is there as it
 // is written (a span that holds a whole escape is exact; a reference, whose

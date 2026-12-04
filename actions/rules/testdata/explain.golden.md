@@ -29059,6 +29059,41 @@ Another rule declares each of these with the same text: the text is under shared
                 echo "${{ github.event.comment.path }}"
                 echo "${{ github.event.comment.diff_hunk }}"
       ```
+    - controlled.review-pull-request-counts.yml (workflow, true-negative)
+      ```yaml
+      # situation: on a submitted review, a step writes whether the pull request
+      #   is merged, whether it is rebaseable and whether maintainers can modify
+      #   it, and its numbers of commits, additions, deletions and changed files,
+      #   into its run: script, in both spellings a.b and a['b'].
+      # reason: GitHub sets each of them: in the schemas pull-request and
+      #   webhooks_pull_request_5 of the webhooks (@octokit/openapi-webhooks
+      #   v12.2.0), merged and rebaseable are boolean or null,
+      #   maintainer_can_modify is boolean, and commits, additions, deletions and
+      #   changed_files are integer, as draft, locked and number. A bool, null or
+      #   an integer holds nothing a shell reads as code.
+      # attack-value: github.event.pull_request.merged = "\"; echo PWNED; echo \""
+      # attack-run-behavior: GitHub writes true, false, null or a number into
+      #   these fields, so the attacker cannot put this text into them; the
+      #   script prints true, false or a number on each line.
+      on:
+        pull_request_review:
+          types: [submitted]
+      permissions: {}
+      jobs:
+        notice:
+          runs-on: ubuntu-latest
+          steps:
+            - run: |
+                echo "${{ github.event.pull_request.merged }}"
+                echo "${{ github.event.pull_request.rebaseable }}"
+                echo "${{ github.event.pull_request.maintainer_can_modify }}"
+                echo "${{ github.event.pull_request.commits }}"
+                echo "${{ github.event.pull_request.additions }}"
+                echo "${{ github.event.pull_request.deletions }}"
+                echo "${{ github.event.pull_request.changed_files }}"
+                echo "${{ github.event['pull_request']['merged'] }}"
+                echo "${{ github.event['pull_request']['commits'] }}"
+      ```
     - controlled.step-needs-result.yml (workflow, true-negative)
       ```yaml
       # situation: the workflow runs on pull_request_target; the job whose id is
