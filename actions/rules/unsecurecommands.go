@@ -171,7 +171,7 @@ var unsecureCommandsMeta = lint.Meta{
 	},
 	Citations: []lint.Citation{cvss},
 	Targets:   []lint.InputKind{lint.InputKindWorkflow, lint.InputKindActionMetadata},
-	UndetectedForms: withRemoteCallee(append([]lint.UndetectedForm{
+	UndetectedForms: withCalleeUndetected(append([]lint.UndetectedForm{
 		wikiSummaryLimit,
 		forkReviewLimit,
 		ifComparedLimit,

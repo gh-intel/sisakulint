@@ -49,6 +49,7 @@ actions/rules/examples/undetected/code-injection/not-attacker.yml	undetected	not
 actions/rules/examples/undetected/code-injection/outside-caller/.github/workflows/called.yml	undetected	harm shows
 actions/rules/examples/undetected/code-injection/pull-request.yml	undetected	not run: no-attacker-event
 actions/rules/examples/undetected/code-injection/remote-callee.yml	undetected	not run: carrier-absent
+actions/rules/examples/undetected/code-injection/remote-caller.yml	undetected	harm shows
 actions/rules/examples/undetected/code-injection/remote-composite-steps.yml	undetected	not run: carrier-absent
 actions/rules/examples/undetected/code-injection/repository-dispatch.yml	undetected	not run: no-attacker-event
 actions/rules/examples/undetected/code-injection/repository-program.yml	undetected	no harm
@@ -211,6 +212,7 @@ actions/rules/examples/undetected/envpath-injection/outside-caller/.github/workf
 actions/rules/examples/undetected/envpath-injection/pull-request.yml	undetected	not run: no-attacker-event
 actions/rules/examples/undetected/envpath-injection/recursive-unset-local.yml	undetected	harm shows
 actions/rules/examples/undetected/envpath-injection/remote-callee.yml	undetected	not run: carrier-absent
+actions/rules/examples/undetected/envpath-injection/remote-caller.yml	undetected	harm shows
 actions/rules/examples/undetected/envpath-injection/repository-dispatch.yml	undetected	not run: no-attacker-event
 actions/rules/examples/undetected/envpath-injection/script-var.yml	undetected	not run: carrier-not-expression
 actions/rules/examples/undetected/envpath-injection/split-env-name.yml	undetected	harm shows
@@ -303,6 +305,7 @@ actions/rules/examples/undetected/envvar-injection/pull-request.yml	undetected	n
 actions/rules/examples/undetected/envvar-injection/random-delimiter.yml	undetected	no harm
 actions/rules/examples/undetected/envvar-injection/recursive-unset-local.yml	undetected	harm shows
 actions/rules/examples/undetected/envvar-injection/remote-callee.yml	undetected	not run: carrier-absent
+actions/rules/examples/undetected/envvar-injection/remote-caller.yml	undetected	harm shows
 actions/rules/examples/undetected/envvar-injection/repository-dispatch.yml	undetected	not run: no-attacker-event
 actions/rules/examples/undetected/envvar-injection/script-var.yml	undetected	not run: carrier-not-expression
 actions/rules/examples/undetected/envvar-injection/split-env-name.yml	undetected	harm shows
@@ -417,6 +420,7 @@ actions/rules/examples/undetected/output-clobbering/pull-request.yml	undetected	
 actions/rules/examples/undetected/output-clobbering/random-delimiter.yml	undetected	no harm
 actions/rules/examples/undetected/output-clobbering/recursive-unset-local.yml	undetected	no harm
 actions/rules/examples/undetected/output-clobbering/remote-callee.yml	undetected	not run: carrier-absent
+actions/rules/examples/undetected/output-clobbering/remote-caller.yml	undetected	harm shows
 actions/rules/examples/undetected/output-clobbering/repository-dispatch.yml	undetected	not run: no-attacker-event
 actions/rules/examples/undetected/output-clobbering/script-var.yml	undetected	harm shows
 actions/rules/examples/undetected/output-clobbering/script-var.ghsl-2026-229.yml	undetected	not run: carrier-not-expression

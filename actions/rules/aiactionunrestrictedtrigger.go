@@ -195,7 +195,7 @@ var aiActionUnrestrictedTriggerMeta = lint.Meta{
 	},
 	Citations: []lint.Citation{cvss},
 	Targets:   []lint.InputKind{lint.InputKindWorkflow, lint.InputKindActionMetadata},
-	UndetectedForms: withRemoteCallee(append([]lint.UndetectedForm{
+	UndetectedForms: withCalleeUndetected(append([]lint.UndetectedForm{
 		appCommitEventLimit,
 		forkReviewLimit,
 		{ID: lint.MustUndetectedFormID("labeler-app-bot"), Text: "a label that actions/labeler adds to the pull request of an attacker with the token of a GitHub App that a step of the run makes (actions/create-github-app-token, tibdex/github-app-token): the actor of the labeled run is the bot of the app, and the rule reports no labeled run whose label the token of an app adds, even on a step whose action lets the bot start the agent (allowed_bots that names the bot, or an action that checks no actor)", Disposition: lint.Todo(lint.NeedSameFile)},

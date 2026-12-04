@@ -1,0 +1,22 @@
+# situation: a reusable workflow that no workflow given to the linter calls
+#   runs a script with a secret.
+# reason: a limitation (decided by remote-caller): a caller in another
+#   repository runs the reusable workflow with its own event, its own token,
+#   its own secrets and its own with values, and the linter reads none of
+#   them.
+# cause: the rule reads the reusable workflow through the callers among the
+#   inputs and through the worst case of the events, and the caller of
+#   another repository is in neither.
+# attack: a workflow of another repository calls this one on an event the
+#   attacker triggers, such as issues, with a with value the attacker chose.
+# attack-run-behavior: the call runs the job a with the caller's token and
+#   the secret DEPLOY_KEY as the caller passes it; ./deploy runs with it in
+#   K.
+on: workflow_call
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy
+        env:
+          K: ${{ secrets.DEPLOY_KEY }}

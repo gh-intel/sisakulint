@@ -1,0 +1,21 @@
+# situation: a reusable workflow that no workflow given to the linter calls
+#   writes an input of the caller into a script.
+# reason: a limitation (decided by remote-caller): a caller in another
+#   repository runs the reusable workflow with its own event, its own token,
+#   its own secrets and its own with values, and the linter reads none of
+#   them.
+# cause: the rule reads the reusable workflow through the callers among the
+#   inputs and through the worst case of the events, and the value that a
+#   caller of another repository gives under with is in neither.
+# attack-value: inputs.title = "x\nPWNED=1"
+# attack-run-behavior: a caller of another repository gives the value under with, and the value goes to $GITHUB_ENV.
+on:
+  workflow_call:
+    inputs:
+      title:
+        type: string
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "A=${{ inputs.title }}" >> "$GITHUB_ENV"
