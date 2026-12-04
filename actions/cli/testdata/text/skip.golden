@@ -117,5 +117,5 @@ not read  .github/workflows/vulnerable.yml:14:15 lycheeverse/lychee-action@2bb23
 not read  .github/workflows/vulnerable.yml:15:15 Azure/setup-kubectl@6025c840858f1afa584a5190a4426c338f59e503: action.definition: not in the file of facts
 not read  .github/workflows/vulnerable.yml:16:15 example-org/example-action@1111111111111111111111111111111111111111: action.definition: not in the file of facts
 161 findings: 90 confirmed (critical 24, high 62, medium 2, low 2), 46 conditional, 25 inconclusive
-90 quality findings: the bits do not count quality findings
-bits 11 = 1 (confirmed findings) + 2 (conditional findings) + 8 (inconclusive findings)
+90 quality findings: the exit code does not count quality findings
+exit code 11 = 1 (confirmed findings) + 2 (conditional findings) + 8 (inconclusive findings)

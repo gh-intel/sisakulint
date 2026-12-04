@@ -87,7 +87,7 @@ var configurationKeys = []configurationKey{
 	{
 		name:  "fail-on",
 		form:  formOne,
-		help:  "the lowest severity that sets bits 1, 2 and 8 (info, low, medium, high, critical): for a finding, the severity of the finding; the severity of a finding whose certainty is inconclusive is the worst severity of the finding kinds of the rule of the finding. When --fail-on is not given, every severity sets the bits, except for an inconclusive finding that an entry of --accept matches. Whatever --fail-on is, an inconclusive finding that an entry of --accept matches sets no bit",
+		help:  "the lowest severity that adds 1, 2 or 8 to the exit code (info, low, medium, high, critical): for a finding, the severity of the finding; the severity of a finding whose certainty is inconclusive is the worst severity of the finding kinds of the rule of the finding. When --fail-on is not given, every severity sets the bits, except for an inconclusive finding that an entry of --accept matches. Whatever --fail-on is, an inconclusive finding that an entry of --accept matches sets no bit",
 		merge: mergeReplace,
 		read: func(o *options, _ *configurationKey, s string, _ valueOrigin) error {
 			sev, err := lint.ParseSeverity(s)
@@ -115,7 +115,7 @@ var configurationKeys = []configurationKey{
 	{
 		name:  "accept",
 		form:  formOne,
-		help:  "a file of acceptances (schema/acceptances-v0.json): a finding whose certainty is inconclusive, and whose rule, inconclusive kind, input, key_path, span_text and span_lines are equal to those of an entry of the file, does not set bit 8, and the report keeps the finding with the reason of the entry. When the rule of an entry ran and the input of the entry was read, and the entry matches no inconclusive finding, a line on stderr names the entry; the line does not change the exit code. When the rule of an entry did not run or the input of the entry was not read, nothing is written about the entry",
+		help:  "a file of acceptances (schema/acceptances-v0.json): a finding whose certainty is inconclusive, and whose rule, inconclusive kind, input, key_path, span_text and span_lines are equal to those of an entry of the file, does not add 8 to the exit code, and the report keeps the finding with the reason of the entry. When the rule of an entry ran and the input of the entry was read, and the entry matches no inconclusive finding, a line on stderr names the entry; the line does not change the exit code. When the rule of an entry did not run or the input of the entry was not read, nothing is written about the entry",
 		merge: mergeReplace,
 		path:  true,
 		read: func(o *options, k *configurationKey, s string, from valueOrigin) error {

@@ -169,10 +169,10 @@ func TestAcceptText(t *testing.T) {
 		want   []string
 		not    []string
 	}{
-		{"summary", []string{"inconclusive  1 finding (self-hosted-runner)\n", "accepted      1 inconclusive finding that an entry of --accept matches; the finding does not set bit 8\n"}, []string{"2 findings"}},
+		{"summary", []string{"inconclusive  1 finding (self-hosted-runner)\n", "accepted      1 inconclusive finding that an entry of --accept matches; the finding does not add 8 to the exit code\n"}, []string{"2 findings"}},
 		{"normal", []string{"inconclusive  1 finding: the rules could not decide whether the place of each finding has the problem that the rule of the finding looks for; a person decides\n  self-hosted-runner  input-dispatch 1\n",
-			"self-hosted-runner.input-dispatch  .github/workflows/w.yml:", "accepted  1 inconclusive finding that an entry of --accept matches; the finding does not set bit 8 (-v)\n"}, []string{"the runner is chosen"}},
-		{"full", []string{"inconclusive  1 finding: the rules could not decide whether the place of each finding has the problem that the rule of the finding looks for; a person decides\n", "accepted  1 inconclusive finding that an entry of --accept matches; the finding does not set bit 8\n",
+			"self-hosted-runner.input-dispatch  .github/workflows/w.yml:", "accepted  1 inconclusive finding that an entry of --accept matches; the finding does not add 8 to the exit code (-v)\n"}, []string{"the runner is chosen"}},
+		{"full", []string{"inconclusive  1 finding: the rules could not decide whether the place of each finding has the problem that the rule of the finding looks for; a person decides\n", "accepted  1 inconclusive finding that an entry of --accept matches; the finding does not add 8 to the exit code\n",
 			"self-hosted-runner input-dispatch: accepted: the runner is chosen from our own list\n"}, nil},
 	} {
 		got := run(t, raw("--root", dir, "--accept", one, "--detail", c.detail, "--color", "never"))

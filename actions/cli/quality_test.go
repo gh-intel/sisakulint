@@ -36,7 +36,7 @@ func qualityReport(t *testing.T) (lint.Report, lint.Inputs) {
 func TestTextQuality(t *testing.T) {
 	rep, in := qualityReport(t)
 	got := textOf(t, rep, in, textOptions{threshold: lint.SeverityInfo})
-	for _, want := range []string{"quality\n", "test.slow  ×2", "2 quality findings: the bits do not count quality findings", "bits 0"} {
+	for _, want := range []string{"quality\n", "test.slow  ×2", "2 quality findings: the exit code does not count quality findings", "exit code 0"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("no %q in\n%s", want, got)
 		}
