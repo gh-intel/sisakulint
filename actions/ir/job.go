@@ -44,6 +44,7 @@ func (x *IR) projectJob(j job.Job) *Job {
 	o := &Job{
 		key:            keyOf(x.paths, x.input, x.tree, j.Job.Base),
 		alwaysSkipped:  x.alwaysSkipped(j.Job.Base),
+		ownIf:          x.ownIf(&j.Job),
 		at:             x.handleOf(j.Job.Base),
 		runsOnAt:       x.handleOf(j.Job.Base),
 		privilegedOn:   j.PrivilegedOn,
@@ -107,4 +108,15 @@ func (x *IR) projectJob(j job.Job) *Job {
 	}
 	o.automaticApproval = x.automaticApprovalOf(slices.Concat(j.PrivilegedOn, o.cacheWriteOn), &j.Job)
 	return o
+}
+
+// ownIf is whether the if of the job j alone stops it in every run
+// (job.OwnIfSkipped). A remote called workflow runs on the events of its
+// caller, which its own on does not give, so it is not read so.
+func (x *IR) ownIf(j *workflow.Job) OwnIf {
+	if x.origin != nil || x.workflow == nil {
+		return OwnIf{}
+	}
+	o := job.OwnIfSkipped(x.workflow, j)
+	return OwnIf{Never: o.Never, Literal: o.Literal, Text: j.If.Value.AsString()}
 }

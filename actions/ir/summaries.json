@@ -598,6 +598,15 @@
       ]
     },
     {
+      "name": "OwnIf",
+      "doc": "OwnIf is whether a job never runs because of its own if alone (JobOwnIf), apart from the jobs it depends on through needs.",
+      "fields": [
+        {"name": "Never", "type": "bool", "doc": "whether the if of the job itself, read with actions/expr by github.event_name and github.event.action alone, is false on every event and activity type of the on of its workflow; an if the IR cannot read is not"},
+        {"name": "Literal", "type": "bool", "doc": "whether Never holds by the value of the if alone, such as if: false or if: ${{ false }}, and not by what the event or its payload is"},
+        {"name": "Text", "type": "string", "doc": "the if as written, for what a finding says about the reason; empty when the job has none"}
+      ]
+    },
+    {
       "name": "PRRunRef",
       "doc": "PRRunRef is what makes a download take the artifact of a run an attacker drives.",
       "fields": [
@@ -1627,6 +1636,7 @@
           "type": "[]UnansweredUses",
           "doc": "for a job that writes no cache-mode and calls a reusable workflow of another repository: the call when workflow.definition has no answer for it"
         },
+        {"name": "ownIf", "type": "OwnIf", "doc": "whether the if of the job itself, apart from the jobs it depends on through needs, is why it never runs, and whether that is a literal false (job.OwnIfSkipped)"},
         {"name": "alwaysSkipped", "type": "bool", "doc": "whether GitHub skips, in every run, the job it is in: on every event and activity type of the on of its workflow, an if that a run of the job goes through (attacker.JobIfs) is false by github.event_name and github.event.action alone; of a remote called workflow, also when the job of the input that calls it is; of an action.yml, never"}
       ],
       "fixes": [

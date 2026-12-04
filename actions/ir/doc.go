@@ -41,7 +41,8 @@
 // place.go makes the handles of a summary in the file of an input or of
 // such an action. skipped.go finds the job a summary is in, and whether
 // GitHub skips that job in every run (job.Reach), for the field
-// always-skipped of the summaries. NewRemote is the IR of a remote called workflow (a
+// always-skipped of the summaries, and the field own-if of Job (job.OwnIfSkipped):
+// whether the if of the job alone stops it, and whether that is a literal false. NewRemote is the IR of a remote called workflow (a
 // reusable workflow of another repository, read for a chain of calls from
 // a job of an input): its handles are in the value of workflow.definition,
 // and it reads its events and inputs from its caller.
