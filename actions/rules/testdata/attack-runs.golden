@@ -2,8 +2,8 @@ actions/rules/examples/false-positive/code-injection/actions-not-allowed.yml	fal
 actions/rules/examples/false-positive/code-injection/actions-policy/.github/workflows/called.yml	false-positive	harm shows
 actions/rules/examples/false-positive/code-injection/app-checks-unasked.yml	false-positive	harm shows
 actions/rules/examples/false-positive/code-injection/associative-key-not-literal.yml	false-positive	no harm
-actions/rules/examples/false-positive/code-injection/callee.yml	false-positive	harm shows
-actions/rules/examples/false-positive/code-injection/callee.named/.github/workflows/called.yml	false-positive	harm shows
+actions/rules/examples/false-positive/code-injection/callers-unknown.yml	false-positive	harm shows
+actions/rules/examples/false-positive/code-injection/callers-unknown.named/.github/workflows/called.yml	false-positive	harm shows
 actions/rules/examples/false-positive/code-injection/fork-flag-review.yml	false-positive	harm shows
 actions/rules/examples/false-positive/code-injection/fork-pull-request.yml	false-positive	not run: no-attacker-event
 actions/rules/examples/false-positive/code-injection/git-config-value.yml	false-positive	no harm
@@ -174,8 +174,8 @@ actions/rules/examples/false-positive/envpath-injection/actions-policy.yml	false
 actions/rules/examples/false-positive/envpath-injection/app-checks-unasked.yml	false-positive	no harm
 actions/rules/examples/false-positive/envpath-injection/background-write.yml	false-positive	harm shows
 actions/rules/examples/false-positive/envpath-injection/branch-not-run.yml	false-positive	no harm
-actions/rules/examples/false-positive/envpath-injection/callee.yml	false-positive	harm shows
-actions/rules/examples/false-positive/envpath-injection/callee.named/.github/workflows/called.yml	false-positive	harm shows
+actions/rules/examples/false-positive/envpath-injection/callers-unknown.yml	false-positive	harm shows
+actions/rules/examples/false-positive/envpath-injection/callers-unknown.named/.github/workflows/called.yml	false-positive	harm shows
 actions/rules/examples/false-positive/envpath-injection/fixed-parent.yml	false-positive	no harm
 actions/rules/examples/false-positive/envpath-injection/fork-flag-review.yml	false-positive	harm shows
 actions/rules/examples/false-positive/envpath-injection/fork-pull-request.yml	false-positive	not run: no-attacker-event
@@ -263,8 +263,8 @@ actions/rules/examples/false-positive/envvar-injection/actions-policy.yml	false-
 actions/rules/examples/false-positive/envvar-injection/app-checks-unasked.yml	false-positive	no harm
 actions/rules/examples/false-positive/envvar-injection/background-write.yml	false-positive	harm shows
 actions/rules/examples/false-positive/envvar-injection/branch-not-run.yml	false-positive	no harm
-actions/rules/examples/false-positive/envvar-injection/callee.yml	false-positive	harm shows
-actions/rules/examples/false-positive/envvar-injection/callee.named/.github/workflows/called.yml	false-positive	harm shows
+actions/rules/examples/false-positive/envvar-injection/callers-unknown.yml	false-positive	harm shows
+actions/rules/examples/false-positive/envvar-injection/callers-unknown.named/.github/workflows/called.yml	false-positive	harm shows
 actions/rules/examples/false-positive/envvar-injection/fork-flag-review.yml	false-positive	no harm
 actions/rules/examples/false-positive/envvar-injection/fork-pull-request.yml	false-positive	not run: no-attacker-event
 actions/rules/examples/false-positive/envvar-injection/guard-not-read.yml	false-positive	no harm
@@ -379,8 +379,8 @@ actions/rules/examples/false-positive/output-clobbering/actions-policy.yml	false
 actions/rules/examples/false-positive/output-clobbering/app-checks-unasked.yml	false-positive	no harm
 actions/rules/examples/false-positive/output-clobbering/background-write.yml	false-positive	no harm
 actions/rules/examples/false-positive/output-clobbering/branch-not-run.yml	false-positive	no harm
-actions/rules/examples/false-positive/output-clobbering/callee.yml	false-positive	harm shows
-actions/rules/examples/false-positive/output-clobbering/callee.named/.github/workflows/called.yml	false-positive	harm shows
+actions/rules/examples/false-positive/output-clobbering/callers-unknown.yml	false-positive	harm shows
+actions/rules/examples/false-positive/output-clobbering/callers-unknown.named/.github/workflows/called.yml	false-positive	harm shows
 actions/rules/examples/false-positive/output-clobbering/fork-flag-review.yml	false-positive	no harm
 actions/rules/examples/false-positive/output-clobbering/fork-pull-request.yml	false-positive	not run: no-attacker-event
 actions/rules/examples/false-positive/output-clobbering/guard-not-read.yml	false-positive	no harm

@@ -70,16 +70,16 @@ func TestInjectionActorsEvents(t *testing.T) {
 // A rule that reads a reusable workflow or a composite action on the events
 // of its callers (the precondition callers-events) may read it on every
 // event when it does not know all of the callers, and declares that as the
-// false positive form callee, of the kinds whose preconditions have
+// false positive form callers-unknown, of the kinds whose preconditions have
 // callers-events; a rule that does not read the events of the callers
-// declares no callee.
+// declares no callers-unknown.
 func TestCallersEventsCallee(t *testing.T) {
-	callee := lint.MustFalsePositiveFormID("callee")
+	callee := lint.MustFalsePositiveFormID("callers-unknown")
 	for _, m := range allMetas() {
 		reads := slices.ContainsFunc(m.Threat.Preconditions, func(p lint.Precondition) bool { return p.ID == callersEvents })
 		i := slices.IndexFunc(m.FalsePositiveForms, func(f lint.FalsePositiveForm) bool { return f.ID == callee })
 		if reads != (i >= 0) {
-			t.Errorf("%s: the precondition callers-events is %v, and the false positive form callee is %v", m.ID, reads, i >= 0)
+			t.Errorf("%s: the precondition callers-events is %v, and the false positive form callers-unknown is %v", m.ID, reads, i >= 0)
 			continue
 		}
 		if i < 0 {
@@ -98,17 +98,17 @@ func TestCallersEventsCallee(t *testing.T) {
 		slices.Sort(want)
 		slices.Sort(got)
 		if !slices.Equal(got, want) {
-			t.Errorf("%s: callee is of %v; the kinds whose preconditions have callers-events are %v", m.ID, got, want)
+			t.Errorf("%s: callers-unknown is of %v; the kinds whose preconditions have callers-events are %v", m.ID, got, want)
 		}
 	}
 }
 
-// A rule that withCallee gives the false positive form callee reads a
+// A rule that withCallee gives the false positive form callers-unknown reads a
 // reusable workflow or a composite action through its callers, and declares
 // the undetected form remote-caller, a limitation decided by a caller in
 // another repository (withCalleeUndetected).
 func TestCalleeRemoteCaller(t *testing.T) {
-	callee := lint.MustFalsePositiveFormID("callee")
+	callee := lint.MustFalsePositiveFormID("callers-unknown")
 	remote := lint.MustUndetectedFormID("remote-caller")
 	for _, m := range allMetas() {
 		if !slices.ContainsFunc(m.FalsePositiveForms, func(f lint.FalsePositiveForm) bool { return f.ID == callee }) {
@@ -116,7 +116,7 @@ func TestCalleeRemoteCaller(t *testing.T) {
 		}
 		i := slices.IndexFunc(m.UndetectedForms, func(f lint.UndetectedForm) bool { return f.ID == remote })
 		if i < 0 {
-			t.Errorf("%s: declares callee and not the undetected form remote-caller", m.ID)
+			t.Errorf("%s: declares callers-unknown and not the undetected form remote-caller", m.ID)
 			continue
 		}
 		if by, ok := m.UndetectedForms[i].Disposition.Decider(); !ok || by != lint.DeciderRemoteCaller {
