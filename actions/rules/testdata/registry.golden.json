@@ -2804,7 +2804,7 @@
           ],
           "disposition": "todo",
           "needs": [
-            "same-file"
+            "table"
           ],
           "examples": [
             {
@@ -5791,7 +5791,7 @@
           ],
           "disposition": "todo",
           "needs": [
-            "same-file"
+            "table"
           ],
           "examples": [
             {
@@ -10074,7 +10074,7 @@
         },
         {
           "id": "outside-caller",
-          "text": "a reusable workflow or composite action that callers in the repository decide, called from another repository on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
+          "text": "a reusable workflow or composite action that has a caller outside the inputs or outside the repository, which is the condition that separates this form from the false positive form callers-unknown (every caller is among the inputs and in the same repository): a caller in another repository runs it on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
           "finding_kinds": [
             "argument-injection.option",
             "argument-injection.wiki"
@@ -10678,7 +10678,7 @@
           ],
           "disposition": "todo",
           "needs": [
-            "same-file"
+            "table"
           ],
           "examples": [
             {
@@ -11614,7 +11614,7 @@
       "undetected_forms": [
         {
           "id": "outside-caller",
-          "text": "a reusable workflow or composite action that callers in the repository decide, called from another repository on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
+          "text": "a reusable workflow or composite action that has a caller outside the inputs or outside the repository, which is the condition that separates this form from the false positive form callers-unknown (every caller is among the inputs and in the same repository): a caller in another repository runs it on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
           "finding_kinds": [
             "artifact-poisoning.executed",
             "artifact-poisoning.download"
@@ -14053,7 +14053,7 @@
         },
         {
           "id": "outside-caller",
-          "text": "a reusable workflow or composite action that callers in the repository decide, called from another repository on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
+          "text": "a reusable workflow or composite action that has a caller outside the inputs or outside the repository, which is the condition that separates this form from the false positive form callers-unknown (every caller is among the inputs and in the same repository): a caller in another repository runs it on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
           "finding_kinds": [
             "bot-conditions.dependabot"
           ],
@@ -16356,7 +16356,7 @@
           ],
           "disposition": "todo",
           "needs": [
-            "same-file"
+            "table"
           ],
           "examples": [
             {
@@ -18647,7 +18647,7 @@
         },
         {
           "id": "outside-caller",
-          "text": "a reusable workflow or composite action that callers in the repository decide, called from another repository on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
+          "text": "a reusable workflow or composite action that has a caller outside the inputs or outside the repository, which is the condition that separates this form from the false positive form callers-unknown (every caller is among the inputs and in the same repository): a caller in another repository runs it on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
           "finding_kinds": [
             "code-injection.controlled",
             "code-injection.env-variable",
@@ -18997,7 +18997,7 @@
             {
               "input_kind": "workflow",
               "name": "step-output-local-action.yml",
-              "text": "# situation: the step s uses the local action ./.github/actions/a, and the\n#   next step writes steps.s.outputs.o into its run script by ${{ }}.\n# reason: the output is what the local action sets; that action is in the\n#   workspace of the job (the repository the job checks out), not in this\n#   workflow, so whether an attacker controls the output is not known.\n# cause: the rule does not read the outputs a local action sets: it gives\n#   this kind to steps.<id>.outputs of any step that uses a local action,\n#   whether its action.yml is among the files read or not.\n# attack-value: steps.s.outputs.o = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: when ./.github/actions/a sets the output o to the\n#   value, the script of the next step becomes echo \"\"; echo PWNED; echo \"\",\n#   and bash runs the second echo as a command, which prints PWNED.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - id: s\n        uses: ./.github/actions/a\n      - run: echo \"${{ steps.s.outputs.o }}\"\n"
+              "text": "# situation: the step s uses the local action ./.github/actions/a, and the\n#   next step writes steps.s.outputs.o into its run script by ${{ }}.\n# reason: the output is what the local action sets; that action is in the\n#   workspace of the job (the repository the job checks out), not in this\n#   workflow, so whether an attacker controls the output is not known.\n# cause: the rule does not read the outputs a local action sets at present:\n#   it gives this kind to steps.<id>.outputs of any step that uses a local\n#   action, even when its action.yml is among the files read. Reading that\n#   action.yml (the need repo-file) would decide the place.\n# attack-value: steps.s.outputs.o = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: when ./.github/actions/a sets the output o to the\n#   value, the script of the next step becomes echo \"\"; echo PWNED; echo \"\",\n#   and bash runs the second echo as a command, which prints PWNED.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - id: s\n        uses: ./.github/actions/a\n      - run: echo \"${{ steps.s.outputs.o }}\"\n"
             }
           ]
         },
@@ -19144,7 +19144,7 @@
             {
               "input_kind": "workflow",
               "name": "matrix.yml",
-              "text": "# situation: the matrix value v is ${{ vars.V }}, not written out in the\n#   workflow, and a step writes matrix.v into its run script by ${{ }}.\n# reason: what the value holds is not known from the workflow, so whether an\n#   attacker controls it is not known.\n# attack-value: matrix.v = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: when vars.V holds the value, the script becomes echo\n#   \"\"; echo PWNED; echo \"\", and bash runs the second echo as a command,\n#   which prints PWNED.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        include:\n          - v: ${{ vars.V }}\n    steps:\n      - run: echo \"${{ matrix.v }}\"\n"
+              "text": "# situation: the matrix value v is ${{ vars.V }}, not written out in the\n#   workflow, and a step writes matrix.v into its run script by ${{ }}.\n# reason: what the value holds is not known from the workflow, so whether an\n#   attacker controls it is not known.\n#   The rule reads vars as a value no attacker writes (undetected form\n#   not-attacker), so vars here is only where the unknown value comes from.\n# attack-value: matrix.v = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: when vars.V holds the value, the script becomes echo\n#   \"\"; echo PWNED; echo \"\", and bash runs the second echo as a command,\n#   which prints PWNED.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        include:\n          - v: ${{ vars.V }}\n    steps:\n      - run: echo \"${{ matrix.v }}\"\n"
             }
           ]
         },
@@ -19180,7 +19180,7 @@
             {
               "input_kind": "workflow",
               "name": "env-dynamic.yml",
-              "text": "# situation: the env of the job is the whole ${{ fromJSON(vars.E) }}, and a\n#   step writes env.X into its run script by ${{ }}.\n# reason: which names that env sets, and their values, are known only at run\n#   time, so whether an attacker controls env.X is not known.\n# attack-value: env.X = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: when the JSON in vars.E sets X to the value, the\n#   script becomes echo \"\"; echo PWNED; echo \"\", and bash runs the second\n#   echo as a command, which prints PWNED.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    env: ${{ fromJSON(vars.E) }}\n    steps:\n      - run: echo \"${{ env.X }}\"\n"
+              "text": "# situation: the env of the job is the whole ${{ fromJSON(vars.E) }}, and a\n#   step writes env.X into its run script by ${{ }}.\n# reason: which names that env sets, and their values, are known only at run\n#   time, so whether an attacker controls env.X is not known.\n#   The rule reads vars as a value no attacker writes (undetected form\n#   not-attacker), so vars here is only where the unknown value comes from.\n# attack-value: env.X = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: when the JSON in vars.E sets X to the value, the\n#   script becomes echo \"\"; echo PWNED; echo \"\", and bash runs the second\n#   echo as a command, which prints PWNED.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    env: ${{ fromJSON(vars.E) }}\n    steps:\n      - run: echo \"${{ env.X }}\"\n"
             }
           ]
         },
@@ -19263,7 +19263,7 @@
           ],
           "disposition": "todo",
           "needs": [
-            "same-file"
+            "table"
           ],
           "examples": [
             {
@@ -19411,7 +19411,7 @@
           ],
           "disposition": "todo",
           "needs": [
-            "same-file"
+            "table"
           ],
           "examples": [
             {
@@ -19438,7 +19438,7 @@
             {
               "input_kind": "workflow",
               "name": "callers-unknown.yml",
-              "text": "# situation: a reusable workflow that reads the title of an issue, and that\n#   only the repository's own workflows call, all of them on push.\n# reason: the issue it reads is never an outsider's.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack-value: github.event.issue.title = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: the callers in the repository run on push, whose\n#   payload has no issue, so the expression is empty and the script is echo\n#   \"\"; were the title the value, the script would become echo \"\"; echo\n#   PWNED; echo \"\", and bash would run the second echo as a command.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"${{ github.event.issue.title }}\"\n"
+              "text": "# situation: a reusable workflow that reads the title of an issue, and that\n#   only the repository's own workflows call, all of them on push.\n# reason: the callers run on push, and the push event has no issue, so the\n#   issue it reads is never there.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack-value: github.event.issue.title = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: the callers in the repository run on push, whose\n#   payload has no issue, so the expression is empty and the script is echo\n#   \"\"; were the title the value, the script would become echo \"\"; echo\n#   PWNED; echo \"\", and bash would run the second echo as a command.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"${{ github.event.issue.title }}\"\n"
             },
             {
               "input_kind": "workflow",
@@ -23109,7 +23109,7 @@
       "undetected_forms": [
         {
           "id": "outside-caller",
-          "text": "a reusable workflow or composite action that callers in the repository decide, called from another repository on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
+          "text": "a reusable workflow or composite action that has a caller outside the inputs or outside the repository, which is the condition that separates this form from the false positive form callers-unknown (every caller is among the inputs and in the same repository): a caller in another repository runs it on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
           "finding_kinds": [
             "envpath-injection.controlled",
             "envpath-injection.wiki"
@@ -23806,7 +23806,7 @@
             {
               "input_kind": "workflow",
               "name": "step-output-local-action.yml",
-              "text": "# situation: the step s uses the local action ./.github/actions/a, and the\n#   next step writes steps.s.outputs.o to $GITHUB_PATH by ${{ }}.\n# reason: the output is what the local action sets; that action is in the\n#   workspace of the job (the repository the job checks out), not in this\n#   workflow, so whether an attacker controls the output is not known.\n# cause: the rule does not read the outputs a local action sets: it gives\n#   this kind to steps.<id>.outputs of any step that uses a local action,\n#   whether its action.yml is among the files read or not.\n# attack-value: steps.s.outputs.o = \"x\\n/tmp/PWNED\"\n# attack-run-behavior: when ./.github/actions/a sets o from a value an\n#   attacker wrote, such as the issue's body, the script writes the lines\n#   x and /tmp/PWNED to $GITHUB_PATH, and the steps after it get\n#   /tmp/PWNED first in PATH.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - id: s\n        uses: ./.github/actions/a\n      - run: echo \"${{ steps.s.outputs.o }}\" >> \"$GITHUB_PATH\"\n"
+              "text": "# situation: the step s uses the local action ./.github/actions/a, and the\n#   next step writes steps.s.outputs.o to $GITHUB_PATH by ${{ }}.\n# reason: the output is what the local action sets; that action is in the\n#   workspace of the job (the repository the job checks out), not in this\n#   workflow, so whether an attacker controls the output is not known.\n# cause: the rule does not read the outputs a local action sets at present:\n#   it gives this kind to steps.<id>.outputs of any step that uses a local\n#   action, even when its action.yml is among the files read. Reading that\n#   action.yml (the need repo-file) would decide the place.\n# attack-value: steps.s.outputs.o = \"x\\n/tmp/PWNED\"\n# attack-run-behavior: when ./.github/actions/a sets o from a value an\n#   attacker wrote, such as the issue's body, the script writes the lines\n#   x and /tmp/PWNED to $GITHUB_PATH, and the steps after it get\n#   /tmp/PWNED first in PATH.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - id: s\n        uses: ./.github/actions/a\n      - run: echo \"${{ steps.s.outputs.o }}\" >> \"$GITHUB_PATH\"\n"
             }
           ]
         },
@@ -23923,7 +23923,7 @@
             {
               "input_kind": "workflow",
               "name": "matrix.yml",
-              "text": "# situation: the matrix value v is ${{ vars.V }}, not written out in the\n#   workflow, and a step writes matrix.v to $GITHUB_PATH by ${{ }}.\n# reason: what the value holds is not known from the workflow, so whether an\n#   attacker controls it is not known.\n# attack-value: matrix.v = \"x\\n/tmp/PWNED\"\n# attack-run-behavior: when vars.V holds a value an attacker wrote, such as\n#   this one, the script writes the lines x and /tmp/PWNED to\n#   $GITHUB_PATH, and the steps after it get /tmp/PWNED first in PATH.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        include:\n          - v: ${{ vars.V }}\n    steps:\n      - run: echo \"${{ matrix.v }}\" >> \"$GITHUB_PATH\"\n"
+              "text": "# situation: the matrix value v is ${{ vars.V }}, not written out in the\n#   workflow, and a step writes matrix.v to $GITHUB_PATH by ${{ }}.\n# reason: what the value holds is not known from the workflow, so whether an\n#   attacker controls it is not known.\n#   The rule reads vars as a value no attacker writes (undetected form\n#   not-attacker), so vars here is only where the unknown value comes from.\n# attack-value: matrix.v = \"x\\n/tmp/PWNED\"\n# attack-run-behavior: when vars.V holds a value an attacker wrote, such as\n#   this one, the script writes the lines x and /tmp/PWNED to\n#   $GITHUB_PATH, and the steps after it get /tmp/PWNED first in PATH.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        include:\n          - v: ${{ vars.V }}\n    steps:\n      - run: echo \"${{ matrix.v }}\" >> \"$GITHUB_PATH\"\n"
             }
           ]
         },
@@ -23954,7 +23954,7 @@
             {
               "input_kind": "workflow",
               "name": "env-dynamic.yml",
-              "text": "# situation: the env of the job is the whole ${{ fromJSON(vars.E) }}, and a\n#   step writes env.X to $GITHUB_PATH by ${{ }}.\n# reason: which names that env sets, and their values, are known only at run\n#   time, so whether an attacker controls env.X is not known.\n# attack-value: env.X = \"x\\n/tmp/PWNED\"\n# attack-run-behavior: when fromJSON(vars.E) gives X a value an attacker\n#   wrote, such as this one, the script writes the lines x and /tmp/PWNED\n#   to $GITHUB_PATH, and the steps after it get /tmp/PWNED first in PATH.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    env: ${{ fromJSON(vars.E) }}\n    steps:\n      - run: echo \"${{ env.X }}\" >> \"$GITHUB_PATH\"\n"
+              "text": "# situation: the env of the job is the whole ${{ fromJSON(vars.E) }}, and a\n#   step writes env.X to $GITHUB_PATH by ${{ }}.\n# reason: which names that env sets, and their values, are known only at run\n#   time, so whether an attacker controls env.X is not known.\n#   The rule reads vars as a value no attacker writes (undetected form\n#   not-attacker), so vars here is only where the unknown value comes from.\n# attack-value: env.X = \"x\\n/tmp/PWNED\"\n# attack-run-behavior: when fromJSON(vars.E) gives X a value an attacker\n#   wrote, such as this one, the script writes the lines x and /tmp/PWNED\n#   to $GITHUB_PATH, and the steps after it get /tmp/PWNED first in PATH.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    env: ${{ fromJSON(vars.E) }}\n    steps:\n      - run: echo \"${{ env.X }}\" >> \"$GITHUB_PATH\"\n"
             }
           ]
         },
@@ -23991,7 +23991,7 @@
         },
         {
           "id": "subst-value",
-          "text": "a $( ), ` ` or $(( )), or ${ } with an operator, written to the environment file with what an attacker may control in it, whose line breaks are not known to be taken out",
+          "text": "a $( ), ` ` or $(( )), or ${ } with an operator, written to the environment file with what an attacker may control in it, whose line breaks are not known to be taken out (in envpath-injection a line break is not needed, and the unknown output may also hold a path)",
           "disposition": "todo",
           "needs": [
             "same-file"
@@ -24095,7 +24095,7 @@
           ],
           "disposition": "todo",
           "needs": [
-            "same-file"
+            "table"
           ],
           "examples": [
             {
@@ -24263,7 +24263,7 @@
             {
               "input_kind": "workflow",
               "name": "callers-unknown.yml",
-              "text": "# situation: a reusable workflow that reads the title of an issue, and that\n#   only the repository's own workflows call, all of them on push.\n# reason: the issue it reads is never an outsider's.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack-value: github.event.issue.title = \"/tmp/PWNED\"\n# attack-run-behavior: a run with this title writes the line /tmp/PWNED to\n#   $GITHUB_PATH, and the steps after it get /tmp/PWNED first in PATH. In a\n#   run of its callers on push, github.event has no issue, so V is empty and\n#   echo writes an empty line, which the runner skips.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          V: ${{ github.event.issue.title }}\n        run: echo \"$V\" >> \"$GITHUB_PATH\"\n"
+              "text": "# situation: a reusable workflow that reads the title of an issue, and that\n#   only the repository's own workflows call, all of them on push.\n# reason: the callers run on push, and the push event has no issue, so the\n#   issue it reads is never there.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack-value: github.event.issue.title = \"/tmp/PWNED\"\n# attack-run-behavior: a run with this title writes the line /tmp/PWNED to\n#   $GITHUB_PATH, and the steps after it get /tmp/PWNED first in PATH. In a\n#   run of its callers on push, github.event has no issue, so V is empty and\n#   echo writes an empty line, which the runner skips.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          V: ${{ github.event.issue.title }}\n        run: echo \"$V\" >> \"$GITHUB_PATH\"\n"
             },
             {
               "input_kind": "workflow",
@@ -25443,7 +25443,7 @@
         },
         {
           "id": "outside-caller",
-          "text": "a reusable workflow or composite action that callers in the repository decide, called from another repository on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
+          "text": "a reusable workflow or composite action that has a caller outside the inputs or outside the repository, which is the condition that separates this form from the false positive form callers-unknown (every caller is among the inputs and in the same repository): a caller in another repository runs it on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
           "finding_kinds": [
             "envvar-injection.controlled",
             "envvar-injection.wiki"
@@ -25979,7 +25979,7 @@
             {
               "input_kind": "workflow",
               "name": "step-output-local-action.yml",
-              "text": "# situation: the step s uses the local action ./.github/actions/a, and the\n#   next step writes steps.s.outputs.o to $GITHUB_ENV by ${{ }}.\n# reason: the output is what the local action sets; that action is in the\n#   workspace of the job (the repository the job checks out), not in this\n#   workflow, so whether an attacker controls the output is not known.\n# cause: the rule does not read the outputs a local action sets: it gives\n#   this kind to steps.<id>.outputs of any step that uses a local action,\n#   whether its action.yml is among the files read or not.\n# attack-value: steps.s.outputs.o = \"x\\nPWNED=1\"\n# attack-run-behavior: when ./.github/actions/a sets o to an attacker's text\n#   such as this value, the script becomes echo \"v=x<line break>PWNED=1\" >>\n#   \"$GITHUB_ENV\", which appends v=x and PWNED=1; the runner sets v to x and\n#   PWNED to 1.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - id: s\n        uses: ./.github/actions/a\n      - run: echo \"v=${{ steps.s.outputs.o }}\" >> \"$GITHUB_ENV\"\n"
+              "text": "# situation: the step s uses the local action ./.github/actions/a, and the\n#   next step writes steps.s.outputs.o to $GITHUB_ENV by ${{ }}.\n# reason: the output is what the local action sets; that action is in the\n#   workspace of the job (the repository the job checks out), not in this\n#   workflow, so whether an attacker controls the output is not known.\n# cause: the rule does not read the outputs a local action sets at present:\n#   it gives this kind to steps.<id>.outputs of any step that uses a local\n#   action, even when its action.yml is among the files read. Reading that\n#   action.yml (the need repo-file) would decide the place.\n# attack-value: steps.s.outputs.o = \"x\\nPWNED=1\"\n# attack-run-behavior: when ./.github/actions/a sets o to an attacker's text\n#   such as this value, the script becomes echo \"v=x<line break>PWNED=1\" >>\n#   \"$GITHUB_ENV\", which appends v=x and PWNED=1; the runner sets v to x and\n#   PWNED to 1.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - id: s\n        uses: ./.github/actions/a\n      - run: echo \"v=${{ steps.s.outputs.o }}\" >> \"$GITHUB_ENV\"\n"
             }
           ]
         },
@@ -26096,7 +26096,7 @@
             {
               "input_kind": "workflow",
               "name": "matrix.yml",
-              "text": "# situation: the matrix value v is ${{ vars.V }}, not written out in the\n#   workflow, and a step writes matrix.v to $GITHUB_ENV by ${{ }}.\n# reason: what the value holds is not known from the workflow, so whether an\n#   attacker controls it is not known.\n# attack-value: matrix.v = \"x\\nPWNED=1\"\n# attack-run-behavior: when vars.V holds an attacker's text such as this\n#   value, the script becomes echo \"v=x<line break>PWNED=1\" >>\n#   \"$GITHUB_ENV\", which appends v=x and PWNED=1; the runner sets v to x and\n#   PWNED to 1.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        include:\n          - v: ${{ vars.V }}\n    steps:\n      - run: echo \"v=${{ matrix.v }}\" >> \"$GITHUB_ENV\"\n"
+              "text": "# situation: the matrix value v is ${{ vars.V }}, not written out in the\n#   workflow, and a step writes matrix.v to $GITHUB_ENV by ${{ }}.\n# reason: what the value holds is not known from the workflow, so whether an\n#   attacker controls it is not known.\n#   The rule reads vars as a value no attacker writes (undetected form\n#   not-attacker), so vars here is only where the unknown value comes from.\n# attack-value: matrix.v = \"x\\nPWNED=1\"\n# attack-run-behavior: when vars.V holds an attacker's text such as this\n#   value, the script becomes echo \"v=x<line break>PWNED=1\" >>\n#   \"$GITHUB_ENV\", which appends v=x and PWNED=1; the runner sets v to x and\n#   PWNED to 1.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        include:\n          - v: ${{ vars.V }}\n    steps:\n      - run: echo \"v=${{ matrix.v }}\" >> \"$GITHUB_ENV\"\n"
             }
           ]
         },
@@ -26127,7 +26127,7 @@
             {
               "input_kind": "workflow",
               "name": "env-dynamic.yml",
-              "text": "# situation: the env of the job is the whole ${{ fromJSON(vars.E) }}, and a\n#   step writes env.X to $GITHUB_ENV by ${{ }}.\n# reason: which names that env sets, and their values, are known only at run\n#   time, so whether an attacker controls env.X is not known.\n# attack-value: env.X = \"x\\nPWNED=1\"\n# attack-run-behavior: when fromJSON(vars.E) sets X to an attacker's text\n#   such as this value, the script becomes echo \"v=x<line break>PWNED=1\" >>\n#   \"$GITHUB_ENV\", which appends v=x and PWNED=1; the runner sets v to x and\n#   PWNED to 1.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    env: ${{ fromJSON(vars.E) }}\n    steps:\n      - run: echo \"v=${{ env.X }}\" >> \"$GITHUB_ENV\"\n"
+              "text": "# situation: the env of the job is the whole ${{ fromJSON(vars.E) }}, and a\n#   step writes env.X to $GITHUB_ENV by ${{ }}.\n# reason: which names that env sets, and their values, are known only at run\n#   time, so whether an attacker controls env.X is not known.\n#   The rule reads vars as a value no attacker writes (undetected form\n#   not-attacker), so vars here is only where the unknown value comes from.\n# attack-value: env.X = \"x\\nPWNED=1\"\n# attack-run-behavior: when fromJSON(vars.E) sets X to an attacker's text\n#   such as this value, the script becomes echo \"v=x<line break>PWNED=1\" >>\n#   \"$GITHUB_ENV\", which appends v=x and PWNED=1; the runner sets v to x and\n#   PWNED to 1.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    env: ${{ fromJSON(vars.E) }}\n    steps:\n      - run: echo \"v=${{ env.X }}\" >> \"$GITHUB_ENV\"\n"
             }
           ]
         },
@@ -26164,7 +26164,7 @@
         },
         {
           "id": "subst-value",
-          "text": "a $( ), ` ` or $(( )), or ${ } with an operator, written to the environment file with what an attacker may control in it, whose line breaks are not known to be taken out",
+          "text": "a $( ), ` ` or $(( )), or ${ } with an operator, written to the environment file with what an attacker may control in it, whose line breaks are not known to be taken out (in envpath-injection a line break is not needed, and the unknown output may also hold a path)",
           "disposition": "todo",
           "needs": [
             "same-file"
@@ -26273,7 +26273,7 @@
           ],
           "disposition": "todo",
           "needs": [
-            "same-file"
+            "table"
           ],
           "examples": [
             {
@@ -26441,7 +26441,7 @@
             {
               "input_kind": "workflow",
               "name": "callers-unknown.yml",
-              "text": "# situation: a reusable workflow that reads the title of an issue, and that\n#   only the repository's own workflows call, all of them on push.\n# reason: the issue it reads is never an outsider's.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack-value: github.event.issue.title = \"x\\nPWNED=1\"\n# attack-run-behavior: called by the repository's workflows on push, the\n#   event has no issue, so V is empty and echo appends the one line v= to\n#   $GITHUB_ENV. Were the title this value (a caller on issues), echo would\n#   append v=x and PWNED=1, and the runner would set PWNED to 1.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          V: ${{ github.event.issue.title }}\n        run: echo \"v=$V\" >> \"$GITHUB_ENV\"\n"
+              "text": "# situation: a reusable workflow that reads the title of an issue, and that\n#   only the repository's own workflows call, all of them on push.\n# reason: the callers run on push, and the push event has no issue, so the\n#   issue it reads is never there.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack-value: github.event.issue.title = \"x\\nPWNED=1\"\n# attack-run-behavior: called by the repository's workflows on push, the\n#   event has no issue, so V is empty and echo appends the one line v= to\n#   $GITHUB_ENV. Were the title this value (a caller on issues), echo would\n#   append v=x and PWNED=1, and the runner would set PWNED to 1.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          V: ${{ github.event.issue.title }}\n        run: echo \"v=$V\" >> \"$GITHUB_ENV\"\n"
             },
             {
               "input_kind": "workflow",
@@ -29141,7 +29141,7 @@
         },
         {
           "id": "outside-caller",
-          "text": "a reusable workflow or composite action that callers in the repository decide, called from another repository on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
+          "text": "a reusable workflow or composite action that has a caller outside the inputs or outside the repository, which is the condition that separates this form from the false positive form callers-unknown (every caller is among the inputs and in the same repository): a caller in another repository runs it on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
           "finding_kinds": [
             "output-clobbering.controlled",
             "output-clobbering.wiki"
@@ -29651,7 +29651,7 @@
             {
               "input_kind": "workflow",
               "name": "step-output-local-action.yml",
-              "text": "# situation: the step s uses the local action ./.github/actions/a, and the\n#   next step writes steps.s.outputs.o to $GITHUB_OUTPUT by ${{ }}.\n# reason: the output is what the local action sets; that action is in the\n#   workspace of the job (the repository the job checks out), not in this\n#   workflow, so whether an attacker controls the output is not known.\n# cause: the rule does not read the outputs a local action sets: it gives\n#   this kind to steps.<id>.outputs of any step that uses a local action,\n#   whether its action.yml is among the files read or not.\n# attack-value: steps.s.outputs.o = \"x\\nPWNED=1\"\n# attack-run-behavior: when the local action sets o to an attacker's text such\n#   as this, ${{ }} puts its two lines inside the double quotes of the echo,\n#   which writes the lines v=x and PWNED=1 to $GITHUB_OUTPUT, and the runner\n#   sets the outputs v and PWNED.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - id: s\n        uses: ./.github/actions/a\n      - run: echo \"v=${{ steps.s.outputs.o }}\" >> \"$GITHUB_OUTPUT\"\n"
+              "text": "# situation: the step s uses the local action ./.github/actions/a, and the\n#   next step writes steps.s.outputs.o to $GITHUB_OUTPUT by ${{ }}.\n# reason: the output is what the local action sets; that action is in the\n#   workspace of the job (the repository the job checks out), not in this\n#   workflow, so whether an attacker controls the output is not known.\n# cause: the rule does not read the outputs a local action sets at present:\n#   it gives this kind to steps.<id>.outputs of any step that uses a local\n#   action, even when its action.yml is among the files read. Reading that\n#   action.yml (the need repo-file) would decide the place.\n# attack-value: steps.s.outputs.o = \"x\\nPWNED=1\"\n# attack-run-behavior: when the local action sets o to an attacker's text such\n#   as this, ${{ }} puts its two lines inside the double quotes of the echo,\n#   which writes the lines v=x and PWNED=1 to $GITHUB_OUTPUT, and the runner\n#   sets the outputs v and PWNED.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - id: s\n        uses: ./.github/actions/a\n      - run: echo \"v=${{ steps.s.outputs.o }}\" >> \"$GITHUB_OUTPUT\"\n"
             }
           ]
         },
@@ -29768,7 +29768,7 @@
             {
               "input_kind": "workflow",
               "name": "matrix.yml",
-              "text": "# situation: the matrix value v is ${{ vars.V }}, not written out in the\n#   workflow, and a step writes matrix.v to $GITHUB_OUTPUT by ${{ }}.\n# reason: what the value holds is not known from the workflow, so whether an\n#   attacker controls it is not known.\n# attack-value: matrix.v = \"x\\nPWNED=1\"\n# attack-run-behavior: when vars.V holds an attacker's text such as this, ${{\n#   }} puts its two lines inside the double quotes of the echo, which writes\n#   the lines v=x and PWNED=1 to $GITHUB_OUTPUT, and the runner sets the\n#   outputs v and PWNED.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        include:\n          - v: ${{ vars.V }}\n    steps:\n      - run: echo \"v=${{ matrix.v }}\" >> \"$GITHUB_OUTPUT\"\n"
+              "text": "# situation: the matrix value v is ${{ vars.V }}, not written out in the\n#   workflow, and a step writes matrix.v to $GITHUB_OUTPUT by ${{ }}.\n# reason: what the value holds is not known from the workflow, so whether an\n#   attacker controls it is not known.\n#   The rule reads vars as a value no attacker writes (undetected form\n#   not-attacker), so vars here is only where the unknown value comes from.\n# attack-value: matrix.v = \"x\\nPWNED=1\"\n# attack-run-behavior: when vars.V holds an attacker's text such as this, ${{\n#   }} puts its two lines inside the double quotes of the echo, which writes\n#   the lines v=x and PWNED=1 to $GITHUB_OUTPUT, and the runner sets the\n#   outputs v and PWNED.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        include:\n          - v: ${{ vars.V }}\n    steps:\n      - run: echo \"v=${{ matrix.v }}\" >> \"$GITHUB_OUTPUT\"\n"
             }
           ]
         },
@@ -29799,7 +29799,7 @@
             {
               "input_kind": "workflow",
               "name": "env-dynamic.yml",
-              "text": "# situation: the env of the job is the whole ${{ fromJSON(vars.E) }}, and a\n#   step writes env.X to $GITHUB_OUTPUT by ${{ }}.\n# reason: which names that env sets, and their values, are known only at run\n#   time, so whether an attacker controls env.X is not known.\n# attack-value: env.X = \"x\\nPWNED=1\"\n# attack-run-behavior: when vars.E sets X to an attacker's text such as this,\n#   ${{ }} puts its two lines inside the double quotes of the echo, which\n#   writes the lines v=x and PWNED=1 to $GITHUB_OUTPUT, and the runner sets\n#   the outputs v and PWNED.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    env: ${{ fromJSON(vars.E) }}\n    steps:\n      - run: echo \"v=${{ env.X }}\" >> \"$GITHUB_OUTPUT\"\n"
+              "text": "# situation: the env of the job is the whole ${{ fromJSON(vars.E) }}, and a\n#   step writes env.X to $GITHUB_OUTPUT by ${{ }}.\n# reason: which names that env sets, and their values, are known only at run\n#   time, so whether an attacker controls env.X is not known.\n#   The rule reads vars as a value no attacker writes (undetected form\n#   not-attacker), so vars here is only where the unknown value comes from.\n# attack-value: env.X = \"x\\nPWNED=1\"\n# attack-run-behavior: when vars.E sets X to an attacker's text such as this,\n#   ${{ }} puts its two lines inside the double quotes of the echo, which\n#   writes the lines v=x and PWNED=1 to $GITHUB_OUTPUT, and the runner sets\n#   the outputs v and PWNED.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    env: ${{ fromJSON(vars.E) }}\n    steps:\n      - run: echo \"v=${{ env.X }}\" >> \"$GITHUB_OUTPUT\"\n"
             }
           ]
         },
@@ -29836,7 +29836,7 @@
         },
         {
           "id": "subst-value",
-          "text": "a $( ), ` ` or $(( )), or ${ } with an operator, written to the environment file with what an attacker may control in it, whose line breaks are not known to be taken out",
+          "text": "a $( ), ` ` or $(( )), or ${ } with an operator, written to the environment file with what an attacker may control in it, whose line breaks are not known to be taken out (in envpath-injection a line break is not needed, and the unknown output may also hold a path)",
           "disposition": "todo",
           "needs": [
             "same-file"
@@ -29940,7 +29940,7 @@
           ],
           "disposition": "todo",
           "needs": [
-            "same-file"
+            "table"
           ],
           "examples": [
             {
@@ -30128,7 +30128,7 @@
             {
               "input_kind": "workflow",
               "name": "callers-unknown.yml",
-              "text": "# situation: a reusable workflow that reads the title of an issue, and that\n#   only the repository's own workflows call, all of them on push.\n# reason: the issue it reads is never an outsider's.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack-value: github.event.issue.title = \"x\\nPWNED=1\"\n# attack-run-behavior: with the title in V, echo writes the lines v=x and\n#   PWNED=1 to $GITHUB_OUTPUT, and the runner sets the outputs v and PWNED. In\n#   a run of the callers, all on push, the event has no issue: V is empty and\n#   the step writes the one line v=.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          V: ${{ github.event.issue.title }}\n        run: echo \"v=$V\" >> \"$GITHUB_OUTPUT\"\n"
+              "text": "# situation: a reusable workflow that reads the title of an issue, and that\n#   only the repository's own workflows call, all of them on push.\n# reason: the callers run on push, and the push event has no issue, so the\n#   issue it reads is never there.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack-value: github.event.issue.title = \"x\\nPWNED=1\"\n# attack-run-behavior: with the title in V, echo writes the lines v=x and\n#   PWNED=1 to $GITHUB_OUTPUT, and the runner sets the outputs v and PWNED. In\n#   a run of the callers, all on push, the event has no issue: V is empty and\n#   the step writes the one line v=.\non: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          V: ${{ github.event.issue.title }}\n        run: echo \"v=$V\" >> \"$GITHUB_OUTPUT\"\n"
             },
             {
               "input_kind": "workflow",
@@ -32172,7 +32172,7 @@
         },
         {
           "id": "outside-caller",
-          "text": "a reusable workflow or composite action that callers in the repository decide, called from another repository on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
+          "text": "a reusable workflow or composite action that has a caller outside the inputs or outside the repository, which is the condition that separates this form from the false positive form callers-unknown (every caller is among the inputs and in the same repository): a caller in another repository runs it on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
           "finding_kinds": [
             "request-forgery.action-input",
             "request-forgery.credential-host",
@@ -32724,7 +32724,7 @@
           ],
           "disposition": "todo",
           "needs": [
-            "same-file"
+            "table"
           ],
           "examples": [
             {
@@ -32770,7 +32770,7 @@
             {
               "input_kind": "workflow",
               "name": "callers-unknown.yml",
-              "text": "# situation: a reusable workflow sends a request with curl and the secret\n#   DEPLOY_TOKEN to the host github.event.issue.title names.\n# reason: no harm when every caller runs on push: the issue it reads is\n#   never an outsider's.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack: the attacker opens an issue titled attacker.example, the host of a\n#   server the attacker runs.\n# attack-run-behavior: the callers in the repository run on push, whose\n#   payload has no issue, so curl sends the request to an empty host and\n#   fails.\non: workflow_call\njobs:\n  j:\n    runs-on: ubuntu-latest\n    env:\n      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}\n    steps:\n      - run: |\n          curl -fsS -H \"Authorization: Bearer $DEPLOY_TOKEN\" \"https://${{ github.event.issue.title }}/status\"\n"
+              "text": "# situation: a reusable workflow sends a request with curl and the secret\n#   DEPLOY_TOKEN to the host github.event.issue.title names.\n# reason: no harm when every caller runs on push: the push event has no\n#   issue, so the issue it reads is never there.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack: the attacker opens an issue titled attacker.example, the host of a\n#   server the attacker runs.\n# attack-run-behavior: the callers in the repository run on push, whose\n#   payload has no issue, so curl sends the request to an empty host and\n#   fails.\non: workflow_call\njobs:\n  j:\n    runs-on: ubuntu-latest\n    env:\n      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}\n    steps:\n      - run: |\n          curl -fsS -H \"Authorization: Bearer $DEPLOY_TOKEN\" \"https://${{ github.event.issue.title }}/status\"\n"
             },
             {
               "input_kind": "workflow",
@@ -38154,7 +38154,7 @@
         },
         {
           "id": "outside-caller",
-          "text": "a reusable workflow or composite action that callers in the repository decide, called from another repository on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
+          "text": "a reusable workflow or composite action that has a caller outside the inputs or outside the repository, which is the condition that separates this form from the false positive form callers-unknown (every caller is among the inputs and in the same repository): a caller in another repository runs it on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
           "finding_kinds": [
             "set-output-injection.controlled"
           ],
@@ -38647,7 +38647,7 @@
           ],
           "disposition": "todo",
           "needs": [
-            "same-file"
+            "table"
           ],
           "examples": [
             {
@@ -38744,7 +38744,7 @@
             {
               "input_kind": "workflow",
               "name": "callers-unknown.yml",
-              "text": "# situation: a reusable workflow prints the title of an issue in the step p,\n#   whose output tag the release step writes into its script, and only the\n#   repository's own workflows call the reusable workflow, all of them on\n#   push.\n# reason: the issue the workflow reads is never an outsider's.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack: an outsider cannot start a caller on issues.\n# attack-run-behavior: called on push, the event has no issue, so the step\n#   prints an empty line and sets no output.\non: workflow_call\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - id: p\n        env:\n          V: ${{ github.event.issue.title }}\n        run: echo \"$V\"\n      - run: ./release.sh \"${{ steps.p.outputs.tag }}\"\n"
+              "text": "# situation: a reusable workflow prints the title of an issue in the step p,\n#   whose output tag the release step writes into its script, and only the\n#   repository's own workflows call the reusable workflow, all of them on\n#   push.\n# reason: the callers run on push, and the push event has no issue, so the\n#   issue the workflow reads is never there.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack: an outsider cannot start a caller on issues.\n# attack-run-behavior: called on push, the event has no issue, so the step\n#   prints an empty line and sets no output.\non: workflow_call\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - id: p\n        env:\n          V: ${{ github.event.issue.title }}\n        run: echo \"$V\"\n      - run: ./release.sh \"${{ steps.p.outputs.tag }}\"\n"
             },
             {
               "input_kind": "workflow",
@@ -41267,7 +41267,7 @@
         },
         {
           "id": "outside-caller",
-          "text": "a reusable workflow or composite action that callers in the repository decide, called from another repository on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
+          "text": "a reusable workflow or composite action that has a caller outside the inputs or outside the repository, which is the condition that separates this form from the false positive form callers-unknown (every caller is among the inputs and in the same repository): a caller in another repository runs it on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
           "finding_kinds": [
             "unsecure-commands.controlled",
             "unsecure-commands.wiki"
@@ -42067,7 +42067,7 @@
           ],
           "disposition": "todo",
           "needs": [
-            "same-file"
+            "table"
           ],
           "examples": [
             {
@@ -42130,7 +42130,7 @@
             {
               "input_kind": "workflow",
               "name": "callers-unknown.yml",
-              "text": "# situation: a reusable workflow that sets ACTIONS_ALLOW_UNSECURE_COMMANDS\n#   to true and prints the title of an issue, and that only the\n#   repository's own workflows call, all of them on push.\n# reason: the issue the workflow reads is never an outsider's.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack: an outsider cannot start a caller on issues.\n# attack-run-behavior: called on push, the event has no issue, so the step\n#   prints an empty line and nothing is set.\non: workflow_call\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    env:\n      ACTIONS_ALLOW_UNSECURE_COMMANDS: true\n    steps:\n      - env:\n          V: ${{ github.event.issue.title }}\n        run: echo \"$V\"\n      - run: echo next\n"
+              "text": "# situation: a reusable workflow that sets ACTIONS_ALLOW_UNSECURE_COMMANDS\n#   to true and prints the title of an issue, and that only the\n#   repository's own workflows call, all of them on push.\n# reason: the callers run on push, and the push event has no issue, so the\n#   issue the workflow reads is never there.\n# cause: a callee is read in the worst case, as if a caller ran on issues.\n# attack: an outsider cannot start a caller on issues.\n# attack-run-behavior: called on push, the event has no issue, so the step\n#   prints an empty line and nothing is set.\non: workflow_call\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    env:\n      ACTIONS_ALLOW_UNSECURE_COMMANDS: true\n    steps:\n      - env:\n          V: ${{ github.event.issue.title }}\n        run: echo \"$V\"\n      - run: echo next\n"
             },
             {
               "input_kind": "workflow",
@@ -42994,7 +42994,7 @@
         },
         {
           "id": "outside-caller",
-          "text": "a reusable workflow or composite action that callers in the repository decide, called from another repository on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
+          "text": "a reusable workflow or composite action that has a caller outside the inputs or outside the repository, which is the condition that separates this form from the false positive form callers-unknown (every caller is among the inputs and in the same repository): a caller in another repository runs it on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
           "finding_kinds": [
             "unsound-contains.substring",
             "unsound-contains.superstring"
@@ -44556,7 +44556,7 @@
       "undetected_forms": [
         {
           "id": "outside-caller",
-          "text": "a reusable workflow or composite action that callers in the repository decide, called from another repository on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
+          "text": "a reusable workflow or composite action that has a caller outside the inputs or outside the repository, which is the condition that separates this form from the false positive form callers-unknown (every caller is among the inputs and in the same repository): a caller in another repository runs it on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
           "finding_kinds": [
             "untrusted-checkout.executed",
             "untrusted-checkout.checkout"
@@ -46363,7 +46363,7 @@
       "undetected_forms": [
         {
           "id": "outside-caller",
-          "text": "a reusable workflow or composite action that callers in the repository decide, called from another repository on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
+          "text": "a reusable workflow or composite action that has a caller outside the inputs or outside the repository, which is the condition that separates this form from the false positive form callers-unknown (every caller is among the inputs and in the same repository): a caller in another repository runs it on an event, or with a value, an attacker controls: the caller's run has the caller's token and secrets, not the repository's",
           "finding_kinds": [
             "untrusted-checkout-toctou.mutable-ref"
           ],

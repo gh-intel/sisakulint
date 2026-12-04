@@ -710,13 +710,15 @@ const (
 	NeedRepoFile
 	// NeedFact: A fact asked of the world outside the input (actions/facts): an action.yml of another repository, a setting of the repository, a registry.
 	NeedFact
+	// NeedTable: A change of the table of the contexts an attacker controls, which classes a context of the webhook payloads as arbitrary, structured or fixed: a context whose class the table sets too wide, such as a string that only those who write to the repository set, or a name whose characters GitHub limits. The linter reads no more of the file for it.
+	NeedTable
 	// NeedPinUpdate: An update of the pinned upstream schemas that the tables of the analysis are made from: the workflow schema and GitHub's webhooks.
 	NeedPinUpdate
 )
 
-var needNames = [...]string{"", "same-file", "repo-file", "fact", "pin-update"}
+var needNames = [...]string{"", "same-file", "repo-file", "fact", "table", "pin-update"}
 
-var needDescriptions = [...]string{"", "More analysis of the same file by the linter, not a change that a user makes: reading parts of the file that the rule does not read now (keys, expressions, scripts), such as following an expression, what a script writes to $GITHUB_OUTPUT or $GITHUB_ENV, the credentials of the container of a job, or a scope of permissions.", "A file of the repository that is not the input: an action.yml, a reusable workflow, a workflow that calls this one, or a file of settings such as .github/dependabot.yml.", "A fact asked of the world outside the input (actions/facts): an action.yml of another repository, a setting of the repository, a registry.", "An update of the pinned upstream schemas that the tables of the analysis are made from: the workflow schema and GitHub's webhooks."}
+var needDescriptions = [...]string{"", "More analysis of the same file by the linter, not a change that a user makes: reading parts of the file that the rule does not read now (keys, expressions, scripts), such as following an expression, what a script writes to $GITHUB_OUTPUT or $GITHUB_ENV, the credentials of the container of a job, or a scope of permissions.", "A file of the repository that is not the input: an action.yml, a reusable workflow, a workflow that calls this one, or a file of settings such as .github/dependabot.yml.", "A fact asked of the world outside the input (actions/facts): an action.yml of another repository, a setting of the repository, a registry.", "A change of the table of the contexts an attacker controls, which classes a context of the webhook payloads as arbitrary, structured or fixed: a context whose class the table sets too wide, such as a string that only those who write to the repository set, or a name whose characters GitHub limits. The linter reads no more of the file for it.", "An update of the pinned upstream schemas that the tables of the analysis are made from: the workflow schema and GitHub's webhooks."}
 
 // description is what v is, as the source of the enumeration says; empty
 // for what is not a value.
@@ -780,7 +782,7 @@ func ParseNeed(s string) (Need, error) {
 			return v, nil
 		}
 	}
-	return NeedUnset, fmt.Errorf("%q is not a need (same-file, repo-file, fact, pin-update)", s)
+	return NeedUnset, fmt.Errorf("%q is not a need (same-file, repo-file, fact, table, pin-update)", s)
 }
 
 // The values of $defs/decider, in the order of the schema.

@@ -2,6 +2,8 @@
 #   step writes env.X into its run script by ${{ }}.
 # reason: which names that env sets, and their values, are known only at run
 #   time, so whether an attacker controls env.X is not known.
+#   The rule reads vars as a value no attacker writes (undetected form
+#   not-attacker), so vars here is only where the unknown value comes from.
 # attack-value: env.X = "\"; echo PWNED; echo \""
 # attack-run-behavior: when the JSON in vars.E sets X to the value, the
 #   script becomes echo ""; echo PWNED; echo "", and bash runs the second

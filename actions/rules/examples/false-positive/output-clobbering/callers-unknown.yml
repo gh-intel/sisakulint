@@ -1,6 +1,7 @@
 # situation: a reusable workflow that reads the title of an issue, and that
 #   only the repository's own workflows call, all of them on push.
-# reason: the issue it reads is never an outsider's.
+# reason: the callers run on push, and the push event has no issue, so the
+#   issue it reads is never there.
 # cause: a callee is read in the worst case, as if a caller ran on issues.
 # attack-value: github.event.issue.title = "x\nPWNED=1"
 # attack-run-behavior: with the title in V, echo writes the lines v=x and
