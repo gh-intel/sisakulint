@@ -542,6 +542,8 @@
         {"name": "Path", "type": "string", "doc": "the reference the value comes from: the context's path, also through env, which the fix of code-injection keeps"},
         {"name": "RefIndex", "type": "int", "doc": "of the refs of the sink; -1 when Var is the variable printed"},
         {"name": "Var", "type": "ExprRef", "doc": "when RefIndex is -1: the variable printed"},
+        {"name": "Name", "type": "string", "doc": "the reference as the script writes it, read by its parser: the ${{ }}'s path, or $ and the variable"},
+        {"name": "Occurrence", "type": "int", "doc": "of the references of Name the step prints, from 1 in the order of the script, those not controlled included"},
         {"name": "Commands", "type": "[]analysis.EventActivity", "doc": "the events on which an attacker writes a workflow command of the runner in it: ##[set-env ...] or ##[set-output ...] anywhere in a line, or ::set-env or ::set-output after a line break"},
         {"name": "CommandsUndecided", "type": "[]analysis.EventActivity", "doc": "the events on which whether an attacker writes one is not known: a structured value not checked"},
         {"name": "PathCommands", "type": "[]analysis.EventActivity", "doc": "the events on which an attacker writes an add-path command in it, of a value that holds no command that takes a property (set-env, set-output): the name of a wiki page"},

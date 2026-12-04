@@ -116,6 +116,32 @@ func TestLogWrites(t *testing.T) {
 	}
 }
 
+// TestLogWritesOccurrence: each reference printed gets its occurrence of
+// its name before the references not controlled are left out, so that
+// those left out still count.
+func TestLogWritesOccurrence(t *testing.T) {
+	head := "on: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    env:\n      T: ${{ github.event.issue.title }}\n      F: fixed\n    steps:\n      - id: s\n        run: |\n"
+	for _, c := range []struct {
+		name, script string
+		want         []string
+	}{
+		{"two", "          echo \"$T\"\n          echo \"${{ env.T }}\"\n          echo \"$T\"\n", []string{"$T 1", "env.T 1", "$T 2"}},
+		{"assigned before", "          (T=safe; echo \"$T\")\n          echo \"$T\"\n", []string{"$T 2"}},
+		{"not controlled before", "          echo \"${{ github.event.issue.number }}\" \"$F\" \"${{ env.F }}\"\n          echo \"$T\" \"${{ github.event.issue.number }}\"\n", []string{"$T 1"}},
+	} {
+		w, _ := workflow.Parse(cst.ParseMode([]byte(head+c.script), cst.ModeGitHub))
+		var got []string
+		for _, s := range Analyze(w, nil).Sinks {
+			for _, l := range s.LogWrites {
+				got = append(got, fmt.Sprintf("%s %d", l.Name, l.Occurrence))
+			}
+		}
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
+		}
+	}
+}
+
 // TestLogWritesPageName: the name of a wiki page made on the web interface
 // holds add-path but no command that takes a property, as seen on
 // 2026-11-06; a page pushed by git keeps its blanks, so whether the name
