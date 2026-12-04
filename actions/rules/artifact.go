@@ -147,19 +147,11 @@ var (
 	observedArtifact = lint.MustDate("2026-09-30")
 
 	unit42Artipacked = lint.MustCitation("https://unit42.paloaltonetworks.com/github-repo-artifacts-leak-tokens/")
-	downloadDocs     = lint.MustCitation("https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts")
 	tokenDocs        = lint.MustCitation("https://docs.github.com/en/actions/concepts/security/github_token")
 	uploadHidden     = lint.MustCitation("https://github.com/actions/upload-artifact/releases/tag/v4.4.0")
 	checkoutV6       = lint.MustCitation("https://github.com/actions/checkout/releases/tag/v6.0.0")
 
-	artifactsTaken = lint.MustPreconditionID("artifact-taken")
 	artipacked2024 = lint.MustIncidentID("artipacked-2024")
-
-	artifactsTakenPre = lint.Precondition{
-		ID:    artifactsTaken,
-		Text:  "anyone signed in with read access to the repository downloads the artifacts of its runs, on a public repository anyone with an account; from actions/upload-artifact v4 an artifact is there as soon as it is uploaded, before the run ends",
-		Cites: []lint.Citation{downloadDocs},
-	}
 )
 
 // artifactReaders are those who take a credential from an artifact.
