@@ -32835,7 +32835,7 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: the code reads the job's secrets and GITHUB_TOKEN
   - cites: none
 - VI: H
-  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI
+  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI
   - cites:
     - <https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630>
 - VA: L
@@ -41190,7 +41190,7 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: the code reads the job's secrets and GITHUB_TOKEN
   - cites: none
 - VI: H
-  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI
+  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI
   - cites:
     - <https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630>
 - VA: L
@@ -44645,7 +44645,7 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: the code reads the job's secrets and GITHUB_TOKEN
   - cites: none
 - VI: H
-  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI
+  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI
   - cites:
     - <https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630>
 - VA: L
@@ -68533,7 +68533,7 @@ Another rule declares each of these with the same text: the text is under shared
   - reason: the code reads the job's secrets and GITHUB_TOKEN
   - cites: none
 - VI: H
-  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI
+  - reason: with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI
   - cites:
     - <https://github.com/ultralytics/ultralytics/issues/18027#issuecomment-2521480630>
 - VA: L

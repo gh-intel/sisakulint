@@ -576,7 +576,7 @@ func fileKinds(controlled, wiki lint.FindingText, base lint.CVSS, exploited lint
 			Preconditions:   wpre,
 			Fixes:           []lint.FixKindID{EnvVarReviewID},
 			FactKinds:       []facts.Kind{facts.KindRepoWikiOpen},
-			CVSS:            wikiOf(base, "a line break"),
+			CVSS:            ultralyticsWikiVI(wikiOf(base, "a line break")),
 			ExploitMaturity: metric(lint.ExploitMaturityUnreported, "no report was found of an attack through the title of a wiki page"),
 		},
 	}

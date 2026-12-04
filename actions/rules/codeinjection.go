@@ -131,7 +131,7 @@ var controlledBase = lint.CVSS{
 	PR: metric(lint.PrivilegesRequiredNone, "nothing of the repository is needed"),
 	UI: metric(lint.UserInteractionNone, "issues and comments trigger the workflow with nobody doing anything; the worst case of the rule (a commit message needs a merge)"),
 	VC: metric(lint.ImpactHigh, "the code reads the job's secrets and GITHUB_TOKEN"),
-	VI: metric(lint.ImpactHigh, "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI", ultralytics),
+	VI: metric(lint.ImpactHigh, "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident it published to PyPI", ultralytics),
 	VA: metric(lint.ImpactLow, "the code can fail or stop the job"),
 	SC: metric(lint.ImpactHigh, "the secrets open what is past the job: clouds, registries, other repositories"),
 	SI: metric(lint.ImpactHigh, "what the job publishes (releases, packages) reaches those who use it"),
@@ -149,9 +149,19 @@ var codeInjectionControlledBase = func() lint.CVSS {
 	return b
 }()
 
+// ultralyticsWikiVI is b with the VI reason of controlledBase, where b still
+// has it, saying that the Ultralytics incident was not an edit of a wiki. A
+// base with another VI reason keeps it.
+func ultralyticsWikiVI(b lint.CVSS) lint.CVSS {
+	if b.VI.Reason == controlledBase.VI.Reason {
+		b.VI = metric(lint.ImpactHigh, "with the job's token the code can push, and write releases, artifacts and caches; in the Ultralytics incident, a pull request's branch name rather than a wiki edit, it published to PyPI", ultralytics)
+	}
+	return b
+}
+
 // codeInjectionWikiOf is wikiOf with the PR and UI reasons of code-injection.
 func codeInjectionWikiOf(b lint.CVSS, text string) lint.CVSS {
-	b = wikiOf(b, text)
+	b = ultralyticsWikiVI(wikiOf(b, text))
 	b.PR = metric(lint.PrivilegesRequiredNone, "the attacker needs no role and no token in the repository where anyone may edit the wiki")
 	b.UI = metric(lint.UserInteractionNone, "no user other than the attacker has to act: the attacker edits a page of the wiki, and the edit of the wiki triggers the workflow")
 	return b

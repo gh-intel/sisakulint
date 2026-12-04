@@ -79,7 +79,7 @@ var pathBase = func() lint.CVSS {
 // pathWikiBase is the CVSS of envpath-injection.wiki: the wiki's way in,
 // with the executable still needed.
 var pathWikiBase = func() lint.CVSS {
-	b := wikiOf(pathBase, "the characters of a path")
+	b := ultralyticsWikiVI(wikiOf(pathBase, "the characters of a path"))
 	b.AT = metric(lint.AttackRequirementsPresent, "an executable of the attacker's must be in the directory, such as an artifact or a cache, which the rule does not look for")
 	return b
 }()
