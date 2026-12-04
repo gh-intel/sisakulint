@@ -33256,8 +33256,10 @@ Another rule declares each of these with the same text: the text is under shared
 ### fix kinds
 
 - pin-sha: pin the ref to the full SHA of the commit the runner runs for it now
-  - safety: safe
+  - safety: review
   - fact kinds: git.ref-commit
+  - possible side effects:
+    - ref-resolution-assumed: The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix.
 
 ### undetected forms
 
@@ -77111,13 +77113,16 @@ Another rule declares each of these with the same text: the text is under shared
 ### fix kinds
 
 - pin-head-sha: check out the commit the approval saw: github.event.pull_request.head.sha in place of a branch or refs/pull/&lt;n>/head
-  - safety: safe
+  - safety: review
   - fact kinds: repo.environment-protected
+  - possible side effects:
+    - approved-head-assumed: The job checks out the head of the pull request at the time of the event; the fix assumes that the approval is of that commit, and if the approval (as of the reviewers of an environment) is of a newer head, the job runs an older commit than the one the job before the fix ran.
 - pin-head-sha-review: check out the head the approval saw in place of refs/pull/&lt;n>/merge
   - safety: review
   - fact kinds: repo.environment-protected
   - possible side effects:
     - merge-commit-replaced: The job checks out the head commit, not the merge commit with the base, so the code it gets differs.
+    - approved-head-assumed: The job checks out the head of the pull request at the time of the event; the fix assumes that the approval is of that commit, and if the approval (as of the reviewers of an environment) is of a newer head, the job runs an older commit than the one the job before the fix ran.
 
 ### undetected forms
 

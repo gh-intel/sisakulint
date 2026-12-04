@@ -129,7 +129,7 @@ func (cs *CheckoutSite) pinHeadSHA(q *RuleAccess, i int, evs []analysis.EventAct
 		if err != nil {
 			return FixPlan{NoFix: form("the ref cannot be written here (" + err.Error() + "); write ref: ${{ " + HeadSHAContext + " }} by hand")}
 		}
-		return FixPlan{Fix: &Fix{Kind: FixPinHeadSHA, Title: "check out the commit the approval saw: ref ${{ " + HeadSHAContext + " }}", Edits: []edit.Edit{ed}}}
+		return FixPlan{Fix: &Fix{Kind: FixPinHeadSHA, Title: "check out the commit the approval saw: ref ${{ " + HeadSHAContext + " }}", Edits: []edit.Edit{ed}, SideEffects: []SideEffect{SideEffectApprovedHeadAssumed}}}
 	}
 	v := s.Value(r.Input)
 	kind, text := FixPinHeadSHA, HeadSHAContext
@@ -147,8 +147,9 @@ func (cs *CheckoutSite) pinHeadSHA(q *RuleAccess, i int, evs []analysis.EventAct
 	}
 	var effects []SideEffect
 	if kind == FixPinHeadSHAReview {
-		effects = []SideEffect{SideEffectMergeCommitReplaced}
+		effects = append(effects, SideEffectMergeCommitReplaced)
 	}
+	effects = append(effects, SideEffectApprovedHeadAssumed)
 	return FixPlan{Fix: &Fix{Kind: kind, Title: title, Edits: []edit.Edit{ed}, SideEffects: effects}}
 }
 

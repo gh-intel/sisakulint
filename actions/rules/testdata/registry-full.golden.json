@@ -113204,8 +113204,13 @@
           "fact_kinds": [
             "git.ref-commit"
           ],
-          "safety": "safe",
-          "possible_side_effects": []
+          "safety": "review",
+          "possible_side_effects": [
+            {
+              "id": "ref-resolution-assumed",
+              "text": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."
+            }
+          ]
         }
       ],
       "undetected_forms": [
@@ -219710,8 +219715,13 @@
           "fact_kinds": [
             "repo.environment-protected"
           ],
-          "safety": "safe",
-          "possible_side_effects": []
+          "safety": "review",
+          "possible_side_effects": [
+            {
+              "id": "approved-head-assumed",
+              "text": "The job checks out the head of the pull request at the time of the event; the fix assumes that the approval is of that commit, and if the approval (as of the reviewers of an environment) is of a newer head, the job runs an older commit than the one the job before the fix ran."
+            }
+          ]
         },
         {
           "id": "pin-head-sha-review",
@@ -219724,6 +219734,10 @@
             {
               "id": "merge-commit-replaced",
               "text": "The job checks out the head commit, not the merge commit with the base, so the code it gets differs."
+            },
+            {
+              "id": "approved-head-assumed",
+              "text": "The job checks out the head of the pull request at the time of the event; the fix assumes that the approval is of that commit, and if the approval (as of the reviewers of an environment) is of a newer head, the job runs an older commit than the one the job before the fix ran."
             }
           ]
         }

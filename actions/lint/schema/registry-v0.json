@@ -61,7 +61,9 @@
         {"const": "substring-not-matched", "description": "A part of the string no longer matches, and how the string is split into values is a guess of what the author meant."},
         {"const": "superstring-not-matched", "description": "The fix assumes that the author meant the whole value: a value that has the string as a part and is not the string no longer matches."},
         {"const": "cache-not-saved", "description": "The job no longer saves to the cache; later runs that restore what it saved miss, until a trusted workflow saves it."},
-        {"const": "version-changed", "description": "The action or the reusable workflow runs another version, whose inputs, outputs and behavior may differ."}
+        {"const": "version-changed", "description": "The action or the reusable workflow runs another version, whose inputs, outputs and behavior may differ."},
+        {"const": "ref-resolution-assumed", "description": "The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix."},
+        {"const": "approved-head-assumed", "description": "The job checks out the head of the pull request at the time of the event; the fix assumes that the approval is of that commit, and if the approval (as of the reviewers of an environment) is of a newer head, the job runs an older commit than the one the job before the fix ran."}
       ]
     },
     "input-kind": {

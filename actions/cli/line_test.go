@@ -161,7 +161,7 @@ func TestLineNewlineInMessage(t *testing.T) {
 func TestLineFixFails(t *testing.T) {
 	dir, gh := repo(t), fakeGitHub(t)
 	symlinked(t, dir) // fix_test.go: action.yml is a symlink, which --fix refuses to write
-	got := run(t, Env{Args: []string{"--format", "line", "--root", dir, "--online", "--github-api", gh.URL, "--fix"}})
+	got := run(t, Env{Args: []string{"--format", "line", "--root", dir, "--online", "--github-api", gh.URL, "--fix=review"}})
 	if got.code != ExitFix || !strings.Contains(got.stdout, "sisakulint: fix: ") {
 		t.Errorf("exit %d; want %d, and why in the lines:\n%s", got.code, ExitFix, got.stdout)
 	}

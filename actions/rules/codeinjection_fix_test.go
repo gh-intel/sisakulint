@@ -311,25 +311,22 @@ func TestInjectionFixFileCommandBranch(t *testing.T) {
 // one step where both give a fix: with `with` before `uses` the env goes
 // right after the uses that commit-sha rewrites, and in a flow mapping both
 // edit one line. The fixes apply together, and nothing is found after them;
-// as safe, only commit-sha's.
+// as safe, none: the pin of commit-sha is to review.
 func TestInjectionFixWithCommitSHA(t *testing.T) {
 	const head = "on: issues\npermissions: {}\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n" // no token to write: dangerous-triggers has nothing to report
 	const script = `console.log("${{ github.event.issue.title }}")`
 	const fixedScript = "console.log(process.env.ISSUE_TITLE)"
 	const env = "        env:\n          ISSUE_TITLE: ${{ github.event.issue.title }}\n"
-	for _, c := range []struct{ name, src, review, safe string }{
+	for _, c := range []struct{ name, src, review string }{
 		{"uses first",
 			head + "      - uses: actions/github-script@v7\n        with:\n          script: " + script + "\n",
-			head + "      - uses: actions/github-script@" + sha + " # v7\n        with:\n          script: " + fixedScript + "\n" + env,
-			head + "      - uses: actions/github-script@" + sha + " # v7\n        with:\n          script: " + script + "\n"},
+			head + "      - uses: actions/github-script@" + sha + " # v7\n        with:\n          script: " + fixedScript + "\n" + env},
 		{"with first: the env right after the uses",
 			head + "      - with:\n          script: " + script + "\n        uses: actions/github-script@v7\n",
-			head + "      - with:\n          script: " + fixedScript + "\n        uses: actions/github-script@" + sha + " # v7\n" + env,
-			head + "      - with:\n          script: " + script + "\n        uses: actions/github-script@" + sha + " # v7\n"},
+			head + "      - with:\n          script: " + fixedScript + "\n        uses: actions/github-script@" + sha + " # v7\n" + env},
 		{"a flow mapping: one line",
 			head + "      - {uses: actions/github-script@v7, with: {script: '" + script + "'}}\n",
-			head + "      - {uses: actions/github-script@" + sha + ", with: {script: '" + fixedScript + "'}, env: {ISSUE_TITLE: \"${{ github.event.issue.title }}\"}}\n",
-			head + "      - {uses: actions/github-script@" + sha + ", with: {script: '" + script + "'}}\n"},
+			head + "      - {uses: actions/github-script@" + sha + ", with: {script: '" + fixedScript + "'}, env: {ISSUE_TITLE: \"${{ github.event.issue.title }}\"}}\n"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			r := &refs{answer: map[string]facts.RawAnswer{"actions/github-script@v7": resolved(sha)}}
@@ -342,7 +339,7 @@ func TestInjectionFixWithCommitSHA(t *testing.T) {
 			if !slices.Equal(rules, []string{"code-injection", "commit-sha"}) {
 				t.Fatalf("findings of %v, want one of code-injection and one of commit-sha: the test proves nothing", rules)
 			}
-			for safety, want := range map[lint.Safety]string{lint.SafetyReview: c.review, lint.SafetySafe: c.safe} {
+			for safety, want := range map[lint.Safety]string{lint.SafetyReview: c.review, lint.SafetySafe: ""} {
 				applied, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, safety)
 				if err != nil {
 					t.Fatalf("%v: ApplyFixes: %v", safety, err)

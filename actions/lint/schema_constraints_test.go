@@ -111,8 +111,10 @@ func TestSchemaConstraints(t *testing.T) {
 		}},
 		{"a rule run by facts without fact kinds", "meta", rules, defaultRun("given-facts"), func(m map[string]any) { delete(m, "default_run_fact_kinds") }},
 		{"a rule run by facts with no fact kind", "meta", rules, defaultRun("given-facts"), func(m map[string]any) { m["default_run_fact_kinds"] = []any{} }},
-		{"a side effect of a safe fix", "meta", rules, withSafe("safe"), func(m map[string]any) {
-			f := fixKind(m, "safe")
+		{"a side effect of a safe fix", "meta", rules, withSafe("review"), func(m map[string]any) {
+			// no fix kind of the registry is safe now: a fix to review that is made safe keeps its side effects
+			f := fixKind(m, "review")
+			f["safety"] = "safe"
 			f["possible_side_effects"] = []any{map[string]any{"id": "unquoted-one-word", "text": "x"}}
 		}},
 		{"no side effect of a fix to review", "meta", rules, withSafe("review"), func(m map[string]any) {

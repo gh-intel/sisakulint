@@ -312,7 +312,7 @@ func TestImpostorCommitNotCheckedByFix(t *testing.T) {
 		return dir
 	}
 	unchecked := func(a ...string) []string {
-		s := selection(t, run(t, args(append([]string{"--root", repo(), "--fix"}, a...)...)).stdout)
+		s := selection(t, run(t, args(append([]string{"--root", repo(), "--fix=review"}, a...)...)).stdout)
 		if s.Fix == nil {
 			t.Fatalf("%v: no fix", a)
 		}

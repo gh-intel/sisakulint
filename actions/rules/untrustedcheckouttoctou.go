@@ -191,8 +191,8 @@ var untrustedCheckoutToctouMeta = lint.Meta{
 	InconclusiveKinds:  withRemoteCalleeUnknown(append(slices.Clone(checkoutGaps), runFetchRefUnknownKind)),
 	FalsePositiveForms: withCallee(nil, kindUntrustedCheckoutToctouMutableRef),
 	FixKinds: []lint.FixKind{
-		{ID: PinHeadSHAID, Title: "check out the commit the approval saw: " + ir.HeadSHAContext + " in place of a branch or refs/pull/<n>/head", FactKinds: []facts.Kind{facts.KindRepoEnvironmentProtected}, Safety: lint.SafetySafe},
-		{ID: PinHeadSHAReviewID, Title: "check out the head the approval saw in place of refs/pull/<n>/merge", FactKinds: []facts.Kind{facts.KindRepoEnvironmentProtected}, Safety: lint.SafetyReview, PossibleSideEffects: []ir.SideEffect{ir.SideEffectMergeCommitReplaced}},
+		{ID: PinHeadSHAID, Title: "check out the commit the approval saw: " + ir.HeadSHAContext + " in place of a branch or refs/pull/<n>/head", FactKinds: []facts.Kind{facts.KindRepoEnvironmentProtected}, Safety: lint.SafetyReview, PossibleSideEffects: []ir.SideEffect{ir.SideEffectApprovedHeadAssumed}},
+		{ID: PinHeadSHAReviewID, Title: "check out the head the approval saw in place of refs/pull/<n>/merge", FactKinds: []facts.Kind{facts.KindRepoEnvironmentProtected}, Safety: lint.SafetyReview, PossibleSideEffects: []ir.SideEffect{ir.SideEffectMergeCommitReplaced, ir.SideEffectApprovedHeadAssumed}},
 	},
 }
 

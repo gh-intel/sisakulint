@@ -169,7 +169,7 @@ func TestDetectionThroughAnAlias(t *testing.T) {
 func fixed(t *testing.T, src string, r facts.Resolver) (lint.Report, string) {
 	t.Helper()
 	rep, in, reg := check(t, map[string]string{".github/workflows/w.yml": src}, r)
-	applied, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SafetySafe)
+	applied, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SafetyReview)
 	if err != nil {
 		t.Fatal(err)
 	}
