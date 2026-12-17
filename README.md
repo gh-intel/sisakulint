@@ -68,7 +68,7 @@ A quality rule reports reliability and maintainability findings. A finding alone
 
 ## Usage
 
-Go 1.26.11 is required. Run the commands from the root of this repository (the sisakulint source). `<repository>` is the directory of the repository to check.
+Go 1.26.12 is required. Run the commands from the root of this repository (the sisakulint source). `<repository>` is the directory of the repository to check.
 
 ```bash
 # Read all workflows and action.yml files of the repository to check (no network)
