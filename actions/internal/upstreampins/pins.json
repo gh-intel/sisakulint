@@ -72,8 +72,8 @@
       "src/Runner.Worker/StepsRunner.cs"
     ],
     "pinned": "v2.337.0",
-    "checked": "v2.338.2",
-    "checked_on": "2026-11-05T14:36:17Z",
+    "checked": "v2.339.1",
+    "checked_on": "2026-12-16T14:41:58Z",
     "used_by": [
       "actions/expr/partial.go",
       "actions/expr/types.go",
@@ -102,8 +102,8 @@
     "method": "release",
     "repo": "actions/runner",
     "pinned": "v2.337.0",
-    "checked": "v2.338.2",
-    "checked_on": "2026-10-26T17:10:07Z",
+    "checked": "v2.339.1",
+    "checked_on": "2026-12-16T14:41:58Z",
     "used_by": [
       "actions/workflow/action.go",
       "actions/workflow/action_test.go"
@@ -117,8 +117,8 @@
       "src/Sdk/Sdk.csproj"
     ],
     "pinned": "v2.337.0",
-    "checked": "v2.338.1",
-    "checked_on": "2026-10-22T14:26:00Z",
+    "checked": "v2.339.1",
+    "checked_on": "2026-12-16T14:41:58Z",
     "used_by": [
       "yaml/cst/v1"
     ]
@@ -158,8 +158,8 @@
       "src/Sdk/WorkflowParser/Conversion/WorkflowTemplateConverter.cs"
     ],
     "pinned": "v2.337.0",
-    "checked": "v2.338.0",
-    "checked_on": "2026-10-20T19:58:00Z",
+    "checked": "v2.339.1",
+    "checked_on": "2026-12-16T14:41:58Z",
     "used_by": [
       "actions/taint/runnervar.go"
     ]
@@ -188,8 +188,8 @@
     "method": "release",
     "repo": "actions/runner",
     "pinned": "v2.337.0",
-    "checked": "v2.338.2",
-    "checked_on": "2026-10-26T17:10:07Z",
+    "checked": "v2.339.1",
+    "checked_on": "2026-12-16T14:41:58Z",
     "used_by": [
       "actions/taint",
       "actions/expr/partial.go"
@@ -200,8 +200,8 @@
     "method": "release",
     "repo": "google-github-actions/auth",
     "pinned": "v3.0.0",
-    "checked": "v3",
-    "checked_on": "2026-10-05T00:00:00Z",
+    "checked": "v3.1.0",
+    "checked_on": "2026-12-18T23:44:24Z",
     "used_by": [
       "actions/artifact/credential.go"
     ]
@@ -231,7 +231,7 @@
   {
     "id": "incidents-advisories",
     "method": "advisories",
-    "checked_on": "2026-11-11T08:47:08Z",
+    "checked_on": "2026-12-18T17:58:43Z",
     "used_by": [
       "actions/rules"
     ]
@@ -240,18 +240,18 @@
     "id": "security-lab-advisories",
     "method": "security-lab-advisories",
     "checked_advisories": [
+      "GHSL-2026-135_GHSL-2026-139_7-Zip_ZS",
+      "GHSL-2026-111_Signal-Android",
+      "GHSL-2026-110_Signal-Android",
+      "GHSL-2026-073_Orchard_CMS",
+      "GHSL-2026-067_Umbraco_CMS",
+      "GHSL-2026-003_Open_WebUI",
       "GHSL-2026-229_ipdxco_unified-github-workflows",
       "GHSL-2026-208_kptdev_kpt_repository",
       "GHSL-2026-207_kptdev_kpt_repository",
-      "GHSL-2026-200_Seroval",
-      "GHSL-2026-151_mkdocs-material",
-      "GHSL-2026-109_osmand",
-      "GHSL-2026-108_osmand",
-      "GHSL-2026-106_OsmAnd",
-      "GHSL-2026-103_apps-android-wikipedia",
-      "GHSL-2026-101_apps-android-wikipedia"
+      "GHSL-2026-200_Seroval"
     ],
-    "checked_on": "2026-11-01T14:47:21Z",
+    "checked_on": "2026-12-18T13:08:26Z",
     "used_by": [
       "actions/rules/securitylab_incidents_test.go",
       "actions/rules/examples"
@@ -260,7 +260,7 @@
   {
     "id": "actions-changelog",
     "method": "changelog",
-    "checked_on": "2026-11-13T12:32:22Z",
+    "checked_on": "2026-12-18T19:13:01Z",
     "used_by": [
       "actions/boundary",
       "actions/job/hosted.go"
