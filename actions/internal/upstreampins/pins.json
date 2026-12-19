@@ -1,0 +1,315 @@
+[
+  {
+    "id": "languageservices-workflow-schema",
+    "method": "release-file",
+    "repo": "actions/languageservices",
+    "paths": [
+      "workflow-parser/src/workflow-v1.0.json"
+    ],
+    "pinned": "release-v0.3.61",
+    "sha256": "ba07953f8becf1eae45c56efdbc2577b8121db9f57ed065a4c43edbfaf444c66",
+    "copy": "actions/workflow/schema/workflow-v1.0.json",
+    "checked": "release-v0.3.62",
+    "checked_on": "2026-12-19T10:30:00Z",
+    "used_by": [
+      "actions/workflow/schema/workflow-v1.0.json",
+      "actions/workflow/schema_gen.go",
+      "actions/workflow/reader_test.go",
+      "actions/workflow/testdata/languageservices",
+      "actions/expr/doc.go"
+    ]
+  },
+  {
+    "id": "runner-workflow-schema-on",
+    "method": "release-file",
+    "repo": "actions/runner",
+    "paths": [
+      "src/Sdk/WorkflowParser/workflow-v1.0.json"
+    ],
+    "pinned": "v2.337.0",
+    "sha256": "37599daaf45dd1f53743f708f9b8427f90f06e3f889567ff988a09f5ef24bfb8",
+    "copy": "actions/workflow/schema/runner-workflow-v1.0.json",
+    "checked": "v2.337.0",
+    "checked_on": "2026-10-05T00:00:00Z",
+    "used_by": [
+      "actions/workflow/schema/runner-workflow-v1.0.json",
+      "actions/workflow/schema_gen.go"
+    ]
+  },
+  {
+    "id": "runner-expressions",
+    "method": "release-paths",
+    "repo": "actions/runner",
+    "paths": [
+      "src/Sdk/Expressions",
+      "src/Sdk/DTObjectTemplating/ObjectTemplating/TemplateReader.cs",
+      "src/Sdk/DTObjectTemplating/ObjectTemplating/Tokens/ExpressionToken.cs",
+      "src/Sdk/WorkflowParser/Conversion/WorkflowTemplateConverter.cs",
+      "src/Sdk/DTPipelines/Pipelines/ObjectTemplating/PipelineTemplateConverter.cs"
+    ],
+    "pinned": "v2.337.0",
+    "checked": "v2.338.0",
+    "checked_on": "2026-10-21T01:41:46Z",
+    "used_by": [
+      "actions/expr",
+      "actions/expr/names.go",
+      "actions/workflow/if.go"
+    ]
+  },
+  {
+    "id": "runner-expression-evaluator",
+    "method": "release-paths",
+    "repo": "actions/runner",
+    "paths": [
+      "src/Sdk/DTExpressions2",
+      "src/Sdk/DTPipelines/Pipelines/ContextData",
+      "src/Sdk/DTPipelines/Pipelines/ObjectTemplating/PipelineTemplateEvaluator.cs",
+      "src/Sdk/DTObjectTemplating/ObjectTemplating/TemplateEvaluator.cs",
+      "src/Sdk/DTPipelines/Pipelines/AgentJobRequestMessage.cs",
+      "src/Runner.Worker/ExecutionContext.cs",
+      "src/Runner.Worker/PipelineTemplateEvaluatorWrapper.cs",
+      "src/Runner.Worker/ActionManifestManagerWrapper.cs",
+      "src/Runner.Worker/StepsRunner.cs"
+    ],
+    "pinned": "v2.337.0",
+    "checked": "v2.338.2",
+    "checked_on": "2026-11-05T14:36:17Z",
+    "used_by": [
+      "actions/expr/partial.go",
+      "actions/expr/types.go",
+      "actions/attacker/narrow.go"
+    ]
+  },
+  {
+    "id": "runner-action-schema",
+    "method": "release-file",
+    "repo": "actions/runner",
+    "paths": [
+      "src/Runner.Worker/action_yaml.json"
+    ],
+    "pinned": "v2.337.0",
+    "sha256": "96bee1395cc79325210563142a0637f6a95d03a6b0958d88dd43e451f2d2cf57",
+    "copy": "actions/workflow/schema/runner-action_yaml.json",
+    "checked": "v2.337.0",
+    "checked_on": "2026-10-05T00:00:00Z",
+    "used_by": [
+      "actions/workflow/schema/runner-action_yaml.json",
+      "actions/workflow/schema_gen.go"
+    ]
+  },
+  {
+    "id": "runner-action-manifest",
+    "method": "release",
+    "repo": "actions/runner",
+    "pinned": "v2.337.0",
+    "checked": "v2.338.2",
+    "checked_on": "2026-10-26T17:10:07Z",
+    "used_by": [
+      "actions/workflow/action.go",
+      "actions/workflow/action_test.go"
+    ]
+  },
+  {
+    "id": "yamldotnet",
+    "method": "release-paths",
+    "repo": "actions/runner",
+    "paths": [
+      "src/Sdk/Sdk.csproj"
+    ],
+    "pinned": "v2.337.0",
+    "checked": "v2.338.1",
+    "checked_on": "2026-10-22T14:26:00Z",
+    "used_by": [
+      "yaml/cst/v1"
+    ]
+  },
+  {
+    "id": "runner-script-handler",
+    "method": "release-paths",
+    "repo": "actions/runner",
+    "paths": [
+      "src/Runner.Worker/Handlers/ScriptHandler.cs",
+      "src/Runner.Worker/Handlers/ScriptHandlerHelpers.cs",
+      "src/Runner.Worker/Handlers/Handler.cs",
+      "src/Runner.Worker/FileCommandManager.cs"
+    ],
+    "pinned": "v2.337.0",
+    "checked": "v2.338.0",
+    "checked_on": "2026-10-11T13:10:00Z",
+    "used_by": [
+      "actions/internal/attackrun"
+    ]
+  },
+  {
+    "id": "runner-validity",
+    "method": "release-paths",
+    "repo": "actions/runner",
+    "paths": [
+      "src/Runner.Worker/GitHubContext.cs",
+      "src/Runner.Worker/RunnerContext.cs",
+      "src/Runner.Worker/JobRunner.cs",
+      "src/Runner.Worker/JobExtension.cs",
+      "src/Runner.Worker/TempDirectoryManager.cs",
+      "src/Runner.Sdk/ProcessInvoker.cs",
+      "src/Runner.Worker/Handlers/NodeScriptActionHandler.cs",
+      "src/Runner.Worker/Handlers/ContainerActionHandler.cs",
+      "src/Runner.Worker/Handlers/StepHost.cs",
+      "src/Runner.Worker/ActionCommandManager.cs",
+      "src/Sdk/WorkflowParser/Conversion/WorkflowTemplateConverter.cs"
+    ],
+    "pinned": "v2.337.0",
+    "checked": "v2.338.0",
+    "checked_on": "2026-10-20T19:58:00Z",
+    "used_by": [
+      "actions/taint/runnervar.go"
+    ]
+  },
+  {
+    "id": "octokit-webhooks",
+    "method": "release-file",
+    "repo": "octokit/openapi-webhooks",
+    "paths": [
+      "packages/openapi-webhooks/generated/api.github.com.json"
+    ],
+    "pinned": "v12.2.0",
+    "sha256": "375906eeeace26486c6aecf5869a5e5ad4bba72c6571481ef54fa8c1cada3aae",
+    "copy": "actions/taint/schema/api.github.com.json.gz",
+    "checked": "v12.2.0",
+    "checked_on": "2026-10-14T08:29:00Z",
+    "used_by": [
+      "actions/taint/schema/api.github.com.json.gz",
+      "actions/taint/table_gen.go",
+      "actions/taint/schema/overrides.tsv",
+      "actions/internal/webhook"
+    ]
+  },
+  {
+    "id": "runner-expr-eval",
+    "method": "release",
+    "repo": "actions/runner",
+    "pinned": "v2.337.0",
+    "checked": "v2.338.2",
+    "checked_on": "2026-10-26T17:10:07Z",
+    "used_by": [
+      "actions/taint",
+      "actions/expr/partial.go"
+    ]
+  },
+  {
+    "id": "third-party-credentials-gcp-auth",
+    "method": "release",
+    "repo": "google-github-actions/auth",
+    "pinned": "v3.0.0",
+    "checked": "v3",
+    "checked_on": "2026-10-05T00:00:00Z",
+    "used_by": [
+      "actions/artifact/credential.go"
+    ]
+  },
+  {
+    "id": "third-party-credentials-pages-deploy",
+    "method": "release",
+    "repo": "JamesIves/github-pages-deploy-action",
+    "pinned": "v4.9.0",
+    "checked": "v4.9.0",
+    "checked_on": "2026-10-05T00:00:00Z",
+    "used_by": [
+      "actions/artifact/credential.go"
+    ]
+  },
+  {
+    "id": "third-party-credentials-setup-dotnet",
+    "method": "release",
+    "repo": "actions/setup-dotnet",
+    "pinned": "v6.0.0",
+    "checked": "v6.1.0",
+    "checked_on": "2026-11-03T07:55:19Z",
+    "used_by": [
+      "actions/artifact/credential.go"
+    ]
+  },
+  {
+    "id": "incidents-advisories",
+    "method": "advisories",
+    "checked_on": "2026-11-11T08:47:08Z",
+    "used_by": [
+      "actions/rules"
+    ]
+  },
+  {
+    "id": "security-lab-advisories",
+    "method": "security-lab-advisories",
+    "checked_advisories": [
+      "GHSL-2026-229_ipdxco_unified-github-workflows",
+      "GHSL-2026-208_kptdev_kpt_repository",
+      "GHSL-2026-207_kptdev_kpt_repository",
+      "GHSL-2026-200_Seroval",
+      "GHSL-2026-151_mkdocs-material",
+      "GHSL-2026-109_osmand",
+      "GHSL-2026-108_osmand",
+      "GHSL-2026-106_OsmAnd",
+      "GHSL-2026-103_apps-android-wikipedia",
+      "GHSL-2026-101_apps-android-wikipedia"
+    ],
+    "checked_on": "2026-11-01T14:47:21Z",
+    "used_by": [
+      "actions/rules/securitylab_incidents_test.go",
+      "actions/rules/examples"
+    ]
+  },
+  {
+    "id": "actions-changelog",
+    "method": "changelog",
+    "checked_on": "2026-11-13T12:32:22Z",
+    "used_by": [
+      "actions/boundary",
+      "actions/job/hosted.go"
+    ]
+  },
+  {
+    "id": "claude-code-action",
+    "method": "tag-paths",
+    "repo": "anthropics/claude-code-action",
+    "paths": [
+      "action.yml",
+      "base-action/action.yml",
+      "base-action/README.md",
+      "base-action/src/parse-sdk-options.ts",
+      "base-action/src/run-claude.ts",
+      "base-action/src/run-claude-sdk.ts",
+      "base-action/src/setup-claude-code-settings.ts",
+      "docs/security.md",
+      "scripts/git-push.sh",
+      "src/create-prompt/index.ts",
+      "src/entrypoints/run.ts",
+      "src/github/context.ts",
+      "src/github/operations/branch-cleanup.ts",
+      "src/github/validation/actor.ts",
+      "src/github/validation/permissions.ts",
+      "src/mcp/install-mcp-server.ts",
+      "src/modes/agent/index.ts",
+      "src/modes/detector.ts",
+      "src/modes/tag/index.ts"
+    ],
+    "pinned": "v1",
+    "checked": "f3b070c88125d33dbae5653df5f143101d4ea9dc",
+    "checked_on": "2026-11-14T22:20:52Z",
+    "used_by": [
+      "actions/agent"
+    ]
+  },
+  {
+    "id": "rerun-debug-runner-dap",
+    "method": "release-paths",
+    "repo": "actions/runner",
+    "paths": [
+      "src/Runner.Worker/Dap"
+    ],
+    "pinned": "v2.337.0",
+    "checked": "v2.338.1",
+    "checked_on": "2026-10-23T08:55:00Z",
+    "used_by": [
+      "actions/lint/terms.go"
+    ]
+  }
+]

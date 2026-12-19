@@ -1,8 +1,9 @@
 name: upstream drift
 # Checks the data that the linter takes from other projects, over the network:
 # the release tables of actions include every newer release, the GitHub-hosted
-# runner labels are in the github/docs table, and each quoted source text is
-# still found in its source.
+# runner labels are in the github/docs table, each quoted source text is
+# still found in its source, and the schemas, runner files, releases, tag and
+# feeds of actions/internal/upstreampins have not moved past what was checked.
 on:
   schedule:
     - cron: '17 3 * * 1'
@@ -29,3 +30,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: ACTIONS_UPSTREAM=1 go test ./actions/internal/releasetable
+      - name: Compare the upstream pins
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ACTIONS_UPSTREAM=1 go test -run 'TestUpstreamPins' ./actions/internal/upstreampins
