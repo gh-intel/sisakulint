@@ -7,7 +7,7 @@
 // The code follows the runner's parser, actions/runner
 // v2.337.0, src/Sdk/Expressions (the lexer
 // and parser) and src/Sdk/DTObjectTemplating (TemplateReader.ParseScalar);
-// actions/languageservices release-v0.3.61
+// actions/languageservices release-v0.3.62
 // (expressions/src, workflow-parser/src/templates/template-reader.ts) is
 // the second reference.
 // Where the runner and GitHub differ, GitHub wins: names compare with each

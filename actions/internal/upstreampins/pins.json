@@ -6,8 +6,8 @@
     "paths": [
       "workflow-parser/src/workflow-v1.0.json"
     ],
-    "pinned": "release-v0.3.61",
-    "sha256": "ba07953f8becf1eae45c56efdbc2577b8121db9f57ed065a4c43edbfaf444c66",
+    "pinned": "release-v0.3.62",
+    "sha256": "9bd2bcdecc4bcf09bf4ad8b6cb0a14ef03de8314e5f44b71965f88ebf5e2d7b8",
     "copy": "actions/workflow/schema/workflow-v1.0.json",
     "checked": "release-v0.3.62",
     "checked_on": "2026-12-19T10:30:00Z",
@@ -16,7 +16,8 @@
       "actions/workflow/schema_gen.go",
       "actions/workflow/reader_test.go",
       "actions/workflow/testdata/languageservices",
-      "actions/expr/doc.go"
+      "actions/expr/doc.go",
+      "actions/taint/schema/webhook-additions.json"
     ]
   },
   {
@@ -180,7 +181,8 @@
       "actions/taint/schema/api.github.com.json.gz",
       "actions/taint/table_gen.go",
       "actions/taint/schema/overrides.tsv",
-      "actions/internal/webhook"
+      "actions/internal/webhook",
+      "actions/taint/schema/webhook-additions.json"
     ]
   },
   {

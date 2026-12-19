@@ -18,7 +18,7 @@ func TestThirdPartyCopies(t *testing.T) {
 		files int
 		sum   string
 	}{
-		{"testdata/languageservices", 196, "71ba6d1c05c38030ff2123e31eb2bac3daaffce96ae9c79ffb72452792b9f8f5"},
+		{"testdata/languageservices", 196, "d75a480c5565fffd2d9088e1ed46a8e250156529a786266adb79848217a530ca"},
 		{"testdata/actionlint", 16, "03fcdbcc729ec157be57ee63a0d542df08674040a033a7e1937b88f607bcfac2"},
 		{"testdata/zizmor", 2, "28c167df811da94e23f6ffbd36fc6366cb13d13fbb13656b26ebecd660d9263d"},
 	} {
