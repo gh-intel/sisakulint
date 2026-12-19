@@ -1,0 +1,16 @@
+# situation: the job runs on issues status_changed and writes
+#   github.event.label.name in a run.
+# reason: the payload of issues status_changed has the issue, the status
+#   and the changes, and no label, so github.event.label.name is empty and
+#   no value of the attacker's reaches the shell.
+# attack-value: github.event.label.name = "\"; echo PWNED; echo \""
+# attack-run-behavior: the payload of issues status_changed has no label,
+#   so the expression is empty and the script is echo "".
+on:
+  issues:
+    types: [status_changed]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ github.event.label.name }}"

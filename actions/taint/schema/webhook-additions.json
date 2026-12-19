@@ -1,0 +1,174 @@
+{
+  "webhooks": {
+    "issues-status-changed": {
+      "post": {
+        "x-github": {
+          "subcategory": "issues"
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/webhook-issues-status-changed"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "webhook-issues-status-changed": {
+        "title": "issues status_changed event",
+        "type": "object",
+        "required": [
+          "action",
+          "issue",
+          "status",
+          "changes",
+          "repository",
+          "sender"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "status_changed"
+            ]
+          },
+          "enterprise": {
+            "$ref": "#/components/schemas/enterprise-webhooks"
+          },
+          "installation": {
+            "$ref": "#/components/schemas/simple-installation"
+          },
+          "issue": {
+            "$ref": "#/components/schemas/webhooks_issue"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/organization-simple-webhooks"
+          },
+          "repository": {
+            "$ref": "#/components/schemas/repository-webhooks"
+          },
+          "sender": {
+            "$ref": "#/components/schemas/simple-user"
+          },
+          "status": {
+            "$ref": "#/components/schemas/issue-status-webhooks"
+          },
+          "changes": {
+            "type": "object",
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "type": "object",
+                "required": [
+                  "from"
+                ],
+                "properties": {
+                  "from": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/issue-status-webhooks"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "state": {
+                "type": "object",
+                "required": [
+                  "from"
+                ],
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "closed"
+                    ]
+                  }
+                }
+              },
+              "state_reason": {
+                "type": "object",
+                "required": [
+                  "from"
+                ],
+                "properties": {
+                  "from": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "issue-status-webhooks": {
+        "title": "Issue status",
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "category"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "basis": {
+    "issues-status-changed": [
+      {
+        "url": "https://github.com/github/docs/blob/ec65af578012a5f0adfb47403b431c052b138a3d/content/issues/tracking-your-work-with-issues/using-issues/issue-status-webhooks-and-workflows.md#L37",
+        "quote": "In addition to `issue`, `repository`, `sender`, and the other properties that every `issues` payload includes, a `status_changed` payload includes the following properties.",
+        "language": "en",
+        "retrieved": "2026-12-19"
+      },
+      {
+        "url": "https://github.com/github/docs/blob/ec65af578012a5f0adfb47403b431c052b138a3d/content/issues/tracking-your-work-with-issues/using-issues/issue-status-webhooks-and-workflows.md#L23",
+        "quote": "Webhook payloads describe each status with an object that has three properties.",
+        "language": "en",
+        "retrieved": "2026-12-19"
+      },
+      {
+        "url": "https://github.com/github/docs/blob/ec65af578012a5f0adfb47403b431c052b138a3d/content/issues/tracking-your-work-with-issues/using-issues/issue-status-webhooks-and-workflows.md#L42",
+        "quote": "| `changes.status.from` | The status the issue had before the change, or `null` if it didn't have one. |",
+        "language": "en",
+        "retrieved": "2026-12-19"
+      },
+      {
+        "url": "https://github.com/github/docs/blob/ec65af578012a5f0adfb47403b431c052b138a3d/content/issues/tracking-your-work-with-issues/using-issues/issue-status-webhooks-and-workflows.md#L43",
+        "quote": "| `changes.state.from` | The previous `state` of the issue, `open` or `closed`. Only included when the status change also closed or reopened the issue. |",
+        "language": "en",
+        "retrieved": "2026-12-19"
+      },
+      {
+        "url": "https://github.com/github/docs/blob/ec65af578012a5f0adfb47403b431c052b138a3d/content/issues/tracking-your-work-with-issues/using-issues/issue-status-webhooks-and-workflows.md#L44",
+        "quote": "It's `null` when the issue didn't have a state reason, for example the first time it's closed.",
+        "language": "en",
+        "retrieved": "2026-12-19"
+      }
+    ]
+  }
+}
