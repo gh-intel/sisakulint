@@ -29,3 +29,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: ACTIONS_UPSTREAM=1 go test ./actions/internal/releasetable
+      - name: Compare the pinned upstream files, releases, tags and feeds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ACTIONS_UPSTREAM=1 go test -run TestUpstreamPins ./actions/internal/upstreampins

@@ -1,0 +1,113 @@
+{
+  "paths": [
+    {
+      "repo": "actions/runner",
+      "ref": "main",
+      "verified_at": "2026-12-19T00:00:00Z",
+      "paths": [
+        "src/Sdk/DTExpressions2/Expressions2",
+        "src/Sdk/DTPipelines/Pipelines/ObjectTemplating",
+        "src/Runner.Worker/ActionManifestManager.cs",
+        "src/Runner.Worker/Handlers/ScriptHandler.cs",
+        "src/Runner.Common/Constants.cs",
+        "src/Runner.Worker/Dap",
+        "src/Sdk/Sdk.csproj",
+        "src/Runner.Worker/Runner.Worker.csproj"
+      ],
+      "used_by": ["actions/expr", "actions/workflow/schema/runner-action_yaml.json", "actions/shell"]
+    },
+    {
+      "repo": "actions/runner",
+      "ref": "main",
+      "verified_at": "2026-12-19T00:00:00Z",
+      "paths": [
+        "src/Sdk/DTPipelines/workflow-v1.0.json",
+        "src/Runner.Worker/action_yaml.json"
+      ],
+      "used_by": ["actions/workflow/schema/runner-workflow-v1.0.json", "actions/workflow/schema/runner-action_yaml.json"]
+    },
+    {
+      "repo": "google-github-actions/auth",
+      "ref": "main",
+      "verified_at": "2026-12-19T00:00:00Z",
+      "paths": ["action.yml", "src"],
+      "used_by": ["actions/artifact/credential.go"]
+    },
+    {
+      "repo": "JamesIves/github-pages-deploy-action",
+      "ref": "dev",
+      "verified_at": "2026-12-19T00:00:00Z",
+      "paths": ["action.yml", "src"],
+      "used_by": ["actions/artifact/credential.go"]
+    },
+    {
+      "repo": "actions/setup-dotnet",
+      "ref": "main",
+      "verified_at": "2026-12-19T00:00:00Z",
+      "paths": ["action.yml", "src"],
+      "used_by": ["actions/artifact/credential.go"]
+    },
+    {
+      "repo": "anthropics/claude-code-action",
+      "ref": "main",
+      "verified_at": "2026-12-19T00:00:00Z",
+      "paths": ["action.yml", "base-action/action.yml"],
+      "used_by": ["actions/agent"]
+    }
+  ],
+  "releases": [
+    {"repo": "actions/runner", "verified_at": "2026-12-19T00:00:00Z", "used_by": ["actions/workflow/schema"]},
+    {"repo": "google-github-actions/auth", "verified_at": "2026-12-19T00:00:00Z", "used_by": ["actions/artifact/credential.go"]},
+    {"repo": "JamesIves/github-pages-deploy-action", "verified_at": "2026-12-19T00:00:00Z", "used_by": ["actions/artifact/credential.go"]},
+    {"repo": "actions/setup-dotnet", "verified_at": "2026-12-19T00:00:00Z", "used_by": ["actions/artifact/credential.go"]}
+  ],
+  "tags": [
+    {
+      "repo": "anthropics/claude-code-action",
+      "tag": "v1",
+      "commit": "6fed3ca145920b639991cb756090506e1bcaf515",
+      "verified_at": "2026-12-19T00:00:00Z",
+      "used_by": ["actions/agent"]
+    }
+  ],
+  "copies": [
+    {
+      "path": "actions/workflow/schema/runner-action_yaml.json",
+      "sha256": "96bee1395cc79325210563142a0637f6a95d03a6b0958d88dd43e451f2d2cf57",
+      "source": "actions/runner src/Runner.Worker/action_yaml.json",
+      "verified_at": "2026-12-19T00:00:00Z"
+    },
+    {
+      "path": "actions/workflow/schema/runner-workflow-v1.0.json",
+      "sha256": "37599daaf45dd1f53743f708f9b8427f90f06e3f889567ff988a09f5ef24bfb8",
+      "source": "actions/runner src/Sdk/DTPipelines/workflow-v1.0.json",
+      "verified_at": "2026-12-19T00:00:00Z"
+    },
+    {
+      "path": "actions/taint/schema/api.github.com.json.gz",
+      "sha256": "889523bb18de0ebcc4dc4cdc72cbda1cf3d6689072870e8b602c9c9f8947e15d",
+      "source": "octokit/openapi-webhooks",
+      "verified_at": "2026-12-19T00:00:00Z"
+    }
+  ],
+  "feeds": [
+    {
+      "name": "GHSA of the actions ecosystem",
+      "kind": "advisories",
+      "url": "https://api.github.com/advisories?ecosystem=actions&per_page=100",
+      "verified_at": "2026-12-19T00:00:00Z"
+    },
+    {
+      "name": "GitHub Security Lab advisories",
+      "kind": "rss",
+      "url": "https://securitylab.github.com/advisories/feed.xml",
+      "verified_at": "2026-12-19T00:00:00Z"
+    },
+    {
+      "name": "GitHub changelog, Actions",
+      "kind": "rss",
+      "url": "https://github.blog/changelog/label/actions/feed/",
+      "verified_at": "2026-12-19T00:00:00Z"
+    }
+  ]
+}
