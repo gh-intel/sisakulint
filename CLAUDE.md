@@ -38,6 +38,7 @@ CI also runs govulncheck v1.6.0. Keep gofmt, the tests, and govulncheck green lo
 | `actions/rules` | The rules, one rule per file |
 | `actions/reportview` | The HTML report view and the example catalog |
 | `actions/internal/releasetable` | The drift check of the release tables of `actions/prcode` and `actions/artifact` |
+| `actions/internal/upstreampins` | The drift check of the schemas, runner files, releases, tags and feeds that sisakulint follows (`pins.json`), and how to follow or skip a drift |
 | `actions/cli`, `cmd/sisakulint` | The command |
 | `yaml/1.2.2`, `yaml/yaml-test-suite` | The YAML specification and the yaml-test-suite (third-party files that tests read) |
 | `internal/regexpcalls` | Counts the regular-expression calls per file and compares the counts with `allowed.tsv` |
