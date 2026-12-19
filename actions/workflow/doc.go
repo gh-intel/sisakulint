@@ -12,9 +12,9 @@
 //
 // What GitHub does is the reference. Keys and values
 // are checked, the way the template reader does, against the schema of
-// actions/languageservices release-v0.3.61,
+// actions/languageservices release-v0.3.62,
 // workflow-parser/src/workflow-v1.0.json (schema/workflow-v1.0.json,
-// sha256 ba07953f8becf1eae45c56efdbc2577b8121db9f57ed065a4c43edbfaf444c66),
+// sha256 9bd2bcdecc4bcf09bf4ad8b6cb0a14ef03de8314e5f44b71965f88ebf5e2d7b8),
 // with its on replaced by the on-new of actions/runner
 // v2.337.0,
 // src/Sdk/WorkflowParser/workflow-v1.0.json (schema/runner-workflow-v1.0.json,

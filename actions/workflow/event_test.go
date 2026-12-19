@@ -63,7 +63,7 @@ func TestActivityTypesOf(t *testing.T) {
 		has []ActivityType
 	}{
 		{EventNameDiscussion, []ActivityType{ActivityTypeClosed, ActivityTypeReopened, ActivityTypeCreated}},
-		{EventNameIssues, []ActivityType{ActivityTypeFieldAdded, ActivityTypeFieldRemoved, ActivityTypeOpened}},
+		{EventNameIssues, []ActivityType{ActivityTypeFieldAdded, ActivityTypeFieldRemoved, ActivityTypeOpened, ActivityTypeStatusChanged}},
 		{EventNamePullRequestTarget, []ActivityType{ActivityTypeStacked, ActivityTypeOpened, ActivityTypeSynchronize}},
 		{EventNameMergeGroup, []ActivityType{ActivityTypeChecksRequested, ActivityTypeDestroyed}},
 	} {
