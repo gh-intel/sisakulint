@@ -107,6 +107,14 @@ func TestLookup(t *testing.T) {
 		{"issues", "field_added", "github.event.pull_request.title", ControlAbsent},
 		// the payload of field_added has no label (unlisted-activity-type, gone)
 		{"issues", "field_added", "github.event.label.name", ControlAbsent},
+		// status_changed, a webhook addition (schema/webhook-additions.json):
+		// the issue, the status and the changes, and no label
+		{"issues", "status_changed", "github.event.issue.title", ControlArbitrary},
+		{"issues", "status_changed", "github.event.label.name", ControlAbsent},
+		{"issues", "status_changed", "github.event.status.id", ControlFixed},
+		// the category of a status is one GitHub defines (overrides.tsv)
+		{"issues", "status_changed", "github.event.status.category", ControlFixed},
+		{"issues", "status_changed", "github.event.changes.state.from", ControlFixed},
 		// a stack holds branches of the repository alone (overrides.tsv)
 		{"pull_request_target", "opened", "github.event.pull_request.stack.base.ref", ControlFixed},
 		{"pull_request_target", "opened", "github.event.pull_request.stack.size", ControlFixed},
@@ -398,7 +406,8 @@ func TestTableActivityTypes(t *testing.T) {
 // other payloads as the attacker's (the false positive form
 // unlisted-activity-type that the pin of v12.2.0 took away). A pin of the
 // workflow schema that adds an activity type before GitHub's webhooks have
-// it fails here.
+// it fails here, until the payload is a webhook addition
+// (schema/webhook-additions.json).
 func TestTableCoversActivityTypes(t *testing.T) {
 	for _, e := range TableEvents() {
 		have := ActivityTypes(e)
