@@ -50062,7 +50062,7 @@
         {
           "id": "never-true-job-if.job",
           "detected": "the if {condition} of the job {job} is false on every event the workflow runs on ({events}): {reason}",
-          "consequence": "GitHub skips the job in every run, so the job never runs, and the steps of the job and the jobs that need it do not run either",
+          "consequence": "GitHub skips the job in every run, so the job and the steps of the job never run; GitHub also skips each job that needs the skipped job, unless the if of the needing job is true when a needed job is skipped, as an if with always() is",
           "remedy": "write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if",
           "fact_kinds": [],
           "true_positives": [
@@ -50091,7 +50091,7 @@
             {
               "input_kind": "workflow",
               "name": "job.needs.yml",
-              "text": "# situation: a workflow runs on push, and the job build is turned off with\n#   if: false. The job deploy needs build and has no if of its own, and the\n#   job report needs build and has the if failure().\n# reason: GitHub skips deploy and report only because build is skipped: no\n#   if of their own is false by the payload, so the rule reports none of them.\non: push\npermissions: {contents: read}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: false\n    steps:\n      - run: make\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./deploy.sh\n  report:\n    needs: build\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: failure()\n    steps:\n      - run: ./report.sh\n"
+              "text": "# situation: a workflow runs on push, and the job build is turned off with\n#   if: false. The jobs deploy, report and notify need build: deploy has no\n#   if of its own, report has the if failure(), and notify has the if\n#   always().\n# reason: GitHub skips deploy and report only because build is skipped, and\n#   runs notify after build is skipped, because always() is true when a\n#   needed job is skipped: no if of the three jobs is false by the payload,\n#   so the rule reports none of the three jobs.\non: push\npermissions: {contents: read}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: false\n    steps:\n      - run: make\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./deploy.sh\n  report:\n    needs: build\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: failure()\n    steps:\n      - run: ./report.sh\n  notify:\n    needs: build\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    if: always()\n    steps:\n      - run: ./notify.sh\n"
             },
             {
               "input_kind": "workflow",

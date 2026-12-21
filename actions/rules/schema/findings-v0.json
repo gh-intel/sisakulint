@@ -1515,7 +1515,7 @@
       "required": ["kind_id", "job", "condition", "events", "reason"],
       "additionalProperties": false,
       "x-detected": "the if {condition} of the job {job} is false on every event the workflow runs on ({events}): {reason}",
-      "x-consequence": "GitHub skips the job in every run, so the job never runs, and the steps of the job and the jobs that need it do not run either",
+      "x-consequence": "GitHub skips the job in every run, so the job and the steps of the job never run; GitHub also skips each job that needs the skipped job, unless the if of the needing job is true when a needed job is skipped, as an if with always() is",
       "x-remedy": "write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if"
     },
     "never-true-job-if.step": {

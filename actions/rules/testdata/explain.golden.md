@@ -47315,7 +47315,7 @@ Another rule declares each of these with the same text: the text is under shared
     - {job}: The job's ID.
     - {events}: The events and activity types that the on of the workflow starts a run on, each once.
     - {reason}: Why the if is false on every event listed: the success() that GitHub adds to an if without a status check function, or the payload of each event.
-  - consequence: GitHub skips the job in every run, so the job never runs, and the steps of the job and the jobs that need it do not run either
+  - consequence: GitHub skips the job in every run, so the job and the steps of the job never run; GitHub also skips each job that needs the skipped job, unless the if of the needing job is true when a needed job is skipped, as an if with always() is
   - remedy: write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if
   - true positives:
     - job.remote-callee.yml (workflow, true-positive)
@@ -47401,10 +47401,13 @@ Another rule declares each of these with the same text: the text is under shared
     - job.needs.yml (workflow, true-negative)
       ```yaml
       # situation: a workflow runs on push, and the job build is turned off with
-      #   if: false. The job deploy needs build and has no if of its own, and the
-      #   job report needs build and has the if failure().
-      # reason: GitHub skips deploy and report only because build is skipped: no
-      #   if of their own is false by the payload, so the rule reports none of them.
+      #   if: false. The jobs deploy, report and notify need build: deploy has no
+      #   if of its own, report has the if failure(), and notify has the if
+      #   always().
+      # reason: GitHub skips deploy and report only because build is skipped, and
+      #   runs notify after build is skipped, because always() is true when a
+      #   needed job is skipped: no if of the three jobs is false by the payload,
+      #   so the rule reports none of the three jobs.
       on: push
       permissions: {contents: read}
       jobs:
@@ -47427,6 +47430,13 @@ Another rule declares each of these with the same text: the text is under shared
           if: failure()
           steps:
             - run: ./report.sh
+        notify:
+          needs: build
+          runs-on: ubuntu-latest
+          timeout-minutes: 10
+          if: always()
+          steps:
+            - run: ./notify.sh
       ```
     - job.yml (workflow, true-negative)
       ```yaml
