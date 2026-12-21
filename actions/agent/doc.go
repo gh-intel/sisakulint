@@ -13,7 +13,8 @@
 //
 //	agent.go  Of: a step's action, gates and settings; Step.UnderScrub:
 //	          the settings under the subprocess env scrub; Supported: the
-//	          events an action runs on
+//	          events an action runs on; AllowedBots: the bots
+//	          claude-code-action lets past its check of the actor
 //	args.go   the words of claude_args and codex-args
 //	prompt.go Prompts: the values of a step that reach the agent as text, of its env and of the env of its job and its workflow
 //	permissions.go the permissions of a step by the grammar of its action

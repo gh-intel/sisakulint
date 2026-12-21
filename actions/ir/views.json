@@ -5,6 +5,7 @@
       "doc": "AIActionExcessiveTools is what ai-action-excessive-tools reads.",
       "fields": [
         "agent-step.action",
+        "agent-step.actor-refused",
         "agent-step.chain",
         "agent-step.substituted",
         "agent-step.inner-at",
@@ -29,6 +30,7 @@
       "doc": "AIActionExecutionOrder is what ai-action-execution-order reads.",
       "fields": [
         "agent-step.action",
+        "agent-step.actor-refused",
         "agent-step.chain",
         "agent-step.substituted",
         "agent-step.inner-at",
@@ -95,6 +97,7 @@
       "doc": "AIActionUnsafeSandbox is what ai-action-unsafe-sandbox reads.",
       "fields": [
         "agent-step.action",
+        "agent-step.actor-refused",
         "agent-step.chain",
         "agent-step.substituted",
         "agent-step.inner-at",

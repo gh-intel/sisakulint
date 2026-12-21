@@ -7,7 +7,7 @@
 //
 //	value.go   the values of an attacker run that are not known: a name of
 //	           the attacker's own, a name they choose, a value of the
-//	           repository, one of a set
+//	           repository, one of a set, the login of a user (human)
 //	table.go   the runs of each event and what the context holds in them
 //	           (rows), and Table, the table as a run reads it: Outsider,
 //	           or TableOf the barriers an attacker the run adds gets past
@@ -29,8 +29,9 @@
 //	           which jobs of a workflow are skipped on an event, read once
 //	           for each workflow and event
 //	eval.go    the truth of a PlacedIf in a run (Truth), with
-//	           github.event_name alone (EventNameOnly), and which events it
-//	           keeps
+//	           github.event_name alone (EventNameOnly), which events it
+//	           keeps, and whether it lets in only the runs whose actor
+//	           claude-code-action refuses (ActorRefused)
 //	jobstate.go the truth of a PlacedIf in a job of a known state
 //	           (JobState: after a failure, in a cancelled run, with no
 //	           failure; job.status), and of a job's if when every job it

@@ -919,6 +919,7 @@
         {"name": "promptRefs", "type": "[]PromptRef", "doc": "the references of its values that reach the agent as text"},
         {"name": "promptDispatch", "type": "bool", "doc": "whether a reference of promptRefs is an input of workflow_dispatch and the step can run on workflow_dispatch past its ifs"},
         {"name": "othersOn", "type": "[]analysis.EventActivity", "doc": "of attackerOn: those on which a run whose actor is not the attacker, whose payload has what they wrote, gets past the ifs (attacker.Table.KeptOthers)"},
+        {"name": "actorRefused", "type": "bool", "doc": "whether the action stops by its check of the actor in every run of each event the step runs on past its ifs (actorRefused): the agent starts in no run, and the events of the other fields leave those events out"},
         {"name": "capabilityGrants", "type": "[]CapabilityGrant", "doc": "what its permissions let the agent do"},
         {"name": "undecidedPermissions", "type": "[]UndecidedPermission", "doc": "its permissions whose capabilities are not decided"},
         {"name": "settingRefs", "type": "[]SettingRef", "doc": "the references of the values of its setting inputs"},
