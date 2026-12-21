@@ -359,14 +359,40 @@ func TestLiteralValues(t *testing.T) {
 			t.Errorf("%s: %s %v", c.name, strings.Join(got, ","), ok)
 		}
 	}
-	// No GitHub documentation quote says that a dispatch with a value outside
-	// the options of a choice input is refused, so a choice input gives no values.
-	for _, value := range []string{"${{ inputs.kind }}", "${{ github.event.inputs.kind }}", "${{ inputs['kind'] }}"} {
-		w := parse(t, "on:\n  workflow_dispatch:\n    inputs:\n      kind:\n        type: choice\n        options: [a, b]\njobs:\n  a:\n    runs-on: x\n    container: '"+strings.ReplaceAll(value, "'", "''")+"'\n    steps:\n      - run: echo\n")
+	// A choice input gives its options: GitHub refuses a dispatch whose value
+	// is not one of the options with HTTP 422 (observed on 2026-12-01 with gh
+	// workflow run and with the REST API, also for a default that is not one
+	// of the options). On a run of another event the input is empty.
+	for _, c := range []struct {
+		name, on, value, want string
+		ok                    bool
+	}{
+		{"inputs", "", "${{ inputs.kind }}", `"a","b"`, true},
+		{"event inputs", "", "${{ github.event.inputs.kind }}", `"a","b"`, true},
+		{"index", "", "${{ inputs['kind'] }}", `"a","b"`, true},
+		{"another event", "  push:\n", "${{ inputs.kind }}", `"a","b",""`, true},
+		{"call declares", "  workflow_call:\n    inputs:\n      kind: {type: string}\n", "${{ inputs.kind }}", "", false},
+		{"call inputs not known", "  workflow_call:\n    inputs: ${{ x }}\n", "${{ inputs.kind }}", "", false},
+		{"call declares another", "  workflow_call:\n    inputs:\n      other: {type: string}\n", "${{ inputs.kind }}", `"a","b",""`, true},
+		{"string", "", "${{ inputs.text }}", "", false},
+		{"text beside", "", "x-${{ inputs.kind }}", "", false},
+	} {
+		w := parse(t, "on:\n  workflow_dispatch:\n    inputs:\n      kind:\n        type: choice\n        options: [a, b]\n      text: {type: string}\n"+c.on+"jobs:\n  a:\n    runs-on: x\n    container: '"+strings.ReplaceAll(c.value, "'", "''")+"'\n    steps:\n      - run: echo\n")
 		j := w.Jobs.Value.Entries[0].Value.Value
-		if vals, ok := LiteralValues(w, j, j.Container.Value.Image.Value); ok {
-			t.Errorf("choice %s: %v %v", value, vals, ok)
+		vals, ok := LiteralValues(w, j, j.Container.Value.Image.Value)
+		var got []string
+		for _, v := range vals {
+			got = append(got, literalText(v))
 		}
+		if ok != c.ok || ok && strings.Join(got, ",") != c.want {
+			t.Errorf("choice %s: %s %v", c.name, strings.Join(got, ","), ok)
+		}
+	}
+	// an option with a ${{ }} is not written out
+	w := parse(t, "on:\n  workflow_dispatch:\n    inputs:\n      kind:\n        type: choice\n        options: [a, '${{ x }}']\njobs:\n  a:\n    runs-on: x\n    container: ${{ inputs.kind }}\n    steps:\n      - run: echo\n")
+	j := w.Jobs.Value.Entries[0].Value.Value
+	if vals, ok := LiteralValues(w, j, j.Container.Value.Image.Value); ok {
+		t.Errorf("choice of a ${{ }}: %v", vals)
 	}
 }
 

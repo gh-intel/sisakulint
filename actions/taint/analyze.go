@@ -438,6 +438,9 @@ func (c scope) classify(path []expr.PathElem, env int, form writtenForm) ExprRef
 	switch name(0) {
 	case "github":
 		if c.dispatch && name(1) == "event" && name(2) == "inputs" && c.wf.On.Value.DispatchDeclares(name(3)) {
+			if len(path) == 4 && dispatchLiteral(c.wf, path[3].Name) {
+				return ExprRef{} // one of the options written out, none of which can be code
+			}
 			return gap(analysis.InconclusiveRefInputDispatch)
 		}
 		var on, lines, dash, dashUndecided, repo, cmds, undecided, paths []analysis.EventActivity
@@ -511,6 +514,9 @@ func (c scope) classify(path []expr.PathElem, env int, form writtenForm) ExprRef
 			// workflow_call or not; one that only workflow_call declares
 			// is empty on a dispatch
 			if c.dispatch && c.wf.On.Value.DispatchDeclares(name(1)) {
+				if len(path) == 2 && dispatchLiteral(c.wf, path[1].Name) {
+					return ExprRef{} // one of the options written out, none of which can be code
+				}
 				return gap(analysis.InconclusiveRefInputDispatch)
 			}
 			if cov == analysis.CallerCoverageAll {
@@ -554,6 +560,26 @@ func matrixLiteral(w *workflow.Workflow, j workflow.Job, path []expr.PathElem) b
 	for _, v := range vals {
 		s, ok := v.Str()
 		if !ok || !matrixSafe(s) {
+			return false
+		}
+	}
+	return true
+}
+
+// dispatchLiteral is whether the input name of workflow_dispatch of w is
+// of the type choice (workflow.On.DispatchChoices), each of its values of
+// letters, digits and -_.,:/@+= alone (matrixSafe), as a matrix value
+// written out is.
+func dispatchLiteral(w *workflow.Workflow, name string) bool {
+	if name == "" {
+		return false
+	}
+	choices, ok := w.On.Value.DispatchChoices(name)
+	if !ok {
+		return false
+	}
+	for _, s := range choices {
+		if !matrixSafe(s) {
 			return false
 		}
 	}

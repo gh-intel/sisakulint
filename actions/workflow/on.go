@@ -156,6 +156,67 @@ func (r *reader) output(e *entry, p pos) Field[Output] {
 	return f
 }
 
+// DispatchChoices are the values the input name may have in a run of a
+// workflow whose on is o: the options of the input name of
+// workflow_dispatch, of the type choice, each written out, and the empty
+// string when another event runs the workflow too, where the input is
+// empty. GitHub refuses a dispatch whose value of a choice input is not
+// one of the options, with 422 (observed on 2026-12-01 with gh workflow
+// run and with the REST API, also for a default that is not one of the
+// options). ok is false when the input is not such an input, or when
+// workflow_call declares an input of the name or inputs not known: the
+// caller gives that input any value.
+func (o On) DispatchChoices(name string) ([]string, bool) {
+	e, ok := o.Event(EventNameWorkflowDispatch)
+	if !ok || name == "" || e.Inputs.Status != Present {
+		return nil, false
+	}
+	if c, ok := o.Event(EventNameWorkflowCall); ok {
+		switch c.Inputs.Status {
+		case Present:
+			if _, ok := c.Inputs.Value.Lookup(name); ok {
+				return nil, false
+			}
+		case Absent:
+		default:
+			return nil, false
+		}
+	}
+	in, ok := e.Inputs.Value.Lookup(name)
+	if !ok || in.Value.Status != Present {
+		return nil, false
+	}
+	t := in.Value.Value.Type
+	if t.Status != Present || hasExprPart(t.Value) || t.Value.AsString() != "choice" {
+		return nil, false
+	}
+	opts := in.Value.Value.Options
+	if opts.Status != Present || len(opts.Value.Items) == 0 {
+		return nil, false
+	}
+	var out []string
+	for _, x := range opts.Value.Items {
+		if hasExprPart(x) {
+			return nil, false
+		}
+		out = append(out, x.AsString())
+	}
+	if len(o.Events) > 1 {
+		out = append(out, "")
+	}
+	return out, true
+}
+
+// hasExprPart is whether s has a ${{ }}.
+func hasExprPart(s String) bool {
+	for _, p := range s.Parts {
+		if p.Expr {
+			return true
+		}
+	}
+	return false
+}
+
 // DispatchDeclares is whether the workflow_dispatch of o may have the input
 // name: o has workflow_dispatch, and its inputs declare name or are not
 // known (an expression). An empty name, of an index whose value is not

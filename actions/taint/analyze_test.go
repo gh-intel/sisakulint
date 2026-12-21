@@ -761,3 +761,29 @@ jobs:
 		t.Errorf("matrix gaps: %v", got)
 	}
 }
+
+// TestRefDispatchChoice: an input of workflow_dispatch of the type choice
+// whose options are each of letters, digits and -_.,:/@+= alone is no gap,
+// in its three spellings; an input of the type string, an option with
+// another character, and an input workflow_call declares too stay gaps.
+func TestRefDispatchChoice(t *testing.T) {
+	for _, c := range []struct {
+		name, on string
+		want     []bool // whether each reference is a gap
+	}{
+		{"choice", "", []bool{false, false, false, true, true}},
+		{"another event", "  push:\n", []bool{false, false, false, true, true}},
+		{"call declares", "  workflow_call:\n    inputs:\n      kind: {type: string}\n", []bool{true, true, true, true, true}},
+	} {
+		src := "on:\n  workflow_dispatch:\n    inputs:\n      kind:\n        type: choice\n        options: [patch, minor, major]\n      text: {type: string}\n      semi:\n        type: choice\n        options: [a, 'a;b']\n" + c.on +
+			"jobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ${{ inputs.kind }} ${{ github.event.inputs.kind }} ${{ inputs['kind'] }} ${{ inputs.text }} ${{ inputs.semi }}\n"
+		w, _ := workflow.Parse(cst.ParseMode([]byte(src), cst.ModeGitHub))
+		var got []bool
+		for _, r := range Analyze(w, nil).Sinks[0].Refs {
+			got = append(got, r.Verdict == analysis.Inconclusive)
+		}
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%s: gaps %v, want %v", c.name, got, c.want)
+		}
+	}
+}

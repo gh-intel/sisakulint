@@ -38,7 +38,7 @@ const reachDispatch = ". On workflow_dispatch, the one who dispatches the workfl
 // the reach of a step: of what, on a step whose prompt has an input of
 // workflow_dispatch.
 func promptDispatchText(what string) string {
-	return what + ", of a step that can run on workflow_dispatch and whose prompt has a ${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs): " + dispatcherChooses
+	return what + ", of a step that can run on workflow_dispatch and whose prompt has a ${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs): " + dispatcherChooses + choiceSafe
 }
 
 // reachOrDispatch reports a place of a step that no attacker's text
