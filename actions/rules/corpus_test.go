@@ -239,7 +239,7 @@ func TestCorpus(t *testing.T) {
 // gave.
 func checkFixedSyntax(t *testing.T, label string, in lint.Inputs, reg *lint.Registry, r facts.Resolver, rep lint.Report) (int, lint.Applied) {
 	t.Helper()
-	applied, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SafetyReview)
+	applied, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SelectAllFixes())
 	if err != nil {
 		t.Errorf("%s: ApplyFixes: %v", label, err)
 		return 0, lint.Applied{}

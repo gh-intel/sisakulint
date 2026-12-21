@@ -435,7 +435,6 @@ var cachePoisoningMeta = lint.Meta{
 	FixKinds: []lint.FixKind{{
 		ID:                  CacheModeNoWriteID,
 		Title:               "save nothing to the cache on the attacker's events: cache-mode read (or none for write-only)",
-		Safety:              lint.SafetyReview,
 		PossibleSideEffects: []ir.SideEffect{ir.SideEffectCacheNotSaved},
 	}},
 }

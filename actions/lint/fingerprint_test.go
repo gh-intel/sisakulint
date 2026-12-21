@@ -125,7 +125,7 @@ jobs:
       - *s
 `
 	fixer := meta("fixer")
-	fixer = fixing(fixer, FixKind{ID: fixF, Title: "f", Safety: SafetySafe})
+	fixer = fixing(fixer, FixKind{ID: fixF, Title: "f"})
 	r := run(t, wf(src), nil, unmarkedStep(fixer, func(c *RuleContext, s workflow.Step) FindingDraft {
 		return FindingDraft{Args: said("x"), Location: At(c.input, s.Base), Fix: &Fix{KindID: fixF, Title: "f", Edits: []edit.Edit{markEdit(c, s, "f")}}}
 	}))

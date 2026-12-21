@@ -206,7 +206,7 @@ func (p *printer) tail(f fold, fix *fixLine, found []factLine, verbose bool) {
 		p.line("  fact: %s", x.text())
 	}
 	if x := fix; x != nil {
-		p.line("  fix (%s): %s  [%s]", x.safety, clean(x.title), applyFlag(x.safety))
+		p.line("  fix: %s  [%s]", clean(x.title), applyFlag(f.rule, x.kind))
 		for _, e := range x.sideEffects {
 			p.line("    side effect: %s", clean(e.Text()))
 		}
@@ -217,12 +217,9 @@ func (p *printer) tail(f fold, fix *fixLine, found []factLine, verbose bool) {
 	p.line("")
 }
 
-// applyFlag is the flag that applies a fix of safety s.
-func applyFlag(s lint.Safety) string {
-	if s != lint.SafetySafe {
-		return "--fix=review"
-	}
-	return "--fix"
+// applyFlag is the flag that applies the fixes of the fix kind of a rule.
+func applyFlag(rule lint.RuleID, kind lint.FixKindID) string {
+	return "--fix=" + rule.String() + "." + kind.String()
 }
 
 // quality writes the findings of the quality rules, by kind in the order
@@ -586,7 +583,7 @@ func (p *printer) fix(f *lint.FixResult) {
 	if f == nil {
 		return
 	}
-	p.line("fix (%s)  wrote %s", f.Safety, count(len(f.Written), "file"))
+	p.line("fix  wrote %s", count(len(f.Written), "file"))
 	for _, n := range f.Written {
 		p.line("  %s", p.paint(cyan, clean(n.String())))
 	}

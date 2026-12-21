@@ -91,7 +91,7 @@ func TestTermsCoverSchemas(t *testing.T) {
 		return rest
 	}
 	heads := map[string]string{
-		"attacker": "### attacker\n", "gain": "### gain\n", "need": "### need\n", "decider": "### decider\n", "safety": "### safety\n",
+		"attacker": "### attacker\n", "gain": "### gain\n", "need": "### need\n", "decider": "### decider\n",
 		"severity": "### severity\n", "likelihood": "### likelihood\n", "input-kind": "### input-kind\n",
 		"attack-vector": "#### AV: ", "attack-complexity": "#### AC: ", "attack-requirements": "#### AT: ", "privileges-required": "#### PR: ",
 		"user-interaction": "#### UI: ", "impact": "#### VC, VI, VA, SC, SI, SA: ", "exploit-maturity": "#### E: ",

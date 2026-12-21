@@ -567,7 +567,6 @@ var knownVulnerableActionsMeta = lint.Meta{
 		ID:                  UpgradeVersionID,
 		Title:               "pin a uses pinned to a full SHA to the commit of the first version that fixes every advisory found and is in the range of no advisory of the package, and name the version of the commit in the comment at the end of the line of the uses",
 		FactKinds:           []facts.Kind{facts.KindGitRefCommit},
-		Safety:              lint.SafetyReview,
 		PossibleSideEffects: []ir.SideEffect{ir.SideEffectVersionChanged},
 	}},
 }

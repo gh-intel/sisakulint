@@ -236,7 +236,7 @@ if (typeof document !== "undefined") {
   function fixView(f) {
     const d = el("div", "fix");
     if (f.fix) {
-      d.appendChild(el("h3", null, "Fix (" + f.fix.safety + ")"));
+      d.appendChild(el("h3", null, "Fix (" + f.fix.kind_id + ")"));
       d.appendChild(el("p", "fix-title", f.fix.title));
       if (f.fix.side_effects.length) {
         const ul = el("ul", "side-effects");
@@ -695,7 +695,7 @@ if (typeof document !== "undefined") {
   const starters = (rs, p) => frag(rs.map((x, i) => [i ? ", " : "", x.event + ": ", valueEl(child(p, "run_starter"), x.run_starter), x.run_starter === "other" ? " (started by others)" : ""]));
   const actor = (a, p) => fields(a, { attacker: null, via: null, events: null, run_starters: starters, gains: null }, p);
   const incident = (x, p) => fields(x, { id: null, date: null, cve: null, summary: null, advisory: cite, compromised: null, downstream: null }, p);
-  const fixKind = (f, p) => fields(f, { id: null, title: null, safety: null, fact_kinds: null, possible_side_effects: (es) => listOf(es, (e) => e.id + ": " + e.text) }, p);
+  const fixKind = (f, p) => fields(f, { id: null, title: null, fact_kinds: null, possible_side_effects: (es) => listOf(es, (e) => e.id + ": " + e.text) }, p);
   const factKinds = (ks, p) => listOf(ks, (k) => frag(valueEl(child(p, "kind"), k.kind), " (" + k.provider + ")"));
   // form is an undetected form or an inconclusive kind at the path p.
   const form = (f, p) => fields(f, { id: null, text: null, ...disposition }, p);

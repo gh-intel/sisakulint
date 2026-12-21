@@ -222,7 +222,6 @@ func (r Report) narrowTo(names []facts.InputPath) Report {
 // It counts for nothing in Classify: the findings are of the files before
 // the fixes.
 type FixResult struct {
-	Safety  Safety            // the fixes asked for: SafetySafe, or SafetyReview for all
 	Written []facts.InputPath // the files written, in the order of their names
 	Error   string            // empty when every file to fix was written
 	// UncheckedRules are the rules not run a field of which the fixes change
@@ -649,14 +648,11 @@ func (r Report) MarshalJSON() ([]byte, error) {
 		out.Errors = append(out.Errors, ej)
 	}
 	if f := r.Fix; f != nil {
-		if !f.Safety.valid() {
-			return nil, errors.New("a FixResult without a Safety")
-		}
 		ids := []RuleID{}
 		for _, u := range f.UncheckedRules {
 			ids = append(ids, u.Rule)
 		}
-		out.Fix = &fixResultJSON{Safety: f.Safety, Written: nonNil(f.Written), Error: f.Error, UncheckedRules: ids}
+		out.Fix = &fixResultJSON{Written: nonNil(f.Written), Error: f.Error, UncheckedRules: ids}
 	}
 	return marshal(out)
 }
@@ -675,7 +671,6 @@ func (u UnreadUses) MarshalJSON() ([]byte, error) {
 }
 
 type fixResultJSON struct {
-	Safety         Safety            `json:"safety"`
 	Written        []facts.InputPath `json:"written"`
 	Error          string            `json:"error,omitempty"`
 	UncheckedRules []RuleID          `json:"unchecked_rules"`

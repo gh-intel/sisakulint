@@ -70,7 +70,7 @@ jobs:
 	pin := meta("pin-step")
 	pin = asking(pin, facts.KindTestFlag, facts.KindTestText)
 	same := MustFixKindID("same") // a name of its own in the golden report
-	pin = fixing(pin, FixKind{ID: same, Title: "mark it", FactKinds: []facts.Kind{facts.KindTestFlag}, Safety: SafetyReview, PossibleSideEffects: []ir.SideEffect{ir.SideEffectUnquotedOneWord}})
+	pin = fixing(pin, FixKind{ID: same, Title: "mark it", FactKinds: []facts.Kind{facts.KindTestFlag}, PossibleSideEffects: []ir.SideEffect{ir.SideEffectUnquotedOneWord}})
 	pinRule := unmarkedStep(pin, func(c *RuleContext, s workflow.Step) FindingDraft {
 		f := FindingDraft{Args: said("a step of " + c.input.Name.String()), Location: At(c.input, s.Base),
 			Related: []Related{{Location: At(c.input, c.workflow.Base), Note: "the workflow"}}}
@@ -224,11 +224,11 @@ func TestReportFix(t *testing.T) {
 		fix  FixResult
 		want string
 	}{
-		{FixResult{Safety: SafetySafe}, `,"fix":{"safety":"safe","written":[],"unchecked_rules":[]}}`},
-		{FixResult{Safety: SafetyReview, Written: []facts.InputPath{facts.MustCleanInputPath("a.yml"), facts.MustCleanInputPath("b/action.yml")}},
-			`,"fix":{"safety":"review","written":["a.yml","b/action.yml"],"unchecked_rules":[]}}`},
-		{FixResult{Safety: SafetySafe, Written: []facts.InputPath{facts.MustCleanInputPath("a.yml")}, Error: "b/action.yml: a symlink"},
-			`,"fix":{"safety":"safe","written":["a.yml"],"error":"b/action.yml: a symlink","unchecked_rules":[]}}`},
+		{FixResult{}, `,"fix":{"written":[],"unchecked_rules":[]}}`},
+		{FixResult{Written: []facts.InputPath{facts.MustCleanInputPath("a.yml"), facts.MustCleanInputPath("b/action.yml")}},
+			`,"fix":{"written":["a.yml","b/action.yml"],"unchecked_rules":[]}}`},
+		{FixResult{Written: []facts.InputPath{facts.MustCleanInputPath("a.yml")}, Error: "b/action.yml: a symlink"},
+			`,"fix":{"written":["a.yml"],"error":"b/action.yml: a symlink","unchecked_rules":[]}}`},
 	} {
 		rep.Fix = &c.fix
 		b, err := json.Marshal(rep)
@@ -242,11 +242,7 @@ func TestReportFix(t *testing.T) {
 			t.Errorf("%+v does not fit report-v0.json: %v", c.fix, err)
 		}
 	}
-	rep.Fix = &FixResult{}
-	if b, err := json.Marshal(rep); err == nil {
-		t.Errorf("a FixResult without a Safety is written: %s", b)
-	}
-	emptyError := string(plain[:len(plain)-1]) + `,"fix":{"safety":"safe","written":[],"error":"","unchecked_rules":[]}}`
+	emptyError := string(plain[:len(plain)-1]) + `,"fix":{"written":[],"error":"","unchecked_rules":[]}}`
 	if err := s.Validate("report-v0.json", "#", []byte(emptyError)); err == nil {
 		t.Error("report-v0.json takes an empty fix.error")
 	}

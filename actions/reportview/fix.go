@@ -15,7 +15,6 @@ import (
 type Fix struct {
 	KindID      lint.FixKindID  `json:"kind_id"`
 	Title       string          `json:"title"`
-	Safety      lint.Safety     `json:"safety"`
 	SideEffects []FixSideEffect `json:"side_effects"`
 	Edits       []FixEdit       `json:"edits"`
 }
@@ -40,15 +39,9 @@ type NoFix struct {
 	Note   string         `json:"note"`
 }
 
-// fixOf is the fix of f as the page shows it: its safety as the registry
-// declares its kind, and its edits as the lines of the input of f.
-func fixOf(f lint.Finding, in lint.Inputs, reg *lint.Registry) (*Fix, error) {
+// fixOf is the fix of f as the page shows it: its edits as the lines of the input of f.
+func fixOf(f lint.Finding, in lint.Inputs) (*Fix, error) {
 	x := &Fix{KindID: f.Fix.KindID, Title: f.Fix.Title, SideEffects: []FixSideEffect{}, Edits: []FixEdit{}}
-	if m, ok := reg.Meta(f.Rule); ok {
-		if k, ok := m.FixKind(f.Fix.KindID); ok {
-			x.Safety = k.Safety
-		}
-	}
 	for _, e := range f.Fix.SideEffects {
 		x.SideEffects = append(x.SideEffects, FixSideEffect{ID: e, Text: e.Text()})
 	}

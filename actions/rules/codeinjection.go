@@ -338,9 +338,9 @@ var (
 	EnvVarReviewID = lint.MustFixKindID(ir.FixEnvVarReview.String())
 
 	stepFixKinds = []lint.FixKind{
-		{ID: EnvVarID, Title: "move the expressions into the env of the step, and read the variables where they were, quoted as the shell needs (bash and sh)", Safety: lint.SafetyReview,
+		{ID: EnvVarID, Title: "move the expressions into the env of the step, and read the variables where they were, quoted as the shell needs (bash and sh)",
 			PossibleSideEffects: []ir.SideEffect{ir.SideEffectValueNotReadAsScript}},
-		{ID: EnvVarReviewID, Title: "for a script (code-injection): move the expressions into the env of the step and read them as \"${NAME}\" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name<<DELIM random", Safety: lint.SafetyReview,
+		{ID: EnvVarReviewID, Title: "for a script (code-injection): move the expressions into the env of the step and read them as \"${NAME}\" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name<<DELIM random",
 			PossibleSideEffects: []ir.SideEffect{ir.SideEffectUnquotedOneWord, ir.SideEffectPatternLiteral, ir.SideEffectPwshUnchecked, ir.SideEffectGitHubScriptUnchecked, ir.SideEffectLineBreaksRemoved, ir.SideEffectRandomDelimiter, ir.SideEffectValueNotReadAsScript}},
 	}
 )

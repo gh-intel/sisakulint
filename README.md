@@ -83,9 +83,9 @@ GITHUB_TOKEN=$(gh auth token) go run ./cmd/sisakulint --root <repository> --onli
 # Give facts one by one (the value is JSON). These answers take precedence over the facts file and the API
 go run ./cmd/sisakulint --root <repository> --fact repo.public=false --fact 'repo.environment-protected[environment=prod]=true'
 
-# Show the fixes as a diff without applying them. --fix applies only the safe fixes, and --fix=review applies all fixes
-# For a review fix, the side effects (changes other than the removal of the Finding) are printed below the fix line of the text output and in fix.side_effects of the Report
-go run ./cmd/sisakulint --root <repository> --fix=review --dry-run
+# Show the fixes as a diff without applying them. --fix=<rule>.<fix kind>[,...] applies only the fix kinds named (for example --fix=commit-sha.pin-sha), and --fix=all applies all fixes. --fix alone writes nothing and exits with 64
+# For a fix, the side effects (changes other than the removal of the Finding) are printed below the fix line of the text output and in fix.side_effects of the Report
+go run ./cmd/sisakulint --root <repository> --fix=all --dry-run
 
 # Exclude the files under testdata and vendor. The action.yml files under them are not read, and appear in the Report as excluded
 go run ./cmd/sisakulint --root <repository> --exclude testdata --exclude vendor
@@ -103,7 +103,7 @@ GITHUB_TOKEN=$(gh auth token) go run ./cmd/sisakulint --remote <owner>/<name>@v1
 GITHUB_TOKEN=$(gh auth token) go run ./cmd/sisakulint --remote <owner>/<name> --pull-request 42 --pull-request-head <SHA>
 
 # Write the files that were read to DIR, and apply the fixes to DIR (DIR is a path that does not exist)
-GITHUB_TOKEN=$(gh auth token) go run ./cmd/sisakulint --remote <owner>/<name> --pull-request 42 --write-snapshot fixed --fix=review
+GITHUB_TOKEN=$(gh auth token) go run ./cmd/sisakulint --remote <owner>/<name> --pull-request 42 --write-snapshot fixed --fix=all
 
 # Write SARIF 2.1.0 for code scanning of GitHub (see "Uploading to code scanning" below). --sarif writes the file regardless of --format
 go run ./cmd/sisakulint --root <repository> --format sarif > sisakulint.sarif

@@ -489,7 +489,7 @@ runs:
 	if want := []string{"github.event.pull_request.head.ref", "github.head_ref"}; !slices.Equal(refs, want) {
 		t.Fatalf("findings %v, want %v", refs, want)
 	}
-	applied, err := lint.ApplyFixes(context.Background(), in, reg, nil, rep, lint.SafetyReview)
+	applied, err := lint.ApplyFixes(context.Background(), in, reg, nil, rep, lint.SelectAllFixes())
 	if err != nil {
 		t.Fatal(err)
 	}

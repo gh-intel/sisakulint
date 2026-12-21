@@ -187,7 +187,7 @@ func findingOf(f lint.Finding, in lint.Inputs, reg *lint.Registry, answer func(f
 		}
 	}
 	if f.Fix != nil {
-		if x.Fix, err = fixOf(f, in, reg); err != nil {
+		if x.Fix, err = fixOf(f, in); err != nil {
 			return Finding{}, err
 		}
 	}

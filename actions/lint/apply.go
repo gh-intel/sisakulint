@@ -12,6 +12,30 @@ import (
 	"github.com/gh-intel/sisakulint/yaml/cst/v1/edit"
 )
 
+// FixSelection is the fix kinds --fix asks to write: all of them, or those
+// it names. The zero value selects none.
+type FixSelection struct {
+	all bool
+	by  map[FixBy]bool
+}
+
+// SelectAllFixes selects every fix kind.
+func SelectAllFixes() FixSelection { return FixSelection{all: true} }
+
+// SelectFixes selects the fix kinds named.
+func SelectFixes(by ...FixBy) FixSelection {
+	s := FixSelection{by: map[FixBy]bool{}}
+	for _, b := range by {
+		s.by[b] = true
+	}
+	return s
+}
+
+// Selects is whether the fix kind of a rule is selected.
+func (s FixSelection) Selects(rule RuleID, kind FixKindID) bool {
+	return s.all || s.by[FixBy{rule, kind}]
+}
+
 // Applied is what ApplyFixes gives: the new bytes of each input that
 // changes, and the rules the registry skipped a field of which the fixes
 // change (Unchecked).
@@ -24,7 +48,8 @@ type Applied struct {
 // rep made by Run from in, reg and r (all its findings, so that the run
 // again is compared with all), and
 // gives the new bytes of each input that changes. With
-// safety Safe only the fixes that are safe are applied; with Review, all.
+// sel only the fixes of the kinds it names are applied (all of them when it
+// selects all).
 // The same edit in several findings (an anchor's scalar, used through
 // aliases) is applied once; edits that overlap otherwise are an error. The
 // inputs are then run again: a fixed finding still there, a finding that
@@ -35,7 +60,7 @@ type Applied struct {
 // rep did not ask is what the facts of rep derive, else r's answer. When reg skipped rules, the IRs of each input
 // changed are compared before and after the fixes, and each rule skipped
 // a field of which changes is in Unchecked; those rules do not run.
-func ApplyFixes(ctx context.Context, in Inputs, reg *Registry, r facts.Resolver, rep Report, safety Safety) (Applied, error) {
+func ApplyFixes(ctx context.Context, in Inputs, reg *Registry, r facts.Resolver, rep Report, sel FixSelection) (Applied, error) {
 	byTree := map[*cst.Tree]int{}
 	for i, x := range in.List {
 		if x.Tree != nil {
@@ -54,11 +79,11 @@ func ApplyFixes(ctx context.Context, in Inputs, reg *Registry, r facts.Resolver,
 		if !ok {
 			return Applied{}, fmt.Errorf("the rule %s of %s is not in the registry", f.Rule, f.Fingerprint)
 		}
-		k, ok := m.FixKind(x.KindID)
+		_, ok = m.FixKind(x.KindID)
 		if !ok {
 			return Applied{}, fmt.Errorf("the fix %s of %s is not of a kind its rule declares", x.KindID, f.Fingerprint)
 		}
-		if safety == SafetySafe && k.Safety != SafetySafe {
+		if !sel.Selects(f.Rule, x.KindID) {
 			continue
 		}
 		i, ok := byTree[f.fixTree]

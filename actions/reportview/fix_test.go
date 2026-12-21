@@ -71,7 +71,7 @@ func TestBuildFix(t *testing.T) {
 			none = f.NoFix
 		}
 	}
-	if fix == nil || fix.KindID.String() != "env-var-review" || fix.Safety != lint.SafetyReview {
+	if fix == nil || fix.KindID.String() != "env-var-review" {
 		t.Fatalf("fix %+v", fix)
 	}
 	if !slices.Equal(fix.SideEffects, []FixSideEffect{{ID: ir.SideEffectUnquotedOneWord, Text: ir.SideEffectUnquotedOneWord.Text()}, {ID: ir.SideEffectValueNotReadAsScript, Text: ir.SideEffectValueNotReadAsScript.Text()}}) {

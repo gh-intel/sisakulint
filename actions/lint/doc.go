@@ -29,7 +29,7 @@
 //	               Inputs.Repo from the answer of input.repository (withInputRepository)
 //	cond.go        Condition, All, Any, FactEq, FactAbsent, InputPresent, Eval: Kleene's logic
 //	               (expr.Truth)
-//	finding.go     FindingDraft, Location, At, AtSpan, Fix, NoFix, Severity, InputKind, Safety
+//	finding.go     FindingDraft, Location, At, AtSpan, Fix, NoFix, Severity, InputKind
 //	registry.go    Meta, FindingText, FindingKind, FixKind, UndetectedForm, InconclusiveKind,
 //	               FalsePositiveForm, Example, Registry, NewRegistry
 //	argument.go    KindArgument, KindArgumentName: the arguments a kind of finding declares

@@ -156,7 +156,7 @@ func TestArtifactPoisoningIncidents(t *testing.T) {
 // under runner.temp, and the finding closes; a written path gets no fix.
 func TestArtifactPoisoningFix(t *testing.T) {
 	src := "on: " + apOn + "\njobs:\n  a:\n    runs-on: ubuntu-latest\n" + apRead + "    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          run-id: ${{ github.event.workflow_run.id }}\n          github-token: ${{ github.token }}\n      - run: npm ci\n"
-	out := applied(t, ArtifactPoisoning, src, downloadFacts{}, lint.SafetyReview)
+	out := applied(t, ArtifactPoisoning, src, downloadFacts{}, lint.SelectAllFixes())
 	if !strings.Contains(out, "          path: ${{ runner.temp }}/artifacts\n") {
 		t.Fatalf("not fixed:\n%s", out)
 	}

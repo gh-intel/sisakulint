@@ -254,7 +254,6 @@ var untrustedCheckoutMeta = lint.Meta{
 	FixKinds: []lint.FixKind{{
 		ID:                  BaseCheckoutID,
 		Title:               "check out the base's code: take out the inputs that name the pull request's (ref, and repository when it is the fork)",
-		Safety:              lint.SafetyReview,
 		PossibleSideEffects: []ir.SideEffect{ir.SideEffectPRCodeNotBuilt},
 	}},
 }

@@ -21,7 +21,7 @@ import (
 type ifFlipRule struct{ refs bool }
 
 func (r ifFlipRule) Meta() Meta {
-	return fixing(meta("test"), FixKind{ID: fixF, Title: "if true", Safety: SafetySafe})
+	return fixing(meta("test"), FixKind{ID: fixF, Title: "if true"})
 }
 
 func (r ifFlipRule) Check(_ context.Context, c *RuleContext, v ir.CodeInjectionReader) error {

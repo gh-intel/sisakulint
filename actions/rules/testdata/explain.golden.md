@@ -17844,7 +17844,6 @@ Another rule declares each of these with the same text: the text is under shared
 ### fix kinds
 
 - runner-temp-path: put the artifact's files out of the workspace: path: \${{ runner.temp }}/artifacts
-  - safety: review
   - possible side effects:
     - artifact-path-moved: Steps that read the files of the artifact where they were no longer find them.
 
@@ -21330,7 +21329,6 @@ Another rule declares each of these with the same text: the text is under shared
 ### fix kinds
 
 - persist-credentials-false: keep the checkout's credential out of .git/config: persist-credentials: false
-  - safety: review
   - possible side effects:
     - credential-not-persisted: Later steps that push or fetch with the credential of the checkout lose it.
 
@@ -22371,7 +22369,6 @@ Another rule declares each of these with the same text: the text is under shared
 ### fix kinds
 
 - author-context: compare the author of the pull request in place of the actor: github.event.pull_request.user.login
-  - safety: review
   - possible side effects:
     - actor-not-compared: A workflow meant to compare the actor (as for a run after a push of Dependabot) changes its meaning.
 
@@ -24412,7 +24409,6 @@ Another rule declares each of these with the same text: the text is under shared
 ### fix kinds
 
 - cache-mode-no-write: save nothing to the cache on the attacker's events: cache-mode read (or none for write-only)
-  - safety: review
   - possible side effects:
     - cache-not-saved: The job no longer saves to the cache; later runs that restore what it saved miss, until a trusted workflow saves it.
 
@@ -29854,11 +29850,9 @@ Another rule declares each of these with the same text: the text is under shared
 ### fix kinds
 
 - env-var: move the expressions into the env of the step, and read the variables where they were, quoted as the shell needs (bash and sh)
-  - safety: review
   - possible side effects:
     - value-not-read-as-script: The value of the \${{ }} expression is no longer parsed by the program that reads the script (the shell, or the JavaScript runtime of actions/github-script) as part of the script text: characters of the value that the program interpreted before the fix (such as \$, \`, \\, double quotes and line breaks) are taken as plain characters, and a workflow that relied on the program interpreting those characters runs differently.
 - env-var-review: for a script (code-injection): move the expressions into the env of the step and read them as "\${NAME}" where they were unquoted (bash and sh), as \$env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to \$GITHUB_ENV or \$GITHUB_OUTPUT, or make the delimiter of name&lt;&lt;DELIM random
-  - safety: review
   - possible side effects:
     - unquoted-one-word: An unquoted place becomes one word: a value with blanks is no longer read as several words, and outside &#91;&#91; ]] is no longer globbed.
     - pattern-literal: On the right of ==, =, != or =\~ inside &#91;&#91; ]], the value is compared as a string, not matched as a pattern or a regular expression.
@@ -33266,7 +33260,6 @@ Another rule declares each of these with the same text: the text is under shared
 ### fix kinds
 
 - pin-sha: pin the ref to the full SHA of the commit the runner runs for it now
-  - safety: review
   - fact kinds: git.ref-commit
   - possible side effects:
     - ref-resolution-assumed: The pin is the commit the fact gives for the name, the tag when a tag and a branch have the same name; the fix assumes that the runner takes the tag too, and if it takes the branch, the commit pinned is not the one the runner ran before the fix.
@@ -42251,7 +42244,6 @@ Another rule declares each of these with the same text: the text is under shared
 ### fix kinds
 
 - env-var-review: for a script (code-injection): move the expressions into the env of the step and read them as "\${NAME}" where they were unquoted (bash and sh), as \$env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to \$GITHUB_ENV or \$GITHUB_OUTPUT, or make the delimiter of name&lt;&lt;DELIM random
-  - safety: review
   - possible side effects:
     - unquoted-one-word: An unquoted place becomes one word: a value with blanks is no longer read as several words, and outside &#91;&#91; ]] is no longer globbed.
     - pattern-literal: On the right of ==, =, != or =\~ inside &#91;&#91; ]], the value is compared as a string, not matched as a pattern or a regular expression.
@@ -46418,7 +46410,6 @@ Another rule declares each of these with the same text: the text is under shared
 ### fix kinds
 
 - upgrade-version: pin a uses pinned to a full SHA to the commit of the first version that fixes every advisory found and is in the range of no advisory of the package, and name the version of the commit in the comment at the end of the line of the uses
-  - safety: review
   - fact kinds: git.ref-commit
   - possible side effects:
     - version-changed: The action or the reusable workflow runs another version, whose inputs, outputs and behavior may differ.
@@ -48186,7 +48177,6 @@ Another rule declares each of these with the same text: the text is under shared
 ### fix kinds
 
 - env-var-review: for a script (code-injection): move the expressions into the env of the step and read them as "\${NAME}" where they were unquoted (bash and sh), as \$env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to \$GITHUB_ENV or \$GITHUB_OUTPUT, or make the delimiter of name&lt;&lt;DELIM random
-  - safety: review
   - possible side effects:
     - unquoted-one-word: An unquoted place becomes one word: a value with blanks is no longer read as several words, and outside &#91;&#91; ]] is no longer globbed.
     - pattern-literal: On the right of ==, =, != or =\~ inside &#91;&#91; ]], the value is compared as a string, not matched as a pattern or a regular expression.
@@ -69841,11 +69831,9 @@ Another rule declares each of these with the same text: the text is under shared
 ### fix kinds
 
 - contains-array: compare whole values: contains(fromJSON('&#91;...]'), the reference), the words of the string split by white space and commas
-  - safety: review
   - possible side effects:
     - substring-not-matched: A part of the string no longer matches, and how the string is split into values is a guess of what the author meant.
 - equality: compare the whole value: contains(the reference, 'the string') becomes the reference == 'the string', when the string has the form of the value of the reference (a login, owner/name)
-  - safety: review
   - possible side effects:
     - superstring-not-matched: The fix assumes that the author meant the whole value: a value that has the string as a part and is not the string no longer matches.
 
@@ -73824,7 +73812,6 @@ Another rule declares each of these with the same text: the text is under shared
 ### fix kinds
 
 - base-checkout: check out the base's code: take out the inputs that name the pull request's (ref, and repository when it is the fork)
-  - safety: review
   - possible side effects:
     - pr-code-not-built: The job no longer builds or tests the code of the pull request.
 
@@ -77507,12 +77494,10 @@ Another rule declares each of these with the same text: the text is under shared
 ### fix kinds
 
 - pin-head-sha: check out the commit the approval saw: github.event.pull_request.head.sha in place of a branch or refs/pull/&lt;n>/head
-  - safety: review
   - fact kinds: repo.environment-protected
   - possible side effects:
     - approved-head-assumed: The job checks out the head of the pull request at the time of the event; the fix assumes that the approval is of that commit, and if the approval (as of the reviewers of an environment) is of a newer head, the job runs an older commit than the one the job before the fix ran.
 - pin-head-sha-review: check out the head the approval saw in place of refs/pull/&lt;n>/merge
-  - safety: review
   - fact kinds: repo.environment-protected
   - possible side effects:
     - merge-commit-replaced: The job checks out the head commit, not the merge commit with the base, so the code it gets differs.

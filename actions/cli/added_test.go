@@ -96,7 +96,7 @@ func TestAddAttackerUsage(t *testing.T) {
 	if got.code != 64 || !strings.Contains(got.stderr, "read-member") || !strings.Contains(got.stderr, "secrets-writer") {
 		t.Errorf("unknown: exit %d, stderr %q", got.code, got.stderr)
 	}
-	if got := run(t, args("--root", dir, "--add-attacker", "triage-account", "--fix")); got.code != 64 || !strings.Contains(got.stderr, "--add-attacker") {
+	if got := run(t, args("--root", dir, "--add-attacker", "triage-account", "--fix=all")); got.code != 64 || !strings.Contains(got.stderr, "--add-attacker") {
 		t.Errorf("with --fix: exit %d, stderr %q", got.code, got.stderr)
 	}
 }

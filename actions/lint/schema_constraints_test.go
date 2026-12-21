@@ -56,24 +56,6 @@ func TestSchemaConstraints(t *testing.T) {
 	reg := goldenRegistry(t)
 	rules, quality := reg["rules"], reg["quality_rules"]
 	every := func(map[string]any) bool { return true }
-	withSafe := func(want string) func(map[string]any) bool {
-		return func(m map[string]any) bool {
-			for _, f := range m["fix_kinds"].([]any) {
-				if f.(map[string]any)["safety"] == want {
-					return true
-				}
-			}
-			return false
-		}
-	}
-	fixKind := func(m map[string]any, safety string) map[string]any {
-		for _, f := range m["fix_kinds"].([]any) {
-			if f := f.(map[string]any); f["safety"] == safety {
-				return f
-			}
-		}
-		return nil
-	}
 	defaultRun := func(want string) func(map[string]any) bool {
 		return func(m map[string]any) bool { return m["default_run"] == want }
 	}
@@ -111,15 +93,6 @@ func TestSchemaConstraints(t *testing.T) {
 		}},
 		{"a rule run by facts without fact kinds", "meta", rules, defaultRun("given-facts"), func(m map[string]any) { delete(m, "default_run_fact_kinds") }},
 		{"a rule run by facts with no fact kind", "meta", rules, defaultRun("given-facts"), func(m map[string]any) { m["default_run_fact_kinds"] = []any{} }},
-		{"a side effect of a safe fix", "meta", rules, withSafe("review"), func(m map[string]any) {
-			// no fix kind of the registry is safe now: a fix to review that is made safe keeps its side effects
-			f := fixKind(m, "review")
-			f["safety"] = "safe"
-			f["possible_side_effects"] = []any{map[string]any{"id": "unquoted-one-word", "text": "x"}}
-		}},
-		{"no side effect of a fix to review", "meta", rules, withSafe("review"), func(m map[string]any) {
-			fixKind(m, "review")["possible_side_effects"] = []any{}
-		}},
 		{"a quality rule of no kind", "quality-meta", quality, every, func(m map[string]any) { m["finding_kinds"] = []any{} }},
 		{"no true positive of a quality kind", "quality-meta", quality, every, func(m map[string]any) { kind0(m)["true_positives"] = []any{} }},
 		{"no true negative of a quality kind", "quality-meta", quality, every, func(m map[string]any) { kind0(m)["true_negatives"] = []any{} }},

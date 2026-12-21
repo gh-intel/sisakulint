@@ -51,7 +51,6 @@ var (
 	nRemedy              = itemName{"remedy", "what a person does about a finding of the kind"}
 	nFixKinds            = itemName{"fix kinds", "the kinds of fixes the rule may give; under a kind, those a finding of it may give"}
 	nFactKinds           = itemName{"fact kinds", "kinds of facts about what is outside the inputs, such as a setting of a repository or the commit of a tag: under a kind, those the condition of a finding asks about, which holds only as the facts say; under a fix, those it needs; under a false positive form, those whose answer removes it (values: facts)"}
-	nSafety              = itemName{"safety", "whether a fix may be applied without a person looking (values: safety)"}
 	nPossibleSideEffects = itemName{"possible side effects", "under a fix, what applying it may change besides the finding, and why a person looks first; a fix given has those of them it makes"}
 	nAttackers           = itemName{"attackers", "the attackers of the threat of the rule the kind refers to (values: attacker)"}
 	nActor               = itemName{"actor", "an attacker (values: attacker), how they go about the attack, the events the attack takes, and what they get"}
@@ -101,7 +100,7 @@ var (
 // them.
 var itemNames = []itemName{
 	nCommit, nTerms, nProblem, nExpected, nSeverity, nTargets, nQuality, nDefaultRun, nFacets,
-	nFindingKinds, nDetected, nArguments, nConsequence, nImpact, nRemedy, nFixKinds, nFactKinds, nSafety, nPossibleSideEffects,
+	nFindingKinds, nDetected, nArguments, nConsequence, nImpact, nRemedy, nFixKinds, nFactKinds, nPossibleSideEffects,
 	nUndetectedForms, nInconclusive, nFalsePositiveForms, nExample, nFindingOn, nTruePositives, nTrueNegatives, nProvider, nRemovingAnswer, nDisposition, nRule, nDecidedBy, nNeeds, nAddedAttackers,
 	nThreat, nPreconditions, nPrecondition, nObserved, nRunner, nCites,
 	nAttackers, nActor, nVia, nEvents, nRunStarters, nGains,
@@ -140,7 +139,7 @@ var textTerms = []textTerm{
 		`the consequence: when a gate, a label or an approval admits a run by an act with a credential c, Excluded(c), and no flaw of W causes the act, the rules report no finding whose attack needs the gate, the label or the approval to admit a run that an attacker started`,
 	}},
 	{name: "example notes", doc: exampleNotesDoc()},
-	{name: "fix", doc: "a change to a file given to the linter, made of edits of the text of the file, that a rule computes for a finding. For each finding that has a fix, the output of a run shows the fix. --fix writes the safe fixes (see safety) into the files given to the linter, and --fix=review writes every fix, without asking. With --dry-run, no file given to the linter changes. Before the linter writes the fixes, the linter runs the rules again on the fixed text. The linter writes no fix into any file when two fixes overlap, or when the rules on the fixed text still report a finding that a fix was to remove, report a new finding, or change the certainty or the condition of a finding. Without --fix, no file given to the linter changes. A fix is different from the remedy of a finding kind: the remedy is what a person does about a finding"},
+	{name: "fix", doc: "a change to a file given to the linter, made of edits of the text of the file, that a rule computes for a finding. For each finding that has a fix, the output of a run shows the fix. --fix=<rule>.<fix kind> writes the fixes of the fix kinds it names into the files given to the linter, and --fix=all writes every fix, without asking; --fix with no value writes nothing. With --dry-run, no file given to the linter changes. Before the linter writes the fixes, the linter runs the rules again on the fixed text. The linter writes no fix into any file when two fixes overlap, or when the rules on the fixed text still report a finding that a fix was to remove, report a new finding, or change the certainty or the condition of a finding. Without --fix, no file given to the linter changes. A fix is different from the remedy of a finding kind: the remedy is what a person does about a finding"},
 }
 
 // noteKeyDocs are what each key of the notes of an example (noteKeys) says.

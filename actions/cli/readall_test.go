@@ -148,7 +148,7 @@ func TestReadAllUsage(t *testing.T) {
 func TestReadAllFix(t *testing.T) {
 	dir := readAllRepo(t)
 	before, _ := os.ReadFile(filepath.Join(dir, ".github/workflows/other.yml"))
-	if got := run(t, raw("--root", dir, "--rule", "code-injection", "--fix=review", "--read-all", ".github/workflows/caller.yml")); got.code >= ExitUsage {
+	if got := run(t, raw("--root", dir, "--rule", "code-injection", "--fix=all", "--read-all", ".github/workflows/caller.yml")); got.code >= ExitUsage {
 		t.Fatalf("exit %d: %s", got.code, got.stderr)
 	}
 	called, _ := os.ReadFile(filepath.Join(dir, ".github/workflows/called.yml"))

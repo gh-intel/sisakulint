@@ -64,7 +64,7 @@ func TestAllRulesExample(t *testing.T) {
 		if i > 0 {
 			continue
 		}
-		if _, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SafetyReview); err != nil {
+		if _, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SelectAllFixes()); err != nil {
 			t.Errorf("the fixes to review do not apply together: %v", err)
 		}
 	}

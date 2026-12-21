@@ -131,7 +131,7 @@ func TestRemoteUsage(t *testing.T) {
 		{"--remote", "o/r", "--github-api", api, "--root", "."},
 		{"--remote", "o/r", "--github-api", api, "--stdin-name", "x.yml"},
 		{"--remote", "o/r", "--github-api", api, "--repo", "o/r"},
-		{"--remote", "o/r", "--github-api", api, "--fix"},
+		{"--remote", "o/r", "--github-api", api, "--fix=all"},
 		{"--remote", "o", "--github-api", api},
 		{"--remote", "o/r@", "--github-api", api},
 		{"--remote", "https://github.com/o/r", "--github-api", api},
@@ -217,8 +217,8 @@ func TestRemoteDryRun(t *testing.T) {
 	g := githubtest.NewGit(t)
 	g.Commit("o/r", "main", files)
 	local := repoOfFiles(t, files)
-	l := run(t, raw("--root", local, "--rule", "code-injection", "--fix=review", "--dry-run"))
-	r := run(t, raw("--remote", "o/r", "--github-api", g.URL().String(), "--rule", "code-injection", "--fix=review", "--dry-run"))
+	l := run(t, raw("--root", local, "--rule", "code-injection", "--fix=all", "--dry-run"))
+	r := run(t, raw("--remote", "o/r", "--github-api", g.URL().String(), "--rule", "code-injection", "--fix=all", "--dry-run"))
 	if l.stdout == "" || l.stdout != r.stdout || l.code != r.code {
 		t.Errorf("the diffs differ (exit %d, %d):\n--root\n%s\n--remote\n%s\n%s", l.code, r.code, l.stdout, r.stdout, r.stderr)
 	}

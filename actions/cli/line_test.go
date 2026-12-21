@@ -51,7 +51,7 @@ func lineCount(rep lint.Report) int {
 func TestLineCount(t *testing.T) {
 	rep, in := runText(t, textRepo)
 	rep.Errors = []lint.RunError{{Message: "broke\x1b[2J"}, {Rule: lint.MustRuleID("commit-sha"), Input: facts.MustCleanInputPath("a.yml"), Message: "again"}}
-	rep.Fix = &lint.FixResult{Safety: lint.SafetySafe, Error: "b.yml: permission denied"}
+	rep.Fix = &lint.FixResult{Error: "b.yml: permission denied"}
 	got := linesOf(t, rep, in, false)
 	lines := strings.Split(strings.TrimSuffix(got, "\n"), "\n")
 	if len(lines) != lineCount(rep) {
@@ -80,8 +80,8 @@ func TestLineTags(t *testing.T) {
 	rep, in := runText(t, textRepo)
 	got := linesOf(t, rep, in, false)
 	for _, want := range []string{
-		"and an attacker controls it on issues [--fix=review]\n",
-		"controls it on gollum [--fix=review]\n",
+		"and an attacker controls it on issues [--fix=code-injection.env-var]\n",
+		"controls it on gollum [--fix=code-injection.env-var]\n",
 		"is not pinned to a full commit SHA [via alias at 10:15]\n",
 		" [conditional]\n",
 		".github/workflows/pins.yml:7:32: high commit-sha.unpinned: actions/setup-go@v5 is not pinned to a full commit SHA\n",
@@ -161,7 +161,7 @@ func TestLineNewlineInMessage(t *testing.T) {
 func TestLineFixFails(t *testing.T) {
 	dir, gh := repo(t), fakeGitHub(t)
 	symlinked(t, dir) // fix_test.go: action.yml is a symlink, which --fix refuses to write
-	got := run(t, Env{Args: []string{"--format", "line", "--root", dir, "--online", "--github-api", gh.URL, "--fix=review"}})
+	got := run(t, Env{Args: []string{"--format", "line", "--root", dir, "--online", "--github-api", gh.URL, "--fix=all"}})
 	if got.code != ExitFix || !strings.Contains(got.stdout, "sisakulint: fix: ") {
 		t.Errorf("exit %d; want %d, and why in the lines:\n%s", got.code, ExitFix, got.stdout)
 	}

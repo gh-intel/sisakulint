@@ -308,7 +308,7 @@ func TestSARIFDescriptors(t *testing.T) {
 // executionSuccessful is false when --fix failed, and the driver has the
 // version of the binary.
 func TestSARIFFailedFix(t *testing.T) {
-	b, err := sarifLog(lint.Report{Fix: &lint.FixResult{Safety: lint.SafetySafe, Error: "x.yml: a symlink"}}, lint.Inputs{}, registry(t), "v1.2.3")
+	b, err := sarifLog(lint.Report{Fix: &lint.FixResult{Error: "x.yml: a symlink"}}, lint.Inputs{}, registry(t), "v1.2.3")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -561,7 +561,7 @@ func TestSARIFFails(t *testing.T) {
 	if got.code != ExitIO || !strings.Contains(got.stderr, "--sarif") || got.stdout == "" {
 		t.Errorf("exit %d, stderr %q; want %d, why, and the text on stdout", got.code, got.stderr, ExitIO)
 	}
-	for _, a := range [][]string{{"--fix=review", "--dry-run", "--format", "sarif"}, {"--sarif", ""}, {"--format", "sarif2"}} {
+	for _, a := range [][]string{{"--fix=all", "--dry-run", "--format", "sarif"}, {"--sarif", ""}, {"--format", "sarif2"}} {
 		got := run(t, raw(append([]string{"--root", dir}, a...)...))
 		if got.code != ExitUsage {
 			t.Errorf("%v: exit %d, stderr %q; want %d", a, got.code, got.stderr, ExitUsage)
@@ -594,7 +594,7 @@ func TestSARIFReadAll(t *testing.T) {
 func TestSARIFAfterFix(t *testing.T) {
 	dir := example(t)
 	file := filepath.Join(t.TempDir(), "r.sarif")
-	got := run(t, raw("--root", dir, "--facts", filepath.Join(dir, "facts.json"), "--fix=review", "--sarif", file))
+	got := run(t, raw("--root", dir, "--facts", filepath.Join(dir, "facts.json"), "--fix=all", "--sarif", file))
 	b, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatalf("exit %d: %s: %v", got.code, got.stderr, err)
@@ -619,11 +619,11 @@ func TestSARIFAfterFix(t *testing.T) {
 		t.Errorf("no notification of the fixes written: %+v", ns)
 	}
 
-	// --fix writes the safe fixes only: a file whose fixes are all for
-	// review is not written, and its results keep their fixes
+	// --fix=all writes every fix: the results of a file written
+	// have no fixes left
 	dir = example(t)
 	report := filepath.Join(t.TempDir(), "r.json")
-	run(t, raw("--root", dir, "--facts", filepath.Join(dir, "facts.json"), "--fix=review", "--sarif", file, "--report", report))
+	run(t, raw("--root", dir, "--facts", filepath.Join(dir, "facts.json"), "--fix=all", "--sarif", file, "--report", report))
 	var rep struct {
 		Fix struct{ Written []string } `json:"fix"`
 	}

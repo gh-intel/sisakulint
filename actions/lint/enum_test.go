@@ -31,9 +31,6 @@ func TestEnums(t *testing.T) {
 		{"severity", func(t *testing.T) {
 			enumtest.Check(t, len(severityNames), false, ParseSeverity, in("registry-v0.json", "severity"))
 		}},
-		{"safety", func(t *testing.T) {
-			enumtest.Check(t, len(safetyNames), false, ParseSafety, in("registry-v0.json", "safety"))
-		}},
 		{"kind", func(t *testing.T) {
 			enumtest.Check(t, len(inputKindNames), false, ParseInputKind, in("registry-v0.json", "input-kind"))
 		}},
@@ -105,7 +102,7 @@ func TestEnumOrder(t *testing.T) {
 // TestEnumsInTheSchema: a value the schemas do not list is not a report's.
 func TestEnumsInTheSchema(t *testing.T) {
 	s := schemas(t)
-	for _, def := range []string{"severity", "safety", "input-kind"} {
+	for _, def := range []string{"severity", "input-kind"} {
 		if s.Validate("registry-v0.json", "#/$defs/"+def, []byte(`"severe"`)) == nil {
 			t.Errorf("$defs/%s takes severe", def)
 		}

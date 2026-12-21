@@ -187,7 +187,7 @@ func codeInjectionFix(t *testing.T, reg *lint.Registry, e lint.Example) (lint.Fi
 	if kind == noFix {
 		return noFix, e
 	}
-	applied, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SafetyReview)
+	applied, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SelectAllFixes())
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -73,7 +73,7 @@ func TestFileCommandSh(t *testing.T) {
 
 // fcFixed applies the fixes of code-injection and the three rules of file
 // commands to src, as review, and gives the workflow after them.
-func fcFixed(t *testing.T, src string, safety lint.Safety) (string, []string) {
+func fcFixed(t *testing.T, src string, sel lint.FixSelection) (string, []string) {
 	t.Helper()
 	rep, in, reg := checkRules(t, []lint.Rule{CodeInjection, EnvpathInjection, EnvvarInjection, OutputClobbering}, wfFile(src), nil)
 	var notes []string
@@ -82,7 +82,7 @@ func fcFixed(t *testing.T, src string, safety lint.Safety) (string, []string) {
 			notes = append(notes, f.Rule.String()+": "+f.NoFix.Note)
 		}
 	}
-	applied, err := lint.ApplyFixes(context.Background(), in, reg, &refs{}, rep, safety)
+	applied, err := lint.ApplyFixes(context.Background(), in, reg, &refs{}, rep, sel)
 	if err != nil {
 		t.Fatalf("ApplyFixes: %v", err)
 	}
@@ -107,7 +107,7 @@ func TestFileCommandFix(t *testing.T) {
 		{`'{ echo ''b<<EOF''; echo "$B"; echo EOF; } >> "$GITHUB_OUTPUT"'`,
 			`'GHA_DELIM="ghadelimiter_$(od -An -N16 -tx1 /dev/urandom | tr -d '' \n'')"; { echo ''b<<''"${GHA_DELIM}"''''; echo "$B"; echo "${GHA_DELIM}"; } >> "$GITHUB_OUTPUT"'`},
 	} {
-		got, notes := fcFixed(t, fcStep(c.run), lint.SafetyReview)
+		got, notes := fcFixed(t, fcStep(c.run), lint.SelectAllFixes())
 		if want := fcStep(c.want); got != want {
 			t.Errorf("%s:\n got %s\nwant %s", c.run, got, want)
 		}
@@ -123,7 +123,7 @@ func TestFileCommandNoFix(t *testing.T) {
 		`echo "t=${T:-x}" >> "$GITHUB_OUTPUT"`,
 		`'{ printf "b<<EOF\n"; echo "$B"; echo EOF; } >> "$GITHUB_OUTPUT"'`,
 	} {
-		got, notes := fcFixed(t, fcStep(run), lint.SafetyReview)
+		got, notes := fcFixed(t, fcStep(run), lint.SelectAllFixes())
 		if got != fcStep(run) || len(notes) == 0 {
 			t.Errorf("%s: got\n%s\nnotes %v", run, got, notes)
 		}
@@ -135,10 +135,10 @@ func TestFileCommandNoFix(t *testing.T) {
 func TestFileCommandFixWithCodeInjection(t *testing.T) {
 	src := "on: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          echo \"t=${{ github.event.issue.title }}\" >> \"$GITHUB_OUTPUT\"\n          echo \"${{ github.event.issue.title }}\"\n"
 	want := "on: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          echo \"t=$(printf '%s' \"${ISSUE_TITLE}\" | tr -d '\\n')\" >> \"$GITHUB_OUTPUT\"\n          echo \"${ISSUE_TITLE}\"\n        env:\n          ISSUE_TITLE: ${{ github.event.issue.title }}\n"
-	if got, _ := fcFixed(t, src, lint.SafetyReview); got != want {
+	if got, _ := fcFixed(t, src, lint.SelectAllFixes()); got != want {
 		t.Errorf("review: got\n%s\nwant\n%s", got, want)
 	}
-	if got, _ := fcFixed(t, src, lint.SafetySafe); got != src {
+	if got, _ := fcFixed(t, src, lint.FixSelection{}); got != src {
 		t.Errorf("safe: got\n%s", got)
 	}
 }
@@ -149,7 +149,7 @@ func TestFileCommandFixWithCodeInjection(t *testing.T) {
 func TestFileCommandFixWithPath(t *testing.T) {
 	src := "on: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          echo \"${{ github.event.issue.title }}\" >> \"$GITHUB_PATH\"\n          echo \"t=${{ github.event.issue.body }}\" >> \"$GITHUB_OUTPUT\"\n"
 	want := "on: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          echo \"${{ github.event.issue.title }}\" >> \"$GITHUB_PATH\"\n          echo \"t=$(printf '%s' \"${ISSUE_BODY}\" | tr -d '\\n')\" >> \"$GITHUB_OUTPUT\"\n        env:\n          ISSUE_BODY: ${{ github.event.issue.body }}\n"
-	got, notes := fcFixed(t, src, lint.SafetyReview)
+	got, notes := fcFixed(t, src, lint.SelectAllFixes())
 	if got != want {
 		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
@@ -197,7 +197,7 @@ func TestFileCommandBash(t *testing.T) {
 		`printf 't=%s\n' "$B" >> "$GITHUB_OUTPUT"`,
 		`'{ echo "t<<EOF"; echo "$B"; echo "EOF"; } >> "$GITHUB_OUTPUT"'`,
 	} {
-		fixed, _ := fcFixed(t, fcStep(run), lint.SafetyReview)
+		fixed, _ := fcFixed(t, fcStep(run), lint.SelectAllFixes())
 		script := func(src string) string {
 			for _, s := range runScripts([]byte(src), lint.InputKindWorkflow) {
 				return s
@@ -279,7 +279,7 @@ func TestStepFixPlan(t *testing.T) {
 				t.Errorf("%s: fix %+v", f.Rule, f.Fix)
 			}
 		}
-		if got, _ := fcFixed(t, src, lint.SafetySafe); got != src {
+		if got, _ := fcFixed(t, src, lint.FixSelection{}); got != src {
 			t.Errorf("a fix to review applied as safe:\n%s", got)
 		}
 	})
@@ -292,7 +292,7 @@ func TestStepFixPlan(t *testing.T) {
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			src := fcStep(c.run)
-			got, notes := fcFixed(t, src, lint.SafetyReview)
+			got, notes := fcFixed(t, src, lint.SelectAllFixes())
 			want := src
 			if c.want != "" {
 				want = fcStep(c.want)
@@ -328,7 +328,7 @@ func TestStepFixPath(t *testing.T) {
 			t.Errorf("%s: no fix %+v", f.Detected(), f.NoFix)
 		}
 	}
-	if got, _ := fcFixed(t, src, lint.SafetyReview); got != want {
+	if got, _ := fcFixed(t, src, lint.SelectAllFixes()); got != want {
 		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
 	// one value to $GITHUB_ENV and $GITHUB_PATH

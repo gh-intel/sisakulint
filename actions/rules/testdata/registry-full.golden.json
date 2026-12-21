@@ -65926,7 +65926,6 @@
           "id": "runner-temp-path",
           "title": "put the artifact's files out of the workspace: path: ${{ runner.temp }}/artifacts",
           "fact_kinds": [],
-          "safety": "review",
           "possible_side_effects": [
             {
               "id": "artifact-path-moved",
@@ -81320,7 +81319,6 @@
           "id": "persist-credentials-false",
           "title": "keep the checkout's credential out of .git/config: persist-credentials: false",
           "fact_kinds": [],
-          "safety": "review",
           "possible_side_effects": [
             {
               "id": "credential-not-persisted",
@@ -85350,7 +85348,6 @@
           "id": "author-context",
           "title": "compare the author of the pull request in place of the actor: github.event.pull_request.user.login",
           "fact_kinds": [],
-          "safety": "review",
           "possible_side_effects": [
             {
               "id": "actor-not-compared",
@@ -91701,7 +91698,6 @@
           "id": "cache-mode-no-write",
           "title": "save nothing to the cache on the attacker's events: cache-mode read (or none for write-only)",
           "fact_kinds": [],
-          "safety": "review",
           "possible_side_effects": [
             {
               "id": "cache-not-saved",
@@ -106306,7 +106302,6 @@
           "id": "env-var",
           "title": "move the expressions into the env of the step, and read the variables where they were, quoted as the shell needs (bash and sh)",
           "fact_kinds": [],
-          "safety": "review",
           "possible_side_effects": [
             {
               "id": "value-not-read-as-script",
@@ -106318,7 +106313,6 @@
           "id": "env-var-review",
           "title": "for a script (code-injection): move the expressions into the env of the step and read them as \"${NAME}\" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name<<DELIM random",
           "fact_kinds": [],
-          "safety": "review",
           "possible_side_effects": [
             {
               "id": "unquoted-one-word",
@@ -114106,7 +114100,6 @@
           "fact_kinds": [
             "git.ref-commit"
           ],
-          "safety": "review",
           "possible_side_effects": [
             {
               "id": "ref-resolution-assumed",
@@ -131038,7 +131031,6 @@
           "id": "env-var-review",
           "title": "for a script (code-injection): move the expressions into the env of the step and read them as \"${NAME}\" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name<<DELIM random",
           "fact_kinds": [],
-          "safety": "review",
           "possible_side_effects": [
             {
               "id": "unquoted-one-word",
@@ -142111,7 +142103,6 @@
           "fact_kinds": [
             "git.ref-commit"
           ],
-          "safety": "review",
           "possible_side_effects": [
             {
               "id": "version-changed",
@@ -146341,7 +146332,6 @@
           "id": "env-var-review",
           "title": "for a script (code-injection): move the expressions into the env of the step and read them as \"${NAME}\" where they were unquoted (bash and sh), as $env:NAME (pwsh) or as process.env.NAME (github-script); for a value written to a file command (envvar-injection, output-clobbering): take the line breaks out of what is written to $GITHUB_ENV or $GITHUB_OUTPUT, or make the delimiter of name<<DELIM random",
           "fact_kinds": [],
-          "safety": "review",
           "possible_side_effects": [
             {
               "id": "unquoted-one-word",
@@ -192585,7 +192575,6 @@
           "id": "contains-array",
           "title": "compare whole values: contains(fromJSON('[...]'), the reference), the words of the string split by white space and commas",
           "fact_kinds": [],
-          "safety": "review",
           "possible_side_effects": [
             {
               "id": "substring-not-matched",
@@ -192597,7 +192586,6 @@
           "id": "equality",
           "title": "compare the whole value: contains(the reference, 'the string') becomes the reference == 'the string', when the string has the form of the value of the reference (a login, owner/name)",
           "fact_kinds": [],
-          "safety": "review",
           "possible_side_effects": [
             {
               "id": "superstring-not-matched",
@@ -207059,7 +207047,6 @@
           "id": "base-checkout",
           "title": "check out the base's code: take out the inputs that name the pull request's (ref, and repository when it is the fork)",
           "fact_kinds": [],
-          "safety": "review",
           "possible_side_effects": [
             {
               "id": "pr-code-not-built",
@@ -220577,7 +220564,6 @@
           "fact_kinds": [
             "repo.environment-protected"
           ],
-          "safety": "review",
           "possible_side_effects": [
             {
               "id": "approved-head-assumed",
@@ -220591,7 +220577,6 @@
           "fact_kinds": [
             "repo.environment-protected"
           ],
-          "safety": "review",
           "possible_side_effects": [
             {
               "id": "merge-commit-replaced",
