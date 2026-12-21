@@ -366,3 +366,14 @@ func TestTextTermPrivilegedEventAppChecks(t *testing.T) {
 		}
 	}
 }
+
+// TestTermsNoRemovedAssumptions: the terms do not name --no-assumptions or
+// an assumed finding, which the linter no longer has.
+func TestTermsNoRemovedAssumptions(t *testing.T) {
+	got := string(Terms("abc"))
+	for _, bad := range []string{"--no-assumptions", "marked assumed"} {
+		if strings.Contains(got, bad) {
+			t.Errorf("the terms name %q", bad)
+		}
+	}
+}
