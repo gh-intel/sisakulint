@@ -32,7 +32,18 @@ func (r fileCommand) Check(_ context.Context, c *lint.RuleContext, v ir.FileComm
 		reportCallsNotRead(c, s.CallsNotRead())
 		seen := anchors{}
 		refs := s.Refs()
+		// every reference of a text written counts, whatever it gives, so
+		// that the anchor of one does not move with what another gives
+		uncounted, u := s.UncountedWrites(), 0
+		countBefore := func(i int) {
+			for ; u < len(uncounted) && uncounted[u].Before <= i; u++ {
+				if uncounted[u].File == r.file {
+					seen.next(uncounted[u].Text, s.UncountedFix(u))
+				}
+			}
+		}
 		for i, w := range s.EnvironmentFileWrites() {
+			countBefore(i)
 			if w.File != r.file {
 				continue
 			}
@@ -41,7 +52,7 @@ func (r fileCommand) Check(_ context.Context, c *lint.RuleContext, v ir.FileComm
 				ref = refs[w.RefIndex]
 			}
 			o := s.WriteFix(i)
-			anchor := seen.next(w.Text, o) // every write of a text counts, whatever it gives
+			anchor := seen.next(w.Text, o)
 			at := c.At(w.At)
 			switch {
 			case len(w.Reach) > 0:

@@ -24,6 +24,42 @@ func fcStep(run string) string {
 	return "on: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          T: ${{ github.event.issue.title }}\n          B: ${{ github.event.issue.body }}\n        run: " + run + "\n"
 }
 
+// TestFileCommandAnchor: the anchor of a write counts the references of the
+// same text written before it whatever they give, so the fingerprint of the
+// write before the = keeps when the write after the = before it no longer
+// gives a finding (the value can no longer hold a line break), and does not
+// take the fingerprint of that write.
+func TestFileCommandAnchor(t *testing.T) {
+	src := func(x, script string) string {
+		return "on: pull_request_target\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    env:\n      X: " + x + "\n    steps:\n      - id: s\n        run: |\n" + script
+	}
+	// the fingerprints of the findings by line
+	prints := func(text string) map[int]string {
+		rep, _ := fileRules(t, text)
+		out := map[int]string{}
+		for _, f := range rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional) {
+			out[strings.Count(text[:f.Location.Span.Start], "\n")+1] = f.Fingerprint.String()
+		}
+		return out
+	}
+	for _, c := range []struct{ name, script string }{
+		// in '...' the fix does not move a ${{ }} to env: no fix for either write
+		{"no fix", "          echo 'a=${{ env.X }}' >> \"$GITHUB_OUTPUT\"\n          echo '${{ env.X }}=b' >> \"$GITHUB_OUTPUT\"\n"},
+		{"fix", "          echo \"a=${{ env.X }}\" >> \"$GITHUB_OUTPUT\"\n          echo \"${{ env.X }}=b\" >> \"$GITHUB_OUTPUT\"\n"},
+		{"variable", "          echo \"a=$X\" >> \"$GITHUB_OUTPUT\"\n          echo \"$X=b\" >> \"$GITHUB_OUTPUT\"\n"},
+	} {
+		// the head ref holds no line break: the write after the = gives nothing
+		before, after := prints(src("${{ github.event.pull_request.body }}", c.script)), prints(src("${{ github.event.pull_request.head.ref }}", c.script))
+		// line 11 writes after the =, line 12 before it
+		if len(before) != 2 || len(after) != 1 || before[12] == "" || after[12] == "" {
+			t.Fatalf("%s: before %v, after %v", c.name, before, after)
+		}
+		if before[12] != after[12] || before[11] == before[12] {
+			t.Errorf("%s: line 12: before %q, after %q, line 11 %q", c.name, before[12], after[12], before[11])
+		}
+	}
+}
+
 func TestFileCommandDetection(t *testing.T) {
 	for _, c := range []struct{ run, want string }{
 		{`echo "t=$T" >> "$GITHUB_OUTPUT"`, "output-clobbering $T"},

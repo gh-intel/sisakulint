@@ -42,6 +42,9 @@ type Sink struct {
 	XTrace                bool
 	EnvironmentFileWrites []EnvironmentFileWrite
 	InconclusiveWrites    []InconclusiveWrite
+	// UncountedWrites are, for a run of bash or sh, the references written
+	// to a file command that are not EnvironmentFileWrites (filecmd.go).
+	UncountedWrites []UncountedWrite
 	// Arguments are, for a run of bash or sh, the words of its simple
 	// commands with a value an attacker may control in them (arguments.go).
 	Arguments []CommandArgument

@@ -39,7 +39,9 @@
 // attacker can write. A ${{ }} and a variable of env ($NAME, with its case)
 // are read; a variable no env sets is not. What cannot be read (a command
 // not known, a $( ) whose line breaks are not taken away, exec, a script
-// not followed) is a InconclusiveWrite.
+// not followed) is a InconclusiveWrite. A ${{ }} and a variable of env
+// written with nothing of the attacker's own in it there is an
+// UncountedWrite, which the anchors of the findings count.
 // A run whose readings stopped reading the bodies of functions at their
 // limit of calls has the first such call in Sink.CallsNotRead.
 //
@@ -69,7 +71,7 @@
 //	shell.go        Shell, ShellInvocation, ShellOf, ShellInvocationOf, Masked: the shell of a run,
 //	                how the runner starts the shell, and its script as the shell sees it
 //	arguments.go    CommandArgument: the words of the commands of a run with a value an attacker may control in them, and how the command reads each
-//	filecmd.go      EnvironmentFileWrite (of analysis.EnvironmentFile and Side), DelimWrite, InconclusiveWrite, RandomDelim: what a run writes to $GITHUB_ENV, $GITHUB_OUTPUT and $GITHUB_PATH
+//	filecmd.go      EnvironmentFileWrite (of analysis.EnvironmentFile and Side), UncountedWrite, DelimWrite, InconclusiveWrite, RandomDelim: what a run writes to $GITHUB_ENV, $GITHUB_OUTPUT and $GITHUB_PATH
 //	runnervar.go    RunnerVariable, RunnerValue, WindowsRunner: the variables the runner writes in every step, over env
 //	authored.go     AuthoredCommand: the workflow commands whose names a run script writes to its log
 //	varcode.go      VariableCode: the variables of env whose value an attacker may control and that a
