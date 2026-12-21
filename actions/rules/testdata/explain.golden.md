@@ -34252,7 +34252,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 ### inconclusive
 
-- password-expr: a password read from a context other than secrets and vars: env, inputs, matrix; also a container, or the services, written as a whole \${{ }}, whose credentials the rule does not see
+- password-expr: a password read from a context other than secrets and vars: env, inputs, matrix; a password that reads vars only to decide which value is the password, as in vars.USE_A == 'true' && secrets.A || secrets.B, where the rule does not follow which values the expression gives; also a container, or the services, written as a whole \${{ }}, whose credentials the rule does not see
   - disposition: todo (needs: same-file)
   - example: password-expr.yml (workflow, inconclusive)
     ```yaml
