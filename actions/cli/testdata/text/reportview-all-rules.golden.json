@@ -8948,7 +8948,7 @@
       "severity": "medium",
       "certainty": "conditional",
       "kind_id": "secret-exfiltration.untrusted-destination",
-      "detected": "curl sends DEPLOY_TOKEN to deploy.example.com, and no file of facts says to trust deploy.example.com with DEPLOY_TOKEN",
+      "detected": "curl sends DEPLOY_TOKEN to deploy.example.com, and deploy.example.com is not trusted with DEPLOY_TOKEN (request.destination-trusted false)",
       "consequence": "whoever runs the server of the destination, or takes the server over (a breached vendor, or whoever registers a lapsed domain), receives the secret or the job's token and can use the secret or the token as the job would",
       "remedy": "if the destination is the service that the secret is for, answer true for the pair of the secret (GITHUB_TOKEN for the job's token) and the destination, with --fact 'request.destination-trusted[secret=API_KEY,destination=api.example.com]=true' or the same query in a file of facts given with --facts; if the destination is not, remove the secret from the request",
       "fingerprint": "ad0d6d3c3336a1ffdae1d4480a499154cf8428883a38ab452162fed761a3e154",

@@ -54300,8 +54300,8 @@ Another rule declares each of these with the same text: the text is under shared
 
 ## secret-exfiltration
 
-- problem: a request of the workflow carries a secret or the job's token to a destination the workflow names; whoever runs the server of the destination, or takes the server over, receives the secret or the token. Whether the destination is to be trusted with the secret is not in the workflow, so the finding holds until a file of facts says that the destination is trusted with the secret
-- expected: every destination that receives a secret is the service that the secret is for, and a file of facts says so for each pair of the secret and the destination (request.destination-trusted)
+- problem: a request of the workflow carries a secret or the job's token to a destination the workflow names; whoever runs the server of the destination, or takes the server over, receives the secret or the token. Whether the destination is to be trusted with the secret is not in the workflow but is the fact request.destination-trusted, which --fact or a file of facts answers. While no source answers request.destination-trusted, the finding is conditional; when the answer is false, the finding is confirmed; when the answer is true, the rule reports no finding
+- expected: every destination that receives a secret is the service that the secret is for, and --fact or a file of facts answers true to request.destination-trusted for each pair of the secret and the destination
 - severity: medium
 - targets: workflow, action-metadata
 - facets:
@@ -54312,7 +54312,7 @@ Another rule declares each of these with the same text: the text is under shared
 ### finding kinds
 
 - secret-exfiltration.untrusted-destination
-  - detected: {command} sends {secret} to {destination}, and no file of facts says to trust {destination} with {secret}
+  - detected: {command} sends {secret} to {destination}, and {destination} is not trusted with {secret} (request.destination-trusted false)
   - arguments:
     - {command}: The command that sends the request: curl, wget or gh api.
     - {secret}: The name of the secret the request carries, as the fact names the secret: in upper case, GITHUB_TOKEN for the job's token.
@@ -55448,9 +55448,9 @@ Another rule declares each of these with the same text: the text is under shared
     # situation: on push, a step uploads a build to VirusTotal with curl and the
     #   secret API_KEY, which VirusTotal issued for this API.
     # reason: no harm: the destination is the service the key is for.
-    # cause: the rule does not know the service of a key, and assumes the
-    #   destination is not trusted until a file of facts says so
-    #   (request.destination-trusted).
+    # cause: the rule does not know the service of a key; while no source of
+    #   facts answers request.destination-trusted, the finding is conditional on
+    #   the destination not being trusted with the key.
     # attack: the attacker takes over the server of the destination, by a breach
     #   of the vendor or by registering the domain when the domain lapses.
     # attack-run-behavior: the request goes to VirusTotal as the key is meant
@@ -55466,7 +55466,7 @@ Another rule declares each of these with the same text: the text is under shared
             run: |
               curl -fsS -H "x-apikey: $API_KEY" https://www.virustotal.com/api/v3/files -F file=@dist/app.zip
     ```
-- fork-pull-request: a job that runs only for a pull request from a fork (pull_request, pull_request_review or pull_request_review_comment, with an if such as github.event.pull_request.head.repo.fork == true or github.event.pull_request.head.repo.full_name != github.repository), in a base repository that is not a fork: the workflow run for a pull request from a fork has no secret except GITHUB_TOKEN, unless the settings of a private repository send secrets to such workflow runs (the fact repo.fork-pr-secrets), so a request that the job sends to a host (with curl, wget or gh api) carries an empty value in the place of a secret other than GITHUB_TOKEN; the rule assumes that the settings send the secrets until a file of facts says otherwise
+- fork-pull-request: a job that runs only for a pull request from a fork (pull_request, pull_request_review or pull_request_review_comment, with an if such as github.event.pull_request.head.repo.fork == true or github.event.pull_request.head.repo.full_name != github.repository), in a base repository that is not a fork: the workflow run for a pull request from a fork has no secret except GITHUB_TOKEN, unless the settings of a private repository send secrets to such workflow runs (the fact repo.fork-pr-secrets), so a request that the job sends to a host (with curl, wget or gh api) carries an empty value in the place of a secret other than GITHUB_TOKEN; the condition of the finding has repo.fork-pr-secrets true, and --fact, a file of facts or the GitHub API (--online) answers repo.fork-pr-secrets. While no source answers repo.fork-pr-secrets, the finding is conditional; when the answer is false, the rule reports no finding
   - finding kinds: secret-exfiltration.untrusted-destination
   - fact kinds:
     - repo.fork-pr-secrets (provider: repo-setting, answer that removes the finding: false)
@@ -55481,9 +55481,10 @@ Another rule declares each of these with the same text: the text is under shared
     #   to the workflow runs for pull requests from forks (the fact
     #   repo.fork-pr-secrets); DEPLOY_TOKEN is empty, so the HTTP request that
     #   the job sends carries no secret to the host.
-    # cause: the rule does not know the settings of the repository, and
-    #   assumes that they send secrets to the workflow runs for pull requests
-    #   from forks until a file of facts says otherwise (repo.fork-pr-secrets).
+    # cause: the rule does not know the settings of the repository; while no
+    #   source of facts answers repo.fork-pr-secrets, the finding is
+    #   conditional on the settings sending secrets to the workflow runs for
+    #   pull requests from forks.
     # attack: an attacker who operates the host that DEPLOY_HOST names reads
     #   the Authorization header of the HTTP request.
     # attack-run-behavior: a pull request from a branch of the repository does
