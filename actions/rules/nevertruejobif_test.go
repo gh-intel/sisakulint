@@ -35,3 +35,12 @@ func TestNeverTrueJobIf(t *testing.T) {
 		})
 	}
 }
+
+func TestNeverTrueJobIfConsequenceNeeds(t *testing.T) {
+	// A job that needs a skipped job still runs when its if uses a status check
+	// function such as always() (jobs.<job_id>.needs in the GitHub docs).
+	want := "GitHub skips the job in every run, so the job and its steps never run; a job that needs it is skipped too, unless the if of that job uses a status check function such as always()"
+	if got := textNeverTrueJobIfJob.Consequence; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}

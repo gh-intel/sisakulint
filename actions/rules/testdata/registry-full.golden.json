@@ -241047,7 +241047,7 @@
         {
           "id": "never-true-job-if.job",
           "detected": "the if {condition} of the job {job} is false on every event the workflow runs on ({events}): {reason}",
-          "consequence": "GitHub skips the job in every run, so the job never runs, and the steps of the job and the jobs that need it do not run either",
+          "consequence": "GitHub skips the job in every run, so the job and its steps never run; a job that needs it is skipped too, unless the if of that job uses a status check function such as always()",
           "remedy": "write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if",
           "fact_kinds": [],
           "true_positives": [
