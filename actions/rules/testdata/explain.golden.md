@@ -91,11 +91,11 @@
 - label-base-branch: a job on pull_request_target with the activity type labeled, where the run of the job starts when a workflow of the repository of the job adds a label to the pull request of an attacker by running actions/labeler with a token other than the GITHUB_TOKEN (a label that a step adds with a token other than the GITHUB_TOKEN starts a run with the activity type labeled), where actions/labeler adds the label only when the name of the base branch of the pull request matches the configuration of actions/labeler: the attacker chooses the base branch among the branches of the repository, and the linter does not know the branches of the repository
 - label-set: a job on pull_request_target with the activity type labeled, where the run of the job starts when a workflow of the repository of the job adds a label to the pull request of an attacker by running actions/labeler with a token other than the GITHUB_TOKEN (a label that a step adds with a token other than the GITHUB_TOKEN starts a run with the activity type labeled), where the if of the job requires both the label that starts the run and another label, and one run of actions/labeler adds both labels: GitHub's documents do not say, and the authors of the rule did not observe, whether the labels of the pull request in the payload of the labeled run include the other label
 - labeler-unknown: a job on pull_request_target with the activity type labeled, where the run of the job starts when a workflow of the repository of the job adds a label to the pull request of an attacker by running actions/labeler with a token other than the GITHUB_TOKEN (a label that a step adds with a token other than the GITHUB_TOKEN starts a run with the activity type labeled), where the linter does not know at least one of the following: the release of actions/labeler; the path or the syntax of the configuration of actions/labeler; the pull request that actions/labeler labels; the source of the token of actions/labeler; whether a step of actions/checkout before the step of actions/labeler checks out the code of the pull request of the attacker; whether the step of actions/checkout runs; whether the step of actions/checkout fails and stops the job; when the if of the step of actions/labeler is true only when a step that runs before the step of actions/labeler, in the job that runs actions/labeler, has failed or the run of the workflow that runs actions/labeler is cancelled (for example, if: failure()), in a job where a step before the step of actions/labeler whose continue-on-error is not the literal true, the container or a service of the job, or the pre step of an action of any step of the job (before or after the step of actions/labeler) can fail the job, whether the attacker can make a step that runs before the step of actions/labeler fail, or can make the run of the workflow that runs actions/labeler cancelled; when the if of the job that runs actions/labeler, or the if of a job that the job that runs actions/labeler depends on through the needs key (directly or through other jobs), is true only when a job that the job with the if depends on through the needs key has not succeeded or the run of the workflow that runs actions/labeler is cancelled (for example, if: failure()), whether the attacker can make a job that the job with the if depends on through the needs key fail, be skipped, or be cancelled, or can make the run of the workflow that runs actions/labeler cancelled; or, when the step of actions/labeler has an if that runs the step of actions/labeler only in a cancelled run, such as cancelled(), whether the attacker can make the run of the workflow that runs actions/labeler cancelled
-- step-output-run: the output of a step that runs a script (steps.&lt;id>.outputs), which the script writes to \$GITHUB_OUTPUT
+- step-output-run: the output of a step that runs a script (steps.&lt;id>.outputs), which the script writes to \$GITHUB_OUTPUT, unless the script writes the output only as literal text and \${{ }} of which no reference is one that an attacker controls or one that is inconclusive
 - step-output-local-action: the output of a step that uses a local action (./, in the workspace of the job, which is the repository that the job checks out; \$/, the repository of the action)
 - step-output-remote-action: the output of a step that uses an action of another repository
 - step-output-docker: the output of a step that runs a Docker image (docker://), which the image writes at run time
-- job-output: the output of another job of the workflow (needs.&lt;id>.outputs)
+- job-output: the output of another job of the workflow (needs.&lt;id>.outputs), unless the value of the output in jobs.&lt;id>.outputs is literal text and outputs of steps that run a script, and each of the scripts writes the output of the step only as literal text and \${{ }} of which no reference is one that an attacker controls or one that is inconclusive
 - job-output-local-call: the output of a job that calls a reusable workflow of the same repository
 - job-output-remote-call: the output of a job that calls a reusable workflow of another repository
 - input-dispatch: an input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run
@@ -16096,8 +16096,9 @@ Another rule declares each of these with the same text: the text is under shared
       #   the file names, by ${{ }} inside quotes.
       # reason: the output is what the script writes at run time, so whether an
       #   attacker controls it is not known.
-      # cause: the rule does not yet follow what a script writes to
-      #   $GITHUB_OUTPUT.
+      # cause: the rule follows what a script writes to $GITHUB_OUTPUT only
+      #   when the script writes literal text and ${{ }} that no attacker
+      #   controls; here the script writes the text of a file.
       # attack-value: steps.s.outputs.o = "--to-command=echo PWNED"
       # attack-run-behavior: when the script of the step s writes o with the value
       #   to $GITHUB_OUTPUT, tar reads the word as --to-command and runs echo
@@ -16108,7 +16109,7 @@ Another rule declares each of these with the same text: the text is under shared
           runs-on: ubuntu-latest
           steps:
             - id: s
-              run: echo "o=x" >> "$GITHUB_OUTPUT"
+              run: echo "o=$(cat o.txt)" >> "$GITHUB_OUTPUT"
             - run: tar -xf archive.tar notes.txt "${{ steps.s.outputs.o }}"
       ```
   - step-output-local-action
@@ -25429,7 +25430,7 @@ Another rule declares each of these with the same text: the text is under shared
           runs-on: ubuntu-latest
           steps:
             - id: s
-              run: echo "o=x" >> "$GITHUB_OUTPUT"
+              run: echo "o=$(cat o.txt)" >> "$GITHUB_OUTPUT"
             - uses: actions/cache/save@v4
               with:
                 path: build
@@ -31313,8 +31314,9 @@ Another rule declares each of these with the same text: the text is under shared
       #   script by ${{ }}.
       # reason: the output is what the script writes at run time, so whether an
       #   attacker controls it is not known.
-      # cause: the rule does not yet follow what a script writes to
-      #   $GITHUB_OUTPUT.
+      # cause: the rule follows what a script writes to $GITHUB_OUTPUT only
+      #   when the script writes literal text and ${{ }} that no attacker
+      #   controls; here the script writes the text of a file.
       # attack-value: steps.s.outputs.o = "\"; echo PWNED; echo \""
       # attack-run-behavior: when the script of the step s writes o with the value
       #   to $GITHUB_OUTPUT, the script of the next step becomes echo ""; echo
@@ -31326,7 +31328,7 @@ Another rule declares each of these with the same text: the text is under shared
           runs-on: ubuntu-latest
           steps:
             - id: s
-              run: echo "o=x" >> "$GITHUB_OUTPUT"
+              run: echo "o=$(cat o.txt)" >> "$GITHUB_OUTPUT"
             - run: echo "${{ steps.s.outputs.o }}"
       ```
     - example: step-output-run.ghsl-2024-281.yml (workflow, inconclusive)
@@ -40202,8 +40204,9 @@ Another rule declares each of these with the same text: the text is under shared
       #   $GITHUB_PATH by ${{ }}.
       # reason: the output is what the script writes at run time, so whether an
       #   attacker controls it is not known.
-      # cause: the rule does not yet follow what a script writes to
-      #   $GITHUB_OUTPUT.
+      # cause: the rule follows what a script writes to $GITHUB_OUTPUT only
+      #   when the script writes literal text and ${{ }} that no attacker
+      #   controls; here the script writes the text of a file.
       # attack-value: steps.s.outputs.o = "x\n/tmp/PWNED"
       # attack-run-behavior: when the step s writes to o a value an attacker
       #   wrote, such as this one, the script writes the lines x and /tmp/PWNED
@@ -40215,7 +40218,7 @@ Another rule declares each of these with the same text: the text is under shared
           runs-on: ubuntu-latest
           steps:
             - id: s
-              run: echo "o=x" >> "$GITHUB_OUTPUT"
+              run: echo "o=$(cat o.txt)" >> "$GITHUB_OUTPUT"
             - run: echo "${{ steps.s.outputs.o }}" >> "$GITHUB_PATH"
       ```
   - step-output-local-action
@@ -43560,8 +43563,9 @@ Another rule declares each of these with the same text: the text is under shared
       #   $GITHUB_ENV by ${{ }}.
       # reason: the output is what the script writes at run time, so whether an
       #   attacker controls it is not known.
-      # cause: the rule does not yet follow what a script writes to
-      #   $GITHUB_OUTPUT.
+      # cause: the rule follows what a script writes to $GITHUB_OUTPUT only
+      #   when the script writes literal text and ${{ }} that no attacker
+      #   controls; here the script writes the text of a file.
       # attack-value: steps.s.outputs.o = "x\nPWNED=1"
       # attack-run-behavior: here s writes o=x, so o is x and the step appends the
       #   one line v=x. Were o this value (a script of s that writes an attacker's
@@ -43574,7 +43578,7 @@ Another rule declares each of these with the same text: the text is under shared
           runs-on: ubuntu-latest
           steps:
             - id: s
-              run: echo "o=x" >> "$GITHUB_OUTPUT"
+              run: echo "o=$(cat o.txt)" >> "$GITHUB_OUTPUT"
             - run: echo "v=${{ steps.s.outputs.o }}" >> "$GITHUB_ENV"
       ```
   - step-output-local-action
@@ -49479,8 +49483,9 @@ Another rule declares each of these with the same text: the text is under shared
       #   $GITHUB_OUTPUT by ${{ }}.
       # reason: the output is what the script writes at run time, so whether an
       #   attacker controls it is not known.
-      # cause: the rule does not yet follow what a script writes to
-      #   $GITHUB_OUTPUT.
+      # cause: the rule follows what a script writes to $GITHUB_OUTPUT only
+      #   when the script writes literal text and ${{ }} that no attacker
+      #   controls; here the script writes the text of a file.
       # attack-value: steps.s.outputs.o = "x\nPWNED=1"
       # attack-run-behavior: when o holds an attacker's text such as this, ${{ }}
       #   puts its two lines inside the double quotes of the echo, which writes the
@@ -49492,7 +49497,7 @@ Another rule declares each of these with the same text: the text is under shared
           runs-on: ubuntu-latest
           steps:
             - id: s
-              run: echo "o=x" >> "$GITHUB_OUTPUT"
+              run: echo "o=$(cat o.txt)" >> "$GITHUB_OUTPUT"
             - run: echo "v=${{ steps.s.outputs.o }}" >> "$GITHUB_OUTPUT"
       ```
   - step-output-local-action
@@ -53221,8 +53226,9 @@ Another rule declares each of these with the same text: the text is under shared
       #   steps.s.outputs.o names.
       # reason: the output is what the script writes at run time, so whether an
       #   attacker controls it is not known.
-      # cause: the rule does not yet follow what a script writes to
-      #   $GITHUB_OUTPUT.
+      # cause: the rule follows what a script writes to $GITHUB_OUTPUT only
+      #   when the script writes literal text and ${{ }} that no attacker
+      #   controls; here the script writes the text of a file.
       # attack: the attacker makes the value attacker.example, where the value
       #   comes from what the attacker writes.
       # attack-run-behavior: curl sends the request with the secret to
@@ -53235,7 +53241,7 @@ Another rule declares each of these with the same text: the text is under shared
             DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
           steps:
             - id: s
-              run: echo "o=api.example.com" >> "$GITHUB_OUTPUT"
+              run: echo "o=$(cat host.txt)" >> "$GITHUB_OUTPUT"
             - run: |
                 curl -fsS -H "Authorization: Bearer $DEPLOY_TOKEN" "https://${{ steps.s.outputs.o }}/status"
       ```
@@ -62697,8 +62703,9 @@ Another rule declares each of these with the same text: the text is under shared
       #   tag of the step p into its script.
       # reason: the output o is what the script writes at run time, so whether
       #   an attacker controls the printed value is not known.
-      # cause: the rule does not yet follow what a script writes to
-      #   $GITHUB_OUTPUT.
+      # cause: the rule follows what a script writes to $GITHUB_OUTPUT only
+      #   when the script writes literal text and ${{ }} that no attacker
+      #   controls; here the script writes the text of a file.
       # attack: an attacker who controls the value writes x ##[set-output
       #   name=tag;]$(id) in the value.
       # attack-run-behavior: the step prints the value; were the value an
@@ -62711,7 +62718,7 @@ Another rule declares each of these with the same text: the text is under shared
           runs-on: ubuntu-latest
           steps:
             - id: s
-              run: echo "o=x" >> "$GITHUB_OUTPUT"
+              run: echo "o=$(cat o.txt)" >> "$GITHUB_OUTPUT"
             - id: p
               run: echo "${{ steps.s.outputs.o }}"
             - run: ./release.sh "${{ steps.p.outputs.tag }}"
@@ -67664,8 +67671,9 @@ Another rule declares each of these with the same text: the text is under shared
       #   ACTIONS_ALLOW_UNSECURE_COMMANDS to true, and a step comes after.
       # reason: the output is what the script writes at run time. Whether an
       #   attacker controls the printed value is not known.
-      # cause: the rule does not yet follow what a script writes to
-      #   $GITHUB_OUTPUT.
+      # cause: the rule follows what a script writes to $GITHUB_OUTPUT only
+      #   when the script writes literal text and ${{ }} that no attacker
+      #   controls; here the script writes the text of a file.
       # attack: an attacker who controls the value writes ##[set-env
       #   name=BASH_ENV;]$(id) in it.
       # attack-run-behavior: the step prints the value; were the value an
@@ -67680,7 +67688,7 @@ Another rule declares each of these with the same text: the text is under shared
             ACTIONS_ALLOW_UNSECURE_COMMANDS: true
           steps:
             - id: s
-              run: echo "o=x" >> "$GITHUB_OUTPUT"
+              run: echo "o=$(cat o.txt)" >> "$GITHUB_OUTPUT"
             - run: echo "${{ steps.s.outputs.o }}"
             - run: echo next
       ```

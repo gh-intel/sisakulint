@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - id: s
-        run: echo "o=x" >> "$GITHUB_OUTPUT"
+        run: echo "o=$(cat o.txt)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/save@v4
         with:
           path: build

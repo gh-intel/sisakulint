@@ -3,8 +3,9 @@
 #   $GITHUB_ENV by ${{ }}.
 # reason: the output is what the script writes at run time, so whether an
 #   attacker controls it is not known.
-# cause: the rule does not yet follow what a script writes to
-#   $GITHUB_OUTPUT.
+# cause: the rule follows what a script writes to $GITHUB_OUTPUT only
+#   when the script writes literal text and ${{ }} that no attacker
+#   controls; here the script writes the text of a file.
 # attack-value: steps.s.outputs.o = "x\nPWNED=1"
 # attack-run-behavior: here s writes o=x, so o is x and the step appends the
 #   one line v=x. Were o this value (a script of s that writes an attacker's
@@ -17,5 +18,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - id: s
-        run: echo "o=x" >> "$GITHUB_OUTPUT"
+        run: echo "o=$(cat o.txt)" >> "$GITHUB_OUTPUT"
       - run: echo "v=${{ steps.s.outputs.o }}" >> "$GITHUB_ENV"

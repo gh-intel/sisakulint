@@ -3,8 +3,9 @@
 #   steps.s.outputs.o names.
 # reason: the output is what the script writes at run time, so whether an
 #   attacker controls it is not known.
-# cause: the rule does not yet follow what a script writes to
-#   $GITHUB_OUTPUT.
+# cause: the rule follows what a script writes to $GITHUB_OUTPUT only
+#   when the script writes literal text and ${{ }} that no attacker
+#   controls; here the script writes the text of a file.
 # attack: the attacker makes the value attacker.example, where the value
 #   comes from what the attacker writes.
 # attack-run-behavior: curl sends the request with the secret to
@@ -17,6 +18,6 @@ jobs:
       DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
     steps:
       - id: s
-        run: echo "o=api.example.com" >> "$GITHUB_OUTPUT"
+        run: echo "o=$(cat host.txt)" >> "$GITHUB_OUTPUT"
       - run: |
           curl -fsS -H "Authorization: Bearer $DEPLOY_TOKEN" "https://${{ steps.s.outputs.o }}/status"
