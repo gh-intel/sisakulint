@@ -14944,7 +14944,7 @@
       "certainty": "confirmed",
       "kind_id": "never-true-job-if.job",
       "detected": "the if github.event.pull_request.merged == true of the job merged is false on every event the workflow runs on (pull_request (opened), pull_request (reopened), pull_request (synchronize), push): the payload of each of them makes it false",
-      "consequence": "GitHub skips the job in every run, so the job never runs, and the steps of the job and the jobs that need it do not run either",
+      "consequence": "GitHub skips the job in every run, so the job never runs, and the steps of the job do not run either; a job that needs it is skipped too, unless its if uses a status check function such as always()",
       "remedy": "write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if",
       "fingerprint": "26cfa8b67baaa12e7e17f35fc944d784a6e651d5970c2f482957e62219eb0e1b",
       "args": {

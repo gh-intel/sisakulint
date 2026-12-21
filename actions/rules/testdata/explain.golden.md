@@ -47315,7 +47315,7 @@ Another rule declares each of these with the same text: the text is under shared
     - {job}: The job's ID.
     - {events}: The events and activity types that the on of the workflow starts a run on, each once.
     - {reason}: Why the if is false on every event listed: the success() that GitHub adds to an if without a status check function, or the payload of each event.
-  - consequence: GitHub skips the job in every run, so the job never runs, and the steps of the job and the jobs that need it do not run either
+  - consequence: GitHub skips the job in every run, so the job never runs, and the steps of the job do not run either; a job that needs it is skipped too, unless its if uses a status check function such as always()
   - remedy: write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if
   - true positives:
     - job.remote-callee.yml (workflow, true-positive)
