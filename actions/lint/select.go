@@ -31,6 +31,16 @@ func ParseSelector(s string) (Selector, error) {
 type Selection struct {
 	skip bool
 	of   []Selector
+	add  []Selector
+}
+
+// With is s that also runs the rules a names, in addition to the rules s
+// runs, whatever their DefaultRun. A rule that a Skip of s names does not
+// run. With no Selector it is s.
+func (s Selection) With(a ...Selector) Selection {
+	s.of = slices.Clone(s.of)
+	s.add = append(slices.Clone(s.add), a...)
+	return s
 }
 
 // Only runs the rules s names, and no other, whatever their DefaultRun.
@@ -48,13 +58,23 @@ func Skip(s ...Selector) Selection { return Selection{skip: true, of: slices.Clo
 // of NewRegistry has every rule: it is Select that leaves out those whose
 // DefaultRun does not hold.
 func (r *Registry) Select(s Selection, src FactSources) (*Registry, error) {
+	if !s.skip && len(s.of) > 0 {
+		s.of, s.add = append(slices.Clone(s.of), s.add...), nil
+	}
 	if !s.skip && len(s.of) == 0 {
-		if !slices.ContainsFunc(r.rules, func(rule Rule) bool { return !r.meta[rule.Meta().ID].DefaultRun.holds(src) }) {
+		if len(s.add) == 0 && !slices.ContainsFunc(r.rules, func(rule Rule) bool { return !r.meta[rule.Meta().ID].DefaultRun.holds(src) }) {
 			return r, nil
 		}
-		s = Selection{skip: true}
+		s = Selection{skip: true, add: s.add}
 	}
 	named := map[RuleID]bool{}
+	added := map[RuleID]bool{}
+	for _, x := range s.add {
+		if _, ok := r.meta[x.rule]; !ok {
+			return nil, fmt.Errorf("no rule has the ID %q (the rules are %s)", x.rule.s, strings.Join(r.ids(), ", "))
+		}
+		added[x.rule] = true
+	}
 	for _, x := range s.of {
 		if _, ok := r.meta[x.rule]; !ok {
 			return nil, fmt.Errorf("no rule has the ID %q (the rules are %s)", x.rule.s, strings.Join(r.ids(), ", "))
@@ -70,7 +90,7 @@ func (r *Registry) Select(s Selection, src FactSources) (*Registry, error) {
 	}
 	for _, rule := range r.rules {
 		id := rule.Meta().ID
-		byDefault := s.skip && !named[id] && !r.meta[id].DefaultRun.holds(src)
+		byDefault := s.skip && !named[id] && !added[id] && !r.meta[id].DefaultRun.holds(src)
 		if named[id] == s.skip || byDefault {
 			out.skipped = append(out.skipped, id)
 			out.skippedMeta[id] = r.meta[id]

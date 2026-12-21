@@ -93,6 +93,7 @@ type options struct {
 	detail         detail       // --detail, or -v
 	only           selectFlag   // --rule
 	skip           selectFlag   // --skip-rule
+	add            selectFlag   // --add-rule
 	selection      lint.Selection
 	selectBy       string // --rule or --skip-rule; empty when every rule runs
 	// selectedInFile: the rules are chosen by rule or skip-rule of the
