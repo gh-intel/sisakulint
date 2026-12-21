@@ -99,6 +99,25 @@ var configurationKeys = []configurationKey{
 		},
 	},
 	{
+		name:  "fail-on-quality",
+		form:  formList,
+		help:  "add 32 to the exit code when a quality rule with this ID, or a quality rule with one of these IDs joined by commas, reports a finding (a quality rule has no severity, so --fail-on does not apply). A quality rule that is not named sets no bit. --fail-on-quality does not make the rule run: a quality rule whose default run is named runs only when --rule names it",
+		merge: mergeUnion,
+		read: func(o *options, k *configurationKey, s string, from valueOrigin) error {
+			o.failQualityBy = o.givenBy(k, from)
+			for _, item := range strings.Split(s, ",") {
+				if id := strings.TrimSpace(item); id != "" {
+					rid, err := lint.ParseRuleID(id)
+					if err != nil {
+						return err
+					}
+					o.failQuality = append(o.failQuality, rid)
+				}
+			}
+			return nil
+		},
+	},
+	{
 		name:  "rule",
 		form:  formList,
 		help:  "run only the rule with this ID, or the rules with these IDs joined by commas; the fixes of --fix are checked only with the rules that run. --rule runs the rule whatever the default run of the rule (default_run in the JSON of --registry)",
