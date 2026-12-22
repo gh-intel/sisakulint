@@ -60,6 +60,9 @@ func (aiActionUnsafeSandbox) Check(_ context.Context, c *lint.RuleContext, v ir.
 			substitutedAgent(c, s.At(), s.Chain())
 			continue
 		}
+		if s.ActorRefused() {
+			continue // the action stops before the agent starts, in every run of the step
+		}
 		rp := agentPlace{c: c, at: s.At(), chain: s.Chain(), inner: s.InnerAt()}
 		// what the attacker wrote reaches the agent: the payload of a run, or
 		// a variable or a secret the attacker writes, in a run anyone starts

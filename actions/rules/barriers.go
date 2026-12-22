@@ -120,9 +120,8 @@ var combinedCredentials = lint.UndetectedForm{ID: lint.MustUndetectedFormID("com
 
 // withAddedAttackers is m with the added attackers of its forms
 // (addedForms), with absentApprovalLabel for absentLabelRules, with
-// forkPullRequest for valueRules, with combinedCredentials for
-// absentLabelRules, and with refusedActorValueRun for
-// refusedActorRules.
+// forkPullRequest for valueRules, and with combinedCredentials for
+// absentLabelRules.
 func withAddedAttackers(m lint.Meta) lint.Meta {
 	var kinds []lint.FindingKindID
 	for _, k := range m.FindingKinds {
@@ -136,9 +135,6 @@ func withAddedAttackers(m lint.Meta) lint.Meta {
 	}
 	if slices.Contains(absentLabelRules, m.ID) {
 		m.UndetectedForms = append(slices.Clone(m.UndetectedForms), combinedCredentials)
-	}
-	if slices.Contains(refusedActorRules, m.ID) {
-		m.FalsePositiveForms = append(slices.Clone(m.FalsePositiveForms), refusedActorValueRun(kinds))
 	}
 	forms, ok := addedForms[m.ID]
 	if !ok {

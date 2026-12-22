@@ -87,47 +87,6 @@ func everyRunNote(secret bool, a analysis.AgentAction, r ir.EveryRunRef) string 
 	return route + "; the value of " + r.Ref.Text + " comes from a " + kind + ", and an attacker who can write " + kinds + " chooses the value of the " + kind + every + read
 }
 
-// refusedActorRules are the rules of agent actions that read a run of
-// another's as a run that the check of the actor of claude-code-action
-// lets in, whatever actor the if of the job or the step lets in.
-var refusedActorRules = []lint.RuleID{AIActionPromptInjectionID, AIActionExcessiveToolsID, AIActionExecutionOrderID, AIActionUnsafeSandboxID}
-
-// claudeHumanActor is the check of claude-code-action that the actor of
-// the run is a human, in every mode: a bot that allowed_bots does not list
-// stops the action.
-var claudeHumanActor = lint.MustCitation("https://github.com/anthropics/claude-code-action/blob/6fed3ca145920b639991cb756090506e1bcaf515/src/github/validation/actor.ts")
-
-// withRefusedActor is m with refusedActor, for the rules of
-// refusedActorRules.
-func withRefusedActor(m lint.Meta) lint.Meta {
-	if !slices.Contains(refusedActorRules, m.ID) {
-		return m
-	}
-	var kinds []lint.FindingKindID
-	for _, k := range m.FindingKinds {
-		kinds = append(kinds, k.ID)
-	}
-	m.FalsePositiveForms = append(slices.Clone(m.FalsePositiveForms), refusedActor(kinds))
-	return m
-}
-
-// refusedActor is the false positive form of refusedActorRules, of the
-// kinds of the rule, in the run of the linter that adds no attacker.
-func refusedActor(kinds []lint.FindingKindID) lint.FalsePositiveForm {
-	return lint.FalsePositiveForm{ID: lint.MustFalsePositiveFormID("refused-actor"),
-		Text:         "a job or a step whose if lets in only the workflow runs whose actor is a bot (such as github.actor == 'dependabot[bot]'), where the step of claude-code-action has no input allowed_bots: the rule does not know the actor of a workflow run that an account other than the account of the attacker starts, such as the workflow run that starts when a maintainer adds a label to the issue of the attacker, so the rule reads the if as an if that may let in the workflow run that the account other than the account of the attacker starts, and reads the check of claude-code-action that the actor of the workflow run is a human as a check that lets in the workflow run that the account other than the account of the attacker starts. claude-code-action checks that the actor of each workflow run is a human, and claude-code-action stops in a workflow run whose actor is a bot that the input allowed_bots does not list (" + claudeHumanActor.String() + "), so the agent starts in no workflow run that the if lets in",
-		FindingKinds: kinds, Disposition: lint.Todo(lint.NeedSameFile)}
-}
-
-// refusedActorValueRun is the false positive form of refusedActorRules, of
-// the kinds of the rule, in a run of the linter that adds variables-writer
-// or secrets-writer.
-func refusedActorValueRun(kinds []lint.FindingKindID) lint.FalsePositiveForm {
-	return lint.FalsePositiveForm{ID: lint.MustFalsePositiveFormID("refused-actor-value-run"),
-		Text:         "in a run of the linter that adds variables-writer or secrets-writer, a job or a step in which a value of vars or secrets reaches the agent, and whose if lets in only the workflow runs whose actor is a bot (such as github.actor == 'dependabot[bot]'), where the step of claude-code-action has no input allowed_bots: claude-code-action stops in a workflow run whose actor is a bot that the input allowed_bots does not list (" + claudeHumanActor.String() + "). The rule evaluates the if with the values of github.event_name and github.event.action only, and reads every other value in the if as unknown; then the rule reads every workflow run of an event on which the if is not false by the values of github.event_name and github.event.action alone as a workflow run that an account with write access to the repository starts and that the checks of claude-code-action let in. On GitHub, the if lets in only the workflow runs whose actor is a bot, and claude-code-action stops in each of those workflow runs because the step that uses claude-code-action has no input allowed_bots, so the agent starts in no workflow run that the if lets in",
-		FindingKinds: kinds, Disposition: lint.Todo(lint.NeedSameFile), AddedAttackers: valueAttackers}
-}
-
 // unknownOSCase is the false positive form unknown-os-case of the rules of
 // agent actions, of kinds: a value of the env of a job or of the workflow
 // that an env of a nearer level hides only on Windows, in a job whose

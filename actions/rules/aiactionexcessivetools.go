@@ -69,6 +69,9 @@ func (aiActionExcessiveTools) Check(_ context.Context, c *lint.RuleContext, v ir
 			substitutedAgent(c, s.At(), s.Chain())
 			continue
 		}
+		if s.ActorRefused() {
+			continue // the action stops before the agent starts, in every run of the step
+		}
 		rp := agentPlace{c: c, at: s.At(), chain: s.Chain(), inner: s.InnerAt()}
 		gr := gateReachOf(c, s.Action(), s.ActorOn(), s.OpenGates(), s.InconclusiveSettings())
 		// another's run: one whose payload has what the attacker wrote, or

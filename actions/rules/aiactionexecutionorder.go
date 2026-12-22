@@ -81,6 +81,9 @@ func (aiActionExecutionOrder) Check(_ context.Context, c *lint.RuleContext, v ir
 			substitutedAgent(c, s.At(), s.Chain())
 			continue
 		}
+		if s.ActorRefused() {
+			continue // the action stops before the agent starts, in every run of the step
+		}
 		rp := agentPlace{c: c, at: s.At(), chain: s.Chain(), inner: s.InnerAt()}
 		vd, ok := verdictOf(s)
 		if !ok {

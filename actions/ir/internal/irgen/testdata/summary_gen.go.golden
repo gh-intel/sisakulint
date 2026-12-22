@@ -12,7 +12,7 @@ var _ = slices.Equal[[]int]
 
 // SummaryField is a field of a summary: what a view declares its rules read,
 // and what Diff compares before and after a fix.
-type SummaryField uint8
+type SummaryField uint16
 
 const (
 	fieldUnset      SummaryField = iota

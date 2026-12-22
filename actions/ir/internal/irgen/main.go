@@ -147,7 +147,7 @@ func Generate(src, vsrc []byte) ([]byte, error) {
 	}
 	w(")\n\nvar _ = slices.Equal[[]int]\n\n")
 
-	w("// SummaryField is a field of a summary: what a view declares its rules read,\n// and what Diff compares before and after a fix.\ntype SummaryField uint8\n\nconst (\n\tfieldUnset SummaryField = iota\n")
+	w("// SummaryField is a field of a summary: what a view declares its rules read,\n// and what Diff compares before and after a fix.\ntype SummaryField uint16\n\nconst (\n\tfieldUnset SummaryField = iota\n")
 	for _, s := range d.Summaries {
 		for _, f := range s.Fields {
 			w("\t%s // %s: %s\n", fieldConst(s, f), s.Slug+"."+kebab(f.Name), f.Doc)
