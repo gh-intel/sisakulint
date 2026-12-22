@@ -56,7 +56,7 @@
 //	explain.go  --explain: the rules asked or the terms, the commit of the binary
 //	version.go  --version: the version, the commit, the Go release and the schemas
 //	input.go    which inputs are read, under an os.Root, and which are reported (--read-all)
-//	selection.go --rule and --skip-rule: the rules that run
+//	selection.go --rule, --skip-rule and --add-rule: the rules that run
 //	facts.go    where the answers come from: --fact, --facts, --online or offline; --write-facts
 //	fact.go     --fact: KIND[ARG=VALUE,...]=VALUE; bindRepo: a repo.* fact of the repository of
 //	            input.repository, which --repo, the key repo and --remote also answer

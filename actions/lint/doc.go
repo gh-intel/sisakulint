@@ -36,7 +36,7 @@
 //	quality.go     QualityRule, QualityMeta, QualityFindingKind, QualityFinding: the quality
 //	               rules, whose findings set no bit of the exit code
 //	defaultrun.go  DefaultRun, FactSources: whether a rule runs in a run that does not name it
-//	select.go      Selector, Selection, Only, Skip: which rules run (--rule, --skip-rule)
+//	select.go      Selector, Selection, Only, Skip, With: which rules run (--rule, --skip-rule, --add-rule)
 //	facets.go      Weakness, AttackMeans, Facet, FacetAxes: the axes the rules are sorted by
 //	example.go     Example.Inputs: an example as the inputs of a run
 //	examplenotes.go ExampleNotes, AttackValue: the comments an example starts with (a true positive's

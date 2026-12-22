@@ -40,7 +40,7 @@ usage: sisakulint [flags] [PATH...]
 | 0.x flag | The v1 linter |
 |---|---|
 | `-ignore REGEX` | `--skip-rule ID[,ID...]`. Only an exact match of the rule ID works, and a regex cannot be written. 0.x discards the findings of the matched rule afterward, while the v1 linter does not run the rule. Rewrite the IDs with the table in section 6 |
-| `-enable-rule NAME` | `--rule ID[,ID...]` runs only the named rules, and no other rule runs. No flag adds one rule to the default rules, as `-enable-rule missing-timeout-minutes` does in 0.x. To add a rule, list all IDs in `--rule` (the rule IDs are in the JSON of `--registry`) |
+| `-enable-rule NAME` | `--add-rule ID[,ID...]` runs the named rules in addition to the default rules, as `-enable-rule missing-timeout-minutes` does in 0.x. `--rule ID[,ID...]` runs only the named rules, and no other rule runs (the rule IDs are in the JSON of `--registry`) |
 | `-format TEMPLATE` | `--format text` (default), `line`, `json`, `sarif`. A Go template cannot be written (see section 5) |
 | `-config-file FILE` | `--config FILE` (see section 7) |
 | `-init` | `--init` (see section 1) |
@@ -163,9 +163,9 @@ Rewrite the rule names that you wrote in `-ignore` of 0.x to the IDs of the v1 l
 
 Defaults for the rules that run (`default_run` in the JSON of the registry):
 
-- `missing-timeout-minutes` does not run by default, as in 0.x. The rule runs only when you name the rule with `--rule missing-timeout-minutes`.
-- `known-vulnerable-actions`, `impostor-commit`, `archived-uses`, and `deprecated-node-runtime` run when `--online` is given, when a facts file or `--fact` answers the facts that the rule needs, or when the rule is named with `--rule` (0.x always called the GitHub API).
-- `action-list` runs when `--facts` or `--fact` (including `facts` and `fact` of the configuration file) answers the fact `repo.action-list`, or when the rule is named with `--rule`. `--online` alone does not run `action-list`.
+- `missing-timeout-minutes` does not run by default, as in 0.x. The rule runs only when you name the rule with `--add-rule missing-timeout-minutes` (in addition to the default rules) or with `--rule missing-timeout-minutes`.
+- `known-vulnerable-actions`, `impostor-commit`, `archived-uses`, and `deprecated-node-runtime` run when `--online` is given, when a facts file or `--fact` answers the facts that the rule needs, or when the rule is named with `--rule` or `--add-rule` (0.x always called the GitHub API).
+- `action-list` runs when `--facts` or `--fact` (including `facts` and `fact` of the configuration file) answers the fact `repo.action-list`, or when the rule is named with `--rule` or `--add-rule`. `--online` alone does not run `action-list`.
 - `dependabot-ecosystem` does not exist in the v1 linter.
 
 Shared limitations in the JSON of `--registry` (`sisakulint/registry/v0`): a limitation that two or more rules declare with the same ID and the same text (such as `remote-callee`, `remote-callee-unknown` and `actions-not-allowed`) is written once in the top-level `shared_limitations` (`ref`, `kind`, `id`, `text`). In each rule's `undetected_forms`, `inconclusive_kinds` and `false_positive_forms`, the declaration then has `shared` (the `ref`) instead of `text`, and keeps its own `finding_kinds`, `disposition` and `examples`. A consumer reads `text` of a declaration as `text` when it has one, and otherwise as the `text` of the entry of `shared_limitations` whose `ref` is its `shared`. `--explain` still shows every limitation of a rule.
@@ -174,7 +174,7 @@ Shared limitations in the JSON of `--registry` (`sisakulint/registry/v0`): a lim
 
 | 0.x | The v1 linter |
 |---|---|
-| Searches for `.github/sisakulint.yaml` (or `.yml` if the `.yaml` file does not exist) in the project root and reads the file. Also reads the file when `-config-file` is passed | Does not search a fixed path. Reads the file only when the file is passed with `--config FILE`. The keys are `exclude`, `fail-on`, `rule`, `skip-rule`, `accept`, `facts`, `repo`, `fact`, and `add-attacker`, and each key works in the same way as the flag with the same name |
+| Searches for `.github/sisakulint.yaml` (or `.yml` if the `.yaml` file does not exist) in the project root and reads the file. Also reads the file when `-config-file` is passed | Does not search a fixed path. Reads the file only when the file is passed with `--config FILE`. The keys are `exclude`, `fail-on`, `fail-on-quality`, `rule`, `skip-rule`, `add-rule`, `accept`, `facts`, `repo`, `fact`, and `add-attacker`, and each key works in the same way as the flag with the same name |
 | The keys `action-list`, `config-variables`, and `secret-exfiltration.allowed-hosts`, and the workflow comment directive `# sisakulint:secret-exfiltration.allowed-hosts: …` | `--init --legacy-configuration .github/sisakulint.yaml --root .` reads the 0.x configuration file and the workflows under `--root`, and writes to stdout a configuration file whose key `fact` holds the entries that the v1 linter can migrate. `action-list` becomes the fact `repo.action-list`, `config-variables` becomes the fact `repo.configuration-variables`, and the permission of a destination becomes the fact `request.destination-trusted`, for each pair in which a current workflow sends a secret and the host matches an entry |
 | The key `self-hosted-runner.labels` | Not migrated (no reader of the key existed in 0.x either) |
 

@@ -193,7 +193,7 @@ func TestAllowedActionsEntryWithoutRepo(t *testing.T) {
 	}
 }
 
-// TestAllowedActionsDefaultRun: the rule runs without --rule only when
+// TestAllowedActionsDefaultRun: the rule runs without --rule or --add-rule only when
 // --facts or --fact answers repo.allowed-actions, not with --online alone.
 func TestAllowedActionsDefaultRun(t *testing.T) {
 	all, err := lint.NewRegistry(All(), Quality()...)
