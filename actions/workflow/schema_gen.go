@@ -480,7 +480,7 @@ var schemaDefs = [...]schemaDef{
 	dIssueCommentString:                    {name: "issue-comment-string", kind: kindString, constant: "issue_comment"},
 	dIssues:                                {name: "issues", kind: kindOneOf, oneOf: []defID{dNull, dIssuesMapping}},
 	dIssuesActivity:                        {name: "issues-activity", kind: kindOneOf, oneOf: []defID{dIssuesActivityType, dIssuesActivityTypes}},
-	dIssuesActivityType:                    {name: "issues-activity-type", kind: kindAllowed, allowed: []string{"opened", "edited", "deleted", "transferred", "pinned", "unpinned", "closed", "reopened", "assigned", "unassigned", "labeled", "unlabeled", "locked", "unlocked", "milestoned", "demilestoned", "field_added", "field_removed", "typed", "untyped"}},
+	dIssuesActivityType:                    {name: "issues-activity-type", kind: kindAllowed, allowed: []string{"opened", "edited", "deleted", "transferred", "pinned", "unpinned", "closed", "reopened", "assigned", "unassigned", "labeled", "unlabeled", "locked", "unlocked", "milestoned", "demilestoned", "field_added", "field_removed", "typed", "untyped", "status_changed"}},
 	dIssuesActivityTypes:                   {name: "issues-activity-types", kind: kindSequence, item: dIssuesActivityType},
 	dIssuesMapping:                         {name: "issues-mapping", kind: kindMapping, props: []schemaProp{{"types", dIssuesActivity, false}}},
 	dIssuesString:                          {name: "issues-string", kind: kindString, constant: "issues"},
@@ -916,6 +916,7 @@ const (
 	ActivityTypeReviewRequested
 	ActivityTypeStacked
 	ActivityTypeStarted
+	ActivityTypeStatusChanged
 	ActivityTypeSubmitted
 	ActivityTypeSynchronize
 	ActivityTypeTransferred
@@ -931,9 +932,9 @@ const (
 	ActivityTypeUpdated
 )
 
-var activityTypeNames = [...]string{"", "answered", "archived", "assigned", "auto_merge_disabled", "auto_merge_enabled", "category_changed", "checks_requested", "closed", "completed", "converted", "converted_to_draft", "created", "deleted", "demilestoned", "dequeued", "destroyed", "dismissed", "edited", "enqueued", "field_added", "field_removed", "in_progress", "labeled", "locked", "milestoned", "moved", "opened", "pinned", "prereleased", "published", "ready", "ready_for_review", "released", "reopened", "requested", "requested_action", "rerequested", "review_request_removed", "review_requested", "stacked", "started", "submitted", "synchronize", "transferred", "typed", "unanswered", "unarchived", "unassigned", "unlabeled", "unlocked", "unpinned", "unpublished", "untyped", "updated"}
+var activityTypeNames = [...]string{"", "answered", "archived", "assigned", "auto_merge_disabled", "auto_merge_enabled", "category_changed", "checks_requested", "closed", "completed", "converted", "converted_to_draft", "created", "deleted", "demilestoned", "dequeued", "destroyed", "dismissed", "edited", "enqueued", "field_added", "field_removed", "in_progress", "labeled", "locked", "milestoned", "moved", "opened", "pinned", "prereleased", "published", "ready", "ready_for_review", "released", "reopened", "requested", "requested_action", "rerequested", "review_request_removed", "review_requested", "stacked", "started", "status_changed", "submitted", "synchronize", "transferred", "typed", "unanswered", "unarchived", "unassigned", "unlabeled", "unlocked", "unpinned", "unpublished", "untyped", "updated"}
 
-var activityTypeDescriptions = [...]string{"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""}
+var activityTypeDescriptions = [...]string{"", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""}
 
 // description is what v is, as the source of the enumeration says; empty
 // for what is not a value.
@@ -994,7 +995,7 @@ func ParseActivityType(s string) (ActivityType, error) {
 			return v, nil
 		}
 	}
-	return ActivityTypeUnset, fmt.Errorf("%q is not an activity type (answered, archived, assigned, auto_merge_disabled, auto_merge_enabled, category_changed, checks_requested, closed, completed, converted, converted_to_draft, created, deleted, demilestoned, dequeued, destroyed, dismissed, edited, enqueued, field_added, field_removed, in_progress, labeled, locked, milestoned, moved, opened, pinned, prereleased, published, ready, ready_for_review, released, reopened, requested, requested_action, rerequested, review_request_removed, review_requested, stacked, started, submitted, synchronize, transferred, typed, unanswered, unarchived, unassigned, unlabeled, unlocked, unpinned, unpublished, untyped, updated)", s)
+	return ActivityTypeUnset, fmt.Errorf("%q is not an activity type (answered, archived, assigned, auto_merge_disabled, auto_merge_enabled, category_changed, checks_requested, closed, completed, converted, converted_to_draft, created, deleted, demilestoned, dequeued, destroyed, dismissed, edited, enqueued, field_added, field_removed, in_progress, labeled, locked, milestoned, moved, opened, pinned, prereleased, published, ready, ready_for_review, released, reopened, requested, requested_action, rerequested, review_request_removed, review_requested, stacked, started, status_changed, submitted, synchronize, transferred, typed, unanswered, unarchived, unassigned, unlabeled, unlocked, unpinned, unpublished, untyped, updated)", s)
 }
 
 // activityTypesOf are the activity types of each event that has them, by name.
@@ -1006,7 +1007,7 @@ var activityTypesOf = map[EventName][]ActivityType{
 	EventNameDiscussionComment:        {ActivityTypeCreated, ActivityTypeDeleted, ActivityTypeEdited},
 	EventNameImageVersion:             {ActivityTypeCreated, ActivityTypeDeleted, ActivityTypeReady},
 	EventNameIssueComment:             {ActivityTypeCreated, ActivityTypeDeleted, ActivityTypeEdited, ActivityTypePinned, ActivityTypeUnpinned},
-	EventNameIssues:                   {ActivityTypeAssigned, ActivityTypeClosed, ActivityTypeDeleted, ActivityTypeDemilestoned, ActivityTypeEdited, ActivityTypeFieldAdded, ActivityTypeFieldRemoved, ActivityTypeLabeled, ActivityTypeLocked, ActivityTypeMilestoned, ActivityTypeOpened, ActivityTypePinned, ActivityTypeReopened, ActivityTypeTransferred, ActivityTypeTyped, ActivityTypeUnassigned, ActivityTypeUnlabeled, ActivityTypeUnlocked, ActivityTypeUnpinned, ActivityTypeUntyped},
+	EventNameIssues:                   {ActivityTypeAssigned, ActivityTypeClosed, ActivityTypeDeleted, ActivityTypeDemilestoned, ActivityTypeEdited, ActivityTypeFieldAdded, ActivityTypeFieldRemoved, ActivityTypeLabeled, ActivityTypeLocked, ActivityTypeMilestoned, ActivityTypeOpened, ActivityTypePinned, ActivityTypeReopened, ActivityTypeStatusChanged, ActivityTypeTransferred, ActivityTypeTyped, ActivityTypeUnassigned, ActivityTypeUnlabeled, ActivityTypeUnlocked, ActivityTypeUnpinned, ActivityTypeUntyped},
 	EventNameLabel:                    {ActivityTypeArchived, ActivityTypeCreated, ActivityTypeDeleted, ActivityTypeEdited, ActivityTypeUnarchived},
 	EventNameMergeGroup:               {ActivityTypeChecksRequested, ActivityTypeDestroyed},
 	EventNameMilestone:                {ActivityTypeClosed, ActivityTypeCreated, ActivityTypeDeleted, ActivityTypeEdited, ActivityTypeOpened},

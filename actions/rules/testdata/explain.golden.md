@@ -28599,6 +28599,28 @@ Another rule declares each of these with the same text: the text is under shared
           uses: example-org/code-injection-remote/.github/workflows/w.yml@v1
           secrets: inherit
       ```
+    - controlled.status-changed.yml (workflow, true-positive)
+      ```yaml
+      # situation: on issues status_changed, a run step echoes the issue's title,
+      #   written in by ${{ }}.
+      # reason: the payload of issues status_changed has the issue, as every
+      #   issues payload has, and anyone who opens an issue writes its title;
+      #   opening an issue also sends status_changed, as the issue gets the
+      #   Backlog status. ${{ }} puts the title into the script before the shell
+      #   parses it, so a double quote in the title ends the echo's string and
+      #   what follows runs as commands.
+      # attack-value: github.event.issue.title = "\"; echo PWNED; echo \""
+      # attack-run-behavior: the script becomes echo ""; echo PWNED; echo "", and
+      #   the shell runs the second echo as a command, which prints PWNED.
+      on:
+        issues:
+          types: [status_changed]
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - run: echo "${{ github.event.issue.title }}"
+      ```
     - controlled.status-commit.yml (workflow, true-positive)
       ```yaml
       # situation: on status, which an app outside GitHub Actions starts when the
@@ -29035,6 +29057,25 @@ Another rule declares each of these with the same text: the text is under shared
                 echo "${{ github.event.pull_request.merged_at }}"
                 echo "${{ github.event['pull_request']['merge_commit_sha'] }}"
                 echo "${{ github.event['pull_request']['created_at'] }}"
+      ```
+    - controlled.status-changed.yml (workflow, true-negative)
+      ```yaml
+      # situation: the job runs on issues status_changed and writes
+      #   github.event.label.name in a run.
+      # reason: the payload of issues status_changed has the issue, the status
+      #   and the changes, and no label, so github.event.label.name is empty and
+      #   no value of the attacker's reaches the shell.
+      # attack-value: github.event.label.name = "\"; echo PWNED; echo \""
+      # attack-run-behavior: the payload of issues status_changed has no label,
+      #   so the expression is empty and the script is echo "".
+      on:
+        issues:
+          types: [status_changed]
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - run: echo "${{ github.event.label.name }}"
       ```
     - controlled.step-needs-result.yml (workflow, true-negative)
       ```yaml

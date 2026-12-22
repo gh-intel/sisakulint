@@ -2,7 +2,9 @@
 // (@octokit/openapi-webhooks): the schema of each webhook's payload and the
 // actions it takes. The generators of actions/workflow (schemagen, the
 // activity types) and actions/taint (tablegen, the payloads) use it, so
-// that both read the actions the same way.
+// that both read the actions the same way. Add puts webhook additions
+// (webhooks that GitHub documents and the description does not have yet)
+// into the description, and fails once the description has them.
 package webhook
 
 import (
