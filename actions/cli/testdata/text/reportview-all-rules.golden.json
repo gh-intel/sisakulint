@@ -10097,14 +10097,14 @@
       "severity": "medium",
       "certainty": "confirmed",
       "kind_id": "known-vulnerable-actions.advisory-low",
-      "detected": "Azure/setup-kubectl@6025c840858f1afa584a5190a4426c338f59e503 runs v2.1 of azure/setup-kubectl, which GHSA-p756-rfxh-x63h (rated low by GitHub) says is vulnerable (\u003c 3)",
+      "detected": "Azure/setup-kubectl@6025c840858f1afa584a5190a4426c338f59e503 runs v2.1 of Azure/setup-kubectl, which GHSA-p756-rfxh-x63h (rated low by GitHub) says is vulnerable (\u003c 3)",
       "consequence": "an attacker may use the vulnerability the advisory describes; GitHub's rating of the advisory is its own, and the severity of this finding is found by another table",
       "remedy": "upgrade to a version the advisory says is fixed, or stop using the action",
       "fingerprint": "68e8ec53a1426b2876f7c8b334a68756cc429f7c7979fe0600fb72c3a43d7ab4",
       "args": {
         "kind_id": "known-vulnerable-actions.advisory-low",
         "uses": "Azure/setup-kubectl@6025c840858f1afa584a5190a4426c338f59e503",
-        "package": "azure/setup-kubectl",
+        "package": "Azure/setup-kubectl",
         "ghsa_id": "GHSA-p756-rfxh-x63h",
         "version": "v2.1",
         "vulnerable_version_range": "\u003c 3"

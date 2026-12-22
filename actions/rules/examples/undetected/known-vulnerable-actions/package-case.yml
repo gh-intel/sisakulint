@@ -1,0 +1,20 @@
+# situation: on a push, a step uses example-org/cased-action at the tag
+#   v1.0.0. The name of the repository on GitHub, and of the package in the
+#   advisory GHSA-4444-5555-6666, is Example-Org/Cased-Action. The action, the
+#   commit of the tag and the advisory are made up.
+# reason: v1.0.0 is in the range of the advisory (before 1.0.1), and the
+#   runner runs the same action for either spelling of the name.
+# cause: GitHub compares the name of the package with case when the question
+#   has a version, so GitHub gives no advisory for
+#   example-org/cased-action@v1.0.0, and the rule asks with the name as the
+#   uses writes the name.
+# attack: an attacker uses the vulnerability that the advisory describes, in
+#   the way the advisory describes.
+# attack-run-behavior: the job runs the vulnerable code of v1.0.0, and the
+#   rule reports nothing on the step.
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: example-org/cased-action@v1.0.0

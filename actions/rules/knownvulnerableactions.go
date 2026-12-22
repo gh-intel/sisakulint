@@ -422,6 +422,7 @@ func upgrade(ctx context.Context, c *lint.RuleContext, vu vulnerableUses, versio
 
 var (
 	observedAdvisories   = lint.MustDate("2026-10-15")
+	observedPackageCase  = lint.MustDate("2026-12-20")
 	observedRefConfusion = lint.MustDate("2026-10-15")
 
 	restAdvisories = lint.MustCitation("https://github.com/github/rest-api-description/blob/507b88ecbdccb4789ce77228fa2f2fde4bdeaf1f/descriptions/api.github.com/api.github.com.json")
@@ -525,7 +526,8 @@ var knownVulnerableActionsMeta = lint.Meta{
 				ID:   affectsVersion,
 				Text: "GitHub answers affects=package@version with the advisories whose range has that version; it reads a version of a major number alone as major.0.0, so the rule asks the most precise version tag of the commit",
 				Observed: []lint.Observation{
-					{Date: observedAdvisories, What: "affects=actions/download-artifact@v4, @4 and @4.1.2 gave GHSA-cxww-7g56-2vh6 (>= 4.0.0, < 4.1.3), @4.1.3 none; affects=tj-actions/changed-files@main gave none; the package was compared without case, and a version with or without v alike"},
+					{Date: observedAdvisories, What: "affects=actions/download-artifact@v4, @4 and @4.1.2 gave GHSA-cxww-7g56-2vh6 (>= 4.0.0, < 4.1.3), @4.1.3 none; affects=tj-actions/changed-files@main gave none; a version with or without v was compared alike"},
+					{Date: observedPackageCase, What: "affects=Samsung/CredSweeper@v1.16.0 gave GHSA-q5pw-pp6j-mvfc and affects=samsung/credsweeper@v1.16.0 none, while affects=samsung/credsweeper with no version gave GHSA-q5pw-pp6j-mvfc: with a version, the package is compared with case"},
 				},
 				Cites: []lint.Citation{restAdvisories},
 			},
@@ -553,6 +555,7 @@ var knownVulnerableActionsMeta = lint.Meta{
 	UndetectedForms: withRemoteCallee([]lint.UndetectedForm{
 		{ID: lint.MustUndetectedFormID("url-package"), Text: "an advisory whose package is named by a URL (https://github.com/owner/repo/path) rather than owner/repo: GitHub does not give it for affects=owner/repo, and the rule does not ask by URL", Disposition: lint.Todo(lint.NeedFact)},
 		{ID: lint.MustUndetectedFormID("remote-composite"), Text: "a vulnerable action that a composite action of another repository uses, when action.definition has no answer for the composite action (a run without --online and without the answer in --facts): the rule reads the steps of a composite action of another repository only from the answer", Disposition: lint.Todo(lint.NeedFact)},
+		{ID: lint.MustUndetectedFormID("package-case"), Text: "a uses whose owner/repo differs in case from the name of the package in the advisory (samsung/credsweeper for Samsung/CredSweeper): the runner runs the same action, but GitHub compares the name with case when the question has a version, so GitHub gives no advisory for the version, and the rule asks with the name as the uses writes the name", Disposition: lint.Todo(lint.NeedFact)},
 		{ID: lint.MustUndetectedFormID("docker"), Text: "a uses of a Docker image (docker://): the actions ecosystem of the GitHub Advisory Database names packages by repository, not by image", Disposition: lint.NoAddedGain()},
 		{ID: lint.MustUndetectedFormID("installed-version"), Text: "an action whose code installs a tool at the version that an input of the step gives, not at the version that the version tag of the action gives, where the version of the tool is in the range of an advisory and the version tag of the action is not (tmatens/compose-lint from v0.18.0 installs the version of the compose-lint package that the input whose name is version gives): the rule compares the ranges of the advisories with the version tag of the action, and does not read the code of the action, though the code of the action decides the version of the tool that the step installs", Disposition: lint.Limitation(lint.DeciderRunTime)},
 	}),

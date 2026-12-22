@@ -17,7 +17,11 @@ var advisoryTypes = []string{"reviewed", "malware"}
 
 // packageAdvisories answers package.advisories: GET /advisories of the
 // actions ecosystem, affects=<package>[@<version>], which GitHub compares
-// without case and, with a version, against the range of each advisory.
+// without case when there is no version, and with case, against the range of
+// each advisory, when there is one (observed 2026-12-20: samsung/credsweeper
+// finds GHSA-q5pw-pp6j-mvfc, samsung/credsweeper@v1.16.0 nothing, and
+// Samsung/CredSweeper@v1.16.0 the advisory). So the package is asked as the
+// workflow writes it.
 // A withdrawn advisory is left out: GitHub gives it, marked withdrawn_at.
 func (r *resolver) packageAdvisories(ctx context.Context, q facts.PackageAdvisories) facts.RawAnswer {
 	if q.Package.IsZero() {

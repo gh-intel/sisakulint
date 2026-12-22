@@ -19,6 +19,7 @@ const FileSchema = "sisakulint/facts/v0"
 type Store struct {
 	m      map[Query]RawAnswer
 	values map[Query]RefCommit // the found git.ref-commit, for derived
+	names  spellings
 }
 
 // LoadStore reads a file of facts ($defs/file of schema/facts-v0.json). An
@@ -41,7 +42,7 @@ func LoadStore(data []byte) (*Store, error) {
 	if err := json.Unmarshal(data, &f); err != nil {
 		return nil, err
 	}
-	s := &Store{m: map[Query]RawAnswer{}, values: map[Query]RefCommit{}}
+	s := &Store{m: map[Query]RawAnswer{}, values: map[Query]RefCommit{}, names: spellings{}}
 	for i, e := range f.Facts {
 		fail := func(format string, a ...any) error {
 			return fmt.Errorf("facts/%d: %s", i, fmt.Sprintf(format, a...))
@@ -63,6 +64,7 @@ func LoadStore(data []byte) (*Store, error) {
 		}
 		c.Source = SourceFile
 		s.m[q] = c
+		s.names.add(q)
 		if _, ok := q.(GitRefCommit); ok && c.State == StateFound {
 			var v RefCommit
 			if err := json.Unmarshal(c.Value, &v); err != nil {
@@ -79,7 +81,7 @@ func LoadStore(data []byte) (*Store, error) {
 // answers input.repository r writes the facts of r without repo. An entry
 // without repo and one of r for the same fact are an error.
 func (s *Store) Of(r Repo) (*Store, error) {
-	out := &Store{m: map[Query]RawAnswer{}, values: map[Query]RefCommit{}}
+	out := &Store{m: map[Query]RawAnswer{}, values: map[Query]RefCommit{}, names: s.names} // package.advisories has no repo to fill in
 	of := func(q Query) Query {
 		if none, ok := WithRepo(q, Repo{}); ok && q == none {
 			named, _ := WithRepo(q, r)
@@ -104,6 +106,9 @@ func (s *Store) Of(r Repo) (*Store, error) {
 func (s *Store) Resolve(_ context.Context, q Query) RawAnswer {
 	if r, ok := s.m[q]; ok {
 		return r // an unknown too: a replay answers as the run it records
+	}
+	if w, ok := s.names.other(q); ok {
+		return s.m[w]
 	}
 	if r, ok := s.derived(q); ok {
 		r.Source = SourceFile

@@ -10965,12 +10965,12 @@
       "args": {
         "kind_id": "known-vulnerable-actions.advisory-low",
         "uses": "Azure/setup-kubectl@6025c840858f1afa584a5190a4426c338f59e503",
-        "package": "azure/setup-kubectl",
+        "package": "Azure/setup-kubectl",
         "ghsa_id": "GHSA-p756-rfxh-x63h",
         "version": "v2.1",
         "vulnerable_version_range": "< 3"
       },
-      "detected": "Azure/setup-kubectl@6025c840858f1afa584a5190a4426c338f59e503 runs v2.1 of azure/setup-kubectl, which GHSA-p756-rfxh-x63h (rated low by GitHub) says is vulnerable (< 3)",
+      "detected": "Azure/setup-kubectl@6025c840858f1afa584a5190a4426c338f59e503 runs v2.1 of Azure/setup-kubectl, which GHSA-p756-rfxh-x63h (rated low by GitHub) says is vulnerable (< 3)",
       "consequence": "an attacker may use the vulnerability the advisory describes; GitHub's rating of the advisory is its own, and the severity of this finding is found by another table",
       "remedy": "upgrade to a version the advisory says is fixed, or stop using the action",
       "related": [],
@@ -21671,6 +21671,49 @@
     {
       "query": {
         "kind": "package.advisories",
+        "package": "Azure/setup-kubectl",
+        "version": "v2.1"
+      },
+      "state": "found",
+      "value": [
+        {
+          "first_patched_version": "3",
+          "ghsa_id": "GHSA-p756-rfxh-x63h",
+          "severity": "low",
+          "vulnerable_version_range": "< 3"
+        }
+      ],
+      "source": "github"
+    },
+    {
+      "query": {
+        "kind": "package.advisories",
+        "package": "Azure/setup-kubectl",
+        "version": "v3"
+      },
+      "state": "found",
+      "value": [],
+      "source": "github"
+    },
+    {
+      "query": {
+        "kind": "package.advisories",
+        "package": "Azure/setup-kubectl"
+      },
+      "state": "found",
+      "value": [
+        {
+          "first_patched_version": "3",
+          "ghsa_id": "GHSA-p756-rfxh-x63h",
+          "severity": "low",
+          "vulnerable_version_range": "< 3"
+        }
+      ],
+      "source": "github"
+    },
+    {
+      "query": {
+        "kind": "package.advisories",
         "package": "actions/cache"
       },
       "state": "found",
@@ -21790,49 +21833,6 @@
       },
       "state": "found",
       "value": [],
-      "source": "github"
-    },
-    {
-      "query": {
-        "kind": "package.advisories",
-        "package": "azure/setup-kubectl",
-        "version": "v2.1"
-      },
-      "state": "found",
-      "value": [
-        {
-          "first_patched_version": "3",
-          "ghsa_id": "GHSA-p756-rfxh-x63h",
-          "severity": "low",
-          "vulnerable_version_range": "< 3"
-        }
-      ],
-      "source": "github"
-    },
-    {
-      "query": {
-        "kind": "package.advisories",
-        "package": "azure/setup-kubectl",
-        "version": "v3"
-      },
-      "state": "found",
-      "value": [],
-      "source": "github"
-    },
-    {
-      "query": {
-        "kind": "package.advisories",
-        "package": "azure/setup-kubectl"
-      },
-      "state": "found",
-      "value": [
-        {
-          "first_patched_version": "3",
-          "ghsa_id": "GHSA-p756-rfxh-x63h",
-          "severity": "low",
-          "vulnerable_version_range": "< 3"
-        }
-      ],
       "source": "github"
     },
     {

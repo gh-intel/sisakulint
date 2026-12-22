@@ -38,6 +38,7 @@
 //	store.go      Store, LoadStore, Entry, EncodeFile: the file of facts
 //	resolve.go    First, Recorder (Recorder.Asked: the answer kept of a fact, if it was asked)
 //	arguments.go  Arguments: the facts given on the command line (--fact)
+//	spelling.go   spellings: the answer for one spelling of a package answers the others
 //	online.go     OnlineAnswer, OnlineAnswerOf: how the GitHub API source (package github)
 //	              answers each kind
 //	derive.go     what a file of facts answers from its other facts (git.commit-ref), and

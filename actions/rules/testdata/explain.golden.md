@@ -45752,7 +45752,7 @@ Another rule declares each of these with the same text: the text is under shared
   - arguments:
     - {uses}: The uses, as written.
     - {version}: A version of a package in the form that the GitHub Advisory Database compares: an optional v, numbers of at most 9 digits joined by dots, and a prerelease after a hyphen, such as v4.1.2, 4 or 2.0.0-beta.1. A version tag of an action has the same form.
-    - {package}: The name of a package of the actions ecosystem of the GitHub Advisory Database: owner/repo of an action or a reusable workflow, and the path to the action or the workflow in the repository when the action or the workflow is not at the root. GitHub compares owner and repo without case; sisakulint writes owner and repo in lower case, and the path as written.
+    - {package}: The name of a package of the actions ecosystem of the GitHub Advisory Database: owner/repo of an action or a reusable workflow, and the path to the action or the workflow in the repository when the action or the workflow is not at the root. sisakulint keeps the name as the workflow writes the name, because GitHub compares owner and repo with case when a question about advisories has a version. An answer for one spelling of owner and repo answers each other spelling that has no separate answer.
     - {ghsa_id}: The ID of an advisory of the GitHub Advisory Database, GHSA-xxxx-xxxx-xxxx.
     - {vulnerable_version_range}: The range of versions the advisory says the vulnerability affects, as GitHub writes the range.
   - consequence: an attacker may use the vulnerability the advisory describes; GitHub's rating of the advisory is its own, and the severity of this finding is found by another table
@@ -45906,7 +45906,7 @@ Another rule declares each of these with the same text: the text is under shared
   - arguments:
     - {uses}: The uses, as written.
     - {version}: A version of a package in the form that the GitHub Advisory Database compares: an optional v, numbers of at most 9 digits joined by dots, and a prerelease after a hyphen, such as v4.1.2, 4 or 2.0.0-beta.1. A version tag of an action has the same form.
-    - {package}: The name of a package of the actions ecosystem of the GitHub Advisory Database: owner/repo of an action or a reusable workflow, and the path to the action or the workflow in the repository when the action or the workflow is not at the root. GitHub compares owner and repo without case; sisakulint writes owner and repo in lower case, and the path as written.
+    - {package}: The name of a package of the actions ecosystem of the GitHub Advisory Database: owner/repo of an action or a reusable workflow, and the path to the action or the workflow in the repository when the action or the workflow is not at the root. sisakulint keeps the name as the workflow writes the name, because GitHub compares owner and repo with case when a question about advisories has a version. An answer for one spelling of owner and repo answers each other spelling that has no separate answer.
     - {ghsa_id}: The ID of an advisory of the GitHub Advisory Database, GHSA-xxxx-xxxx-xxxx.
     - {vulnerable_version_range}: The range of versions the advisory says the vulnerability affects, as GitHub writes the range.
   - consequence: an attacker may use the vulnerability the advisory describes; GitHub's rating of the advisory is its own, and the severity of this finding is found by another table
@@ -46065,7 +46065,7 @@ Another rule declares each of these with the same text: the text is under shared
   - arguments:
     - {uses}: The uses, as written.
     - {version}: A version of a package in the form that the GitHub Advisory Database compares: an optional v, numbers of at most 9 digits joined by dots, and a prerelease after a hyphen, such as v4.1.2, 4 or 2.0.0-beta.1. A version tag of an action has the same form.
-    - {package}: The name of a package of the actions ecosystem of the GitHub Advisory Database: owner/repo of an action or a reusable workflow, and the path to the action or the workflow in the repository when the action or the workflow is not at the root. GitHub compares owner and repo without case; sisakulint writes owner and repo in lower case, and the path as written.
+    - {package}: The name of a package of the actions ecosystem of the GitHub Advisory Database: owner/repo of an action or a reusable workflow, and the path to the action or the workflow in the repository when the action or the workflow is not at the root. sisakulint keeps the name as the workflow writes the name, because GitHub compares owner and repo with case when a question about advisories has a version. An answer for one spelling of owner and repo answers each other spelling that has no separate answer.
     - {ghsa_id}: The ID of an advisory of the GitHub Advisory Database, GHSA-xxxx-xxxx-xxxx.
     - {vulnerable_version_range}: The range of versions the advisory says the vulnerability affects, as GitHub writes the range.
   - consequence: an attacker may use the vulnerability the advisory describes; GitHub's rating of the advisory is its own, and the severity of this finding is found by another table
@@ -46160,7 +46160,7 @@ Another rule declares each of these with the same text: the text is under shared
   - arguments:
     - {uses}: The uses, as written.
     - {version}: A version of a package in the form that the GitHub Advisory Database compares: an optional v, numbers of at most 9 digits joined by dots, and a prerelease after a hyphen, such as v4.1.2, 4 or 2.0.0-beta.1. A version tag of an action has the same form.
-    - {package}: The name of a package of the actions ecosystem of the GitHub Advisory Database: owner/repo of an action or a reusable workflow, and the path to the action or the workflow in the repository when the action or the workflow is not at the root. GitHub compares owner and repo without case; sisakulint writes owner and repo in lower case, and the path as written.
+    - {package}: The name of a package of the actions ecosystem of the GitHub Advisory Database: owner/repo of an action or a reusable workflow, and the path to the action or the workflow in the repository when the action or the workflow is not at the root. sisakulint keeps the name as the workflow writes the name, because GitHub compares owner and repo with case when a question about advisories has a version. An answer for one spelling of owner and repo answers each other spelling that has no separate answer.
     - {ghsa_id}: The ID of an advisory of the GitHub Advisory Database, GHSA-xxxx-xxxx-xxxx.
     - {vulnerable_version_range}: The range of versions the advisory says the vulnerability affects, as GitHub writes the range.
   - consequence: an attacker may use the vulnerability the advisory describes; GitHub's rating of the advisory is its own, and the severity of this finding is found by another table
@@ -46304,7 +46304,7 @@ Another rule declares each of these with the same text: the text is under shared
   - arguments:
     - {uses}: The uses, as written.
     - {version}: A version of a package in the form that the GitHub Advisory Database compares: an optional v, numbers of at most 9 digits joined by dots, and a prerelease after a hyphen, such as v4.1.2, 4 or 2.0.0-beta.1. A version tag of an action has the same form.
-    - {package}: The name of a package of the actions ecosystem of the GitHub Advisory Database: owner/repo of an action or a reusable workflow, and the path to the action or the workflow in the repository when the action or the workflow is not at the root. GitHub compares owner and repo without case; sisakulint writes owner and repo in lower case, and the path as written.
+    - {package}: The name of a package of the actions ecosystem of the GitHub Advisory Database: owner/repo of an action or a reusable workflow, and the path to the action or the workflow in the repository when the action or the workflow is not at the root. sisakulint keeps the name as the workflow writes the name, because GitHub compares owner and repo with case when a question about advisories has a version. An answer for one spelling of owner and repo answers each other spelling that has no separate answer.
     - {ghsa_id}: The ID of an advisory of the GitHub Advisory Database, GHSA-xxxx-xxxx-xxxx.
     - {vulnerable_version_range}: The range of versions the advisory says the vulnerability affects, as GitHub writes the range.
   - consequence: an attacker may use the vulnerability the advisory describes; GitHub's rating of the advisory is its own, and the severity of this finding is found by another table
@@ -46438,6 +46438,32 @@ Another rule declares each of these with the same text: the text is under shared
         runs-on: ubuntu-latest
         steps:
           - uses: example-org/composite-action@4444444444444444444444444444444444444444
+    ```
+- package-case: a uses whose owner/repo differs in case from the name of the package in the advisory (samsung/credsweeper for Samsung/CredSweeper): the runner runs the same action, but GitHub compares the name with case when the question has a version, so GitHub gives no advisory for the version, and the rule asks with the name as the uses writes the name
+  - finding kinds: known-vulnerable-actions.advisory-critical, known-vulnerable-actions.advisory-high, known-vulnerable-actions.advisory-medium, known-vulnerable-actions.advisory-low, known-vulnerable-actions.advisory-unknown
+  - disposition: todo (needs: fact)
+  - example: package-case.yml (workflow, undetected)
+    ```yaml
+    # situation: on a push, a step uses example-org/cased-action at the tag
+    #   v1.0.0. The name of the repository on GitHub, and of the package in the
+    #   advisory GHSA-4444-5555-6666, is Example-Org/Cased-Action. The action, the
+    #   commit of the tag and the advisory are made up.
+    # reason: v1.0.0 is in the range of the advisory (before 1.0.1), and the
+    #   runner runs the same action for either spelling of the name.
+    # cause: GitHub compares the name of the package with case when the question
+    #   has a version, so GitHub gives no advisory for
+    #   example-org/cased-action@v1.0.0, and the rule asks with the name as the
+    #   uses writes the name.
+    # attack: an attacker uses the vulnerability that the advisory describes, in
+    #   the way the advisory describes.
+    # attack-run-behavior: the job runs the vulnerable code of v1.0.0, and the
+    #   rule reports nothing on the step.
+    on: push
+    jobs:
+      build:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: example-org/cased-action@v1.0.0
     ```
 - docker: a uses of a Docker image (docker://): the actions ecosystem of the GitHub Advisory Database names packages by repository, not by image
   - finding kinds: known-vulnerable-actions.advisory-critical, known-vulnerable-actions.advisory-high, known-vulnerable-actions.advisory-medium, known-vulnerable-actions.advisory-low, known-vulnerable-actions.advisory-unknown
@@ -46838,7 +46864,8 @@ Another rule declares each of these with the same text: the text is under shared
 ### threat
 
 - precondition affects-version: GitHub answers affects=package@version with the advisories whose range has that version; it reads a version of a major number alone as major.0.0, so the rule asks the most precise version tag of the commit
-  - observed: 2026-10-15: affects=actions/download-artifact@v4, @4 and @4.1.2 gave GHSA-cxww-7g56-2vh6 (>= 4.0.0, < 4.1.3), @4.1.3 none; affects=tj-actions/changed-files@main gave none; the package was compared without case, and a version with or without v alike
+  - observed: 2026-10-15: affects=actions/download-artifact@v4, @4 and @4.1.2 gave GHSA-cxww-7g56-2vh6 (>= 4.0.0, < 4.1.3), @4.1.3 none; affects=tj-actions/changed-files@main gave none; a version with or without v was compared alike
+  - observed: 2026-12-20: affects=Samsung/CredSweeper@v1.16.0 gave GHSA-q5pw-pp6j-mvfc and affects=samsung/credsweeper@v1.16.0 none, while affects=samsung/credsweeper with no version gave GHSA-q5pw-pp6j-mvfc: with a version, the package is compared with case
   - cites:
     - <https://github.com/github/rest-api-description/blob/507b88ecbdccb4789ce77228fa2f2fde4bdeaf1f/descriptions/api.github.com/api.github.com.json>
 - precondition tag-runs: the runner runs the tag when a branch and a tag have the same name, for the uses of a step and of a job, so the version is read of the tag's commit
