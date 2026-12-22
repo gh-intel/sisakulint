@@ -14,6 +14,7 @@ const (
 	ErrorBit        uint8 = 4  // an internal error
 	InconclusiveBit uint8 = 8  // an inconclusive finding not accepted, of a rule whose severity is at or above the threshold
 	UnreadBit       uint8 = 16 // a counted input not read or not valid, an input it calls not read or not valid, and in a pull request run a change of the base after the merge base or a changed input left out (RemoteRevision)
+	QualityBit      uint8 = 32 // a finding of a quality rule that --fail-on-quality names (set by the CLI, not by Classify)
 )
 
 // Classify is the exit code of r: the sum of the bits that hold, of the

@@ -45,19 +45,21 @@ const (
 )
 
 type options struct {
-	root       string
-	paths      []string
-	readAll    bool            // --read-all: read the whole repository, report the PATHs
-	exclude    []lint.Exclude  // --exclude
-	stdinName  facts.InputPath // zero when the input is not stdin
-	threshold  lint.Severity
-	factsIn    string // --facts; empty when not given
-	factsBy    string // where factsIn was given, for an error (givenBy)
-	factsFrom  valueOrigin
-	factsOut   string // --write-facts; empty when not given
-	acceptIn   string // --accept; empty when not given
-	acceptBy   string // where acceptIn was given, for an error (givenBy)
-	acceptFrom valueOrigin
+	root          string
+	paths         []string
+	readAll       bool            // --read-all: read the whole repository, report the PATHs
+	exclude       []lint.Exclude  // --exclude
+	stdinName     facts.InputPath // zero when the input is not stdin
+	threshold     lint.Severity
+	failQuality   []lint.RuleID // --fail-on-quality
+	factsIn       string        // --facts; empty when not given
+	factsBy       string        // where factsIn was given, for an error (givenBy)
+	factsFrom     valueOrigin
+	factsOut      string // --write-facts; empty when not given
+	acceptIn      string // --accept; empty when not given
+	acceptBy      string // where acceptIn was given, for an error (givenBy)
+	failQualityBy string // where failQuality was given, for an error (givenBy)
+	acceptFrom    valueOrigin
 	// configurationPath is --config; empty when not given.
 	configurationPath string
 	online            bool                 // --online
@@ -277,6 +279,11 @@ func Main(ctx context.Context, e Env) int {
 			}
 		}
 	}
+	for _, id := range o.failQuality {
+		if !reg.IsQuality(id) {
+			return fail(ExitUsage, fmt.Errorf("%s: %q is not a quality rule", o.failQualityBy, id))
+		}
+	}
 	accepted, err := acceptances(o.acceptIn, reg) // before Select: an entry of a rule the run leaves out is read too
 	if err != nil {
 		return fail(ExitNoInput, fileError(o.acceptBy, o.acceptFrom, o.acceptIn, err))
@@ -417,7 +424,7 @@ func Main(ctx context.Context, e Env) int {
 			writeFailed = true
 		}
 	}
-	return exitCode(rep, o.threshold, fixFailed, writeFailed)
+	return exitCode(rep, o.threshold, o.failQuality, fixFailed, writeFailed)
 }
 
 // writeReportFile writes rep as --format json writes it on stdout.
@@ -820,12 +827,19 @@ func unmatchedText(a lint.Acceptance) string {
 }
 
 // exitCode is the exit code of a run whose report is on stdout.
-func exitCode(rep lint.Report, threshold lint.Severity, fixFailed, writeFailed bool) int {
+func exitCode(rep lint.Report, threshold lint.Severity, failQuality []lint.RuleID, fixFailed, writeFailed bool) int {
 	switch {
 	case fixFailed:
 		return ExitFix
 	case writeFailed:
 		return ExitIO
 	}
-	return int(lint.Classify(rep, threshold))
+	code := int(lint.Classify(rep, threshold))
+	for _, f := range rep.QualityFindings {
+		if slices.Contains(failQuality, f.Rule) {
+			code |= int(lint.QualityBit)
+			break
+		}
+	}
+	return code
 }

@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -88,5 +89,34 @@ func TestExamplesQuality(t *testing.T) {
 	}
 	if !bytes.Contains(page, []byte(`"rule":"missing-timeout-minutes","quality":true,"meta"`)) || bytes.Contains(page, []byte(`"quality":false,"meta"`)) {
 		t.Error("the catalog is not of the quality rule alone")
+	}
+}
+
+// TestFailOnQuality: --fail-on-quality adds 32 for a finding of a named
+// quality rule, and only for it.
+func TestFailOnQuality(t *testing.T) {
+	dir := repo(t)
+	base := []string{"--root", dir, "--rule", "missing-timeout-minutes"}
+	for _, c := range []struct {
+		flags []string
+		code  int
+	}{
+		{nil, 0},
+		{[]string{"--fail-on-quality", "missing-timeout-minutes"}, int(lint.QualityBit)},
+		{[]string{"--fail-on-quality", "commit-sha,missing-timeout-minutes"}, 0}, // commit-sha is not a quality rule: usage error below
+	} {
+		got := run(t, args(append(slices.Clone(base), c.flags...)...))
+		if c.code == 0 && len(c.flags) > 0 {
+			if got.code != ExitUsage || !strings.Contains(got.stderr, "commit-sha") {
+				t.Errorf("%v: exit %d, stderr %q", c.flags, got.code, got.stderr)
+			}
+			continue
+		}
+		if got.code != c.code {
+			t.Errorf("%v: exit %d, want %d, stderr %q", c.flags, got.code, c.code, got.stderr)
+		}
+	}
+	if got := run(t, args("--root", dir, "--rule", "missing-timeout-minutes", "--fail-on-quality", "dependabot-github-actions")); got.code != 0 {
+		t.Errorf("an unnamed quality rule: exit %d, stderr %q", got.code, got.stderr)
 	}
 }
