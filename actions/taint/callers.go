@@ -393,6 +393,7 @@ func mergeCaller(out, r ExprRef) ExprRef {
 		out.CommandsUndecided = sortEvents(append(slices.Clone(out.CommandsUndecided), r.CommandsUndecided...))
 		out.PathCommands = sortEvents(append(slices.Clone(out.PathCommands), r.PathCommands...))
 		out.EveryRunOn = sortEvents(append(slices.Clone(out.EveryRunOn), r.EveryRunOn...))
+		out.Mid = out.Mid && r.Mid
 		if len(r.With) > 0 {
 			out.OtherCallers = append(slices.Clone(out.OtherCallers), r.With[0])
 		}
@@ -484,10 +485,12 @@ func (c *Callers) givenBy(st *resolving, call calls.Call, called calls.Node, id 
 		// with is one ${{ }}: its content, unknown, may give any input
 		// any part of the expression's value
 		v := *call.With.Expr
-		return via(merge(sc.refs(v, 0, writtenJSON)), Via{Node: call.Caller, Value: v})
+		r := merge(sc.refs(v, 0, writtenJSON))
+		r.Mid = false // where in the input the value is, is not known
+		return via(r, Via{Node: call.Caller, Value: v})
 	}
 	if v, ok := withValue(call.With, id); ok {
-		return via(merge(sc.refs(v, 0, writtenText)), Via{Node: call.Caller, Value: v})
+		return writtenIn(v, sc.refs(v, 0, writtenText), call.Caller)
 	}
 	d, ok := c.defaultOf(called, id)
 	if !ok {
@@ -507,7 +510,17 @@ func (c *Callers) givenBy(st *resolving, call calls.Call, called calls.Node, id 
 		// attacker's on the events any run of the caller may be of
 		dsc.anyEvents = sc.anyEvents
 	}
-	return via(merge(dsc.refs(d, 0, writtenJSON)), Via{Node: called, Value: d}) // a default, whose type is not checked: all of it
+	return writtenIn(d, dsc.refs(d, 0, writtenJSON), called) // a default, whose type is not checked: all of it
+}
+
+// writtenIn is what the value v of node, whose references are refs, gives
+// the input it is the with or the default of.
+func writtenIn(v workflow.String, refs []ExprRef, node calls.Node) ExprRef {
+	r := merge(refs)
+	if r.Verdict == analysis.Controlled {
+		r.Mid = !startsControlled(v, refs)
+	}
+	return via(r, Via{Node: node, Value: v})
 }
 
 // inputIDs are the inputs call gives called and those called declares,
@@ -555,6 +568,7 @@ func merge(refs []ExprRef) ExprRef {
 			out.CommandsUndecided = sortEvents(append(slices.Clone(out.CommandsUndecided), r.CommandsUndecided...))
 			out.PathCommands = sortEvents(append(slices.Clone(out.PathCommands), r.PathCommands...))
 			out.EveryRunOn = sortEvents(append(slices.Clone(out.EveryRunOn), r.EveryRunOn...))
+			out.Mid = out.Mid && r.Mid
 		case r.Verdict == analysis.Controlled:
 			out = r
 		case r.Verdict == analysis.Inconclusive && out.Verdict == analysis.NotControlled:

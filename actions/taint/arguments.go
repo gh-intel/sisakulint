@@ -7,6 +7,7 @@ import (
 	"github.com/gh-intel/sisakulint/actions/analysis"
 	"github.com/gh-intel/sisakulint/actions/expr"
 	"github.com/gh-intel/sisakulint/actions/shell"
+	"github.com/gh-intel/sisakulint/actions/workflow"
 )
 
 // CommandArgument is a word of a simple command of a run of bash or sh with
@@ -21,7 +22,7 @@ type CommandArgument struct {
 	Path     []expr.PathElem // the reference the value comes from (ExprRef.Source): the same for a ${{ }} and for the variable a fix moves it into
 	RefIndex int             // of the Sink's Refs for a ${{ }}; -1 for a variable
 	Var      shell.VarName   // the variable, for one
-	Head     bool            // the value is at the head of the word: nothing before it in the word, nor in each env value it went through, nor in the expression
+	Head     bool            // the value is at the head of the word: nothing before it in the word, nor in each value of env and of with it went through, nor in the expression
 	Quoted   bool            // the word is inside quotes, so that blanks do not split it
 	// Prefixed: a ${{ }} inside quotes after a literal that starts the word
 	// and does not start with -: the word starts with the literal, and a
@@ -177,7 +178,7 @@ func (c scope) argumentsIn(s *Sink, text string, holes []hole, w shell.Word, i i
 						if r.Part != h.part || r.Verdict == analysis.NotControlled {
 							continue
 						}
-						head := starts && h.span.Start == p.Span.Start && headOf(s.Value.Parts[h.part].Tree, expr.PathString(r.Path)) && (len(r.Env) == 0 || chainHead(r))
+						head := starts && h.span.Start == p.Span.Start && headOf(s.Value.Parts[h.part].Tree, expr.PathString(r.Path)) && !r.Mid
 						out = append(out, CommandArgument{Word: i, Span: expr.Span{Start: h.span.Start, End: h.span.End}, Ref: r, Path: r.Source, RefIndex: ri,
 							Head: head, Quoted: quoted, Prefixed: starts && fixedPrefix(text, p, h.span.Start, holes)})
 					}
@@ -196,9 +197,9 @@ func (c scope) argumentsIn(s *Sink, text string, holes []hole, w shell.Word, i i
 				if !ok || r.Verdict == analysis.NotControlled {
 					continue
 				}
-				// a value not analyzed (Inconclusive) has no chain of env read:
-				// it may start the word
-				head := starts && (r.Verdict == analysis.Inconclusive || chainHead(r))
+				// a value not analyzed (Inconclusive) is not Mid: it may start
+				// the word
+				head := starts && !r.Mid
 				out = append(out, CommandArgument{Word: i, Span: expr.Span{Start: p.Span.Start, End: p.Span.End}, Ref: r, Path: r.Source, RefIndex: -1, Var: p.Name,
 					Head: head, Quoted: quoted})
 			}
@@ -281,26 +282,14 @@ func formatHead(f string) int {
 	return n
 }
 
-// chainHead is whether each env value r went through starts with the
-// ${{ }} of the next, and the last with that of the reference it comes
-// from (r.Source), so that the variable's value starts with the attacker's.
-func chainHead(r ExprRef) bool {
-	if len(r.Env) == 0 {
-		// a variable the runner writes (RunnerVariable) is the whole value
-		// of its context
-		return len(r.Source) > 0
+// startsControlled is whether the value v, whose references are refs, may
+// start with a value an attacker controls: a reference at the head of its
+// first ${{ }}, which starts the value, that is not itself Mid.
+func startsControlled(v workflow.String, refs []ExprRef) bool {
+	if len(v.Parts) == 0 || !v.Parts[0].Expr || v.Parts[0].Tree == nil {
+		return false
 	}
-	for i, v := range r.Env {
-		if len(v.Parts) == 0 || !v.Parts[0].Expr || v.Parts[0].Tree == nil {
-			return false
-		}
-		want := ""
-		if i == len(r.Env)-1 {
-			want = expr.PathString(r.Source)
-		}
-		if !headOf(v.Parts[0].Tree, want) {
-			return false
-		}
-	}
-	return true
+	return slices.ContainsFunc(refs, func(r ExprRef) bool {
+		return r.Verdict == analysis.Controlled && r.Part == 0 && !r.Mid && headOf(v.Parts[0].Tree, expr.PathString(r.Path))
+	})
 }

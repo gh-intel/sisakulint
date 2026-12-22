@@ -106,6 +106,7 @@ type ExprRef struct {
 	EveryRunOn        []analysis.EventActivity     // when Controlled: those of ControlledOn on which the attacker chooses the value in every run, whoever starts the run: a reference of vars or secrets in a run of an attacker who writes them (analysis.BarrierVariableValue, analysis.BarrierSecretValue)
 	Source            []expr.PathElem              // the reference the value comes from: Path, or for env.<name> the first in the env's value an attacker may control
 	Env               []workflow.String            // env.X: the values of env it went through, the first first
+	Mid               bool                         // when Controlled, env.X or inputs.x: no value the reference may have starts with the attacker's: other text is before it in a value of env or of with (or a default) that it came through
 	InconclusiveKind  analysis.InconclusiveRefKind // when Inconclusive
 	With              []Via                        // inputs.x: the with (or the default) it came through, the outermost caller's first
 	OtherCallers      []Via                        // inputs.x: the with of each other caller that gives it what an attacker controls
@@ -695,7 +696,8 @@ func (c scope) envFrom(name string, from int) ExprRef {
 			return ExprRef{}
 		}
 		out := ExprRef{}
-		for _, r := range c.refs(e.Value.Value, lvl+1, writtenText) {
+		refs := c.refs(e.Value.Value, lvl+1, writtenText)
+		for _, r := range refs {
 			switch {
 			case r.Verdict == analysis.Controlled:
 				out.Verdict = analysis.Controlled
@@ -733,6 +735,8 @@ func (c scope) envFrom(name string, from int) ExprRef {
 		}
 		if out.Verdict != analysis.Controlled {
 			out.Env, out.With, out.OtherCallers, out.Source = nil, nil, nil, nil
+		} else {
+			out.Mid = !startsControlled(e.Value.Value, refs)
 		}
 		return out
 	}

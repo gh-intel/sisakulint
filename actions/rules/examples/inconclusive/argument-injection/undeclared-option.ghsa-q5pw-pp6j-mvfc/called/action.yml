@@ -1,0 +1,28 @@
+# situation: a composite action moves its input error into env and passes the
+#   variable, inside quotes, to python -m credsweeper after --no-stdout. A
+#   caller, .github/workflows/ci.yml, gives the title of a pull request as the
+#   input on pull_request_target. The step has the structure of the step of
+#   action.yml of Samsung/CredSweeper (v1.16.0, commit
+#   8b9b111cb65e42410b6454665e172bdfe7869a37, lines 48-55); the other inputs
+#   and steps of that action are left out.
+# reason: the table of commands does not declare --no-stdout, so whether that
+#   word takes the next word as its value (and python then does not read the
+#   title as an option) or takes none (and the title is read as an option) is
+#   not known.
+# attack-value: github.event.pull_request.title = "--log_config=log.yaml"
+# attack-run-behavior: --no-stdout of CredSweeper takes no value, so
+#   CredSweeper reads the title as its option --log_config, and loads the
+#   settings of its log from the file log.yaml that the attacker names.
+# advisory: https://github.com/advisories/GHSA-q5pw-pp6j-mvfc
+name: credsweeper
+description: runs CredSweeper with an input as an argument
+inputs:
+  error:
+    description: an argument of CredSweeper
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        error: ${{ inputs.error }}
+      run: python -m credsweeper --no-stdout "$error" --path .

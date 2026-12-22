@@ -15140,6 +15140,51 @@ Another rule declares each of these with the same text: the text is under shared
               TITLE: ${{ github.event.pull_request.title }}
             run: tar -xf archive.tar --wildcards "$TITLE"
     ```
+  - example: called/action.yml (action-metadata, inconclusive)
+    ```yaml
+    # situation: a composite action moves its input error into env and passes the
+    #   variable, inside quotes, to python -m credsweeper after --no-stdout. A
+    #   caller, .github/workflows/ci.yml, gives the title of a pull request as the
+    #   input on pull_request_target. The step has the structure of the step of
+    #   action.yml of Samsung/CredSweeper (v1.16.0, commit
+    #   8b9b111cb65e42410b6454665e172bdfe7869a37, lines 48-55); the other inputs
+    #   and steps of that action are left out.
+    # reason: the table of commands does not declare --no-stdout, so whether that
+    #   word takes the next word as its value (and python then does not read the
+    #   title as an option) or takes none (and the title is read as an option) is
+    #   not known.
+    # attack-value: github.event.pull_request.title = "--log_config=log.yaml"
+    # attack-run-behavior: --no-stdout of CredSweeper takes no value, so
+    #   CredSweeper reads the title as its option --log_config, and loads the
+    #   settings of its log from the file log.yaml that the attacker names.
+    # advisory: https://github.com/advisories/GHSA-q5pw-pp6j-mvfc
+    name: credsweeper
+    description: runs CredSweeper with an input as an argument
+    inputs:
+      error:
+        description: an argument of CredSweeper
+    runs:
+      using: composite
+      steps:
+        - shell: bash
+          env:
+            error: ${{ inputs.error }}
+          run: python -m credsweeper --no-stdout "$error" --path .
+    ```
+    - .github/workflows/ci.yml (workflow)
+      ```yaml
+      # The caller: on pull_request_target, the caller gives the title of the pull
+      # request to the input error of the composite action.
+      on: pull_request_target
+      jobs:
+        scan:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v6
+            - uses: ./called
+              with:
+                error: ${{ github.event.pull_request.title }}
+      ```
 - value-head: a value an attacker shapes, for which the linter does not know whether the value can begin with -: a URL, an email, the name of a default branch, the head branch of a workflow_run. The title of a wiki page is not of this kind: the title holds no -, so the title cannot begin with -, and the rule reports nothing on the title. The label (owner:branch) of the head of a pull request and the full name (owner/name) of a repository are not of this kind: the label and the full name begin with the login of an account; when the authors of the linter tried on 2026-11-01, GitHub refused a login that begins with - at sign-up and at a rename, so the rule assumes that the label and the full name do not begin with -, and the rule reports nothing on the label or the full name (a label or a full name of an older account whose login begins with - is the undetected form dash-login)
   - disposition: todo (needs: same-file)
   - example: value-head.yml (workflow, inconclusive)
