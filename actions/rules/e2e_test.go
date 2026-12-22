@@ -403,6 +403,62 @@ jobs:
           prompt: "Triage #${{ github.event.issue.number }}"
           claude_args: --permission-mode auto --allowedTools Read
 `)},
+	// the agent of a pull request from a fork, at a commit the fake GitHub
+	// does not know: whether the version runs on one is asked
+	// (git.commit-contains)
+	".github/workflows/agent-pinned.yml": {Data: []byte(`on:
+  pull_request_target:
+    types: [opened]
+permissions: {contents: read}
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: anthropics/claude-code-action@` + claudeForksCommit + `
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          allowed_non_write_users: "*"
+          allowed_bots: "*"
+          prompt: "Review: ${{ github.event.pull_request.body }}"
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: anthropics/claude-code-action@` + claudeForksCommit + `
+        with:
+          allowed_bots: "*"
+          prompt: "Review #${{ github.event.pull_request.number }}"
+          claude_args: --allowedTools "Bash,WebFetch,Bash(gh issue edit:*)" --append-system-prompt "${{ github.event.pull_request.title }}"
+  later:
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: anthropics/claude-code-action@` + claudeForksCommit + `
+        with:
+          allowed_bots: "*"
+          prompt: "Review #${{ github.event.pull_request.number }}"
+          claude_args: --allowedTools Bash
+      - run: npm publish
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: anthropics/claude-code-action@` + claudeForksCommit + `
+        with:
+          allowed_bots: "*"
+          prompt: "Fix #${{ github.event.pull_request.number }}"
+          claude_args: --permission-mode acceptEdits
+      - run: npm test
+  auto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: anthropics/claude-code-action@` + claudeForksCommit + `
+        with:
+          allowed_bots: "*"
+          prompt: "Review #${{ github.event.pull_request.number }}"
+          claude_args: --permission-mode auto --allowedTools Read
+`)},
 	".github/workflows/triage.yml": {Data: []byte(`on: issues
 jobs:
   triage:

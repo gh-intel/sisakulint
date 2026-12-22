@@ -8,14 +8,18 @@
 // step as the actions read their inputs, at the commit of each action that
 // was read, and not by the version the step names:
 // an input an older version does not have is read as the newest reads it.
+// The one exception is allow_fork_prs of claude-code-action (forkprs.go).
 //
 // Where things are:
 //
 //	agent.go  Of: a step's action, gates and settings; Step.UnderScrub:
 //	          the settings under the subprocess env scrub; Supported: the
 //	          events an action runs on; AllowedBots: the bots
-//	          claude-code-action lets past its check of the actor;
-//	          Step.GateEvents: the events a gate counts on, by allow_fork_prs
+//	          claude-code-action lets past its check of the actor
+//	forkprs.go Step.GateEvents: the events a gate counts on, by
+//	          allow_fork_prs and the version of claude-code-action;
+//	          MissingCommit: the commit that a step pinned to a commit has
+//	          to lack to run on a pull request from a fork
 //	args.go   the words of claude_args and codex-args
 //	prompt.go Prompts: the values of a step that reach the agent as text, of its env and of the env of its job and its workflow
 //	permissions.go the permissions of a step by the grammar of its action

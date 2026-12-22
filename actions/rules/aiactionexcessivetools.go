@@ -50,20 +50,36 @@ const (
 
 // reachOf: a run of another's that has what the attacker wrote (others)
 // gets past the gate; one of theirs (own) past a gate open on its event,
-// or past one that lets any bot in, on a public repository.
+// or past one that lets any bot in, on a public repository. A gate that
+// counts only for a step whose commit is of an older version
+// (gateReach.unless) gives the finding that condition.
 func reachOf(c *lint.RuleContext, gr gateReach, own, others []analysis.EventActivity) (reach, *lint.Condition) {
 	switch {
 	case len(others) > 0, len(within(own, gr.open)) > 0:
 		return reached, nil
-	case len(within(own, gr.bot)) > 0:
-		return reached, isPublic(c)
-	case len(within(own, gr.undecided)) > 0:
+	}
+	var conds []lint.Condition // the finding holds when one of them does
+	if len(within(own, gr.bot)) > 0 {
+		conds = append(conds, *isPublic(c))
+	}
+	if len(within(own, gr.unlessOpen)) > 0 {
+		conds = append(conds, *gr.unless)
+	}
+	switch {
+	case len(conds) == 1:
+		return reached, &conds[0]
+	case len(conds) > 1:
+		cond := lint.Any(conds...)
+		return reached, &cond
+	case len(within(own, gr.unlessBot)) > 0:
+		return reached, allOf(isPublic(c), gr.unless)
+	case len(within(own, gr.undecided)) > 0, len(within(own, gr.unlessUndecided)) > 0:
 		return reachGate, nil
 	}
 	return reachNone, nil
 }
 
-func (aiActionExcessiveTools) Check(_ context.Context, c *lint.RuleContext, v ir.AIActionExcessiveToolsReader) error {
+func (aiActionExcessiveTools) Check(ctx context.Context, c *lint.RuleContext, v ir.AIActionExcessiveToolsReader) error {
 	for _, s := range v.AgentSteps() {
 		if s.Substituted() {
 			substitutedAgent(c, s.At(), s.Chain())
@@ -73,7 +89,7 @@ func (aiActionExcessiveTools) Check(_ context.Context, c *lint.RuleContext, v ir
 			continue // the action stops before the agent starts, in every run of the step
 		}
 		rp := agentPlace{c: c, at: s.At(), chain: s.Chain(), inner: s.InnerAt()}
-		gr := gateReachOf(c, s.Action(), s.ActorOn(), s.OpenGates(), s.InconclusiveSettings())
+		gr := gateReachOf(ctx, c, s.Action(), s.ActorOn(), s.ForksUnless(), s.OpenGates(), s.InconclusiveSettings())
 		// another's run: one whose payload has what the attacker wrote, or
 		// one in which a variable or a secret the attacker writes reaches
 		// the agent (EveryRunRefs)
@@ -247,7 +263,7 @@ var aiActionExcessiveToolsMeta = lint.Meta{
 			FindingText:     textAIActionExcessiveToolsAutoMode,
 			Attackers:       toolsAttackers,
 			Preconditions:   []lint.PreconditionID{textReaches, promptSteers, classifierDecides, actorNotAuthor, callersEvents},
-			FactKinds:       []facts.Kind{facts.KindRepoPublic},
+			FactKinds:       []facts.Kind{facts.KindRepoPublic, facts.KindGitCommitContains},
 			CVSS:            toolsCVSS(agentAT, runCodeImpact),
 			ExploitMaturity: metric(lint.ExploitMaturityUnreported, "no report of an agent in auto mode in a workflow run that an attacker's text steered was found"),
 		},
@@ -255,7 +271,7 @@ var aiActionExcessiveToolsMeta = lint.Meta{
 			FindingText:     textAIActionExcessiveToolsRunCode,
 			Attackers:       toolsAttackers,
 			Preconditions:   []lint.PreconditionID{textReaches, promptSteers, toolAllowed, actorNotAuthor, callersEvents},
-			FactKinds:       []facts.Kind{facts.KindRepoPublic},
+			FactKinds:       []facts.Kind{facts.KindRepoPublic, facts.KindGitCommitContains},
 			CVSS:            toolsCVSS(agentAT, runCodeImpact),
 			ExploitMaturity: metric(lint.ExploitMaturityProofOfConcept, "in 2026 a researcher showed that cline/cline's triage agent, whose claude_args allowed Bash, ran the commands an issue title told it to; an unauthorized publish of cline followed, which only others tie to the workflow", clinejection),
 		},
@@ -263,7 +279,7 @@ var aiActionExcessiveToolsMeta = lint.Meta{
 			FindingText:   textAIActionExcessiveToolsWriteToken,
 			Attackers:     toolsAttackers,
 			Preconditions: []lint.PreconditionID{textReaches, promptSteers, toolAllowed, actorNotAuthor, callersEvents},
-			FactKinds:     []facts.Kind{facts.KindRepoPublic},
+			FactKinds:     []facts.Kind{facts.KindRepoPublic, facts.KindGitCommitContains},
 			CVSS: toolsCVSS(agentAT, lint.CVSS{
 				VC: metric(lint.ImpactLow, "it can post what the agent read where the attacker reads it"),
 				VI: metric(lint.ImpactHigh, "with the token it comments, labels, pushes or merges wherever the token can write, not only on what it works on", githubMCPTools, claudeGitPush),
@@ -278,7 +294,7 @@ var aiActionExcessiveToolsMeta = lint.Meta{
 			FindingText:   textAIActionExcessiveToolsSendNetwork,
 			Attackers:     toolsAttackers,
 			Preconditions: []lint.PreconditionID{textReaches, promptSteers, toolAllowed, actorNotAuthor, callersEvents},
-			FactKinds:     []facts.Kind{facts.KindRepoPublic},
+			FactKinds:     []facts.Kind{facts.KindRepoPublic, facts.KindGitCommitContains},
 			CVSS: toolsCVSS(agentAT, lint.CVSS{
 				VC: metric(lint.ImpactHigh, "the agent sends what it reads, the files of the workspace and of the runner, to the attacker's host", claudePermissions),
 				VI: metric(lint.ImpactNone, "sending changes nothing"),
@@ -293,7 +309,7 @@ var aiActionExcessiveToolsMeta = lint.Meta{
 			FindingText:     textAIActionExcessiveToolsSettingValue,
 			Attackers:       toolsAttackers,
 			Preconditions:   []lint.PreconditionID{attackerWrites, settingParsed, actorNotAuthor, callersEvents},
-			FactKinds:       []facts.Kind{facts.KindRepoPublic},
+			FactKinds:       []facts.Kind{facts.KindRepoPublic, facts.KindGitCommitContains},
 			CVSS:            toolsCVSS(metric(lint.AttackRequirementsNone, "the value adds its flags or keys when the step runs; the agent need not follow anything", claudeArgsParse), runCodeImpact),
 			ExploitMaturity: metric(lint.ExploitMaturityUnreported, "no report was found of a value an attacker wrote in claude_args, codex-args, settings or copilot-allow-tools"),
 		},
@@ -319,7 +335,7 @@ var aiActionExcessiveToolsMeta = lint.Meta{
 		wholeEnv,
 		npmAbbreviation(kindAIActionExcessiveToolsRunCode),
 		npmOptionValueCommand(kindAIActionExcessiveToolsRunCode),
-		appCommitEventLimit, forkDefaultLimit, existingBranchLimit,
+		appCommitEventLimit, forkDefaultRefLimit, existingBranchLimit,
 		ifComparedLimit,
 		{ID: lint.MustUndetectedFormID("codex-rules"), Text: "codex-action's permissions of commands: execpolicy rules (prefix_rule) in the files of codex-home, whose allow runs a command outside the sandbox", Disposition: lint.Todo(lint.NeedRepoFile)},
 		{ID: lint.MustUndetectedFormID("project-settings"), Text: "a setting in a file of the repository the agent reads: the defaultMode of claude's .claude/settings.json (acceptEdits lets the agent edit what a command it is allowed runs), its hooks, codex's config in codex-home", Disposition: lint.Todo(lint.NeedRepoFile)},

@@ -19,9 +19,12 @@ type Step struct {
 	GateInputs     []GateInput
 	UnsafeSettings []UnsafeSetting
 	Inconclusive   []InconclusiveSetting
-	// RefusesForks is whether the step surely skips every run of a pull request
-	// from a fork (allow_fork_prs of claude-code-action): see GateEvents.
+	// RefusesForks is whether the step skips every run of a pull request from
+	// a fork (allow_fork_prs of claude-code-action): see GateEvents. With
+	// ForksUnless, it does unless the commit it is pinned to lacks the
+	// commit named there.
 	RefusesForks bool
+	ForksUnless  *MissingCommit
 }
 
 // OpenGate is a gate the step opens.
@@ -77,17 +80,17 @@ func mustRepo(s string) facts.Repo {
 
 // actionOf is the agent action of a uses of another repository, compared
 // as GitHub compares owners and names: claude-code-action's base-action
-// is the one path under a repository that is one.
-func actionOf(fu workflow.Field[workflow.Uses]) analysis.AgentAction {
+// is the one path under a repository that is one; and the ref it is at.
+func actionOf(fu workflow.Field[workflow.Uses]) (analysis.AgentAction, string) {
 	if fu.Status != workflow.Present {
-		return analysis.AgentActionUnset
+		return analysis.AgentActionUnset, ""
 	}
 	for _, a := range fu.Value.Actions() {
 		if got := agentActionOf(a); got != analysis.AgentActionUnset {
-			return got
+			return got, a.Ref
 		}
 	}
-	return analysis.AgentActionUnset
+	return analysis.AgentActionUnset, ""
 }
 
 // agentActionOf is the agent action a reads as.
@@ -116,7 +119,7 @@ func agentActionOf(a workflow.UsesAction) analysis.AgentAction {
 
 // Of is s as a step of an agent action; false when it is not one.
 func Of(s workflow.Step) (Step, bool) {
-	a := actionOf(s.Uses)
+	a, ref := actionOf(s.Uses)
 	if a == analysis.AgentActionUnset {
 		return Step{}, false
 	}
@@ -139,7 +142,7 @@ func Of(s workflow.Step) (Step, bool) {
 	switch a {
 	case analysis.AgentActionClaudeCode:
 		out.claudeGates(s)
-		out.RefusesForks = refusesForks(s)
+		out.RefusesForks, out.ForksUnless = refusesForks(s, ref)
 		out.claudeSettings(s, a)
 	case analysis.AgentActionClaudeCodeBase:
 		out.claudeSettings(s, a)
@@ -258,36 +261,6 @@ func (out *Step) claudeGates(s workflow.Step) {
 		out.gate(analysis.AgentGateAnyUser, inputOf(s, analysis.AgentInputAllowedNonWriteUsers))
 	}
 	out.gate(analysis.AgentGateAnyBot, inputOf(s, analysis.AgentInputAllowedBots))
-}
-
-// refusesForks is whether s, a step of claude-code-action, surely skips a
-// pull request from a fork: allow_fork_prs, which defaults to false, is not
-// true after a trim and in any letter case. A value with a ${{ }} may be
-// true (forksAllowed, as read on 2026-12-22 at
-// https://github.com/anthropics/claude-code-action/blob/bbf0250c9672175517039bce8e01e0ec1dfc7b23/src/github/validation/fork-pr.ts).
-func refusesForks(s workflow.Step) bool {
-	in := inputOf(s, analysis.AgentInputAllowForkPRs)
-	if in.dynamic {
-		return false
-	}
-	v, _ := in.literal()
-	return !strings.EqualFold(v, "true")
-}
-
-// GateEvents are the events of evs on which a gate that s opens counts: on
-// a step that refuses forks, all but pull_request and pull_request_target,
-// where the pull request of someone who cannot write to the repository is
-// taken for one from a fork, which the step skips (one between two branches
-// of the repository is not, the undetected form existing-branch-pull-request
-// of the rules). The comments, the reviews and workflow_run stay: they may
-// be about a pull request or a run of the repository itself.
-func (s Step) GateEvents(evs []analysis.EventActivity) []analysis.EventActivity {
-	if !s.RefusesForks {
-		return evs
-	}
-	return slices.DeleteFunc(slices.Clone(evs), func(e analysis.EventActivity) bool {
-		return e.Name() == workflow.EventNamePullRequest || e.Name() == workflow.EventNamePullRequestTarget
-	})
 }
 
 func (out *Step) codexGates(s workflow.Step) {

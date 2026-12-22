@@ -454,6 +454,7 @@
         {"name": "Input", "type": "analysis.AgentInput", "doc": "the input; unset when the whole with is a ${{ }}"},
         {"name": "Text", "type": "string", "doc": "as written"},
         {"name": "UndecidedOn", "type": "[]analysis.EventActivity", "doc": "for a gate: the events of the step's actorOn on which whom it lets in is not decided; none for a setting"},
+        {"name": "UndecidedUnlessOn", "type": "[]analysis.EventActivity", "doc": "for a gate: the events on which whom it lets in is not decided and the step runs only when its commit lacks the commit of the step's forksUnless; none without forksUnless"},
         {"name": "At", "type": "Handle", "doc": "where it is", "compare": false}
       ]
     },
@@ -579,6 +580,7 @@
         {"name": "Input", "type": "analysis.AgentInput", "doc": "the input that opens it; unset when the action checks no actor"},
         {"name": "Text", "type": "string", "doc": "the input's value as written; empty when the action checks no actor"},
         {"name": "OpenOn", "type": "[]analysis.EventActivity", "doc": "the events of the step's actorOn on which it lets the attacker in: all of them for '*' and for an action that checks no actor, else those on which its ${{ }} is their login (attacker.Table.ActorListed)"},
+        {"name": "OpenUnlessOn", "type": "[]analysis.EventActivity", "doc": "the events on which it lets the attacker in only when the commit of the step lacks the commit of the step's forksUnless; none without forksUnless"},
         {"name": "At", "type": "Handle", "doc": "the input's value, or the uses", "compare": false}
       ]
     },
@@ -925,6 +927,7 @@
         {"name": "openGates", "type": "[]OpenGate", "doc": "the gates it opens"},
         {"name": "unsafeSettings", "type": "[]UnsafeSetting", "doc": "its settings that take a layer off"},
         {"name": "inconclusiveSettings", "type": "[]InconclusiveSetting", "doc": "its inputs the analysis does not read"},
+        {"name": "forksUnless", "type": "[]MissingCommit", "doc": "for claude-code-action pinned to a commit, without allow_fork_prs true, on an event of actorOn that depends on it: the commit from which on the action skips a pull request from a fork (agent.Step.ForksUnless); the step runs on one only when the commit it is pinned to lacks it. None when the version is known, or read as the newest"},
         {"name": "actorOn", "type": "[]analysis.EventActivity", "doc": "the privileged events an attacker triggers themselves, as the actor, that the step runs on: those whose ifs, read with the attacker as the actor, let them in (attacker.Table.KeptActor), of those the action runs on"},
         {"name": "attackerOn", "type": "[]analysis.EventActivity", "doc": "the privileged events the step runs on whose payload has what an attacker wrote: those whose ifs some attacker run passes (taint.Filter), of those the action runs on"},
         {"name": "promptRefs", "type": "[]PromptRef", "doc": "the references of its values that reach the agent as text"},

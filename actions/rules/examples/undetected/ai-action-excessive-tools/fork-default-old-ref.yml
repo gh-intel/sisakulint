@@ -1,18 +1,17 @@
-# situation: on pull_request_target opened, claude-code-action v1.0.286 has
-#   allowed_non_write_users '*' with a github_token and Edit among its tools,
-#   before a step that runs npm test, and
+# situation: on pull_request_target opened, claude-code-action at a branch
+#   that was left behind before v1.0.288 has
+#   allowed_non_write_users '*' with a github_token and Bash among its tools, and
 #   does not set allow_fork_prs.
-# reason: in v1.0.286 allow_fork_prs defaults to true (action.yml at the
-#   tag), so the action runs on a pull request from a fork, and
-#   allowed_non_write_users '*' lets its author in.
-# cause: the version of the action is not read, and the newer versions skip
-#   such a pull request.
+# reason: the action.yml of the branch has no allow_fork_prs, so the action
+#   runs on a pull request from a fork, and allowed_non_write_users '*' lets
+#   its author in.
+# cause: which commit the branch is at is not read, and the newest version
+#   skips such a pull request.
 # attack: the author of the pull request writes in its description an
 #   instruction that the agent follows when it reads the description.
 # attack-run-behavior: the action lets the author of the pull request from a
 #   fork in and starts the agent; if the agent follows the text, it
-#   edits package.json, whose test script
-#   the later step runs.
+#   runs the command with Bash.
 on:
   pull_request_target:
     types: [opened]
@@ -21,12 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {contents: read, pull-requests: write}
     steps:
-      - uses: actions/checkout@v4
-      - uses: anthropics/claude-code-action@v1.0.286
+      - uses: anthropics/claude-code-action@harden/approval-check
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           allowed_non_write_users: "*"
-          claude_args: --allowedTools "Edit,Read"
+          claude_args: --allowedTools "Bash,Read"
           prompt: "Review pull request #${{ github.event.pull_request.number }}"
-      - run: npm test

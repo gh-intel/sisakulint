@@ -1,16 +1,16 @@
-# situation: on pull_request_target opened, claude-code-action v1.0.286 has
-#   allowed_non_write_users '*' with a github_token and Bash among its tools, and
+# situation: on pull_request_target opened, claude-code-action pinned to the
+#   commit of v1.0.286 has
+#   allowed_non_write_users '*' with a github_token, and
 #   does not set allow_fork_prs.
-# reason: in v1.0.286 allow_fork_prs defaults to true (action.yml at the
-#   tag), so the action runs on a pull request from a fork, and
-#   allowed_non_write_users '*' lets its author in.
-# cause: the version of the action is not read, and the newer versions skip
-#   such a pull request.
+# reason: the commit lacks the commit of v1.0.288, from which on
+#   allow_fork_prs defaults to false, so the action runs on a pull request
+#   from a fork, and allowed_non_write_users '*' lets its author in.
 # attack: the author of the pull request writes in its description an
 #   instruction that the agent follows when it reads the description.
 # attack-run-behavior: the action lets the author of the pull request from a
 #   fork in and starts the agent; if the agent follows the text, it
-#   runs the command with Bash.
+#   acts with the run's token through the
+#   tools the step allows.
 on:
   pull_request_target:
     types: [opened]
@@ -19,10 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {contents: read, pull-requests: write}
     steps:
-      - uses: anthropics/claude-code-action@v1.0.286
+      - uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           allowed_non_write_users: "*"
-          claude_args: --allowedTools "Bash,Read"
           prompt: "Review pull request #${{ github.event.pull_request.number }}"

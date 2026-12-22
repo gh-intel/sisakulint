@@ -1,0 +1,11 @@
+{"schema":"sisakulint/facts/v0","facts":[
+{"query":{"kind":"action.definition","repo":"anthropics/claude-code-action","ref":"acfe7992852970efb4fee683d63d628e3e52df67"},"state":"found","value":{"commit":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","file":"action.yml","content":"runs:\n  using: node24\n  main: index.js\n","archive_substituted":false}},
+{"query":{"kind":"action.runs-using","repo":"anthropics/claude-code-action","ref":"acfe7992852970efb4fee683d63d628e3e52df67"},"state":"found","value":"node24"},
+{"query":{"kind":"dependabot.version-updates","package_ecosystem":"github-actions","input_path":"any-user.fork-default-commit.yml"},"state":"found","value":true},
+{"query":{"kind":"git.commit-contains","repo":"anthropics/claude-code-action","sha":"acfe7992852970efb4fee683d63d628e3e52df67","commit":"4a461cbbb72e467c61b1e47547fc0d7dacece34a"},"state":"found","value":false},
+{"query":{"kind":"git.commit-ref","repo":"anthropics/claude-code-action","sha":"acfe7992852970efb4fee683d63d628e3e52df67"},"state":"absent"},
+{"query":{"kind":"package.advisories","package":"anthropics/claude-code-action"},"state":"found","value":[]},
+{"query":{"kind":"repo.action-list"},"state":"found","value":["*","!untrusted/*","!suspicious/*","!tj-actions/changed-files@v39","!docker://aquasec/trivy:*","!example-org/unlisted-*","!docker://example-org/unlisted-*","!example-org/partly-listed/hidden@*"]},
+{"query":{"kind":"repo.archived","repo":"anthropics/claude-code-action"},"state":"found","value":false},
+{"query":{"kind":"repo.pull-request-target-allowed","input_path":"any-user.fork-default-commit.yml"},"state":"unknown","reason":"the example does not answer it"}
+]}

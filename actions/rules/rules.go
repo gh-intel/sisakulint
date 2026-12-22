@@ -17,6 +17,8 @@
 //	              AI agent
 //	aiactionunrestrictedtrigger.go  ai-action-unrestricted-trigger: a step of an AI agent action an
 //	              outsider starts
+//	agentforks.go  whether a step of claude-code-action pinned to a commit runs on a pull request
+//	              from a fork, for the four rules that read the gates
 //	aiactionunsafesandbox.go  ai-action-unsafe-sandbox: a setting of an AI agent action that
 //	              takes a layer of its sandbox off
 //	artipacked.go  artipacked: a git credential left in .git/config that an upload of
