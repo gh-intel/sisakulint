@@ -44,7 +44,8 @@
 //	              its values, secrets, the labels of runs-on, defaults.run and Concurrency (of the
 //	              workflow too)
 //	literal.go    MatrixValues: the values an expression that reads only matrix.<key> and its
-//	              properties gives for each combination of the values written
+//	              properties gives for each combination of the values written, a key's
+//	              ${{ }} of fromJSON of strings written in it among them
 //	container.go  Container: a job's container or one of its services
 //	image.go      ImageReference, ImageReferenceOf, DockerImageOf: an image as written
 //	runner_label.go RunnerLabelName, SelfHostedLabel, LinuxLabel, WindowsLabel, MacOSLabel,

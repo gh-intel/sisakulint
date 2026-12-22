@@ -815,7 +815,10 @@ jobs:
 
 // TestRefMatrixLiteral: a matrix key whose values are all written out of
 // letters, digits and -_.,:/@+= is no gap, even when another key of the
-// matrix is a ${{ }}; a key with a ${{ }} or another character stays one.
+// matrix is a ${{ }}, also when the key is a ${{ }} that gives arrays of
+// such strings written in it (fromJSON of a string, chosen by && and ||);
+// a key with a ${{ }} that reads a value not known, or another character,
+// stays one.
 func TestRefMatrixLiteral(t *testing.T) {
 	src := `on: issues
 jobs:
@@ -828,8 +831,11 @@ jobs:
         other: ${{ fromJSON(vars.X) }}
         semi: ['a;b']
         title: ['${{ github.event.issue.title }}']
+        flavor: ${{ github.base_ref == 'main' && fromJSON('["alpha"]') || fromJSON('["alpha", "beta"]') }}
+        chosen: ${{ fromJSON(github.event_name == 'schedule' && '["alpha","beta"]' || '["gamma"]') }}
+        semi-json: ${{ fromJSON('["a;b"]') }}
     steps:
-      - run: echo ${{ matrix.configuration }} ${{ matrix.python-impl }} ${{ matrix.semi }} ${{ matrix.title }} ${{ matrix.nope }}
+      - run: echo ${{ matrix.configuration }} ${{ matrix.python-impl }} ${{ matrix.semi }} ${{ matrix.title }} ${{ matrix.nope }} ${{ matrix.flavor }} ${{ matrix.chosen }} ${{ matrix.other }} ${{ matrix.semi-json }}
 `
 	w, _ := workflow.Parse(cst.ParseMode([]byte(src), cst.ModeGitHub))
 	a := Analyze(w, nil)
@@ -837,7 +843,7 @@ jobs:
 	for _, r := range a.Sinks[0].Refs {
 		got = append(got, r.Verdict == analysis.Inconclusive)
 	}
-	if !slices.Equal(got, []bool{false, false, true, true, true}) {
+	if !slices.Equal(got, []bool{false, false, true, true, true, false, false, true, true}) {
 		t.Errorf("matrix gaps: %v", got)
 	}
 }
