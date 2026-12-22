@@ -38,6 +38,12 @@ func TestCredentials(t *testing.T) {
 		{"variable private", "${{ vars['PW'] }}", ptr(false), []string{"credentials.configuration-variable", "confirmed"}, 0},
 		{"secret or variable", "${{ secrets.PW || vars.PW }}", ptr(true), []string{"credentials.configuration-variable", "confirmed"}, 0},
 		{"variable and env", "${{ vars.PW }}${{ env.SUFFIX }}", ptr(true), nil, 1},
+		// vars only decides which secret is the password
+		{"variable chooses", "${{ vars.USE_A == 'true' && secrets.A || secrets.B }}", ptr(true), nil, 1},
+		{"variable chooses by function", "${{ contains(vars.LIST, 'a') && secrets.A || secrets.B }}", ptr(true), nil, 1},
+		{"variable names", "${{ secrets[vars.NAME] }}", ptr(true), nil, 0},
+		{"variable chooses or is", "${{ vars.USE_A == 'true' && secrets.A || vars.PW }}", ptr(true), []string{"credentials.configuration-variable", "confirmed"}, 0},
+		{"variable formatted", "${{ format('{0}x', vars.PW) }}", ptr(true), []string{"credentials.configuration-variable", "confirmed"}, 0},
 	} {
 		rep, _, _ := checkRules(t, []lint.Rule{Credentials}, wfFile(fmt.Sprintf(pwJob, c.password)), exposureFacts{public: c.public})
 		var got []string
