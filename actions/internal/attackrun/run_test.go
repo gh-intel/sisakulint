@@ -13,6 +13,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"github.com/gh-intel/sisakulint/actions/internal/commandtest"
 )
 
 func run(t *testing.T, steps ...ScriptStep) Seen {
@@ -69,6 +71,7 @@ func TestRunShutIn(t *testing.T) {
 }
 
 func TestRunTimeout(t *testing.T) {
+	commandtest.Need(t, "pgrep")
 	// the steps' directories are under tmp, so the search below does not
 	// count the steps that other tests on the machine run
 	tmp := t.TempDir()
@@ -174,6 +177,8 @@ func TestRunNestedShell(t *testing.T) {
 
 // TestRunStubbed: the commands that ran as stubs are seen.
 func TestRunStubbed(t *testing.T) {
+	// without it, uuidgen would run as a stub too
+	commandtest.Need(t, "uuidgen")
 	s := run(t, ScriptStep{Script: "curl -s x\nuuidgen >/dev/null\nnosuch a b"})
 	if !slices.Equal(s.Stubbed, []string{"curl", "nosuch"}) {
 		t.Errorf("%q", s.Stubbed)
