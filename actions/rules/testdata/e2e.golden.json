@@ -5115,7 +5115,7 @@
         "kind_id": "secret-exfiltration.remote-callee-unknown"
       },
       "detected": "the rule does not read the jobs and the steps of the reusable workflow owner/repo/.github/workflows/release.yml@main, as the linter asked the fact workflow.definition for the reusable workflow and got no answer (github: .github/workflows/release.yml of owner/repo@019216bb322ee2a2b2259739ceacae26020c46bb could not be read: HTTP 422)",
-      "consequence": "a request of the workflow carries a secret or the job's token to a destination the workflow names; whoever runs the server of the destination, or takes the server over, receives the secret or the token. Whether the destination is to be trusted with the secret is not in the workflow, so the finding holds until a file of facts says that the destination is trusted with the secret",
+      "consequence": "a request of the workflow carries a secret or the job's token to a destination the workflow names; whoever runs the server of the destination, or takes the server over, receives the secret or the token. Whether the destination is to be trusted with the secret is not in the workflow but is the fact request.destination-trusted, which --fact or a file of facts answers. While no source answers request.destination-trusted, the finding is conditional; when the answer is false, the finding is confirmed; when the answer is true, the rule reports no finding",
       "remedy": "the rule secret-exfiltration examined the place and could not decide whether the place has the problem that the rule looks for. A person decides: look at the place and at where the value at the place comes from. When the place does not have the problem, an entry for the place in a file of acceptances (--accept; the form of the file is schema/acceptances-v0.json) makes the place no longer add 8 to the exit code",
       "related": [],
       "evidence": [],
@@ -6726,7 +6726,7 @@
         "secret": "DEPLOY_TOKEN",
         "destination": "deploy.example.com"
       },
-      "detected": "curl sends DEPLOY_TOKEN to deploy.example.com, and no file of facts says to trust deploy.example.com with DEPLOY_TOKEN",
+      "detected": "curl sends DEPLOY_TOKEN to deploy.example.com, and deploy.example.com is not trusted with DEPLOY_TOKEN (request.destination-trusted false)",
       "consequence": "whoever runs the server of the destination, or takes the server over (a breached vendor, or whoever registers a lapsed domain), receives the secret or the job's token and can use the secret or the token as the job would",
       "remedy": "if the destination is the service that the secret is for, answer true for the pair of the secret (GITHUB_TOKEN for the job's token) and the destination, with --fact 'request.destination-trusted[secret=API_KEY,destination=api.example.com]=true' or the same query in a file of facts given with --facts; if the destination is not, remove the secret from the request",
       "related": [
@@ -6826,7 +6826,7 @@
         "secret": "DEPLOY_TOKEN",
         "destination": "deploy.example.com"
       },
-      "detected": "curl sends DEPLOY_TOKEN to deploy.example.com, and no file of facts says to trust deploy.example.com with DEPLOY_TOKEN",
+      "detected": "curl sends DEPLOY_TOKEN to deploy.example.com, and deploy.example.com is not trusted with DEPLOY_TOKEN (request.destination-trusted false)",
       "consequence": "whoever runs the server of the destination, or takes the server over (a breached vendor, or whoever registers a lapsed domain), receives the secret or the job's token and can use the secret or the token as the job would",
       "remedy": "if the destination is the service that the secret is for, answer true for the pair of the secret (GITHUB_TOKEN for the job's token) and the destination, with --fact 'request.destination-trusted[secret=API_KEY,destination=api.example.com]=true' or the same query in a file of facts given with --facts; if the destination is not, remove the secret from the request",
       "related": [
@@ -9655,7 +9655,7 @@
         "secret": "DEPLOY_TOKEN",
         "destination": "deploy.example.com"
       },
-      "detected": "curl sends DEPLOY_TOKEN to deploy.example.com, and no file of facts says to trust deploy.example.com with DEPLOY_TOKEN",
+      "detected": "curl sends DEPLOY_TOKEN to deploy.example.com, and deploy.example.com is not trusted with DEPLOY_TOKEN (request.destination-trusted false)",
       "consequence": "whoever runs the server of the destination, or takes the server over (a breached vendor, or whoever registers a lapsed domain), receives the secret or the job's token and can use the secret or the token as the job would",
       "remedy": "if the destination is the service that the secret is for, answer true for the pair of the secret (GITHUB_TOKEN for the job's token) and the destination, with --fact 'request.destination-trusted[secret=API_KEY,destination=api.example.com]=true' or the same query in a file of facts given with --facts; if the destination is not, remove the secret from the request",
       "related": [
