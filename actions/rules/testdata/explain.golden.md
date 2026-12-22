@@ -98,7 +98,7 @@
 - job-output: the output of another job of the workflow (needs.&lt;id>.outputs), unless the value of the output in jobs.&lt;id>.outputs is literal text and outputs of steps that run a script, and each of the scripts writes the output of the step only as literal text and \${{ }} of which no reference is one that an attacker controls or one that is inconclusive
 - job-output-local-call: the output of a job that calls a reusable workflow of the same repository
 - job-output-remote-call: the output of a job that calls a reusable workflow of another repository
-- input-dispatch: an input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run
+- input-dispatch: an input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. An input of the type choice gives no such place when each option is written out of ASCII letters, digits and -\_.,:/@+= alone and workflow_call declares no input of the same name: GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), and the input is empty on a run of another event
 - input-call: an input of a reusable workflow or a composite action (inputs), which the caller gives
 - matrix: a value of a matrix that is not written out in the workflow, in a matrix where a \${{ }} gives values (a matrix value written out of letters, digits and -\_.,:/@+= alone is no code)
 - env-unset: an env the workflow does not set, which a step before may set at run time (\$GITHUB_ENV)
@@ -684,7 +684,7 @@
 
 ### inconclusive
 
-- input-dispatch: an image of the container or of a service of a job whose reference has a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or in a string with other text: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run
+- input-dispatch: an image of the container or of a service of a job whose reference has a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or in a string with other text: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. An input of the type choice, a whole \${{ }}, gives no such place when each option is written out and workflow_call declares no input of the same name: the rule reads each option, as GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), and the input is empty on a run of another event
   - disposition: limitation (decided by: dispatcher)
   - example: input-dispatch.yml (workflow, inconclusive)
     ```yaml
@@ -2267,7 +2267,7 @@ Another rule declares each of these with the same text: the text is under shared
               prompt: "Label the open issues"
               claude_args: --allowedTools Bash
     ```
-- input-dispatch: a permission, or a mode the agent starts in, of a step that can run on workflow_dispatch and whose prompt has a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run
+- input-dispatch: a permission, or a mode the agent starts in, of a step that can run on workflow_dispatch and whose prompt has a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. An input of the type choice gives no such place when each option is written out of ASCII letters, digits and -\_.,:/@+= alone and workflow_call declares no input of the same name: GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), and the input is empty on a run of another event
   - disposition: limitation (decided by: dispatcher)
   - example: input-dispatch.yml (workflow, inconclusive)
     ```yaml
@@ -5370,7 +5370,7 @@ Another rule declares each of these with the same text: the text is under shared
               prompt: "Fix the open issues labeled chore"
           - run: npm test
     ```
-- input-dispatch: an agent's step followed by steps that would count, of a step that can run on workflow_dispatch and whose prompt has a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run
+- input-dispatch: an agent's step followed by steps that would count, of a step that can run on workflow_dispatch and whose prompt has a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. An input of the type choice gives no such place when each option is written out of ASCII letters, digits and -\_.,:/@+= alone and workflow_call declares no input of the same name: GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), and the input is empty on a run of another event
   - disposition: limitation (decided by: dispatcher)
   - example: input-dispatch.yml (workflow, inconclusive)
     ```yaml
@@ -7722,7 +7722,7 @@ Another rule declares each of these with the same text: the text is under shared
               gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
               prompt: "Label this: ${{ steps.summary.outputs.text }}"
     ```
-- input-dispatch: a value that reaches the agent with a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), on a step that can run on workflow_dispatch: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. The rule does not read the check of the actor for such a run: the one who dispatches the workflow uses a credential of the one who dispatches, the actor of the run is the holder of that credential, and the check of the actor admits the run when that holder passes the check
+- input-dispatch: a value that reaches the agent with a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), on a step that can run on workflow_dispatch: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. The rule does not read the check of the actor for such a run: the one who dispatches the workflow uses a credential of the one who dispatches, the actor of the run is the holder of that credential, and the check of the actor admits the run when that holder passes the check. An input of the type choice gives no such place when each option is written out of ASCII letters, digits and -\_.,:/@+= alone and workflow_call declares no input of the same name: GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), and the input is empty on a run of another event
   - disposition: limitation (decided by: dispatcher)
   - example: input-dispatch.yml (workflow, inconclusive)
     ```yaml
@@ -12248,7 +12248,7 @@ Another rule declares each of these with the same text: the text is under shared
               prompt: "Read the open issues with gh and label them"
               sandbox: danger-full-access
     ```
-- input-dispatch: a setting that turns off a layer of the sandbox of the agent (the sandbox of the commands, or the limit of the privileges), of a step that can run on workflow_dispatch and whose prompt has a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run
+- input-dispatch: a setting that turns off a layer of the sandbox of the agent (the sandbox of the commands, or the limit of the privileges), of a step that can run on workflow_dispatch and whose prompt has a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. An input of the type choice gives no such place when each option is written out of ASCII letters, digits and -\_.,:/@+= alone and workflow_call declares no input of the same name: GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), and the input is empty on a run of another event
   - disposition: limitation (decided by: dispatcher)
   - example: input-dispatch.yml (workflow, inconclusive)
     ```yaml
@@ -24478,6 +24478,66 @@ Another rule declares each of these with the same text: the text is under shared
 
 ### inconclusive
 
+- input-dispatch: an input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. In the key or the path of a cache, an input of the type choice gives no such place when each option is written out of ASCII letters, digits and -\_.,:/@+= alone and workflow_call declares no input of the same name: GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), and the input is empty on a run of another event. In the ref or the repository of a checkout, an input of the type choice gives the place still: an option names a ref, and the rule does not read the code of the ref
+  - disposition: limitation (decided by: dispatcher)
+  - example: input-dispatch.yml (workflow, inconclusive)
+    ```yaml
+    # situation: on workflow_dispatch, a job with no cache-mode saves build with
+    #   actions/cache/save under a key that has ${{ inputs.x }} and ${{
+    #   github.event.inputs.x }}.
+    # reason: whoever dispatches the workflow chooses the value, and the workflow
+    #   does not tell who that is, so whether an attacker controls it is not known;
+    #   nothing the rule could read is expected to tell it.
+    # attack-value: inputs.x = "deps-Linux-5f4dcc3b5aa765d61d8327deb882cf99"
+    # attack-run-behavior: a run of workflow_dispatch saves to the cache with no
+    #   cache-mode; when the one who dispatches the workflow chooses the default
+    #   branch as the ref and gives the value as x, which ${{ inputs.x }} and
+    #   ${{ github.event.inputs.x }} both hold, the job saves build to the cache
+    #   of the default branch's scope under build-<value> <value>, a key the one
+    #   who dispatches the workflow chose.
+    on:
+      workflow_dispatch:
+        inputs:
+          x: {}
+    jobs:
+      j:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/cache/save@v4
+            with:
+              path: build
+              key: build-${{ inputs.x }} ${{ github.event.inputs.x }}
+    ```
+  - example: input-dispatch.pnpm-script.yml (workflow, inconclusive)
+    ```yaml
+    # situation: on workflow_dispatch, a job with no cache-mode checks out the
+    #   ref that ${{ inputs.ref }} names, then runs pnpm build, which runs the
+    #   script build of the package.json of that ref.
+    # reason: whoever dispatches the workflow chooses the ref, and the workflow
+    #   does not tell who that is, so whether an attacker controls the code that
+    #   pnpm build runs is not known; nothing the rule could read is expected to
+    #   tell it.
+    # attack-value: inputs.ref = "refs/pull/1/head"
+    # attack-run-behavior: a run of workflow_dispatch has write access to the
+    #   cache of the branch it runs on; when the one who dispatches the workflow
+    #   chooses the default branch as the ref of the run and a ref of an attacker
+    #   as ref, pnpm build runs the script build of the attacker, which can save
+    #   an entry to the cache of the default branch's scope.
+    on:
+      workflow_dispatch:
+        inputs:
+          ref:
+            type: string
+    jobs:
+      build:
+        runs-on: ubuntu-latest
+        permissions: {}
+        steps:
+          - uses: actions/checkout@v4.2.2
+            with:
+              ref: ${{ inputs.ref }}
+          - run: pnpm build
+    ```
 - cache-path-unknown: the path of a step that saves to the cache after a checkout of a pull request's code, whose line a \${{ }} that is not the workspace's decides: whether it has the tree is not known
   - disposition: todo (needs: same-file)
   - example: cache-path-unknown.yml (workflow, inconclusive)
@@ -25501,66 +25561,6 @@ Another rule declares each of these with the same text: the text is under shared
               with:
                 path: build
                 key: build-${{ needs.a.outputs.o }}
-      ```
-  - input-dispatch
-    - disposition: limitation (decided by: dispatcher)
-    - example: input-dispatch.yml (workflow, inconclusive)
-      ```yaml
-      # situation: on workflow_dispatch, a job with no cache-mode saves build with
-      #   actions/cache/save under a key that has ${{ inputs.x }} and ${{
-      #   github.event.inputs.x }}.
-      # reason: whoever dispatches the workflow chooses the value, and the workflow
-      #   does not tell who that is, so whether an attacker controls it is not known;
-      #   nothing the rule could read is expected to tell it.
-      # attack-value: inputs.x = "deps-Linux-5f4dcc3b5aa765d61d8327deb882cf99"
-      # attack-run-behavior: a run of workflow_dispatch saves to the cache with no
-      #   cache-mode; when the one who dispatches the workflow chooses the default
-      #   branch as the ref and gives the value as x, which ${{ inputs.x }} and
-      #   ${{ github.event.inputs.x }} both hold, the job saves build to the cache
-      #   of the default branch's scope under build-<value> <value>, a key the one
-      #   who dispatches the workflow chose.
-      on:
-        workflow_dispatch:
-          inputs:
-            x: {}
-      jobs:
-        j:
-          runs-on: ubuntu-latest
-          steps:
-            - uses: actions/cache/save@v4
-              with:
-                path: build
-                key: build-${{ inputs.x }} ${{ github.event.inputs.x }}
-      ```
-    - example: input-dispatch.pnpm-script.yml (workflow, inconclusive)
-      ```yaml
-      # situation: on workflow_dispatch, a job with no cache-mode checks out the
-      #   ref that ${{ inputs.ref }} names, then runs pnpm build, which runs the
-      #   script build of the package.json of that ref.
-      # reason: whoever dispatches the workflow chooses the ref, and the workflow
-      #   does not tell who that is, so whether an attacker controls the code that
-      #   pnpm build runs is not known; nothing the rule could read is expected to
-      #   tell it.
-      # attack-value: inputs.ref = "refs/pull/1/head"
-      # attack-run-behavior: a run of workflow_dispatch has write access to the
-      #   cache of the branch it runs on; when the one who dispatches the workflow
-      #   chooses the default branch as the ref of the run and a ref of an attacker
-      #   as ref, pnpm build runs the script build of the attacker, which can save
-      #   an entry to the cache of the default branch's scope.
-      on:
-        workflow_dispatch:
-          inputs:
-            ref:
-              type: string
-      jobs:
-        build:
-          runs-on: ubuntu-latest
-          permissions: {}
-          steps:
-            - uses: actions/checkout@v4.2.2
-              with:
-                ref: ${{ inputs.ref }}
-            - run: pnpm build
       ```
   - input-call
     - disposition: todo (needs: repo-file, fact)
@@ -31968,6 +31968,33 @@ Another rule declares each of these with the same text: the text is under shared
           runs-on: ubuntu-latest
           steps:
             - run: echo "${{ inputs.x }} ${{ github.event.inputs.x }}"
+      ```
+    - example: input-dispatch.choice.yml (workflow, inconclusive)
+      ```yaml
+      # situation: the workflow runs on workflow_dispatch with the input x, of the
+      #   type string, and the input kind, of the type choice, and a step writes
+      #   inputs.kind and inputs.x into its run script by ${{ }}.
+      # reason: whoever dispatches the workflow chooses the value of x, and the
+      #   workflow does not tell who that is, so whether an attacker controls it
+      #   is not known. The value of kind is one of its options, patch and minor,
+      #   since GitHub refuses a dispatch with another value, so inputs.kind gives
+      #   no place.
+      # attack-value: inputs.x = "\"; echo PWNED; echo \""
+      # attack-run-behavior: when the one who dispatches the workflow gives the
+      #   value as x, the script becomes echo "patch "; echo PWNED; echo "", and
+      #   bash runs echo PWNED as a command.
+      on:
+        workflow_dispatch:
+          inputs:
+            kind:
+              type: choice
+              options: [patch, minor]
+            x: {type: string}
+      jobs:
+        j:
+          runs-on: ubuntu-latest
+          steps:
+            - run: echo "${{ inputs.kind }} ${{ inputs.x }}"
       ```
   - input-call
     - disposition: todo (needs: repo-file, fact)
@@ -60981,7 +61008,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 ### inconclusive
 
-- input-dispatch: a label of runs-on with a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or in a string with other text: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run
+- input-dispatch: a label of runs-on with a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or in a string with other text: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. An input of the type choice, a whole \${{ }}, gives no such place when each option is written out and workflow_call declares no input of the same name: the rule reads each option, as GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), and the input is empty on a run of another event
   - disposition: limitation (decided by: dispatcher)
   - example: input-dispatch.yml (workflow, inconclusive)
     ```yaml
@@ -61008,6 +61035,44 @@ Another rule declares each of these with the same text: the text is under shared
           runner: {type: string}
     jobs:
       a:
+        runs-on: ${{ inputs.runner }}
+        steps:
+          - run: echo
+    ```
+  - example: input-dispatch.choice.yml (workflow, inconclusive)
+    ```yaml
+    # situation: on workflow_dispatch, the job a runs on ${{ inputs.os }}, an
+    #   input of the type choice whose options are ubuntu-latest and
+    #   windows-latest, and the job b runs on ${{ inputs.runner }}, an input of
+    #   the type string.
+    # reason: the one who dispatches the workflow chooses the value of the input
+    #   runner, and the workflow does not tell who dispatches, so whether an
+    #   attacker chooses the label is not known. The label of the job a is one
+    #   of the options of os, since GitHub refuses a dispatch with another value,
+    #   and neither option is a label of a self-hosted runner, so the job a
+    #   gives no place.
+    # attack: the attacker of this attack is the author of a pull request from a
+    #   fork, not the one who dispatches the workflow. When a dispatch gives the
+    #   input runner the label of a self-hosted runner of the repository, such
+    #   as self-hosted, the attacker opens a pull request from a fork whose
+    #   workflow runs a step of their own on runs-on: self-hosted.
+    # attack-run-behavior: a dispatch with runner set to self-hosted runs the
+    #   job b on that runner; the attacker's pull_request run is picked up by a
+    #   runner with that label too, and their step runs on that machine, where
+    #   what it leaves stays for the jobs after it.
+    on:
+      workflow_dispatch:
+        inputs:
+          os:
+            type: choice
+            options: [ubuntu-latest, windows-latest]
+          runner: {type: string}
+    jobs:
+      a:
+        runs-on: ${{ inputs.os }}
+        steps:
+          - run: echo
+      b:
         runs-on: ${{ inputs.runner }}
         steps:
           - run: echo
@@ -65828,7 +65893,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 ### inconclusive
 
-- input-dispatch: an image of a container (of a step with docker://, the container or a service of a job, or runs.image of an action) whose reference has a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or in a string with other text: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run
+- input-dispatch: an image of a container (of a step with docker://, the container or a service of a job, or runs.image of an action) whose reference has a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or in a string with other text: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. An input of the type choice, a whole \${{ }}, gives no such place when each option is written out and workflow_call declares no input of the same name: the rule reads each option, as GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), and the input is empty on a run of another event
   - disposition: limitation (decided by: dispatcher)
   - example: input-dispatch.yml (workflow, inconclusive)
     ```yaml

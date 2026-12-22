@@ -66,6 +66,7 @@ actions/rules/examples/inconclusive/code-injection/env-whole.yml	inconclusive	no
 actions/rules/examples/inconclusive/code-injection/input-call.yml	inconclusive	harm shows
 actions/rules/examples/inconclusive/code-injection/input-call.ghsa-rg3q-prf8-qxmp.action.yml	inconclusive	not run: other-expression
 actions/rules/examples/inconclusive/code-injection/input-dispatch.yml	inconclusive	not run: no-attacker-event
+actions/rules/examples/inconclusive/code-injection/input-dispatch.choice.yml	inconclusive	not run: no-attacker-event
 actions/rules/examples/inconclusive/code-injection/job-output.yml	inconclusive	harm shows
 actions/rules/examples/inconclusive/code-injection/job-output-local-call.yml	inconclusive	harm shows
 actions/rules/examples/inconclusive/code-injection/job-output-remote-call.yml	inconclusive	harm shows

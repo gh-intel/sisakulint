@@ -1,0 +1,35 @@
+# situation: on workflow_dispatch, the job a runs on ${{ inputs.os }}, an
+#   input of the type choice whose options are ubuntu-latest and
+#   windows-latest, and the job b runs on ${{ inputs.runner }}, an input of
+#   the type string.
+# reason: the one who dispatches the workflow chooses the value of the input
+#   runner, and the workflow does not tell who dispatches, so whether an
+#   attacker chooses the label is not known. The label of the job a is one
+#   of the options of os, since GitHub refuses a dispatch with another value,
+#   and neither option is a label of a self-hosted runner, so the job a
+#   gives no place.
+# attack: the attacker of this attack is the author of a pull request from a
+#   fork, not the one who dispatches the workflow. When a dispatch gives the
+#   input runner the label of a self-hosted runner of the repository, such
+#   as self-hosted, the attacker opens a pull request from a fork whose
+#   workflow runs a step of their own on runs-on: self-hosted.
+# attack-run-behavior: a dispatch with runner set to self-hosted runs the
+#   job b on that runner; the attacker's pull_request run is picked up by a
+#   runner with that label too, and their step runs on that machine, where
+#   what it leaves stays for the jobs after it.
+on:
+  workflow_dispatch:
+    inputs:
+      os:
+        type: choice
+        options: [ubuntu-latest, windows-latest]
+      runner: {type: string}
+jobs:
+  a:
+    runs-on: ${{ inputs.os }}
+    steps:
+      - run: echo
+  b:
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - run: echo

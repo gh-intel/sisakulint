@@ -37,7 +37,8 @@
 //	string.go     String, Part: a scalar's value and its ${{ }}
 //	workflow.go   Workflow, and the jobs a job needs (NeedClosure)
 //	action.go     ParseActionMetadata, ActionMetadata, ActionInput, ActionOutput, Runs: action.yml
-//	on.go         On, Event, Input, Secret, Output
+//	on.go         On, Event, Input, Secret, Output; On.DispatchChoices: the options of a choice
+//	              input of workflow_dispatch
 //	event.go      EventName: the name of an event; its values are the constants of on-string
 //	              (schema_gen.go)
 //	job.go        Job: runner jobs and calls of reusable workflows, strategy.matrix and the types of

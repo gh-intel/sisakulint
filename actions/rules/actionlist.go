@@ -237,7 +237,7 @@ var actionListMeta = lint.Meta{
 	Citations: []lint.Citation{cvss},
 	Targets:   []lint.InputKind{lint.InputKindWorkflow, lint.InputKindActionMetadata},
 	InconclusiveKinds: withRemoteCalleeUnknown([]lint.InconclusiveKind{
-		{ID: inputDispatch, Text: "an image of the container or of a service of a job whose reference has a ${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or in a string with other text: " + dispatcherChooses, Disposition: lint.Limitation(lint.DeciderDispatcher)},
+		{ID: inputDispatch, Text: "an image of the container or of a service of a job whose reference has a ${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or in a string with other text: " + dispatcherChooses + choiceRead, Disposition: lint.Limitation(lint.DeciderDispatcher)},
 		{ID: imageExpr, Text: "an image of the container or of a service of a job with a ${{ }} that refers to no input of workflow_dispatch and that the rule does not read as values written in the matrix, such as an input of workflow_call, fromJSON, or a value of the matrix in a string with other text (the rule reads the values of the matrix only for an image that is a ${{ matrix.<name> }} alone)", Disposition: lint.Todo(lint.NeedSameFile)},
 	}),
 	UndetectedForms: withRemoteCallee([]lint.UndetectedForm{

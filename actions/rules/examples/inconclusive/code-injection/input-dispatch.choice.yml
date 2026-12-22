@@ -1,0 +1,24 @@
+# situation: the workflow runs on workflow_dispatch with the input x, of the
+#   type string, and the input kind, of the type choice, and a step writes
+#   inputs.kind and inputs.x into its run script by ${{ }}.
+# reason: whoever dispatches the workflow chooses the value of x, and the
+#   workflow does not tell who that is, so whether an attacker controls it
+#   is not known. The value of kind is one of its options, patch and minor,
+#   since GitHub refuses a dispatch with another value, so inputs.kind gives
+#   no place.
+# attack-value: inputs.x = "\"; echo PWNED; echo \""
+# attack-run-behavior: when the one who dispatches the workflow gives the
+#   value as x, the script becomes echo "patch "; echo PWNED; echo "", and
+#   bash runs echo PWNED as a command.
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        type: choice
+        options: [patch, minor]
+      x: {type: string}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ inputs.kind }} ${{ inputs.x }}"

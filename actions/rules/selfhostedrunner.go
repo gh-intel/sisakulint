@@ -216,7 +216,7 @@ var selfHostedRunnerMeta = lint.Meta{
 		{ID: lint.MustUndetectedFormID("custom-label"), Text: "a runs-on of labels of its own without self-hosted, such as linux.2xlarge: a runner may be made without the default labels, and whether a self-hosted runner has them is not known", Disposition: lint.Todo(lint.NeedFact)},
 	}),
 	InconclusiveKinds: withRemoteCalleeUnknown([]lint.InconclusiveKind{
-		{ID: inputDispatch, Text: "a label of runs-on with a ${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or in a string with other text: " + dispatcherChooses, Disposition: lint.Limitation(lint.DeciderDispatcher)},
+		{ID: inputDispatch, Text: "a label of runs-on with a ${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or in a string with other text: " + dispatcherChooses + choiceRead, Disposition: lint.Limitation(lint.DeciderDispatcher)},
 		{ID: runsOnExpr, Text: "a label of runs-on with a ${{ }} that refers to no input of workflow_dispatch and that the rule does not read as values written in the matrix, such as an input of workflow_call, a value of the matrix in a string with other text, or a value of the matrix that is itself a ${{ }}", Disposition: lint.Todo(lint.NeedSameFile)},
 	}),
 	FalsePositiveForms: []lint.FalsePositiveForm{

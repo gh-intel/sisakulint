@@ -273,6 +273,18 @@ var inputDispatch = inconclusiveKind(analysis.InconclusiveRefInputDispatch)
 // the texts of the kind in the rules that have it.
 const dispatcherChooses = "whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run"
 
+// choiceRefused is why an input of the type choice has only its options:
+// the observation of the refusal.
+const choiceRefused = "GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), and the input is empty on a run of another event"
+
+// choiceSafe is the exception of input-dispatch for a rule that reads the
+// value of an input through the taint of the value.
+const choiceSafe = ". An input of the type choice gives no such place when each option is written out of ASCII letters, digits and -_.,:/@+= alone and workflow_call declares no input of the same name: " + choiceRefused
+
+// choiceRead is the exception of input-dispatch for a rule that reads the
+// values of an input written out (job.LiteralValues).
+const choiceRead = ". An input of the type choice, a whole ${{ }}, gives no such place when each option is written out and workflow_call declares no input of the same name: the rule reads each option, as " + choiceRefused
+
 // valueGaps are the inconclusive kinds of a value a rule reads:
 // what an attacker may control of it is not analyzed.
 var valueGaps = []lint.InconclusiveKind{
@@ -283,7 +295,7 @@ var valueGaps = []lint.InconclusiveKind{
 	{ID: inconclusiveKind(analysis.InconclusiveRefJob), Text: "the output of another job of the workflow (needs.<id>.outputs), unless the value of the output in jobs.<id>.outputs is literal text and outputs of steps that run a script, and each of the scripts writes the output of the step only as literal text and ${{ }} of which no reference is one that an attacker controls or one that is inconclusive", Disposition: lint.Todo(lint.NeedSameFile)},
 	{ID: inconclusiveKind(analysis.InconclusiveRefJobLocalCall), Text: "the output of a job that calls a reusable workflow of the same repository", Disposition: lint.Todo(lint.NeedRepoFile)},
 	{ID: inconclusiveKind(analysis.InconclusiveRefJobRemoteCall), Text: "the output of a job that calls a reusable workflow of another repository", Disposition: lint.Todo(lint.NeedFact)},
-	{ID: inputDispatch, Text: "an input of workflow_dispatch (inputs, github.event.inputs): " + dispatcherChooses, Disposition: lint.Limitation(lint.DeciderDispatcher)},
+	{ID: inputDispatch, Text: "an input of workflow_dispatch (inputs, github.event.inputs): " + dispatcherChooses + choiceSafe, Disposition: lint.Limitation(lint.DeciderDispatcher)},
 	{ID: inconclusiveKind(analysis.InconclusiveRefInputCall), Text: "an input of a reusable workflow or a composite action (inputs), which the caller gives", Disposition: lint.Todo(lint.NeedRepoFile, lint.NeedFact)},
 	{ID: inconclusiveKind(analysis.InconclusiveRefMatrix), Text: "a value of a matrix that is not written out in the workflow, in a matrix where a ${{ }} gives values (a matrix value written out of letters, digits and -_.,:/@+= alone is no code)", Disposition: lint.Todo(lint.NeedSameFile)},
 	{ID: inconclusiveKind(analysis.InconclusiveRefEnvUnset), Text: "an env the workflow does not set, which a step before may set at run time ($GITHUB_ENV)", Disposition: lint.Todo(lint.NeedSameFile, lint.NeedFact)},
