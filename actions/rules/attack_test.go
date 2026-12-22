@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/gh-intel/sisakulint/actions/internal/attackrun"
+	"github.com/gh-intel/sisakulint/actions/internal/commandtest"
 	"github.com/gh-intel/sisakulint/actions/lint"
 )
 
@@ -23,6 +24,8 @@ import (
 // for a person to read with its attack-run-behavior. The examples not run
 // are there too, with why.
 func TestExampleAttacks(t *testing.T) {
+	// the writer-unknown.yml examples write the value with jq
+	commandtest.Need(t, "jq")
 	var lines []string
 	for _, x := range Examples() {
 		m := AttackMarkers[x.Rule]
