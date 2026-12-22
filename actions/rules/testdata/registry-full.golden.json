@@ -58914,6 +58914,137 @@
                 },
                 "attack_run_behavior": "--wildcards of GNU tar takes no value, so tar reads the title as --to-command and runs echo PWNED for each member it extracts, which prints PWNED."
               }
+            },
+            {
+              "input_kind": "action-metadata",
+              "name": "called/action.yml",
+              "text": "# situation: a composite action moves its input error into env and passes the\n#   variable, inside quotes, to python -m credsweeper after --no-stdout. A\n#   caller, .github/workflows/ci.yml, gives the title of a pull request as the\n#   input on pull_request_target. The step has the structure of the step of\n#   action.yml of Samsung/CredSweeper (v1.16.0, commit\n#   8b9b111cb65e42410b6454665e172bdfe7869a37, lines 48-55); the other inputs\n#   and steps of that action are left out.\n# reason: the table of commands does not declare --no-stdout, so whether that\n#   word takes the next word as its value (and python then does not read the\n#   title as an option) or takes none (and the title is read as an option) is\n#   not known.\n# attack-value: github.event.pull_request.title = \"--log_config=log.yaml\"\n# attack-run-behavior: --no-stdout of CredSweeper takes no value, so\n#   CredSweeper reads the title as its option --log_config, and loads the\n#   settings of its log from the file log.yaml that the attacker names.\n# advisory: https://github.com/advisories/GHSA-q5pw-pp6j-mvfc\nname: credsweeper\ndescription: runs CredSweeper with an input as an argument\ninputs:\n  error:\n    description: an argument of CredSweeper\nruns:\n  using: composite\n  steps:\n    - shell: bash\n      env:\n        error: ${{ inputs.error }}\n      run: python -m credsweeper --no-stdout \"$error\" --path .\n",
+              "others": [
+                {
+                  "input_kind": "workflow",
+                  "name": ".github/workflows/ci.yml",
+                  "text": "# The caller: on pull_request_target, the caller gives the title of the pull\n# request to the input error of the composite action.\non: pull_request_target\njobs:\n  scan:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v6\n      - uses: ./called\n        with:\n          error: ${{ github.event.pull_request.title }}\n"
+                }
+              ],
+              "facts": [
+                {
+                  "query": {
+                    "kind": "action.definition",
+                    "repo": "actions/checkout",
+                    "ref": "11d5960a326750d5838078e36cf38b85af677262"
+                  },
+                  "state": "found",
+                  "value": {
+                    "archive_substituted": false,
+                    "commit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                    "content": "runs:\n  using: node24\n  main: index.js\n",
+                    "file": "action.yml"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "action.definition",
+                    "repo": "actions/checkout",
+                    "ref": "v6"
+                  },
+                  "state": "found",
+                  "value": {
+                    "archive_substituted": false,
+                    "commit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                    "content": "runs:\n  using: node24\n  main: index.js\n",
+                    "file": "action.yml"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "action.runs-using",
+                    "repo": "actions/checkout",
+                    "ref": "v6"
+                  },
+                  "state": "found",
+                  "value": "node24"
+                },
+                {
+                  "query": {
+                    "kind": "dependabot.version-updates",
+                    "package_ecosystem": "github-actions",
+                    "input_path": ".github/workflows/ci.yml"
+                  },
+                  "state": "found",
+                  "value": true
+                },
+                {
+                  "query": {
+                    "kind": "git.ref-commit",
+                    "repo": "actions/checkout",
+                    "ref": "v6"
+                  },
+                  "state": "found",
+                  "value": {
+                    "ref": "refs/tags/v6",
+                    "sha": "11d5960a326750d5838078e36cf38b85af677262"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "package.advisories",
+                    "package": "actions/checkout"
+                  },
+                  "state": "found",
+                  "value": []
+                },
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                },
+                {
+                  "query": {
+                    "kind": "repo.archived",
+                    "repo": "actions/checkout"
+                  },
+                  "state": "found",
+                  "value": false
+                },
+                {
+                  "query": {
+                    "kind": "repo.default-token-write"
+                  },
+                  "state": "found",
+                  "value": true
+                },
+                {
+                  "query": {
+                    "kind": "repo.pull-request-target-allowed",
+                    "input_path": ".github/workflows/ci.yml"
+                  },
+                  "state": "unknown",
+                  "reason": "the example does not answer it"
+                }
+              ],
+              "notes": {
+                "situation": "a composite action moves its input error into env and passes the variable, inside quotes, to python -m credsweeper after --no-stdout. A caller, .github/workflows/ci.yml, gives the title of a pull request as the input on pull_request_target. The step has the structure of the step of action.yml of Samsung/CredSweeper (v1.16.0, commit 8b9b111cb65e42410b6454665e172bdfe7869a37, lines 48-55); the other inputs and steps of that action are left out.",
+                "reason": "the table of commands does not declare --no-stdout, so whether that word takes the next word as its value (and python then does not read the title as an option) or takes none (and the title is read as an option) is not known.",
+                "attack_value": {
+                  "carrier": "github.event.pull_request.title",
+                  "value": "--log_config=log.yaml"
+                },
+                "attack_run_behavior": "--no-stdout of CredSweeper takes no value, so CredSweeper reads the title as its option --log_config, and loads the settings of its log from the file log.yaml that the attacker names.",
+                "advisories": [
+                  "https://github.com/advisories/GHSA-q5pw-pp6j-mvfc"
+                ]
+              }
             }
           ]
         },

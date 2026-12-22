@@ -295,3 +295,66 @@ func TestArgumentInjectionCoprocName(t *testing.T) {
 		t.Fatalf("results %q, want the option of tar", got)
 	}
 }
+
+// TestArgumentInjectionInputThroughEnv: an input that a caller gives an
+// attacker's value is the same through env as in ${{ }}, in a composite
+// action and in a reusable workflow. Where the caller, or the env, writes
+// other text before the value, the value does not start the word, unless
+// another caller gives the input the value alone.
+func TestArgumentInjectionInputThroughEnv(t *testing.T) {
+	const title = "${{ github.event.pull_request.title }}"
+	composite := func(env, run string) map[string]string {
+		return map[string]string{"cs/action.yml": "inputs:\n  error: {}\nruns:\n  using: composite\n  steps:\n    - shell: bash\n      env:\n        error: " + env + "\n      run: " + run + "\n"}
+	}
+	reusable := func(env, run string) map[string]string {
+		return map[string]string{".github/workflows/called.yml": "on:\n  workflow_call:\n    inputs:\n      error: {type: string}\njobs:\n  j:\n    runs-on: ubuntu-latest\n    env:\n      OUTER: " + env + "\n    steps:\n      - env:\n          error: ${{ env.OUTER }}\n        run: " + run + "\n"}
+	}
+	// calls adds a caller of each value of with; the step or the job that
+	// calls reads TITLE of env for the composite action
+	calls := func(files map[string]string, with ...string) map[string]string {
+		for i, w := range with {
+			name := ".github/workflows/ci" + string(rune('a'+i)) + ".yml"
+			if _, ok := files["cs/action.yml"]; ok {
+				files[name] = "on: pull_request_target\njobs:\n  a:\n    runs-on: ubuntu-latest\n    env:\n      TITLE: " + title + "\n      MID: x " + title + "\n    steps:\n      - uses: actions/checkout@v6\n      - uses: ./cs\n        with:\n          error: " + w + "\n"
+			} else {
+				files[name] = "on: pull_request_target\njobs:\n  a:\n    uses: ./.github/workflows/called.yml\n    with:\n      error: " + w + "\n"
+			}
+		}
+		return files
+	}
+	const (
+		in         = "${{ inputs.error }}"
+		sweep      = `python -m credsweeper --no-stdout "$error" --path .`
+		sweepIn    = `python -m credsweeper --no-stdout "${{ inputs.error }}" --path .`
+		tar        = `tar -xf a.tar f "$error"`
+		undeclared = "undeclared-option"
+		tarOption  = "option tar --to-command=,--use-compress-program=,-I github.event.pull_request.title"
+	)
+	for _, c := range []struct {
+		name  string
+		files map[string]string
+		want  []string
+	}{
+		{"composite, ${{ }}", calls(composite(in, sweepIn), title), []string{undeclared}},
+		{"composite, env", calls(composite(in, sweep), title), []string{undeclared}},
+		{"composite, no caller", composite(in, sweep), []string{"input-call"}},
+		{"composite, inputs['error']", calls(composite("${{ inputs['error'] }}", sweep), title), []string{undeclared}},
+		{"composite, a declared command", calls(composite(in, tar), title), []string{tarOption}},
+		{"composite, a default of ||", calls(composite("${{ inputs.error || 'x' }}", tar), title), []string{tarOption}},
+		{"composite, env of the caller", calls(composite(in, tar), "${{ env.TITLE }}"), []string{tarOption}},
+		{"composite, text before the value in env", calls(composite("x "+in, tar), title), nil},
+		{"composite, text before the value in with", calls(composite(in, tar), "x "+title), nil},
+		{"composite, text before the value in env of the caller", calls(composite(in, tar), "${{ env.MID }}"), nil},
+		{"composite, one of two callers writes text before", calls(composite(in, tar), "x "+title, title), []string{tarOption}},
+		{"composite, a fixed value", calls(composite(in, tar), "fixed"), nil},
+		{"reusable, ${{ }}", calls(reusable(in, sweepIn), title), []string{undeclared}},
+		{"reusable, env", calls(reusable(in, sweep), title), []string{undeclared}},
+		{"reusable, a declared command", calls(reusable(in, tar), title), []string{tarOption}},
+		{"reusable, text before the value in env", calls(reusable("x "+in, tar), title), nil},
+		{"reusable, text before the value in with", calls(reusable(in, tar), "x "+title), nil},
+	} {
+		if got := argumentResults(t, c.files); !slices.Equal(got, c.want) {
+			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
+		}
+	}
+}
