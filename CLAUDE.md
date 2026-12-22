@@ -12,7 +12,7 @@ go run ./cmd/sisakulint --help          # the flags
 go run ./cmd/sisakulint --explain all   # every rule, as Markdown
 ```
 
-CI also runs govulncheck v1.6.0. Keep gofmt, the tests, and govulncheck green locally before committing.
+CI also runs `GOOS=linux GOARCH=arm go vet ./...` (the release builds linux/arm, where int has 32 bits) and govulncheck v1.6.0. Keep gofmt, the tests, the 32-bit vet, and govulncheck green locally before committing.
 
 ## Package layout
 
