@@ -611,6 +611,15 @@ func (s *Sink) writeFix(q *RuleAccess, i int) FixPlan {
 	return q.ir.plan.variable(si, w.start)
 }
 
+func (s *Sink) uncountedFix(q *RuleAccess, i int) FixPlan {
+	q.ir.allStepFixes()
+	u, si := s.uncountedWrites[i], q.ir.sinkIndex(s)
+	if u.refIndex >= 0 {
+		return q.ir.plan.expr(si, s.refs[u.refIndex].part)
+	}
+	return q.ir.plan.variable(si, u.start)
+}
+
 // sinkIndex is the index of s in the analysis, which the plan is keyed by.
 func (x *IR) sinkIndex(s *Sink) int {
 	for i, t := range x.sinks {

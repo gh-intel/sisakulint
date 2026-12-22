@@ -430,10 +430,12 @@
         "sink.refs",
         "sink.environment-file-writes",
         "sink.inconclusive-writes",
+        "sink.uncounted-writes",
         "sink.calls-not-read"
       ],
       "fixes": [
-        "Sink.WriteFix"
+        "Sink.WriteFix",
+        "Sink.UncountedFix"
       ]
     },
     {
