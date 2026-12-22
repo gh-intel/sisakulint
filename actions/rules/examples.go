@@ -40,14 +40,13 @@ func (r *exampled) ExampledMeta() lint.Meta { return r.exampled() }
 // withExamples is r, with the declarations of the Actions policies
 // (withEventPolicy), of the outside apps that check the commits of the pull
 // requests from forks (withAppChecks), of the setting of allowed actions
-// (withAllowedActionsBlocked), of the if that lets in only an actor the
-// check of claude-code-action refuses (withRefusedActor) and of the added
+// (withAllowedActionsBlocked) and of the added
 // attackers (withAddedAttackers), whose examples are read when its ExampledMeta is
 // first asked for. Its Meta is made when first asked for: after the
 // variables of the package, which r's Meta reads, are set.
 func withExamples(r lint.Rule) lint.Rule {
 	meta := sync.OnceValue(func() lint.Meta {
-		return withAddedAttackers(withRefusedActor(withAllowedActionsBlocked(withAppChecks(withEventPolicy(r.Meta())))))
+		return withAddedAttackers(withAllowedActionsBlocked(withAppChecks(withEventPolicy(r.Meta()))))
 	})
 	return &exampled{r, meta, sync.OnceValue(func() lint.Meta { return attachExamples(meta()) })}
 }

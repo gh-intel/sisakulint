@@ -292,3 +292,31 @@ func BranchPullRequestFalse(p PlacedIf, e analysis.EventActivity) bool {
 	}
 	return p.truth(eventOf(e), lookupRows(e, branchPullRequestRows), nil) == expr.TruthFalse
 }
+
+// ActorRefused is whether claude-code-action, whose input allowed_bots
+// names allowed (trimmed, each without [bot]), stops in every run of e
+// that gets past p: p is false on a run of e whose github.actor is a user,
+// and on a run whose github.actor is a bot allowed names. The action
+// stops in a run whose github.actor is not a user, unless allowed_bots
+// names the actor; a login with [ or ] is of no user. Only github.actor
+// is read: github.triggering_actor and github.event.sender.login may name
+// another account than the one the action checks.
+func ActorRefused(p PlacedIf, e analysis.EventActivity, allowed []string) bool {
+	actors := []expr.Value{expr.AbstractValue(human{})}
+	for _, b := range allowed {
+		actors = append(actors, expr.String(b), expr.String(b+"[bot]"))
+	}
+	base := eventLookup(e)
+	for _, a := range actors {
+		lookup := func(path []expr.PathElem) (expr.Value, bool) {
+			if key, ok := below("github", path); ok && key == "actor" {
+				return a, true
+			}
+			return base(path)
+		}
+		if p.truth(eventOf(e), lookup, nil) != expr.TruthFalse {
+			return false
+		}
+	}
+	return true
+}
