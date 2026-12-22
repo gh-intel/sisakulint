@@ -276,7 +276,7 @@ var aiActionExecutionOrderMeta = lint.Meta{
 		jobEnvComposite(true),
 		windowsLabelOtherOS(true),
 		wholeEnv,
-		appCommitEventLimit,
+		appCommitEventLimit, forkDefaultLimit, existingBranchLimit,
 		{ID: lint.MustUndetectedFormID("remote-composite"), Text: agentRemoteCompositeText, Disposition: lint.Todo(lint.NeedFact)},
 		{ID: lint.MustUndetectedFormID("action-metadata"), Text: "an agent's step in an action metadata file: the steps of its caller's job after it, and the credentials its inputs pass to the steps after it, are not read", Disposition: lint.Todo(lint.NeedRepoFile)},
 		{ID: lint.MustUndetectedFormID("codex-environment-file"), Text: "codex's workspace-write sandbox writing the environment files ($GITHUB_ENV, $GITHUB_PATH): the rule holds that it cannot, as they are outside its writable roots, and reads it as an agent that only edits", Disposition: lint.Limitation(lint.DeciderRunTime)},

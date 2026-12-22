@@ -62,11 +62,12 @@ const (
 	AgentInputUseVertex                              // claude-code-action's and its base-action's Google Vertex AI, a third-party provider
 	AgentInputUseFoundry                             // claude-code-action's and its base-action's Microsoft Foundry, a third-party provider
 	AgentInputToken                                  // ai-inference's token, which defaults to the job's
+	AgentInputAllowForkPRs                           // claude-code-action's allow_fork_prs, without which it skips a pull request from a fork
 )
 
 // agentInputNames are the inputs' names as the actions' action.yml write
 // them, and the values of $defs/agent-input of the schema of findings.
-var agentInputNames = [...]string{"AgentInputUnset", "allowed_non_write_users", "allowed_bots", "allow-users", "claude_args", "settings", "safety-strategy", "sandbox", "permission-profile", "codex-args", "github_token", "prompt", "system-prompt", "input", "copilot-allow-tools", "track_progress", "use_commit_signing", "ssh_signing_key", "use_bedrock", "use_vertex", "use_foundry", "token"}
+var agentInputNames = [...]string{"AgentInputUnset", "allowed_non_write_users", "allowed_bots", "allow-users", "claude_args", "settings", "safety-strategy", "sandbox", "permission-profile", "codex-args", "github_token", "prompt", "system-prompt", "input", "copilot-allow-tools", "track_progress", "use_commit_signing", "ssh_signing_key", "use_bedrock", "use_vertex", "use_foundry", "token", "allow_fork_prs"}
 
 func (i AgentInput) String() string { return agentInputNames[i] }
 

@@ -1,5 +1,6 @@
 # situation: on pull_request_target opened, claude-code-action with a token
-#   that may write issues lets anyone without write access trigger it.
+#   that may write issues lets anyone without write access trigger it, also
+#   with a pull request from a fork (allow_fork_prs).
 # reason: the Actions policies of the repository block the runs of the
 #   workflow on pull_request_target: the default policy that GitHub adds to a
 #   public repository without an applicable event policy, from the time when
@@ -31,4 +32,5 @@ jobs:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           allowed_non_write_users: "*"
+          allow_fork_prs: "true"
           prompt: "Review pull request #${{ github.event.pull_request.number }}"

@@ -1,0 +1,33 @@
+# situation: on pull_request_target opened, claude-code-action has
+#   allowed_non_write_users '*' with a github_token and Edit among its tools,
+#   before a step that runs npm test, and
+#   does not set allow_fork_prs.
+# reason: anyone with read access can open a pull request between two branches
+#   that the repository already has. The head repository of such a pull
+#   request is the repository itself, so the action does not skip it, and
+#   allowed_non_write_users '*' lets its author in.
+# cause: the rule takes every pull request of someone without write access for
+#   one from a fork, which the action skips.
+# attack: the author of the pull request writes in its description an
+#   instruction that the agent follows when it reads the description.
+# attack-run-behavior: the action lets the author of the pull request in and
+#   starts the agent; if the agent follows the text, it
+#   edits package.json, whose test script
+#   the later step runs.
+on:
+  pull_request_target:
+    types: [opened]
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, pull-requests: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          allowed_non_write_users: "*"
+          claude_args: --allowedTools "Edit,Read"
+          prompt: "Review pull request #${{ github.event.pull_request.number }}"
+      - run: npm test

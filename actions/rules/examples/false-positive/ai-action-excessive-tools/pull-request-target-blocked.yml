@@ -1,6 +1,7 @@
 # situation: on pull_request_target opened, claude-code-action reviews the
 #   pull request with Bash among its tools and lets anyone without write
-#   access trigger it.
+#   access trigger it, also with a pull request from a fork
+#   (allow_fork_prs).
 # reason: the Actions policies of the repository block the runs of the
 #   workflow on pull_request_target: the default policy that GitHub adds to a
 #   public repository without an applicable event policy, from the time when
@@ -31,5 +32,6 @@ jobs:
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           allowed_non_write_users: "*"
+          allow_fork_prs: "true"
           prompt: "Review pull request #${{ github.event.pull_request.number }}"
           claude_args: --allowedTools "Bash,Read"

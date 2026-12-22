@@ -287,6 +287,7 @@
       "src/github/context.ts",
       "src/github/operations/branch-cleanup.ts",
       "src/github/validation/actor.ts",
+      "src/github/validation/fork-pr.ts",
       "src/github/validation/permissions.ts",
       "src/mcp/install-mcp-server.ts",
       "src/modes/agent/index.ts",
@@ -294,8 +295,8 @@
       "src/modes/tag/index.ts"
     ],
     "pinned": "v1",
-    "checked": "f3b070c88125d33dbae5653df5f143101d4ea9dc",
-    "checked_on": "2026-11-14T22:20:52Z",
+    "checked": "bbf0250c9672175517039bce8e01e0ec1dfc7b23",
+    "checked_on": "2026-12-22T16:38:00Z",
     "used_by": [
       "actions/agent"
     ]

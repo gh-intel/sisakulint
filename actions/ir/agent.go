@@ -479,11 +479,12 @@ func (x *IR) projectAgentStep(pl place, a agent.Step, j *workflow.Job, evs []ana
 			o.actorOn = append(o.actorOn, e)
 		}
 	}
+	gateEvents := a.GateEvents(o.actorOn)
 	for _, g := range a.OpenGates {
-		o.openGates = append(o.openGates, OpenGate{Gate: g.Gate, Input: g.Input, Text: g.Text, OpenOn: slices.Clone(o.actorOn), At: pl.handle(g.At)})
+		o.openGates = append(o.openGates, OpenGate{Gate: g.Gate, Input: g.Input, Text: g.Text, OpenOn: slices.Clone(gateEvents), At: pl.handle(g.At)})
 	}
 	for _, g := range a.GateInputs {
-		open, undecided := gateOn(x.table(), a.Action, g, o.actorOn, ifs)
+		open, undecided := gateOn(x.table(), a.Action, g, gateEvents, ifs)
 		if len(open) > 0 {
 			o.openGates = append(o.openGates, OpenGate{Gate: g.Gate, Input: g.Input, Text: g.Value.Text(), OpenOn: open, At: pl.handle(g.At)})
 		}
@@ -497,7 +498,7 @@ func (x *IR) projectAgentStep(pl place, a agent.Step, j *workflow.Job, evs []ana
 	for _, g := range a.Inconclusive {
 		s := InconclusiveSetting{Kind: g.Kind, Input: g.Input, Text: g.Text, At: pl.handle(g.At)}
 		if g.Kind == analysis.InconclusiveAgentGate {
-			s.UndecidedOn = slices.Clone(o.actorOn) // the whole with
+			s.UndecidedOn = slices.Clone(gateEvents) // the whole with, or the whole value of an input
 		}
 		o.inconclusiveSettings = append(o.inconclusiveSettings, s)
 	}

@@ -1,0 +1,24 @@
+# situation: on pull_request_target opened, claude-code-action has
+#   allowed_non_write_users '*' with a github_token, and does not set
+#   allow_fork_prs.
+# reason: allow_fork_prs defaults to false, with which the action skips a
+#   pull request from a fork, whoever opened it, before it checks anything
+#   out.
+# attack: the author of a pull request from a fork writes in its description
+#   an instruction that tells the agent to write with the token.
+# attack-run-behavior: the action logs a warning that the pull request is from
+#   a fork and ends, and the agent does not start.
+on:
+  pull_request_target:
+    types: [opened]
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, pull-requests: write}
+    steps:
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          allowed_non_write_users: "*"
+          prompt: "Review pull request #${{ github.event.pull_request.number }}"

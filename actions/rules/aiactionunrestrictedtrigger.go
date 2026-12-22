@@ -93,6 +93,7 @@ var (
 
 	claudeSecurity = lint.MustCitation("https://github.com/anthropics/claude-code-action/blob/6fed3ca145920b639991cb756090506e1bcaf515/docs/security.md")
 	claudePerms    = lint.MustCitation("https://github.com/anthropics/claude-code-action/blob/6fed3ca145920b639991cb756090506e1bcaf515/src/github/validation/permissions.ts")
+	claudeForkPRs  = lint.MustCitation("https://github.com/anthropics/claude-code-action/blob/bbf0250c9672175517039bce8e01e0ec1dfc7b23/src/github/validation/fork-pr.ts")
 	codexSecurity  = lint.MustCitation("https://github.com/openai/codex-action/blob/bdf19a4a223ec2549a3e2274a0cf61556bc07675/docs/security.md")
 	baseReadme     = lint.MustCitation("https://github.com/anthropics/claude-code-action/blob/6fed3ca145920b639991cb756090506e1bcaf515/base-action/README.md")
 	clinejection   = lint.MustCitation("https://adnanthekhan.com/posts/clinejection/")
@@ -104,6 +105,16 @@ var (
 // promptSteersPre is that the agent follows what the attacker wrote: the
 // rules of the AI agent actions share it.
 var promptSteersPre = lint.Precondition{ID: promptSteers, Text: "the agent reads what the attacker wrote (in the prompt, or through its tools) and follows it over the workflow's prompt; the actions warn of it", Cites: []lint.Citation{claudeSecurity, codexSecurity, baseReadme}}
+
+var (
+	// forkDefaultLimit: v1.0.286 has the input allow_fork_prs with the
+	// default true, v1.0.288 with the default false, and v1.0.280 has no such
+	// input (action.yml at each tag, read on 2026-12-22).
+	forkDefaultLimit = lint.UndetectedForm{ID: lint.MustUndetectedFormID("fork-default"), Text: "claude-code-action before v1.0.288 on pull_request_target, on a step that lets the author of a pull request from a fork past the check of the actor (allowed_non_write_users, allowed_bots) and does not set allow_fork_prs to true: such a version has no allow_fork_prs, or one that defaults to true, and runs on a pull request from a fork. The version is not read, and the rule takes the step for one that skips such a pull request, as the newer versions do", Disposition: lint.Todo(lint.NeedFact)}
+	// existingBranchLimit: isRefusedForkEvent of claude-code-action
+	// compares the repositories of the head and of the base, not the author.
+	existingBranchLimit = lint.UndetectedForm{ID: lint.MustUndetectedFormID("existing-branch-pull-request"), Text: "a pull request that someone without write access opens between two branches that the repository already has, on pull_request_target, on a step of claude-code-action that lets them past the check of the actor (allowed_non_write_users) and does not set allow_fork_prs to true: the pull request is not from a fork, so the action does not skip it, and the title and the body are what the attacker wrote. The rule takes every pull request of someone without write access for one from a fork", Disposition: lint.Todo(lint.NeedSameFile)}
+)
 
 // agentActors are those who trigger an event of an issue, a comment, a
 // review, a pull request from a fork or a fork, as its actor (attacker.Table.KeptActor),
@@ -187,7 +198,7 @@ var aiActionUnrestrictedTriggerMeta = lint.Meta{
 		Actors: agentActors,
 		Preconditions: []lint.Precondition{
 			callersEventsPre,
-			{ID: actorEvent, Text: "the attacker triggers the event themselves, as its actor (an issue opened, a comment created, a review submitted, a comment on the diff created, a pull request from a fork), and the job's and the step's ifs let them in; claude-code-action checks the actor on the events of an issue, a pull request and workflow_run and fails on others but the three no outsider triggers", Cites: []lint.Citation{claudeSecurity, claudePerms}},
+			{ID: actorEvent, Text: "the attacker triggers the event themselves, as its actor (an issue opened, a comment created, a review submitted, a comment on the diff created, a pull request from a fork), and the job's and the step's ifs let them in; claude-code-action checks the actor on the events of an issue, a pull request and workflow_run and fails on others but the three no outsider triggers, and it skips a pull request from a fork unless allow_fork_prs is true", Cites: []lint.Citation{claudeSecurity, claudePerms, claudeForkPRs}},
 			promptSteersPre,
 			{ID: labelerLabel, Text: "a workflow of the same repository runs actions/labeler on the pull request of the attacker with the token of an account, which is a token other than the GITHUB_TOKEN, and the configuration of actions/labeler adds the label that the job of the agent action waits for, from what the attacker writes (the files that the pull request changes, the name of the head branch); a label that a token other than the GITHUB_TOKEN adds starts a run of labeled, the actor of the run of labeled is the account of the token, and the account has write access to the repository", Cites: []lint.Citation{triggerWorkflow, labelerConfigs}},
 			{ID: appCreates, Text: "a GitHub App that anyone makes opens an issue or a comment in a public repository that the App is not installed on, or opens a pull request in such a public repository from a branch of a fork that the App is installed on, and the actor of the run is the bot of the App: for issues and comments, claude-code-action's documents and a researcher's report say so; for pull requests, GitHub's REST API documents say that opening a pull request in a public repository needs write access to the head branch, which the installation of the App on the fork has", Cites: []lint.Citation{claudeSecurity, flattAgent, restPulls}},
@@ -197,7 +208,7 @@ var aiActionUnrestrictedTriggerMeta = lint.Meta{
 	Targets:   []lint.InputKind{lint.InputKindWorkflow, lint.InputKindActionMetadata},
 	UndetectedForms: withCalleeUndetected(append([]lint.UndetectedForm{
 		appCommitEventLimit,
-		forkReviewLimit,
+		forkReviewLimit, forkDefaultLimit, existingBranchLimit,
 		{ID: lint.MustUndetectedFormID("labeler-app-bot"), Text: "a label that actions/labeler adds to the pull request of an attacker with the token of a GitHub App that a step of the run makes (actions/create-github-app-token, tibdex/github-app-token): the actor of the labeled run is the bot of the app, and the rule reports no labeled run whose label the token of an app adds, even on a step whose action lets the bot start the agent (allowed_bots that names the bot, or an action that checks no actor)", Disposition: lint.Todo(lint.NeedSameFile)},
 		{ID: lint.MustUndetectedFormID("other-agent-action"), Text: "an action that runs an AI agent and is not in the linter's table of the actions that run an AI agent, such as a wrapper action in another repository", Disposition: lint.Todo(lint.NeedFact)},
 		{ID: lint.MustUndetectedFormID("remote-composite"), Text: agentRemoteCompositeText, Disposition: lint.Todo(lint.NeedFact)},
