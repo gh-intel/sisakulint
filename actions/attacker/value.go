@@ -366,3 +366,32 @@ func (present) Suffix(string) expr.Truth     { return expr.TruthUnknown }
 func (present) Contains(string) expr.Truth   { return expr.TruthUnknown }
 func (present) StartsWith(string) expr.Truth { return expr.TruthUnknown }
 func (present) EndsWith(string) expr.Truth   { return expr.TruthUnknown }
+
+// human is the login of a user: letters, digits and dashes, so it has no
+// [ and no ], as the login of a bot (such as dependabot[bot]) has.
+type human struct{}
+
+func (human) Truthy() expr.Truth { return expr.TruthTrue }
+
+func (human) Equal(v expr.Value) expr.Truth {
+	if s, ok := v.Str(); ok && strings.ContainsAny(s, "[]") {
+		return expr.TruthFalse
+	}
+	return expr.TruthUnknown
+}
+
+func (human) Within(string) expr.Truth { return expr.TruthUnknown }
+func (human) Prefix(string) expr.Truth { return expr.TruthUnknown }
+func (human) Suffix(string) expr.Truth { return expr.TruthUnknown }
+
+func (human) Contains(s string) expr.Truth   { return notBracket(s) }
+func (human) StartsWith(s string) expr.Truth { return notBracket(s) }
+func (human) EndsWith(s string) expr.Truth   { return notBracket(s) }
+
+// notBracket is false when s has a [ or a ], which no login of a user has.
+func notBracket(s string) expr.Truth {
+	if strings.ContainsAny(s, "[]") {
+		return expr.TruthFalse
+	}
+	return expr.TruthUnknown
+}

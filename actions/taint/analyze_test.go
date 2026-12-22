@@ -406,6 +406,85 @@ jobs:
 		"run needs.a.outputs.v NotControlled")
 }
 
+// steps.<id>.outputs.<name> of a step of the same job whose script writes
+// the output to $GITHUB_OUTPUT only as literal text, or as literal text and
+// ${{ }} of which no reference is controlled or inconclusive, gives
+// nothing (#736); a ${{ }} an attacker controls, a variable, a line not
+// read, or a step not a script keeps it inconclusive.
+func TestAnalyzeStepOutputsWritten(t *testing.T) {
+	job := func(run string) string {
+		return `on: issues
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - id: s
+        run: ` + run + `
+      - id: u
+        uses: some/action@v1
+      - run: echo "${{ steps.s.outputs.v }} ${{ steps.u.outputs.v }}"
+`
+	}
+	check(t, job(`echo "v=true" >> "$GITHUB_OUTPUT"`), false,
+		"run steps.s.outputs.v NotControlled",
+		"run steps.u.outputs.v Inconclusive step-output-remote-action")
+	check(t, job(`echo "v=x-${{ github.sha }}" >> "$GITHUB_OUTPUT"`), false,
+		"run github.sha NotControlled",
+		"run steps.s.outputs.v NotControlled",
+		"run steps.u.outputs.v Inconclusive step-output-remote-action")
+	for _, run := range []string{
+		`echo "v=${{ github.event.issue.title }}" >> "$GITHUB_OUTPUT"`,
+		`echo "v=$X" >> "$GITHUB_OUTPUT"`,
+		`echo "v=$(cat f)" >> "$GITHUB_OUTPUT"`,
+		`echo "v=$(cat ${{ github.sha }})" >> "$GITHUB_OUTPUT"`,
+		`echo "v=1" >> "$GITHUB_OUTPUT"; printf '%s\n' "$X" >> "$GITHUB_OUTPUT"`,
+		`echo "w=1" >> "$GITHUB_OUTPUT"`,
+	} {
+		got := []string{"run steps.s.outputs.v Inconclusive step-output-run", "run steps.u.outputs.v Inconclusive step-output-remote-action"}
+		if strings.Contains(run, "issue.title") {
+			got = append([]string{"run github.event.issue.title Controlled issues"}, got...)
+		}
+		if strings.Contains(run, "github.sha") {
+			got = append([]string{"run github.sha NotControlled"}, got...)
+		}
+		check(t, job(run), false, got...)
+	}
+}
+
+// needs, toJson(needs) and needs.<id>.outputs read every output of the
+// jobs needed: nothing when each output is decided as
+// needs.<id>.outputs.<name> is, and a job needed with no outputs has none;
+// one output that is not decided keeps it inconclusive (#767).
+func TestAnalyzeNeedsWholeWritten(t *testing.T) {
+	wf := func(write string) string {
+		return `on: issues
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    outputs:
+      v: ${{ steps.s.outputs.v }}
+    steps:
+      - id: s
+        run: echo "v=` + write + `" >> "$GITHUB_OUTPUT"
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo
+  b:
+    needs: [a, c]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo '${{ toJson(needs) }}' '${{ toJson(needs.a.outputs) }}'
+`
+	}
+	check(t, wf("bat"), false,
+		"run needs NotControlled",
+		"run needs.a.outputs NotControlled")
+	check(t, wf("$X"), false,
+		"run needs Inconclusive job-output",
+		"run needs.a.outputs Inconclusive job-output")
+}
+
 // The kind of needs.<id>.outputs is the form of the job needed; a job not
 // in needs gives nothing, and a composite action has no
 // needs.
@@ -541,7 +620,8 @@ func TestAnalyzeEnvFanOut(t *testing.T) {
 }
 
 // Steps and needs written out whole, or a step
-// or a job of them whole, have their outputs in them.
+// or a job of them whole, have their outputs in them; a job needed with
+// no outputs has none that an attacker may write.
 func TestAnalyzeWholeOutputs(t *testing.T) {
 	check(t, `on: issues
 jobs:
@@ -559,8 +639,8 @@ jobs:
 `, false,
 		"run steps Inconclusive step-output-remote-action",
 		"run steps.s Inconclusive step-output-remote-action",
-		"run needs Inconclusive job-output",
-		"run needs.a Inconclusive job-output",
+		"run needs NotControlled",
+		"run needs.a NotControlled",
 		"run steps.s.outcome NotControlled",
 		"run needs.a.result NotControlled")
 }
@@ -735,7 +815,10 @@ jobs:
 
 // TestRefMatrixLiteral: a matrix key whose values are all written out of
 // letters, digits and -_.,:/@+= is no gap, even when another key of the
-// matrix is a ${{ }}; a key with a ${{ }} or another character stays one.
+// matrix is a ${{ }}, also when the key is a ${{ }} that gives arrays of
+// such strings written in it (fromJSON of a string, chosen by && and ||);
+// a key with a ${{ }} that reads a value not known, or another character,
+// stays one.
 func TestRefMatrixLiteral(t *testing.T) {
 	src := `on: issues
 jobs:
@@ -748,8 +831,11 @@ jobs:
         other: ${{ fromJSON(vars.X) }}
         semi: ['a;b']
         title: ['${{ github.event.issue.title }}']
+        flavor: ${{ github.base_ref == 'main' && fromJSON('["alpha"]') || fromJSON('["alpha", "beta"]') }}
+        chosen: ${{ fromJSON(github.event_name == 'schedule' && '["alpha","beta"]' || '["gamma"]') }}
+        semi-json: ${{ fromJSON('["a;b"]') }}
     steps:
-      - run: echo ${{ matrix.configuration }} ${{ matrix.python-impl }} ${{ matrix.semi }} ${{ matrix.title }} ${{ matrix.nope }}
+      - run: echo ${{ matrix.configuration }} ${{ matrix.python-impl }} ${{ matrix.semi }} ${{ matrix.title }} ${{ matrix.nope }} ${{ matrix.flavor }} ${{ matrix.chosen }} ${{ matrix.other }} ${{ matrix.semi-json }}
 `
 	w, _ := workflow.Parse(cst.ParseMode([]byte(src), cst.ModeGitHub))
 	a := Analyze(w, nil)
@@ -757,7 +843,33 @@ jobs:
 	for _, r := range a.Sinks[0].Refs {
 		got = append(got, r.Verdict == analysis.Inconclusive)
 	}
-	if !slices.Equal(got, []bool{false, false, true, true, true}) {
+	if !slices.Equal(got, []bool{false, false, true, true, true, false, false, true, true}) {
 		t.Errorf("matrix gaps: %v", got)
+	}
+}
+
+// TestRefDispatchChoice: an input of workflow_dispatch of the type choice
+// whose options are each of letters, digits and -_.,:/@+= alone is no gap,
+// in its three spellings; an input of the type string, an option with
+// another character, and an input workflow_call declares too stay gaps.
+func TestRefDispatchChoice(t *testing.T) {
+	for _, c := range []struct {
+		name, on string
+		want     []bool // whether each reference is a gap
+	}{
+		{"choice", "", []bool{false, false, false, true, true}},
+		{"another event", "  push:\n", []bool{false, false, false, true, true}},
+		{"call declares", "  workflow_call:\n    inputs:\n      kind: {type: string}\n", []bool{true, true, true, true, true}},
+	} {
+		src := "on:\n  workflow_dispatch:\n    inputs:\n      kind:\n        type: choice\n        options: [patch, minor, major]\n      text: {type: string}\n      semi:\n        type: choice\n        options: [a, 'a;b']\n" + c.on +
+			"jobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo ${{ inputs.kind }} ${{ github.event.inputs.kind }} ${{ inputs['kind'] }} ${{ inputs.text }} ${{ inputs.semi }}\n"
+		w, _ := workflow.Parse(cst.ParseMode([]byte(src), cst.ModeGitHub))
+		var got []bool
+		for _, r := range Analyze(w, nil).Sinks[0].Refs {
+			got = append(got, r.Verdict == analysis.Inconclusive)
+		}
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%s: gaps %v, want %v", c.name, got, c.want)
+		}
 	}
 }

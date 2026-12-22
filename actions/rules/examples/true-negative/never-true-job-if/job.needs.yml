@@ -1,8 +1,11 @@
 # situation: a workflow runs on push, and the job build is turned off with
-#   if: false. The job deploy needs build and has no if of its own, and the
-#   job report needs build and has the if failure().
-# reason: GitHub skips deploy and report only because build is skipped: no
-#   if of their own is false by the payload, so the rule reports none of them.
+#   if: false. The jobs deploy, report and notify need build: deploy has no
+#   if of its own, report has the if failure(), and notify has the if
+#   always().
+# reason: GitHub skips deploy and report only because build is skipped, and
+#   runs notify after build is skipped, because always() is true when a
+#   needed job is skipped: no if of the three jobs is false by the payload,
+#   so the rule reports none of the three jobs.
 on: push
 permissions: {contents: read}
 jobs:
@@ -25,3 +28,10 @@ jobs:
     if: failure()
     steps:
       - run: ./report.sh
+  notify:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: always()
+    steps:
+      - run: ./notify.sh

@@ -16,7 +16,7 @@ func TestFixInput(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	reg, err := newRegistry([]Rule{marker("mark", "m", SafetySafe)}, true)
+	reg, err := newRegistry([]Rule{marker("mark", "m")}, true)
 	if err != nil {
 		t.Fatal(err)
 	}

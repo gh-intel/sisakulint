@@ -91,7 +91,7 @@ func TestTermsCoverSchemas(t *testing.T) {
 		return rest
 	}
 	heads := map[string]string{
-		"attacker": "### attacker\n", "gain": "### gain\n", "need": "### need\n", "decider": "### decider\n", "safety": "### safety\n",
+		"attacker": "### attacker\n", "gain": "### gain\n", "need": "### need\n", "decider": "### decider\n",
 		"severity": "### severity\n", "likelihood": "### likelihood\n", "input-kind": "### input-kind\n",
 		"attack-vector": "#### AV: ", "attack-complexity": "#### AC: ", "attack-requirements": "#### AT: ", "privileges-required": "#### PR: ",
 		"user-interaction": "#### UI: ", "impact": "#### VC, VI, VA, SC, SI, SA: ", "exploit-maturity": "#### E: ",
@@ -363,6 +363,17 @@ func TestTextTermPrivilegedEventAppChecks(t *testing.T) {
 	for _, k := range []facts.Kind{facts.KindRepoForkPRAppChecks, facts.KindRepoMergeCommitAppChecks} {
 		if !strings.Contains(doc, k.String()) {
 			t.Errorf("the privileged event does not say %s:\n%s", k, doc)
+		}
+	}
+}
+
+// TestTermsNoRemovedAssumptions: the terms do not name --no-assumptions or
+// an assumed finding, which the linter no longer has.
+func TestTermsNoRemovedAssumptions(t *testing.T) {
+	got := string(Terms("abc"))
+	for _, bad := range []string{"--no-assumptions", "marked assumed"} {
+		if strings.Contains(got, bad) {
+			t.Errorf("the terms name %q", bad)
 		}
 	}
 }

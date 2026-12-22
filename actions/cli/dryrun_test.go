@@ -26,7 +26,7 @@ func TestDryRun(t *testing.T) {
 	wf := ".github/workflows/all-rules.yml"
 	before := read(t, dir, wf)
 	facts := filepath.Join(dir, "facts.json")
-	got := run(t, raw("--root", dir, "--facts", facts, "--fix=review", "--dry-run"))
+	got := run(t, raw("--root", dir, "--facts", facts, "--fix=all", "--dry-run"))
 	plain := run(t, raw("--root", dir, "--facts", facts))
 	if got.code != plain.code || got.stderr != "" {
 		t.Errorf("exit %d (without --fix %d), stderr %q", got.code, plain.code, got.stderr)
@@ -37,7 +37,7 @@ func TestDryRun(t *testing.T) {
 	golden(t, "dryrun.golden.diff", got.stdout)
 
 	fixed := example(t)
-	if r := run(t, raw("--root", fixed, "--facts", filepath.Join(fixed, "facts.json"), "--fix=review")); r.code == ExitFix {
+	if r := run(t, raw("--root", fixed, "--facts", filepath.Join(fixed, "facts.json"), "--fix=all")); r.code == ExitFix {
 		t.Fatalf("--fix: %s", r.stderr)
 	}
 	git, err := exec.LookPath("git")
@@ -58,7 +58,7 @@ func TestDryRunUsage(t *testing.T) {
 	dir := example(t)
 	for _, a := range [][]string{
 		{"--root", dir, "--dry-run"},
-		{"--root", dir, "--fix", "--dry-run", "--format", "json"},
+		{"--root", dir, "--fix=all", "--dry-run", "--format", "json"},
 		{"--stdin-name", "w.yml", "--dry-run"},
 	} {
 		if r := run(t, raw(a...)); r.code != ExitUsage {
@@ -71,7 +71,7 @@ func TestDryRunUsage(t *testing.T) {
 func TestDryRunReport(t *testing.T) {
 	dir := example(t)
 	file := filepath.Join(t.TempDir(), "r.json")
-	run(t, raw("--root", dir, "--facts", filepath.Join(dir, "facts.json"), "--fix", "--dry-run", "--report", file))
+	run(t, raw("--root", dir, "--facts", filepath.Join(dir, "facts.json"), "--fix=all", "--dry-run", "--report", file))
 	b, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatal(err)
@@ -110,10 +110,10 @@ func TestDryRunSymlink(t *testing.T) {
 		t.Fatal(err)
 	}
 	facts := filepath.Join("..", "rules", "testdata", "all-rules", "facts.json")
-	if r := run(t, raw("--root", dir, "--facts", facts, "--fix=review")); r.code != ExitFix {
+	if r := run(t, raw("--root", dir, "--facts", facts, "--fix=all")); r.code != ExitFix {
 		t.Fatalf("--fix: exit %d, %s", r.code, r.stderr)
 	}
-	r := run(t, raw("--root", dir, "--facts", facts, "--fix=review", "--dry-run"))
+	r := run(t, raw("--root", dir, "--facts", facts, "--fix=all", "--dry-run"))
 	if r.code != ExitFix || r.stdout != "" {
 		t.Errorf("exit %d, stdout %q, stderr %q", r.code, r.stdout, r.stderr)
 	}

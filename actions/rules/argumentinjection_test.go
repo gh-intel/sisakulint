@@ -140,7 +140,7 @@ func TestArgumentInjectionAfterCodeInjectionFix(t *testing.T) {
 	if len(before) != 1 {
 		t.Fatalf("before the fix: %+v", rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional))
 	}
-	applied, err := lint.ApplyFixes(context.Background(), in, reg, exposureFacts{}, rep, lint.SafetyReview)
+	applied, err := lint.ApplyFixes(context.Background(), in, reg, exposureFacts{}, rep, lint.SelectAllFixes())
 	if err != nil {
 		t.Fatalf("the fix of code-injection: %v", err)
 	}

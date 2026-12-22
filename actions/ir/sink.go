@@ -47,6 +47,9 @@ func (x *IR) projectSink(s taint.Sink) *Sink {
 		o.Reach = taint.Reach(w.Side, r)
 		out.environmentFileWrites = append(out.environmentFileWrites, o)
 	}
+	for _, u := range s.UncountedWrites {
+		out.uncountedWrites = append(out.uncountedWrites, UncountedWrite{File: u.File, Text: text[u.Span.Start:u.Span.End], Before: u.Before, refIndex: u.RefIndex, start: u.Span.Start})
+	}
 	for _, g := range s.InconclusiveWrites {
 		out.inconclusiveWrites = append(out.inconclusiveWrites, InconclusiveWrite{File: g.File, Kind: g.Kind, At: x.spanOf(s.Value, g.Span)})
 	}

@@ -108,9 +108,11 @@ func allStrings(vs []expr.Value) bool {
 // and the runner gives the password to docker login on its standard input,
 // so ${FOO} is the password as written. A ${{ }} whose
 // value is known before the run is written in the workflow too. A
-// password that reads vars is the value of a configuration variable,
-// which GitHub keeps as plain text; a password that reads a context other
-// than secrets and vars is PasswordFormOther, whatever else it reads.
+// password whose value may be that of vars is the value of a
+// configuration variable, which GitHub keeps as plain text; a password
+// that reads vars only to decide which value is used (vars.A == 'x' &&
+// secrets.A || secrets.B), or reads a context other than secrets and vars,
+// is PasswordFormOther, whatever else it reads.
 func passwordFormOf(s workflow.String) PasswordForm {
 	secret, variable := false, false
 	for _, p := range s.Parts {
@@ -128,6 +130,9 @@ func passwordFormOf(s workflow.String) PasswordForm {
 			case expr.EqualName(name, "secrets"):
 				secret = true
 			case expr.EqualName(name, "vars"):
+				if !varsInValue(p.Tree) {
+					return PasswordFormOther // vars decides, not the value
+				}
 				variable = true
 			default:
 				return PasswordFormOther
@@ -143,6 +148,32 @@ func passwordFormOf(s workflow.String) PasswordForm {
 		return PasswordFormSecret
 	}
 	return PasswordFormLiteral
+}
+
+// varsInValue is whether the value of n may be, or have in it, the value of
+// a configuration variable: a comparison, a ! and a function that gives a
+// boolean give no value of vars, whatever they read; the index of
+// secrets[vars.NAME] names the secret, which is the value.
+func varsInValue(n expr.Node) bool {
+	if p, ok := expr.AccessPath(n); ok {
+		return expr.EqualName(p[0].Name, "vars")
+	}
+	switch x := n.(type) {
+	case *expr.Compare, *expr.Not, *expr.Literal:
+		return false
+	case *expr.Call:
+		for _, b := range []string{"contains", "startsWith", "endsWith", "success", "always", "cancelled", "failure"} {
+			if expr.EqualName(x.Name, b) {
+				return false
+			}
+		}
+	}
+	for _, c := range expr.Children(n) {
+		if varsInValue(c) {
+			return true
+		}
+	}
+	return false
 }
 
 // literalOperand is whether n has a string written as an operand of && or

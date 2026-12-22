@@ -17,7 +17,7 @@ import (
 // usesFixer reports every step not marked, and fixes those with uses.
 func usesFixer() Rule {
 	fixer := meta("fixer")
-	fixer = fixing(fixer, FixKind{ID: fixF, Title: "f", Safety: SafetySafe})
+	fixer = fixing(fixer, FixKind{ID: fixF, Title: "f"})
 	return unmarkedStep(fixer, func(c *RuleContext, s workflow.Step) FindingDraft {
 		if s.Uses.Status != workflow.Present {
 			return FindingDraft{Args: said("x"), Location: At(c.input, s.Base), NoFix: &NoFix{Reason: ir.NoFixReasonManual}}

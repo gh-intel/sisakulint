@@ -37,7 +37,7 @@ func (credentials) Check(_ context.Context, c *lint.RuleContext, v ir.Credential
 		case ir.PasswordFormVariable:
 			c.Report(lint.FindingDraft{Location: c.At(r.PasswordAt()), Anchor: "configuration-variable", Args: CredentialsConfigurationVariable{Container: r.Container(), Password: r.PasswordText()}})
 		case ir.PasswordFormOther:
-			c.Inconclusive(lint.InconclusiveDraft{KindID: passwordExpr, Location: c.At(r.PasswordAt()), Note: r.PasswordText() + " reads a context other than secrets and vars; whether its value is written in the repository is not known"})
+			c.Inconclusive(lint.InconclusiveDraft{KindID: passwordExpr, Location: c.At(r.PasswordAt()), Note: r.PasswordText() + " reads a context other than secrets and vars, or reads vars only to decide which value is the password; whether its value is written in the repository is not known"})
 		}
 	}
 	return nil
@@ -159,7 +159,7 @@ var credentialsMeta = lint.Meta{
 		{ID: lint.MustUndetectedFormID("run-command"), Text: "a password written in a run: docker login -p", Disposition: lint.Todo(lint.NeedSameFile)},
 	}),
 	InconclusiveKinds: withRemoteCalleeUnknown([]lint.InconclusiveKind{
-		{ID: passwordExpr, Text: "a password read from a context other than secrets and vars: env, inputs, matrix; also a container, or the services, written as a whole ${{ }}, whose credentials the rule does not see", Disposition: lint.Todo(lint.NeedSameFile)},
+		{ID: passwordExpr, Text: "a password read from a context other than secrets and vars: env, inputs, matrix; a password that reads vars only to decide which value is the password, as in vars.USE_A == 'true' && secrets.A || secrets.B, where the rule does not follow which values the expression gives; also a container, or the services, written as a whole ${{ }}, whose credentials the rule does not see", Disposition: lint.Todo(lint.NeedSameFile)},
 	}),
 	FalsePositiveForms: []lint.FalsePositiveForm{
 		{ID: lint.MustFalsePositiveFormID("private-repository"), Text: "a private or internal repository, where the password is credentials.private: whoever may read the repository reads it", FindingKinds: []lint.FindingKindID{kindCredentialsPublic}, FactKinds: []facts.Kind{facts.KindRepoPublic}},

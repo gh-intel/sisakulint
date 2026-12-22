@@ -428,14 +428,13 @@ var cachePoisoningMeta = lint.Meta{
 			FindingKinds: []lint.FindingKindID{kindCachePoisoningWritableJob, kindCachePoisoningSavedCheckout, kindCachePoisoningAttackerKey, kindCachePoisoningAttackerPath}, Disposition: lint.Todo(lint.NeedRepoFile)},
 		writerString(kindCachePoisoningAttackerKey, kindCachePoisoningAttackerPath), ifUnnarrowedFalsePositive(kindCachePoisoningAttackerKey, kindCachePoisoningAttackerPath),
 	}, automaticLabelFalsePositives(kindCachePoisoningWritableJob, kindCachePoisoningSavedCheckout, kindCachePoisoningAttackerKey, kindCachePoisoningAttackerPath)...), kindCachePoisoningWritableJob, kindCachePoisoningSavedCheckout, kindCachePoisoningAttackerKey, kindCachePoisoningAttackerPath),
-	InconclusiveKinds: withRemoteCalleeUnknown(append(append(slices.Clone(valueGaps), automaticLabelKinds...),
+	InconclusiveKinds: withRemoteCalleeUnknown(append(append(cacheValueGaps(), automaticLabelKinds...),
 		lint.InconclusiveKind{ID: cachePathUnknown, Text: "the path of a step that saves to the cache after a checkout of a pull request's code, whose line a ${{ }} that is not the workspace's decides: whether it has the tree is not known", Disposition: lint.Todo(lint.NeedSameFile)},
 		lint.InconclusiveKind{ID: remoteUnknown, Text: "a uses of another repository, run by a step that may save to the cache what a checkout of a pull request's code brings, whose action.definition was asked and has no answer (the archive is larger than the limit, the run has used up the requests it may send to the GitHub API, the token cannot read the repository, or the action is deeper than the 4 levels of actions the linter reads): whether a step of the action saves the checked out tree is not known.", Disposition: lint.Todo(lint.NeedFact)},
 		lint.InconclusiveKind{ID: archiveSubstituted, Text: "a step of a composite action of another repository that saves to the cache what a checkout of a pull request's code brings, whose action.yml (or action.yaml) in the archive the runner downloads is unlike its blob (export-subst): placeholders such as %d and %(describe) take the names of refs created after the commit, so the step the runner runs may differ from the step the linter read", Disposition: lint.Limitation(lint.DeciderRunTime)})),
 	FixKinds: []lint.FixKind{{
 		ID:                  CacheModeNoWriteID,
 		Title:               "save nothing to the cache on the attacker's events: cache-mode read (or none for write-only)",
-		Safety:              lint.SafetyReview,
 		PossibleSideEffects: []ir.SideEffect{ir.SideEffectCacheNotSaved},
 	}},
 }
@@ -444,3 +443,16 @@ var cachePoisoningMeta = lint.Meta{
 // not read: a run of a review saves a cache to the merge ref of its pull
 // request, as the documents say of a run on a pull request.
 var reviewCacheLimit = lint.UndetectedForm{ID: lint.MustUndetectedFormID("review-event"), Text: "a job with cache-mode write or write-only that runs on pull_request_review or pull_request_review_comment: the rule reads the caches of a run of a review as saved to the merge ref of the pull request (refs/pull/<n>/merge), not to the scope of the default branch, as GitHub's documentation says of the caches of a run on a pull request; the authors of the linter saw no run of a review save a cache, and did not see whether a later run of the pull request, which has the secrets of the repository, restores such a cache", Disposition: lint.Todo(lint.NeedSameFile, lint.NeedFact)}
+
+// cacheValueGaps are valueGaps, but input-dispatch of cache-poisoning has
+// the places of a checkout too, whose ref an input of the type choice still
+// chooses: an option names a ref, whose code the rule does not read.
+func cacheValueGaps() []lint.InconclusiveKind {
+	out := slices.Clone(valueGaps)
+	for i := range out {
+		if out[i].ID == inputDispatch {
+			out[i].Text = "an input of workflow_dispatch (inputs, github.event.inputs): " + dispatcherChooses + ". In the key or the path of a cache, an input of the type choice gives no such place when each option is written out of ASCII letters, digits and -_.,:/@+= alone and workflow_call declares no input of the same name: " + choiceRefused + ". In the ref or the repository of a checkout, an input of the type choice gives the place still: an option names a ref, and the rule does not read the code of the ref"
+		}
+	}
+	return out
+}

@@ -87,7 +87,7 @@ func TestAuthorContextCloses(t *testing.T) {
 		t.Fatal(err)
 	}
 	rep := lint.Run(ctx, in, one, r())
-	a, err := lint.ApplyFixes(ctx, in, one, r(), rep, lint.SafetyReview)
+	a, err := lint.ApplyFixes(ctx, in, one, r(), rep, lint.SelectAllFixes())
 	if err != nil {
 		t.Fatal(err)
 	}

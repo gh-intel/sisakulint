@@ -403,3 +403,33 @@ func Supported(a analysis.AgentAction, evs []analysis.EventActivity) []analysis.
 	}
 	return out
 }
+
+// AllowedBots are the bots the input allowed_bots of a step of
+// claude-code-action names, each trimmed and without [bot], when the step
+// stops in a run whose actor is any other bot: claude-code-action checks
+// that the actor of the run is a user unless allowed_bots names the actor,
+// in each of its modes (as read on 2026-12-22 at
+// https://github.com/anthropics/claude-code-action/blob/6fed3ca145920b639991cb756090506e1bcaf515/src/github/validation/actor.ts).
+// It is false for another action, for allowed_bots '*', and for an
+// allowed_bots with a ${{ }}.
+func AllowedBots(s workflow.Step, a analysis.AgentAction) ([]string, bool) {
+	if a != analysis.AgentActionClaudeCode {
+		return nil, false
+	}
+	in := inputOf(s, analysis.AgentInputAllowedBots)
+	if !in.present {
+		return nil, true
+	}
+	v, ok := in.raw()
+	if !ok || strings.TrimSpace(v) == "*" {
+		return nil, false
+	}
+	var out []string
+	for _, b := range strings.Split(v, ",") {
+		b = strings.TrimSuffix(strings.ToLower(strings.TrimSpace(b)), "[bot]")
+		if b != "" {
+			out = append(out, b)
+		}
+	}
+	return out, true
+}

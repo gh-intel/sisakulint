@@ -8,28 +8,23 @@ import (
 	"testing/fstest"
 
 	"github.com/gh-intel/sisakulint/actions/facts"
-	"github.com/gh-intel/sisakulint/actions/ir"
 	"github.com/gh-intel/sisakulint/actions/workflow"
 	"github.com/gh-intel/sisakulint/yaml/cst/v1/edit"
 )
 
 // marker is a rule that reports every step not marked and fixes it by
-// writing the comment text, with the given safety.
-func marker(id, text string, safety Safety) Rule {
+// writing the comment text.
+func marker(id, text string) Rule {
 	m := meta(id)
-	var es []ir.SideEffect
-	if safety == SafetyReview {
-		es = []ir.SideEffect{ir.SideEffectUnquotedOneWord}
-	}
-	m = fixing(m, FixKind{ID: fixF, Title: "mark", Safety: safety, PossibleSideEffects: es})
+	m = fixing(m, FixKind{ID: fixF, Title: "mark"})
 	return unmarkedStep(m, func(c *RuleContext, s workflow.Step) FindingDraft {
-		return FindingDraft{Args: said("x"), Location: At(c.input, s.Base), Fix: &Fix{KindID: fixF, Title: "mark", Edits: []edit.Edit{markEdit(c, s, text)}, SideEffects: es}}
+		return FindingDraft{Args: said("x"), Location: At(c.input, s.Base), Fix: &Fix{KindID: fixF, Title: "mark", Edits: []edit.Edit{markEdit(c, s, text)}}}
 	})
 }
 
 // applied runs rules on files, applies the fixes of the report, and gives
 // what ApplyFixes gives.
-func applied(t *testing.T, files map[string]string, safety Safety, rules ...Rule) (Report, map[facts.InputPath][]byte, error) {
+func applied(t *testing.T, files map[string]string, sel FixSelection, rules ...Rule) (Report, map[facts.InputPath][]byte, error) {
 	t.Helper()
 	fsys := fstest.MapFS{}
 	for n, s := range files {
@@ -48,14 +43,14 @@ func applied(t *testing.T, files map[string]string, safety Safety, rules ...Rule
 	if len(rep.Errors) != 0 {
 		t.Fatalf("errors %+v", rep.Errors)
 	}
-	a, err := ApplyFixes(context.Background(), in, reg, r, rep, safety)
+	a, err := ApplyFixes(context.Background(), in, reg, r, rep, sel)
 	return rep, a.Files, err
 }
 
 const wfPath = ".github/workflows/w.yml"
 
 func TestApplyFixes(t *testing.T) {
-	_, out, err := applied(t, map[string]string{wfPath: twoSteps, ".github/workflows/clean.yml": "on: push\njobs: {}\n"}, SafetySafe, marker("mark", "m", SafetySafe))
+	_, out, err := applied(t, map[string]string{wfPath: twoSteps, ".github/workflows/clean.yml": "on: push\njobs: {}\n"}, SelectAllFixes(), marker("mark", "m"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,7 +65,7 @@ func TestApplyFixes(t *testing.T) {
 
 func TestApplyFixesMergesTheSameEdit(t *testing.T) {
 	src := "on: push\njobs:\n  a:\n    runs-on: x\n    steps:\n      - &s\n        run: echo\n  b:\n    runs-on: x\n    steps:\n      - *s\n"
-	rep, out, err := applied(t, map[string]string{wfPath: src}, SafetySafe, marker("mark", "m", SafetySafe))
+	rep, out, err := applied(t, map[string]string{wfPath: src}, SelectAllFixes(), marker("mark", "m"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,20 +78,29 @@ func TestApplyFixesMergesTheSameEdit(t *testing.T) {
 }
 
 func TestApplyFixesRefusesOverlaps(t *testing.T) {
-	_, out, err := applied(t, map[string]string{wfPath: twoSteps}, SafetySafe, marker("mark-a", "a", SafetySafe), marker("mark-b", "b", SafetySafe))
+	_, out, err := applied(t, map[string]string{wfPath: twoSteps}, SelectAllFixes(), marker("mark-a", "a"), marker("mark-b", "b"))
 	if err == nil || out != nil {
 		t.Errorf("two rules write at one place: out %v, err %v", out, err)
 	}
 }
 
-func TestApplyFixesBySafety(t *testing.T) {
-	_, out, err := applied(t, map[string]string{wfPath: twoSteps}, SafetySafe, marker("mark", "m", SafetyReview))
-	if err != nil || len(out) != 0 {
-		t.Errorf("SafetySafe applies a fix to review: out %v, err %v", out, err)
-	}
-	_, out, err = applied(t, map[string]string{wfPath: twoSteps}, SafetyReview, marker("mark", "m", SafetyReview))
-	if err != nil || len(out) != 1 {
-		t.Errorf("SafetyReview does not apply a fix to review: out %v, err %v", out, err)
+func TestApplyFixesBySelection(t *testing.T) {
+	files := map[string]string{wfPath: twoSteps}
+	r := marker("mark", "m")
+	for name, c := range map[string]struct {
+		sel  FixSelection
+		want int
+	}{
+		"none":           {FixSelection{}, 0},
+		"all":            {SelectAllFixes(), 1},
+		"the kind named": {SelectFixes(FixBy{MustRuleID("mark"), fixF}), 1},
+		"another kind":   {SelectFixes(FixBy{MustRuleID("mark"), MustFixKindID("other")}), 0},
+		"another rule":   {SelectFixes(FixBy{MustRuleID("other"), fixF}), 0},
+	} {
+		_, out, err := applied(t, files, c.sel, r)
+		if err != nil || len(out) != c.want {
+			t.Errorf("%s: out %v, err %v; want %d files", name, out, err, c.want)
+		}
 	}
 }
 
@@ -111,7 +115,7 @@ func TestApplyFixesChecksTheWhole(t *testing.T) {
 		}
 		return nil
 	}}
-	_, out, err := applied(t, map[string]string{wfPath: twoSteps}, SafetySafe, marker("mark", "m", SafetySafe), watcher)
+	_, out, err := applied(t, map[string]string{wfPath: twoSteps}, SelectAllFixes(), marker("mark", "m"), watcher)
 	if err == nil || out != nil || !strings.Contains(err.Error(), "new finding") {
 		t.Errorf("out %v, err %v", out, err)
 	}
@@ -120,10 +124,10 @@ func TestApplyFixesChecksTheWhole(t *testing.T) {
 func TestApplyFixesNeedsTheInputs(t *testing.T) {
 	fsys := fstest.MapFS{wfPath: {Data: []byte(twoSteps)}}
 	in, _ := Enumerate(fsys)
-	reg, _ := newRegistry([]Rule{marker("mark", "m", SafetySafe)}, true)
+	reg, _ := newRegistry([]Rule{marker("mark", "m")}, true)
 	rep := Run(context.Background(), in, reg, mapResolver{})
 	other, _ := Enumerate(fsys) // the same files, read again: other trees
-	if _, err := ApplyFixes(context.Background(), other, reg, mapResolver{}, rep, SafetySafe); err == nil {
+	if _, err := ApplyFixes(context.Background(), other, reg, mapResolver{}, rep, SelectAllFixes()); err == nil {
 		t.Error("the fixes of a report applied to inputs it was not made from")
 	}
 }
@@ -151,7 +155,7 @@ func (c *counting) Resolve(_ context.Context, q facts.Query) facts.RawAnswer {
 func TestApplyFixesReplaysTheFacts(t *testing.T) {
 	m := meta("asker")
 	m = asking(m, facts.KindTestFlag)
-	m = fixing(m, FixKind{ID: fixF, Title: "f", Safety: SafetySafe})
+	m = fixing(m, FixKind{ID: fixF, Title: "f"})
 	mark := unmarkedStep(m, func(c *RuleContext, s workflow.Step) FindingDraft {
 		return FindingDraft{Args: said("x"), Location: At(c.input, s.Base), Fix: &Fix{KindID: fixF, Title: "f", Edits: []edit.Edit{markEdit(c, s, "m")}}}
 	})
@@ -164,7 +168,7 @@ func TestApplyFixesReplaysTheFacts(t *testing.T) {
 	r := &counting{}
 	rep := Run(context.Background(), in, reg, r)
 	before := r.n
-	if _, err := ApplyFixes(context.Background(), in, reg, r, rep, SafetySafe); err != nil {
+	if _, err := ApplyFixes(context.Background(), in, reg, r, rep, SelectAllFixes()); err != nil {
 		t.Fatal(err)
 	}
 	if r.n != before {
@@ -187,7 +191,7 @@ func TestApplyFixesKeepsAnswers(t *testing.T) {
 		return nil
 	}}
 	fm := meta("mark")
-	fm = fixing(fm, FixKind{ID: fixF, Title: "f", Safety: SafetySafe})
+	fm = fixing(fm, FixKind{ID: fixF, Title: "f"})
 	mark := unmarkedStep(fm, func(c *RuleContext, s workflow.Step) FindingDraft {
 		return FindingDraft{Args: said("x"), Location: At(c.input, s.Base), Fix: &Fix{KindID: fixF, Title: "f", Edits: []edit.Edit{markEdit(c, s, "m")}}}
 	})
@@ -203,10 +207,10 @@ func TestApplyFixesKeepsAnswers(t *testing.T) {
 	if len(rep.Facts) != 1 || rep.Facts[0].RawAnswer.State != facts.StateFound {
 		t.Fatalf("facts %+v, want repo.wiki-open found", rep.Facts)
 	}
-	if _, err := ApplyFixes(context.Background(), in, reg, r, rep, SafetySafe); err != nil {
+	if _, err := ApplyFixes(context.Background(), in, reg, r, rep, SelectAllFixes()); err != nil {
 		t.Errorf("with the resolver of the report: %v", err)
 	}
-	if _, err := ApplyFixes(context.Background(), in, reg, mapResolver{}, rep, SafetySafe); err != nil {
+	if _, err := ApplyFixes(context.Background(), in, reg, mapResolver{}, rep, SelectAllFixes()); err != nil {
 		t.Errorf("with a resolver that does not know the fact: %v", err)
 	}
 }
@@ -227,12 +231,12 @@ func TestApplyFixesChecksOnlyWhatRuns(t *testing.T) {
 		skip    bool
 		wantErr bool
 	}{{false, true}, {true, false}} {
-		reg, _ := newRegistry([]Rule{marker("mark", "m", SafetySafe), watcher}, true)
+		reg, _ := newRegistry([]Rule{marker("mark", "m"), watcher}, true)
 		if c.skip {
 			reg, _ = reg.Select(Skip(sel(t, "watcher")...), FactSources{})
 		}
 		rep := Run(context.Background(), in, reg, mapResolver{})
-		a, err := ApplyFixes(context.Background(), in, reg, mapResolver{}, rep, SafetySafe)
+		a, err := ApplyFixes(context.Background(), in, reg, mapResolver{}, rep, SelectAllFixes())
 		if (err != nil) != c.wantErr || !c.wantErr && len(a.Files) != 1 {
 			t.Errorf("skip %v: %d written, %v", c.skip, len(a.Files), err)
 		}
@@ -265,7 +269,7 @@ func weakening(when string, before string) Rule {
 // before and after, of the same fingerprint, made conditional by the fixes
 // is an error, as a new one is.
 func TestApplyFixesRefusesAWeakerFinding(t *testing.T) {
-	_, out, err := applied(t, map[string]string{wfPath: twoSteps}, SafetySafe, marker("mark", "m", SafetySafe), weakening("x", ""))
+	_, out, err := applied(t, map[string]string{wfPath: twoSteps}, SelectAllFixes(), marker("mark", "m"), weakening("x", ""))
 	if err == nil || out != nil || !strings.Contains(err.Error(), "from confirmed to conditional") {
 		t.Errorf("out %v, err %v", out, err)
 	}
@@ -274,7 +278,7 @@ func TestApplyFixesRefusesAWeakerFinding(t *testing.T) {
 // TestApplyFixesRefusesAnotherCondition: the same certainty on another
 // condition is an error too.
 func TestApplyFixesRefusesAnotherCondition(t *testing.T) {
-	_, out, err := applied(t, map[string]string{wfPath: twoSteps}, SafetySafe, marker("mark", "m", SafetySafe), weakening("y", "x"))
+	_, out, err := applied(t, map[string]string{wfPath: twoSteps}, SelectAllFixes(), marker("mark", "m"), weakening("y", "x"))
 	if err == nil || out != nil || !strings.Contains(err.Error(), "the condition of") {
 		t.Errorf("out %v, err %v", out, err)
 	}
@@ -283,7 +287,7 @@ func TestApplyFixesRefusesAnotherCondition(t *testing.T) {
 // TestApplyFixesKeepsTheSameFinding: a finding the fixes do not change is
 // no error.
 func TestApplyFixesKeepsTheSameFinding(t *testing.T) {
-	if _, out, err := applied(t, map[string]string{wfPath: twoSteps}, SafetySafe, marker("mark", "m", SafetySafe), weakening("x", "x")); err != nil || len(out) != 1 {
+	if _, out, err := applied(t, map[string]string{wfPath: twoSteps}, SelectAllFixes(), marker("mark", "m"), weakening("x", "x")); err != nil || len(out) != 1 {
 		t.Errorf("out %d, err %v", len(out), err)
 	}
 }
@@ -318,10 +322,10 @@ func TestApplyFixesReplaysUnknown(t *testing.T) {
 		return nil
 	}}
 	in, _ := Enumerate(fstest.MapFS{wfPath: {Data: []byte(twoSteps)}})
-	reg, _ := newRegistry([]Rule{marker("mark", "m", SafetySafe), onFlag}, true)
+	reg, _ := newRegistry([]Rule{marker("mark", "m"), onFlag}, true)
 	r := &flaky{}
 	rep := Run(context.Background(), in, reg, r)
-	if a, err := ApplyFixes(context.Background(), in, reg, r, rep, SafetySafe); err != nil || len(a.Files) != 1 {
+	if a, err := ApplyFixes(context.Background(), in, reg, r, rep, SelectAllFixes()); err != nil || len(a.Files) != 1 {
 		t.Errorf("files %d, err %v", len(a.Files), err)
 	}
 }

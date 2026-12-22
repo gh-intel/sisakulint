@@ -302,7 +302,6 @@ var explainedPaths = []string{
 	".rules[].fix_kinds[].id",
 	".rules[].fix_kinds[].possible_side_effects[].id",
 	".rules[].fix_kinds[].possible_side_effects[].text",
-	".rules[].fix_kinds[].safety",
 	".rules[].fix_kinds[].title",
 	".rules[].id",
 	".rules[].inconclusive_kinds[].decided_by",

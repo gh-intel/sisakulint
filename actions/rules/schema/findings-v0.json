@@ -1515,7 +1515,7 @@
       "required": ["kind_id", "job", "condition", "events", "reason"],
       "additionalProperties": false,
       "x-detected": "the if {condition} of the job {job} is false on every event the workflow runs on ({events}): {reason}",
-      "x-consequence": "GitHub skips the job in every run, so the job never runs, and the steps of the job and the jobs that need it do not run either",
+      "x-consequence": "GitHub skips the job in every run, so the job and the steps of the job never run; GitHub also skips each job that needs the skipped job, unless the if of the needing job is true when a needed job is skipped, as an if with always() is",
       "x-remedy": "write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if"
     },
     "never-true-job-if.step": {
@@ -1663,7 +1663,7 @@
       "x-remedy": "either write the host of the request in the workflow, so that a value an attacker controls does not decide the host, or run the job on a GitHub-hosted runner, which does not reach the network of the self-hosted runner, when the job does not need that network; either one alone removes the finding. A check in the script that ends the step with an error when the value is not one of the hosts the workflow expects also stops the attack, but the linter does not read such a check and keeps reporting the request"
     },
     "secret-exfiltration.untrusted-destination": {
-      "description": "A request that a command of a run sends carries a secret or the job's token to a destination the workflow names, and no file of facts says to trust that destination with that secret (request.destination-trusted).",
+      "description": "A request that a command of a run sends carries a secret or the job's token to a destination the workflow names, and the destination is not trusted with the secret (request.destination-trusted false). The finding is conditional while no source of facts answers request.destination-trusted, and confirmed when the answer is false.",
       "type": "object",
       "properties": {
         "kind_id": {"const": "secret-exfiltration.untrusted-destination"},
@@ -1673,7 +1673,7 @@
       },
       "required": ["kind_id", "command", "secret", "destination"],
       "additionalProperties": false,
-      "x-detected": "{command} sends {secret} to {destination}, and no file of facts says to trust {destination} with {secret}",
+      "x-detected": "{command} sends {secret} to {destination}, and {destination} is not trusted with {secret} (request.destination-trusted false)",
       "x-consequence": "whoever runs the server of the destination, or takes the server over (a breached vendor, or whoever registers a lapsed domain), receives the secret or the job's token and can use the secret or the token as the job would",
       "x-remedy": "if the destination is the service that the secret is for, answer true for the pair of the secret (GITHUB_TOKEN for the job's token) and the destination, with --fact 'request.destination-trusted[secret=API_KEY,destination=api.example.com]=true' or the same query in a file of facts given with --facts; if the destination is not, remove the secret from the request"
     },

@@ -2238,7 +2238,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/checkout@v4 to 11d5960a326750d5838078e36cf38b85af677262",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -2414,7 +2413,6 @@
       "fix": {
         "kind_id": "env-var",
         "title": "move the expressions of the step an attacker controls into its env (3 edits)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "value-not-read-as-script",
@@ -2489,7 +2487,6 @@
       "fix": {
         "kind_id": "env-var",
         "title": "move the expressions of the step an attacker controls into its env (3 edits)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "value-not-read-as-script",
@@ -2640,7 +2637,6 @@
       "fix": {
         "kind_id": "env-var-review",
         "title": "move the expressions of the step an attacker controls into its env, take the line breaks out of what it writes to $GITHUB_ENV or $GITHUB_OUTPUT (6 edits)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "line-breaks-removed",
@@ -2833,7 +2829,6 @@
       "fix": {
         "kind_id": "env-var-review",
         "title": "move the expressions of the step an attacker controls into its env, take the line breaks out of what it writes to $GITHUB_ENV or $GITHUB_OUTPUT (6 edits)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "line-breaks-removed",
@@ -3031,7 +3026,6 @@
       "fix": {
         "kind_id": "env-var-review",
         "title": "move the expressions of the step an attacker controls into its env, take the line breaks out of what it writes to $GITHUB_ENV or $GITHUB_OUTPUT (6 edits)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "line-breaks-removed",
@@ -3229,7 +3223,6 @@
       "fix": {
         "kind_id": "env-var-review",
         "title": "move the expressions of the step an attacker controls into its env, take the line breaks out of what it writes to $GITHUB_ENV or $GITHUB_OUTPUT (6 edits)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "line-breaks-removed",
@@ -3389,7 +3382,6 @@
       "fix": {
         "kind_id": "env-var-review",
         "title": "move the expressions of the step an attacker controls into its env, take the line breaks out of what it writes to $GITHUB_ENV or $GITHUB_OUTPUT (6 edits)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "line-breaks-removed",
@@ -3548,7 +3540,6 @@
       "fix": {
         "kind_id": "env-var-review",
         "title": "move the expressions of the step an attacker controls into its env, take the line breaks out of what it writes to $GITHUB_ENV or $GITHUB_OUTPUT (6 edits)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "line-breaks-removed",
@@ -3895,7 +3886,6 @@
       "fix": {
         "kind_id": "env-var-review",
         "title": "move the expressions of the step an attacker controls into its env (2 edits)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "github-script-unchecked",
@@ -3976,7 +3966,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/github-script@v7 to f28e40c7f34bde8b3046d885e986cb6290c5673b",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -4088,7 +4077,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/checkout@v4 to 11d5960a326750d5838078e36cf38b85af677262",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -4233,7 +4221,6 @@
       "fix": {
         "kind_id": "base-checkout",
         "title": "check out the base's code: take out ref",
-        "safety": "review",
         "side_effects": [
           {
             "id": "pr-code-not-built",
@@ -4308,7 +4295,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/checkout@v4 to 11d5960a326750d5838078e36cf38b85af677262",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -4446,7 +4432,6 @@
       "fix": {
         "kind_id": "base-checkout",
         "title": "check out the base's code: take out ref",
-        "safety": "review",
         "side_effects": [
           {
             "id": "pr-code-not-built",
@@ -4610,7 +4595,6 @@
       "fix": {
         "kind_id": "persist-credentials-false",
         "title": "keep the checkout's credential out of .git/config: persist-credentials: false",
-        "safety": "review",
         "side_effects": [
           {
             "id": "credential-not-persisted",
@@ -4670,7 +4654,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/checkout@v4 to 11d5960a326750d5838078e36cf38b85af677262",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -4803,7 +4786,6 @@
       "fix": {
         "kind_id": "persist-credentials-false",
         "title": "keep the checkout's credential out of .git/config: persist-credentials: false",
-        "safety": "review",
         "side_effects": [
           {
             "id": "credential-not-persisted",
@@ -4874,7 +4856,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/checkout@v4 to 11d5960a326750d5838078e36cf38b85af677262",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -4986,7 +4967,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin google-github-actions/auth@v2 to c200f3691d83b41bf9bbd8638997a462592937ed",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -5098,7 +5078,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin google-github-actions/auth@v2 to c200f3691d83b41bf9bbd8638997a462592937ed",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -5214,7 +5193,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/upload-artifact@v4 to ea165f8d65b6e75b540449e92b4886f43607fa02",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -5958,7 +5936,6 @@
       "fix": {
         "kind_id": "author-context",
         "title": "compare the author of the pull request: github.actor becomes github.event.pull_request.user.login",
-        "safety": "review",
         "side_effects": [
           {
             "id": "actor-not-compared",
@@ -6035,7 +6012,6 @@
       "fix": {
         "kind_id": "contains-array",
         "title": "compare whole values: contains(fromJSON('[\"alice\",\"bob\"]'), github.event.pull_request.user.login)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "substring-not-matched",
@@ -6112,7 +6088,6 @@
       "fix": {
         "kind_id": "equality",
         "title": "compare the whole value: github.event.pull_request.user.login == 'alice'",
-        "safety": "review",
         "side_effects": [
           {
             "id": "superstring-not-matched",
@@ -6169,7 +6144,6 @@
       "fix": {
         "kind_id": "cache-mode-no-write",
         "title": "save nothing to the cache on the attacker's events: cache-mode: read",
-        "safety": "review",
         "side_effects": [
           {
             "id": "cache-not-saved",
@@ -6239,7 +6213,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/checkout@v4 to 11d5960a326750d5838078e36cf38b85af677262",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -6369,7 +6342,6 @@
       "fix": {
         "kind_id": "base-checkout",
         "title": "check out the base's code: take out ref",
-        "safety": "review",
         "side_effects": [
           {
             "id": "pr-code-not-built",
@@ -6440,7 +6412,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/cache@v4 to 0057852bfaa89a56745cba8c7296529d2fc39830",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -6598,7 +6569,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/cache@v4 to 0057852bfaa89a56745cba8c7296529d2fc39830",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -6826,7 +6796,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/download-artifact@v4 to d3f86a106a0bac45b974a628896c90dbdf5c8093",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -6971,7 +6940,6 @@
       "fix": {
         "kind_id": "runner-temp-path",
         "title": "put the artifact's files out of the workspace: path: ${{ runner.temp }}/artifacts",
-        "safety": "review",
         "side_effects": [
           {
             "id": "artifact-path-moved",
@@ -7038,7 +7006,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin dawidd6/action-download-artifact@v6 to bf251b5aa9c2f7eeb574a96ee720e24f801b7c11",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -7160,7 +7127,6 @@
       "fix": {
         "kind_id": "runner-temp-path",
         "title": "put the artifact's files out of the workspace: path: ${{ runner.temp }}/artifacts",
-        "safety": "review",
         "side_effects": [
           {
             "id": "artifact-path-moved",
@@ -7540,7 +7506,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/checkout@v4 to 11d5960a326750d5838078e36cf38b85af677262",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -7671,7 +7636,6 @@
       "fix": {
         "kind_id": "pin-head-sha",
         "title": "check out the commit the approval saw: refs/pull/${{ github.event.pull_request.number }}/head becomes github.event.pull_request.head.sha",
-        "safety": "review",
         "side_effects": [
           {
             "id": "approved-head-assumed",
@@ -7947,7 +7911,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin slsa-framework/slsa-github-generator@v2.1.0 to f7dd8c54c2067bafc12ca7a55595d5ee9b75204a",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -8211,7 +8174,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/cache@v4 to 0057852bfaa89a56745cba8c7296529d2fc39830",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -8293,7 +8255,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/dependency-review-action@v4 to 2031cfc080254a8a887f58cffee85186f0e49e48",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -8359,7 +8320,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/setup-node@v5 to a0853c24544627f65ddf259abe73b1d18a591444",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -8473,7 +8433,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/create-release@v1 to 0cb9c9b65d5d1901c1f53e5e66eaf4afd303e70e",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -8539,7 +8498,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin actions/setup-node@v5 to a0853c24544627f65ddf259abe73b1d18a591444",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -8948,7 +8906,7 @@
       "severity": "medium",
       "certainty": "conditional",
       "kind_id": "secret-exfiltration.untrusted-destination",
-      "detected": "curl sends DEPLOY_TOKEN to deploy.example.com, and no file of facts says to trust deploy.example.com with DEPLOY_TOKEN",
+      "detected": "curl sends DEPLOY_TOKEN to deploy.example.com, and deploy.example.com is not trusted with DEPLOY_TOKEN (request.destination-trusted false)",
       "consequence": "whoever runs the server of the destination, or takes the server over (a breached vendor, or whoever registers a lapsed domain), receives the secret or the job's token and can use the secret or the token as the job would",
       "remedy": "if the destination is the service that the secret is for, answer true for the pair of the secret (GITHUB_TOKEN for the job's token) and the destination, with --fact 'request.destination-trusted[secret=API_KEY,destination=api.example.com]=true' or the same query in a file of facts given with --facts; if the destination is not, remove the secret from the request",
       "fingerprint": "ad0d6d3c3336a1ffdae1d4480a499154cf8428883a38ab452162fed761a3e154",
@@ -9066,7 +9024,6 @@
       "fix": {
         "kind_id": "pin-sha",
         "title": "pin octokit/request-action@v2.4.0 to dad4362715b7fb2ddedf9772c8670824af564f0d",
-        "safety": "review",
         "side_effects": [
           {
             "id": "ref-resolution-assumed",
@@ -9405,7 +9362,6 @@
       "fix": {
         "kind_id": "env-var",
         "title": "move the expressions of the step an attacker controls into its env (2 edits)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "value-not-read-as-script",
@@ -9940,7 +9896,6 @@
       "fix": {
         "kind_id": "upgrade-version",
         "title": "upgrade actions/download-artifact to v4.1.3 (87c55149d96e628cc2ef7e6fc2aab372015aec85)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "version-changed",
@@ -10000,7 +9955,6 @@
       "fix": {
         "kind_id": "upgrade-version",
         "title": "upgrade tj-actions/branch-names to v9.0.0 (e497ceb8ccd43fd9573cf2e375216625bc411d1f)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "version-changed",
@@ -10060,7 +10014,6 @@
       "fix": {
         "kind_id": "upgrade-version",
         "title": "upgrade tj-actions/branch-names to v9.0.0 (e497ceb8ccd43fd9573cf2e375216625bc411d1f)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "version-changed",
@@ -10120,7 +10073,6 @@
       "fix": {
         "kind_id": "upgrade-version",
         "title": "upgrade lycheeverse/lychee-action to v2.0.2 (7cd0af4c74a61395d455af97419279d86aafaede)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "version-changed",
@@ -10180,7 +10132,6 @@
       "fix": {
         "kind_id": "upgrade-version",
         "title": "upgrade Azure/setup-kubectl to v3 (901a10e89ea615cf61f57ac05cecdf23e7de06d8)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "version-changed",
@@ -10240,7 +10191,6 @@
       "fix": {
         "kind_id": "upgrade-version",
         "title": "upgrade example-org/example-action to v1.0.1 (2222222222222222222222222222222222222222)",
-        "safety": "review",
         "side_effects": [
           {
             "id": "version-changed",
@@ -14944,7 +14894,7 @@
       "certainty": "confirmed",
       "kind_id": "never-true-job-if.job",
       "detected": "the if github.event.pull_request.merged == true of the job merged is false on every event the workflow runs on (pull_request (opened), pull_request (reopened), pull_request (synchronize), push): the payload of each of them makes it false",
-      "consequence": "GitHub skips the job in every run, so the job never runs, and the steps of the job and the jobs that need it do not run either",
+      "consequence": "GitHub skips the job in every run, so the job and the steps of the job never run; GitHub also skips each job that needs the skipped job, unless the if of the needing job is true when a needed job is skipped, as an if with always() is",
       "remedy": "write the if so that the payload of an event the workflow runs on makes it true, or add the event that the if reads to the on of the workflow, or remove the job or the if",
       "fingerprint": "26cfa8b67baaa12e7e17f35fc944d784a6e651d5970c2f482957e62219eb0e1b",
       "args": {

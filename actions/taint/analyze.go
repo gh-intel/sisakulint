@@ -42,6 +42,9 @@ type Sink struct {
 	XTrace                bool
 	EnvironmentFileWrites []EnvironmentFileWrite
 	InconclusiveWrites    []InconclusiveWrite
+	// UncountedWrites are, for a run of bash or sh, the references written
+	// to a file command that are not EnvironmentFileWrites (filecmd.go).
+	UncountedWrites []UncountedWrite
 	// Arguments are, for a run of bash or sh, the words of its simple
 	// commands with a value an attacker may control in them (arguments.go).
 	Arguments []CommandArgument
@@ -438,6 +441,9 @@ func (c scope) classify(path []expr.PathElem, env int, form writtenForm) ExprRef
 	switch name(0) {
 	case "github":
 		if c.dispatch && name(1) == "event" && name(2) == "inputs" && c.wf.On.Value.DispatchDeclares(name(3)) {
+			if len(path) == 4 && dispatchLiteral(c.wf, path[3].Name) {
+				return ExprRef{} // one of the options written out, none of which can be code
+			}
 			return gap(analysis.InconclusiveRefInputDispatch)
 		}
 		var on, lines, dash, dashUndecided, repo, cmds, undecided, paths []analysis.EventActivity
@@ -511,6 +517,9 @@ func (c scope) classify(path []expr.PathElem, env int, form writtenForm) ExprRef
 			// workflow_call or not; one that only workflow_call declares
 			// is empty on a dispatch
 			if c.dispatch && c.wf.On.Value.DispatchDeclares(name(1)) {
+				if len(path) == 2 && dispatchLiteral(c.wf, path[1].Name) {
+					return ExprRef{} // one of the options written out, none of which can be code
+				}
 				return gap(analysis.InconclusiveRefInputDispatch)
 			}
 			if cov == analysis.CallerCoverageAll {
@@ -554,6 +563,26 @@ func matrixLiteral(w *workflow.Workflow, j workflow.Job, path []expr.PathElem) b
 	for _, v := range vals {
 		s, ok := v.Str()
 		if !ok || !matrixSafe(s) {
+			return false
+		}
+	}
+	return true
+}
+
+// dispatchLiteral is whether the input name of workflow_dispatch of w is
+// of the type choice (workflow.On.DispatchChoices), each of its values of
+// letters, digits and -_.,:/@+= alone (matrixSafe), as a matrix value
+// written out is.
+func dispatchLiteral(w *workflow.Workflow, name string) bool {
+	if name == "" {
+		return false
+	}
+	choices, ok := w.On.Value.DispatchChoices(name)
+	if !ok {
+		return false
+	}
+	for _, s := range choices {
+		if !matrixSafe(s) {
 			return false
 		}
 	}
@@ -716,15 +745,16 @@ func (c scope) envFrom(name string, from int) ExprRef {
 // not written out (id "": steps[x], steps.*) is the least decided of the
 // steps before that have an id. A step of actions/github-script whose
 // inline script sets the output name only to literal values
-// (literalScriptOutput) gives nothing.
+// (literalScriptOutput), and a step that runs a script that writes the
+// output name only as decided values (decidedRunOutput), give nothing.
 func (c scope) stepOutput(id, name string) ExprRef {
 	g := analysis.InconclusiveRefUnset
-	for _, s := range c.before {
+	for i, s := range c.before {
 		// the outputs of a step that runs alongside are not there yet
 		if !c.order.DoneBefore(s.Order, len(c.before)) || s.ID.Status != workflow.Present || id != "" && expr.FoldName(s.ID.Value.AsString()) != id {
 			continue
 		}
-		if id != "" && (literalScriptOutput(s, name) || fixedFormOutput(s, name)) {
+		if id != "" && (literalScriptOutput(s, name) || fixedFormOutput(s, name) || c.decidedRunOutput(i, name)) {
 			continue
 		}
 		g = max(g, stepGap(s))
@@ -766,7 +796,7 @@ func (c scope) jobOutput(id, name string) ExprRef {
 	if c.job == nil || c.job.Needs.Status != workflow.Present || len(c.events) == 0 && len(c.anyEvents) == 0 && !c.inputs {
 		return ExprRef{}
 	}
-	if c.literalJobOutput(id, name) {
+	if c.decidedJobOutputs(id, name) {
 		return ExprRef{}
 	}
 	g := analysis.InconclusiveRefUnset
@@ -785,12 +815,54 @@ func (c scope) jobOutput(id, name string) ExprRef {
 	return ExprRef{Verdict: analysis.Inconclusive, InconclusiveKind: g}
 }
 
-// literalJobOutput is whether the output name of the job id needed, a
-// job of steps of the workflow, is written in the workflow: its value in
+// decidedJobOutputs is whether the outputs that needs.<id>.outputs.<name>
+// reads are each decided (decidedJobOutput). An id not written out (id
+// "": needs, toJson(needs)) reads every job needed, and a name not
+// written out (name "": needs.<id>, needs.<id>.outputs) every output of
+// the job; a job of steps with no outputs has none to decide, and a job
+// that calls a workflow has the outputs of the workflow called, which
+// are not read.
+func (c scope) decidedJobOutputs(id, name string) bool {
+	if c.jobs == nil || c.job == nil || c.job.Needs.Status != workflow.Present {
+		return false
+	}
+	ids := []string{id}
+	if id == "" {
+		ids = nil
+		for _, n := range c.job.Needs.Value.Items {
+			ids = append(ids, expr.FoldName(n.AsString()))
+		}
+	}
+	for _, nid := range ids {
+		if name != "" {
+			if !c.decidedJobOutput(nid, name) {
+				return false
+			}
+			continue
+		}
+		j, ok := c.jobs[nid]
+		if !ok || j.Kind != workflow.JobRunner || j.Outputs.Status == workflow.Dynamic {
+			return false
+		}
+		if j.Outputs.Status != workflow.Present {
+			continue
+		}
+		for _, ent := range j.Outputs.Value.Entries {
+			if !c.decidedJobOutput(nid, expr.FoldName(ent.Key.AsString())) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// decidedJobOutput is whether the output name of the job id needed, a
+// job of steps of the workflow, is decided in the workflow: its value in
 // jobs.<id>.outputs is literal text and steps.<id>.outputs.<name> of
 // steps that run a script, each of which writes the output to
-// $GITHUB_OUTPUT only as literal text and writes no line it is not read.
-func (c scope) literalJobOutput(id, name string) bool {
+// $GITHUB_OUTPUT only as a decided value (decidedRunOutput) and writes no
+// line it is not read.
+func (c scope) decidedJobOutput(id, name string) bool {
 	if id == "" || name == "" || c.jobs == nil {
 		return false
 	}
@@ -822,41 +894,74 @@ func (c scope) literalJobOutput(id, name string) bool {
 		if p.Tree == nil || !ok || len(path) != 4 || !expr.EqualName(path[0].Name, "steps") || path[1].Name == "" || !expr.EqualName(path[2].Name, "outputs") || path[3].Name == "" {
 			return false
 		}
-		if !e.literalStepOutput(expr.FoldName(path[1].Name), expr.FoldName(path[3].Name)) {
+		if !e.decidedStepOutput(expr.FoldName(path[1].Name), expr.FoldName(path[3].Name)) {
 			return false
 		}
 	}
 	return true
 }
 
-// literalStepOutput is whether each step of c.before with the id runs a
-// script that writes the output name to $GITHUB_OUTPUT only as literal
-// text, at least once, and writes no line to it that is not read.
-func (c scope) literalStepOutput(id, name string) bool {
+// decidedStepOutput is whether each step of c.before with the id runs a
+// script that writes the output name only as a decided value
+// (decidedRunOutput).
+func (c scope) decidedStepOutput(id, name string) bool {
 	found := false
 	for i, s := range c.before {
 		if s.ID.Status != workflow.Present || expr.FoldName(s.ID.Value.AsString()) != id {
 			continue
 		}
-		if stepGap(s) != analysis.InconclusiveRefStepRun {
-			return false
-		}
-		written := false
-		for _, w := range c.writesOf(i) {
-			if w.file != analysis.EnvironmentFileOutput {
-				continue
-			}
-			if w.unread || expr.FoldName(w.name) == name && !w.literal {
-				return false
-			}
-			written = written || expr.FoldName(w.name) == name
-		}
-		if !written {
+		if !c.decidedRunOutput(i, name) {
 			return false
 		}
 		found = true
 	}
 	return found
+}
+
+// decidedRunOutput is whether the step i of c.before runs a script that
+// writes the output name to $GITHUB_OUTPUT at least once, each time as a
+// decided value, and writes no line to $GITHUB_OUTPUT that is not read. A
+// decided value is literal text, or literal text and ${{ }} of which no
+// reference is one that an attacker controls or that is inconclusive, read
+// in the scope of the step i (writerScope) on the events of c.
+func (c scope) decidedRunOutput(i int, name string) bool {
+	s := c.before[i]
+	if name == "" || stepGap(s) != analysis.InconclusiveRefStepRun {
+		return false
+	}
+	written := false
+	for _, w := range c.writesOf(i) {
+		if w.file != analysis.EnvironmentFileOutput {
+			continue
+		}
+		if w.unread {
+			return false
+		}
+		if expr.FoldName(w.name) != name {
+			continue
+		}
+		if !w.literal && (w.exprParts == nil || !c.writerScope(i).decidedParts(s.Run.Value, w.exprParts)) {
+			return false
+		}
+		written = true
+	}
+	return written
+}
+
+// decidedParts is whether no reference of the ${{ }} of the parts of v is
+// one that an attacker controls or that is inconclusive.
+func (c scope) decidedParts(v workflow.String, parts []int) bool {
+	for _, i := range parts {
+		if v.Parts[i].Tree == nil {
+			return false // a ${{ }} not read
+		}
+		for _, r := range c.refs(workflow.String{Parts: []workflow.Part{v.Parts[i]}}, 0, writtenText) {
+			if r.Verdict != analysis.NotControlled {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // scriptUnread are the words of a script of actions/github-script that

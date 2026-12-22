@@ -167,7 +167,7 @@ func shellRunSummary(t *testing.T, reg *lint.Registry, e lint.Example, restore f
 	for _, p := range rep.FindingsWith(lint.CertaintyInconclusive) {
 		out = append(out, fmt.Sprintf("inconclusive %s %s %s", p.Rule, p.InconclusiveKind, line(p.Location)))
 	}
-	applied, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SafetyReview)
+	applied, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SelectAllFixes())
 	if err != nil {
 		t.Fatal(err)
 	}

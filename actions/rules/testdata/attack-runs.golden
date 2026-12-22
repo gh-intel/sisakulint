@@ -66,6 +66,7 @@ actions/rules/examples/inconclusive/code-injection/env-whole.yml	inconclusive	no
 actions/rules/examples/inconclusive/code-injection/input-call.yml	inconclusive	harm shows
 actions/rules/examples/inconclusive/code-injection/input-call.ghsa-rg3q-prf8-qxmp.action.yml	inconclusive	not run: other-expression
 actions/rules/examples/inconclusive/code-injection/input-dispatch.yml	inconclusive	not run: no-attacker-event
+actions/rules/examples/inconclusive/code-injection/input-dispatch.choice.yml	inconclusive	not run: no-attacker-event
 actions/rules/examples/inconclusive/code-injection/job-output.yml	inconclusive	harm shows
 actions/rules/examples/inconclusive/code-injection/job-output-local-call.yml	inconclusive	harm shows
 actions/rules/examples/inconclusive/code-injection/job-output-remote-call.yml	inconclusive	harm shows
@@ -121,6 +122,7 @@ actions/rules/examples/true-positive/code-injection/controlled.no-caller.action.
 actions/rules/examples/true-positive/code-injection/controlled.parallel.yml	true-positive	harm shows
 actions/rules/examples/true-positive/code-injection/controlled.pinned-comment.yml	true-positive	harm shows
 actions/rules/examples/true-positive/code-injection/controlled.remote-callee.yml	true-positive	not run: carrier-absent
+actions/rules/examples/true-positive/code-injection/controlled.status-changed.yml	true-positive	harm shows
 actions/rules/examples/true-positive/code-injection/controlled.status-commit.yml	true-positive	harm shows
 actions/rules/examples/true-positive/code-injection/controlled.substitution.yml	true-positive	harm shows
 actions/rules/examples/true-positive/code-injection/controlled.workout-cool.yml	true-positive	harm shows
@@ -159,6 +161,7 @@ actions/rules/examples/true-negative/code-injection/controlled.pusher.yml	true-n
 actions/rules/examples/true-negative/code-injection/controlled.review-diff.yml	true-negative	not run: other-expression
 actions/rules/examples/true-negative/code-injection/controlled.review-pull-request-counts.yml	true-negative	not run: other-expression
 actions/rules/examples/true-negative/code-injection/controlled.review-pull-request-times.yml	true-negative	not run: other-expression
+actions/rules/examples/true-negative/code-injection/controlled.status-changed.yml	true-negative	no harm
 actions/rules/examples/true-negative/code-injection/controlled.step-needs-result.yml	true-negative	not run: skipped-by-if
 actions/rules/examples/true-negative/code-injection/controlled.unlisted-activity-type.yml	true-negative	no harm
 actions/rules/examples/true-negative/code-injection/controlled.unnamed-format-argument.yml	true-negative	not run: carrier-wrapped

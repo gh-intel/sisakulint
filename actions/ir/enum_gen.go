@@ -73,7 +73,7 @@ func sideEffectValues() []SideEffect {
 }
 
 // sideEffectDescription is what a side effect is, as the source of the enumeration says.
-const sideEffectDescription = "What applying a fix may change besides the finding: why a person looks first."
+const sideEffectDescription = "What applying a fix may change besides the finding: why a person may look first."
 
 func (v SideEffect) valid() bool { return v > 0 && int(v) < len(sideEffectNames) }
 

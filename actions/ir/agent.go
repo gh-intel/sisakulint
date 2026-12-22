@@ -462,6 +462,8 @@ func (x *IR) agentEnv(j *workflow.Job, a agent.Step) []workflow.Field[workflow.M
 // scrub of env decides what claude's modes allow (agent.ScrubOf).
 func (x *IR) projectAgentStep(pl place, a agent.Step, j *workflow.Job, evs []analysis.EventActivity, ifs []attacker.PlacedIf, vals []taint.StepValue, sets []taint.StepValue, env []workflow.Field[workflow.Map[workflow.String]], composite []EveryRunRef) *AgentStep {
 	evs = agent.Supported(a.Action, evs)
+	refused := actorRefused(a, ifs)
+	evs = slices.DeleteFunc(evs, refused)
 	scrub, scrubSrc := agent.ScrubOf(a, env)
 	a = a.UnderScrub(scrub, scrubSrc)
 	o := &AgentStep{
@@ -471,6 +473,7 @@ func (x *IR) projectAgentStep(pl place, a agent.Step, j *workflow.Job, evs []ana
 		attackerOn: taint.Filter(x.table(), evs, ifs...),
 		usesText:   a.Step.Uses.Value.Text(),
 	}
+	o.actorRefused = j != nil && x.everyEventRefused(refused)
 	for _, e := range evs {
 		if !slices.ContainsFunc(ifs, func(c attacker.PlacedIf) bool { return !x.table().KeptActor(c, e) }) {
 			o.actorOn = append(o.actorOn, e)
@@ -506,17 +509,17 @@ func (x *IR) projectAgentStep(pl place, a agent.Step, j *workflow.Job, evs []ana
 	for _, v := range vals {
 		p := ps[v.Index]
 		text := v.Value.Text()
-		o.writtenValueOn = joinEvents(o.writtenValueOn, agent.Supported(a.Action, v.WrittenValueOn))
+		o.writtenValueOn = joinEvents(o.writtenValueOn, agent.Supported(a.Action, slices.DeleteFunc(slices.Clone(v.WrittenValueOn), refused)))
 		for _, r := range v.Refs {
 			pr := x.promptRefOf(pl, p, r, text[r.Span.Start:r.Span.End], pl.span(v.Value, r.Span), evs, ifs)
-			pr.EveryRunOn = everyRunOn(a.Action, r)
+			pr.EveryRunOn = everyRunOn(a.Action, r, refused)
 			o.promptRefs = append(o.promptRefs, pr)
 			if len(pr.EveryRunOn) > 0 {
 				o.everyRunRefs = append(o.everyRunRefs, everyRunRefOf(agentValueRouteOf(p.Route), p.Input, p.Env, pr.Ref, pr.EveryRunOn, r))
 			}
 		}
 	}
-	if len(taint.Filter(x.table(), x.ownEventsOn([]workflow.EventName{workflow.EventNameWorkflowDispatch}), ifs...)) > 0 {
+	if len(slices.DeleteFunc(taint.Filter(x.table(), x.ownEventsOn([]workflow.EventName{workflow.EventNameWorkflowDispatch}), ifs...), refused)) > 0 {
 		o.promptDispatch = slices.ContainsFunc(o.promptRefs, func(p PromptRef) bool {
 			return p.Ref.Verdict == analysis.Inconclusive && p.Ref.InconclusiveKind == analysis.InconclusiveRefInputDispatch
 		})
@@ -532,10 +535,10 @@ func (x *IR) projectAgentStep(pl place, a agent.Step, j *workflow.Job, evs []ana
 	for _, v := range sets {
 		p := ss[v.Index]
 		text := v.Value.Text()
-		o.writtenValueOn = joinEvents(o.writtenValueOn, agent.Supported(a.Action, v.WrittenValueOn))
+		o.writtenValueOn = joinEvents(o.writtenValueOn, agent.Supported(a.Action, slices.DeleteFunc(slices.Clone(v.WrittenValueOn), refused)))
 		for _, r := range v.Refs {
 			on, others := x.reachOf(r, evs, ifs)
-			sr := SettingRef{Input: p.Input, Ref: pl.exprRef(r, text[r.Span.Start:r.Span.End], pl.span(v.Value, r.Span)), On: on, OthersOn: others, EveryRunOn: everyRunOn(a.Action, r)}
+			sr := SettingRef{Input: p.Input, Ref: pl.exprRef(r, text[r.Span.Start:r.Span.End], pl.span(v.Value, r.Span)), On: on, OthersOn: others, EveryRunOn: everyRunOn(a.Action, r, refused)}
 			o.settingRefs = append(o.settingRefs, sr)
 			if len(sr.EveryRunOn) > 0 {
 				o.everyRunRefs = append(o.everyRunRefs, everyRunRefOf(analysis.AgentValueRouteSettingInput, p.Input, workflow.EnvName{}, sr.Ref, sr.EveryRunOn, r))
@@ -573,13 +576,14 @@ func (o *AgentStep) everyRunEvents() []analysis.EventActivity {
 }
 
 // everyRunOn are the events of the EveryRunOn of r that the action a runs
-// on: not only the privileged events, as the attacker who writes vars or
-// secrets chooses their values in a run of any event.
-func everyRunOn(a analysis.AgentAction, r taint.ExprRef) []analysis.EventActivity {
+// on, but those refused (actorRefused): not only the privileged events,
+// as the attacker who writes vars or secrets chooses their values in a
+// run of any event.
+func everyRunOn(a analysis.AgentAction, r taint.ExprRef, refused func(analysis.EventActivity) bool) []analysis.EventActivity {
 	if len(r.EveryRunOn) == 0 {
 		return nil
 	}
-	out := agent.Supported(a, slices.Clone(r.EveryRunOn))
+	out := agent.Supported(a, slices.DeleteFunc(slices.Clone(r.EveryRunOn), refused))
 	if len(out) == 0 {
 		return nil
 	}
@@ -714,4 +718,28 @@ func (x *IR) reachOf(r taint.ExprRef, evs []analysis.EventActivity, ifs []attack
 		}
 	}
 	return on, others
+}
+
+// actorRefused is whether the action of a stops in every run of an event
+// that gets past an if of ifs, by its check of the actor
+// (agent.AllowedBots, attacker.ActorRefused): the agent starts in no run
+// of the event, whoever wrote what reaches it. Both the runs of the
+// attacker's text (the events the step runs on) and the runs of a
+// variable or a secret they write (everyRunOn) leave such an event out.
+func actorRefused(a agent.Step, ifs []attacker.PlacedIf) func(analysis.EventActivity) bool {
+	allowed, ok := agent.AllowedBots(a.Step, a.Action)
+	return func(e analysis.EventActivity) bool {
+		return ok && slices.ContainsFunc(ifs, func(c attacker.PlacedIf) bool { return attacker.ActorRefused(c, e, allowed) })
+	}
+}
+
+// everyEventRefused is whether refused holds for every event of the on of
+// the workflow, privileged or not: false for a workflow that may be called,
+// whose events are its callers', and for an on the model does not read.
+func (x *IR) everyEventRefused(refused func(analysis.EventActivity) bool) bool {
+	if x.origin != nil || x.workflow == nil {
+		return false
+	}
+	evs, called, known := taint.OwnEvents(x.workflow)
+	return known && !called && len(evs) > 0 && !slices.ContainsFunc(evs, func(e analysis.EventActivity) bool { return !refused(e) })
 }

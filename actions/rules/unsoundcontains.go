@@ -128,12 +128,10 @@ var unsoundContainsMeta = lint.Meta{
 	FixKinds: []lint.FixKind{{
 		ID:                  ContainsArrayID,
 		Title:               "compare whole values: contains(fromJSON('[...]'), the reference), the words of the string split by white space and commas",
-		Safety:              lint.SafetyReview,
 		PossibleSideEffects: []ir.SideEffect{ir.SideEffectSubstringNotMatched},
 	}, {
 		ID:                  EqualityID,
 		Title:               "compare the whole value: contains(the reference, 'the string') becomes the reference == 'the string', when the string has the form of the value of the reference (a login, owner/name)",
-		Safety:              lint.SafetyReview,
 		PossibleSideEffects: []ir.SideEffect{ir.SideEffectSuperstringNotMatched},
 	}},
 }

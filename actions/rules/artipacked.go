@@ -268,7 +268,6 @@ var artipackedMeta = lint.Meta{
 	FixKinds: []lint.FixKind{{
 		ID:                  PersistCredentialsFalseID,
 		Title:               "keep the checkout's credential out of .git/config: persist-credentials: false",
-		Safety:              lint.SafetyReview,
 		PossibleSideEffects: []ir.SideEffect{ir.SideEffectCredentialNotPersisted},
 	}},
 	FalsePositiveForms: append(artifactFalsePositives([]lint.FindingKindID{kindArtipackedGitHubToken, kindArtipackedTokenInput}),

@@ -240,7 +240,7 @@ func TestRunUndeclaredFact(t *testing.T) {
 // a kind that declares no fix gives none, and a condition asks only about
 // the facts of its kind, though another kind of the rule declares more.
 func TestRunPerKind(t *testing.T) {
-	m := asking(fixing(meta("two-kinds"), FixKind{ID: fixF, Title: "f", Safety: SafetySafe}), facts.KindTestFlag)
+	m := asking(fixing(meta("two-kinds"), FixKind{ID: fixF, Title: "f"}), facts.KindTestFlag)
 	m.FindingKinds = append(m.FindingKinds, saidOf(otherKind))
 	cond := FactAbsent(facts.TestFlag{Name: "a"})
 	for _, c := range []struct {
@@ -268,8 +268,8 @@ func TestRunPerKind(t *testing.T) {
 // that the rule has but only another kind refers to, are an error.
 func TestRunFixOfAnotherKind(t *testing.T) {
 	fixG := MustFixKindID("g")
-	m := fixing(meta("two-fixes"), FixKind{ID: fixF, Title: "f", FactKinds: []facts.Kind{facts.KindTestFlag}, Safety: SafetySafe})
-	m.FixKinds = append(m.FixKinds, FixKind{ID: fixG, Title: "g", FactKinds: []facts.Kind{facts.KindTestText}, Safety: SafetySafe})
+	m := fixing(meta("two-fixes"), FixKind{ID: fixF, Title: "f", FactKinds: []facts.Kind{facts.KindTestFlag}})
+	m.FixKinds = append(m.FixKinds, FixKind{ID: fixG, Title: "g", FactKinds: []facts.Kind{facts.KindTestText}})
 	second := saidOf(otherKind)
 	second.Fixes = []FixKindID{fixG}
 	m.FindingKinds = append(m.FindingKinds, second)
@@ -295,10 +295,10 @@ func TestRunFixOfAnotherKind(t *testing.T) {
 }
 
 // TestRunFixSideEffects: a fix whose side effects its kind does not
-// declare, a fix to review with none and a safe fix with one are errors.
+// declare is an error.
 func TestRunFixSideEffects(t *testing.T) {
-	review := fixing(meta("review"), FixKind{ID: fixF, Title: "f", Safety: SafetyReview, PossibleSideEffects: []ir.SideEffect{ir.SideEffectUnquotedOneWord}})
-	safe := fixing(meta("safe"), FixKind{ID: fixF, Title: "f", Safety: SafetySafe})
+	review := fixing(meta("review"), FixKind{ID: fixF, Title: "f", PossibleSideEffects: []ir.SideEffect{ir.SideEffectUnquotedOneWord}})
+	safe := fixing(meta("safe"), FixKind{ID: fixF, Title: "f"})
 	give := func(es ...ir.SideEffect) func(c *RuleContext, s workflow.Step) FindingDraft {
 		return func(c *RuleContext, s workflow.Step) FindingDraft {
 			return FindingDraft{Args: said("x"), Location: At(c.input, s.Base), Fix: &Fix{KindID: fixF, Title: "f", Edits: []edit.Edit{markEdit(c, s, "m")}, SideEffects: es}}
@@ -311,8 +311,7 @@ func TestRunFixSideEffects(t *testing.T) {
 		want string
 	}{
 		{"not declared", review, give(ir.SideEffectPatternLiteral), "does not declare"},
-		{"to review with none", review, give(), "one at least to review"},
-		{"safe with one", safe, give(ir.SideEffectUnquotedOneWord), "a safe one none"},
+		{"none declared", safe, give(ir.SideEffectUnquotedOneWord), "does not declare"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			rep := run(t, wf(twoSteps), nil, unmarkedStep(c.m, c.f))
@@ -335,7 +334,11 @@ func TestRunFixSideEffects(t *testing.T) {
 // TestRunFixSideEffectsCopied: the side effects of a finding's fix are its
 // own, though the rule gave one slice to every finding.
 func TestRunFixSideEffectsCopied(t *testing.T) {
-	rep := run(t, wf(twoSteps), nil, marker("mark", "m", SafetyReview))
+	m := fixing(meta("mark"), FixKind{ID: fixF, Title: "mark", PossibleSideEffects: []ir.SideEffect{ir.SideEffectUnquotedOneWord}})
+	es := []ir.SideEffect{ir.SideEffectUnquotedOneWord}
+	rep := run(t, wf(twoSteps), nil, unmarkedStep(m, func(c *RuleContext, s workflow.Step) FindingDraft {
+		return FindingDraft{Args: said("x"), Location: At(c.input, s.Base), Fix: &Fix{KindID: fixF, Title: "mark", Edits: []edit.Edit{markEdit(c, s, "m")}, SideEffects: es}}
+	}))
 	if len(rep.FindingsWith(CertaintyConfirmed, CertaintyConditional)) != 2 {
 		t.Fatalf("findings %+v", rep.FindingsWith(CertaintyConfirmed, CertaintyConditional))
 	}
@@ -394,7 +397,7 @@ func TestRunErrorAndPanic(t *testing.T) {
 
 func TestRunFixes(t *testing.T) {
 	fixer := meta("fixer")
-	fixer = fixing(fixer, FixKind{ID: fixF, Title: "rename it", FactKinds: []facts.Kind{facts.KindTestFlag}, Safety: SafetySafe})
+	fixer = fixing(fixer, FixKind{ID: fixF, Title: "rename it", FactKinds: []facts.Kind{facts.KindTestFlag}})
 	good := func(c *RuleContext, s workflow.Step) *Fix {
 		return &Fix{KindID: fixF, Title: "x", Edits: []edit.Edit{markEdit(c, s, "renamed")}}
 	}
@@ -563,7 +566,7 @@ func TestReportCopiesConditions(t *testing.T) {
 // reported.
 func TestReportCopiesEdits(t *testing.T) {
 	m := meta("reuse")
-	m = fixing(m, FixKind{ID: fixF, Title: "f", Safety: SafetySafe})
+	m = fixing(m, FixKind{ID: fixF, Title: "f"})
 	buf := []byte(" # 0")
 	var mu sync.Mutex // Check runs at once on the fixed inputs
 	rep := run(t, wf(twoSteps), nil, testRule{meta: m, check: func(ctx context.Context, c *RuleContext) error {
@@ -593,7 +596,7 @@ func TestReportCopiesEdits(t *testing.T) {
 // the fix as it was reported.
 func TestReportCopiesFix(t *testing.T) {
 	m := meta("shared")
-	m = fixing(m, FixKind{ID: fixF, Title: "f", Safety: SafetySafe})
+	m = fixing(m, FixKind{ID: fixF, Title: "f"})
 	rep := run(t, wf(twoSteps), nil, testRule{meta: m, check: func(ctx context.Context, c *RuleContext) error {
 		ss := steps(c)
 		if marked(c, ss[0]) {
@@ -621,7 +624,7 @@ func TestReportCopiesFix(t *testing.T) {
 func TestFixOfAFindingInAnotherInput(t *testing.T) {
 	other := "on: push\njobs: {}\n"
 	m := meta("cross")
-	m = fixing(m, FixKind{ID: fixF, Title: "f", Safety: SafetySafe})
+	m = fixing(m, FixKind{ID: fixF, Title: "f"})
 	rule := testRule{meta: m, check: func(_ context.Context, c *RuleContext) error {
 		if c.input.Name != facts.MustCleanInputPath(".github/workflows/w.yml") {
 			return nil

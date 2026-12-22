@@ -13,11 +13,11 @@ jobs:
     steps:
       - parallel:
           - id: g
-            run: echo "o=x" >> "$GITHUB_OUTPUT"
+            run: echo "o=$X" >> "$GITHUB_OUTPUT"
           - run: echo "${{ steps.g.outputs.o }}"
       - run: echo "${{ steps.g.outputs.o }}"
       - id: b
-        run: echo "o=x" >> "$GITHUB_OUTPUT"
+        run: echo "o=$X" >> "$GITHUB_OUTPUT"
         background: true
       - run: echo "${{ steps.b.outputs.o }}"
       - wait: b

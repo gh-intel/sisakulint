@@ -125,7 +125,7 @@ func TestFormatUsage(t *testing.T) {
 func TestTextFixFails(t *testing.T) {
 	dir, gh := repo(t), fakeGitHub(t)
 	symlinked(t, dir) // fix_test.go: action.yml is a symlink, which --fix refuses to write
-	got := run(t, Env{Args: []string{"--root", dir, "--online", "--github-api", gh.URL, "--fix=review"}})
+	got := run(t, Env{Args: []string{"--root", dir, "--online", "--github-api", gh.URL, "--fix=all"}})
 	if got.code != ExitFix || !strings.Contains(got.stdout, "  error: ") || strings.Contains(got.stdout, "exit code 70") {
 		t.Errorf("exit %d; want %d, and the error in the text:\n%s", got.code, ExitFix, got.stdout)
 	}

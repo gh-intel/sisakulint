@@ -100,7 +100,7 @@ func TestTextSections(t *testing.T) {
 		"  actions/setup-node@v4 is not pinned to a full commit SHA  ×2\n    .github/workflows/pins.yml:6:34  (+1 more, -v)\n",
 		"  actions/setup-go@v5 is not pinned to a full commit SHA\n    .github/workflows/pins.yml:7:32\n    7 |       - uses: actions/setup-go@v5\n",
 		"  fact: repo.wiki-open = true\n",
-		"  fix (review): move the expressions into the env of the step, and read the variables where they were, quoted as the shell needs (bash and sh)  [--fix=review]\n",
+		"  fix: move the expressions into the env of the step, and read the variables where they were, quoted as the shell needs (bash and sh)  [--fix=code-injection.env-var]\n",
 		"conditional  2 findings hold only if what is not known here is so",
 		"  impostor-commit.fork-commit (high)  2 findings, 1 unknown",
 		"git.commit-ref repo=actions/cache sha=668228422ae6a00e4ad889ee87cd7109ec5666a7  → 2 places",
@@ -158,12 +158,12 @@ func TestTextGroupSource(t *testing.T) {
 func TestTextErrorsAndFix(t *testing.T) {
 	rep, in := runText(t, textRepo)
 	rep.Errors = []lint.RunError{{Rule: lint.MustRuleID("commit-sha"), Input: facts.MustCleanInputPath("a.yml"), Message: "broke\x1b[2J"}}
-	rep.Fix = &lint.FixResult{Safety: lint.SafetySafe, Written: []facts.InputPath{facts.MustCleanInputPath("a.yml")}, Error: "b.yml: permission denied"}
+	rep.Fix = &lint.FixResult{Written: []facts.InputPath{facts.MustCleanInputPath("a.yml")}, Error: "b.yml: permission denied"}
 	got := textOf(t, rep, in, textOptions{threshold: lint.SeverityInfo})
 	for _, want := range []string{
 		"errors  1 (a rule or a fix broke its contract; the report is not whole)",
 		`  commit-sha a.yml: broke\x1b[2J`,
-		"fix (safe)  wrote 1 file",
+		"fix  wrote 1 file",
 		"  a.yml",
 		"  error: b.yml: permission denied",
 		"+ 4 (internal errors)",

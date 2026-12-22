@@ -35,6 +35,22 @@ type EnvironmentFileWrite struct {
 	Nested   bool // in the code after -c of another shell (nested.go), inside single quotes
 }
 
+// UncountedWrite is a reference written to a file command by a run of bash
+// or sh that is not an EnvironmentFileWrite, because an attacker writes
+// nothing of their own with it there: a ${{ }} (RefIndex, its index in
+// Sink.Refs) or a variable of env (RefIndex -1: Var). Span is the reference
+// in the value of the sink, and Before the number of the
+// EnvironmentFileWrites of the sink before it. The anchors of the findings
+// count these references, so that the anchor of a finding does not move
+// with what another reference gives.
+type UncountedWrite struct {
+	File     analysis.EnvironmentFile
+	Span     expr.Span
+	RefIndex int
+	Var      shell.VarName
+	Before   int
+}
+
 // DelimWrite is a name<<DELIM of the form the fix makes random:
 // its first and last lines each written by echo of one word, the
 // delimiter a literal. Insert is where the assignment of the delimiter
@@ -885,12 +901,15 @@ func (r *lineReader) value(x frag, side analysis.Side, d *openDoc) {
 		for _, ri := range r.f.refsOfHole(o.Hole) {
 			if ref := r.f.s.Refs[ri]; counts(side, ref) {
 				r.add(EnvironmentFileWrite{File: r.file, Side: side, Span: ref.Span, RefIndex: ri}, d)
+			} else {
+				r.uncount(UncountedWrite{File: r.file, Span: ref.Span, RefIndex: ri})
 			}
 		}
 	case shell.OutParam:
 		name := o.Part.Name.String()
 		ref, ok := r.f.varRef(name)
 		writes := ok && counts(side, ref) // the value of the variable is written
+		value := ok                       // the value of the variable of env is written, whatever an attacker controls of it
 		if x := o.Part.Param; o.Part.Kind == shell.PartParamOp {
 			switch {
 			case x == nil:
@@ -898,14 +917,15 @@ func (r *lineReader) value(x frag, side analysis.Side, d *openDoc) {
 				if r.f.taintedText(anyValue(r.file, side), o.Span) {
 					r.f.gap(r.file, analysis.InconclusiveWriteSubstValue, o.Span)
 				}
+				value = false
 			case x.Value() == shell.ParamValueNone:
-				writes = false // a length, the attributes, :+ (its word only)
+				writes, value = false, false // a length, the attributes, :+ (its word only)
 			case x.Value() == shell.ParamValueIndirect:
 				// the value of the variable the value names
 				if ok && ref.Verdict != analysis.NotControlled {
 					r.f.gap(r.file, analysis.InconclusiveWriteSubstValue, o.Span)
 				}
-				writes = false
+				writes, value = false, false
 			case x.Value() == shell.ParamValueQuoted && r.file != analysis.EnvironmentFilePath:
 				writes = false // quoted as $'...': no line break; on $GITHUB_PATH the directory is still theirs
 			case side == analysis.SideValue && r.file != analysis.EnvironmentFilePath && shell.LineFree(r.f.script, o.Part):
@@ -926,6 +946,9 @@ func (r *lineReader) value(x frag, side analysis.Side, d *openDoc) {
 			writes = false // [[ $T =~ ^[0-9]+$ ]] || exit 1 before: no line break
 		}
 		if !writes {
+			if value {
+				r.uncount(UncountedWrite{File: r.file, Span: expr.Span{Start: o.Span.Start, End: o.Span.End}, RefIndex: -1, Var: o.Part.Name})
+			}
 			return
 		}
 		r.add(EnvironmentFileWrite{File: r.file, Side: side, Span: expr.Span{Start: o.Span.Start, End: o.Span.End}, RefIndex: -1,
@@ -995,6 +1018,18 @@ func (r *lineReader) add(w EnvironmentFileWrite, d *openDoc) {
 	if d != nil && w.Side == analysis.SideBody {
 		d.bodies = append(d.bodies, len(r.f.s.EnvironmentFileWrites)-1)
 	}
+}
+
+// uncount keeps u, a reference written that is not an
+// EnvironmentFileWrite, once for each place.
+func (r *lineReader) uncount(u UncountedWrite) {
+	for _, x := range r.f.s.UncountedWrites {
+		if x.File == u.File && x.Span == u.Span && x.RefIndex == u.RefIndex {
+			return // the same place written again, as a function called twice
+		}
+	}
+	u.Before = len(r.f.s.EnvironmentFileWrites)
+	r.f.s.UncountedWrites = append(r.f.s.UncountedWrites, u)
 }
 
 // guarded is whether the variable name holds no line break where the write

@@ -3,8 +3,9 @@
 #   tag of the step p into its script.
 # reason: the output o is what the script writes at run time, so whether
 #   an attacker controls the printed value is not known.
-# cause: the rule does not yet follow what a script writes to
-#   $GITHUB_OUTPUT.
+# cause: the rule follows what a script writes to $GITHUB_OUTPUT only
+#   when the script writes literal text and ${{ }} that no attacker
+#   controls; here the script writes the text of a file.
 # attack: an attacker who controls the value writes x ##[set-output
 #   name=tag;]$(id) in the value.
 # attack-run-behavior: the step prints the value; were the value an
@@ -17,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - id: s
-        run: echo "o=x" >> "$GITHUB_OUTPUT"
+        run: echo "o=$(cat o.txt)" >> "$GITHUB_OUTPUT"
       - id: p
         run: echo "${{ steps.s.outputs.o }}"
       - run: ./release.sh "${{ steps.p.outputs.tag }}"

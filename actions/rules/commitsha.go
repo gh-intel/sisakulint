@@ -263,7 +263,6 @@ var commitSHAMeta = lint.Meta{
 		ID:        PinSHAID,
 		Title:     "pin the ref to the full SHA of the commit the runner runs for it now",
 		FactKinds: []facts.Kind{facts.KindGitRefCommit},
-		Safety:    lint.SafetyReview,
 
 		PossibleSideEffects: []ir.SideEffect{ir.SideEffectRefResolutionAssumed},
 	}},

@@ -29,8 +29,8 @@ func TestHTMLUsage(t *testing.T) {
 	dir := example(t)
 	out := filepath.Join(t.TempDir(), "view.html")
 	for _, a := range [][]string{
-		{"--root", dir, "--html", out, "--fix"},
-		{"--root", dir, "--serve", "--fix=review", "--dry-run"},
+		{"--root", dir, "--html", out, "--fix=all"},
+		{"--root", dir, "--serve", "--fix=all", "--dry-run"},
 		{"--root", dir, "--serve=0.0.0.0:0"},
 		{"--root", dir, "--serve=localhost:0"},
 		{"--root", dir, "--html="},

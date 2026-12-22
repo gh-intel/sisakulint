@@ -24,6 +24,10 @@ type secretFileWrite struct {
 	at      shell.Span // the command that writes it
 	value   string     // literal: the value
 	literal bool       // the value is written in the run, with no variable nor ${{ }}
+	// exprParts, for a value of literal text and ${{ }} alone (no
+	// variable, no command substitution), are the parts of the run that
+	// hold each ${{ }} of the value; nil for another value
+	exprParts []int
 	// unread is a write whose line is not read (name ""): what it writes
 	// to the file, and of which variable, is not known
 	unread bool
@@ -62,13 +66,7 @@ func (c scope) writesOf(i int) []secretFileWrite {
 	if s.Run.Status != workflow.Present {
 		return nil
 	}
-	e := c
-	e.before, e.memo = c.before[:i], map[envKey]ExprRef{}
-	e.jobNarrowings, e.stepNarrowing = nil, attacker.Narrowing{} // c's narrowings are of the step that reads, not of the step i that writes
-	e.envs = []workflow.Field[workflow.Map[workflow.String]]{s.Env}
-	if c.job != nil {
-		e.envs = append(e.envs, c.job.Env, c.wf.Env)
-	}
+	e := c.writerScope(i)
 	sink := Sink{Step: s, Job: c.job, Kind: analysis.SinkRun, Value: s.Run.Value, Envs: e.envs}
 	sink.setShell(c.wf)
 	if sink.Shell != ShellBash && sink.Shell != ShellSh {
@@ -77,6 +75,21 @@ func (c scope) writesOf(i int) []secretFileWrite {
 	w := e.secretFlowOf(&sink).fileWrites()
 	(*c.cross)[k] = w
 	return w
+}
+
+// writerScope is the scope of the step i of c.before, in which the step
+// writes what it writes: the steps before it, its env, and none of the
+// narrowings of the step of c.
+func (c scope) writerScope(i int) scope {
+	s := c.before[i]
+	e := c
+	e.before, e.memo = c.before[:i], map[envKey]ExprRef{}
+	e.jobNarrowings, e.stepNarrowing = nil, attacker.Narrowing{} // c's narrowings are of the step that reads, not of the step i that writes
+	e.envs = []workflow.Field[workflow.Map[workflow.String]]{s.Env}
+	if c.job != nil {
+		e.envs = append(e.envs, c.job.Env, c.wf.Env)
+	}
+	return e
 }
 
 func (c scope) jobID() string {
@@ -142,7 +155,11 @@ type lineSplitter struct {
 	at      shell.Span
 	head    strings.Builder // the literal text of the line before what is not literal
 	headEnd bool
-	secrets []CarriedSecret
+	// exprParts are the parts of the ${{ }} of the line read, and other
+	// whether the line has a piece that is neither literal nor a ${{ }}
+	exprParts []int
+	other     bool
+	secrets   []CarriedSecret
 	// heredoc is the name and the delimiter of a NAME<<DELIM being read,
 	// and kept the secrets of its lines.
 	heredoc, delim string
@@ -173,6 +190,11 @@ func (r *lineSplitter) piece(o shell.Out) {
 		r.secrets = append(r.secrets, cs...)
 	case shell.OutHole:
 		h := r.f.holes[o.Hole]
+		if o.Span == h.span { // the piece is the ${{ }} alone, not a word with a ${{ }} in it, such as $( ) around one
+			r.exprParts = append(r.exprParts, h.part)
+		} else {
+			r.other = true
+		}
 		r.secrets = append(r.secrets, r.f.exprSecrets(r.f.s.Value.Parts[h.part].Tree, expr.Span{Start: h.span.Start, End: h.span.End}, shell.VarName{}, 0)...)
 	case shell.OutSubst:
 		if o.Part.Sub != nil {
@@ -181,6 +203,7 @@ func (r *lineSplitter) piece(o shell.Out) {
 	case shell.OutUnknown:
 		r.secrets = append(r.secrets, r.f.writerSecrets(o)...)
 	}
+	r.other = r.other || o.Kind != shell.OutHole
 	r.headEnd = true
 }
 
@@ -188,8 +211,9 @@ func (r *lineSplitter) piece(o shell.Out) {
 // heredoc, or its delimiter.
 func (r *lineSplitter) endLine() {
 	head, secrets, mixed := r.head.String(), r.secrets, r.headEnd
+	exprParts, other := r.exprParts, r.other
 	r.head.Reset()
-	r.headEnd, r.secrets = false, nil
+	r.headEnd, r.secrets, r.exprParts, r.other = false, nil, nil, false
 	switch {
 	case r.heredoc != "" && head == r.delim && len(secrets) == 0:
 		r.emit(r.heredoc, r.kept)
@@ -204,6 +228,8 @@ func (r *lineSplitter) endLine() {
 			r.emit(m[1], secrets)
 			if !mixed {
 				r.out[len(r.out)-1].value, r.out[len(r.out)-1].literal = strings.TrimPrefix(head, m[0]), true
+			} else if !other {
+				r.out[len(r.out)-1].exprParts = exprParts
 			}
 		} else if head != "" || mixed {
 			r.out = append(r.out, secretFileWrite{file: r.file, at: r.at, unread: true})

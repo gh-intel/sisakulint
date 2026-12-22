@@ -231,11 +231,6 @@ type sarifThreadFlowLocation struct {
 type sarifFix struct {
 	Description     sarifMessage          `json:"description"`
 	ArtifactChanges []sarifArtifactChange `json:"artifactChanges"`
-	Properties      sarifFixProps         `json:"properties"`
-}
-
-type sarifFixProps struct {
-	Safety lint.Safety `json:"safety"`
 }
 
 type sarifArtifactChange struct {
@@ -285,7 +280,7 @@ func sarifLog(rep lint.Report, in lint.Inputs, reg *lint.Registry, version strin
 		if f.Certainty == lint.CertaintyConditional {
 			r.Message.Text += " (" + b.conditionText(f) + ")"
 		}
-		if x, ok := b.fix(f, reg); ok && !slices.Contains(written, x.input) {
+		if x, ok := b.fix(f); ok && !slices.Contains(written, x.input) {
 			r.Fixes = []sarifFix{x.fix}
 		}
 		results = append(results, r)
@@ -630,13 +625,11 @@ type inputFix struct {
 // place), which is the order SARIF applies them in (3.57.1); an edit that
 // changes nothing is left out, as edit.Apply leaves it. It is false when
 // f has no fix, or a fix that changes nothing.
-func (b *sarifBuilder) fix(f lint.Finding, reg *lint.Registry) (inputFix, bool) {
+func (b *sarifBuilder) fix(f lint.Finding) (inputFix, bool) {
 	x, ok := f.FixInput(b.in)
 	if !ok {
 		return inputFix{}, false
 	}
-	m, _ := reg.Meta(f.Rule)
-	k, _ := m.FixKind(f.Fix.KindID)
 	src := x.Tree.Bytes()
 	var edits []edit.Edit
 	for _, e := range f.Fix.Edits {
@@ -658,7 +651,7 @@ func (b *sarifBuilder) fix(f lint.Finding, reg *lint.Registry) (inputFix, bool) 
 		}
 		change.Replacements = append(change.Replacements, r)
 	}
-	return inputFix{sarifFix{Description: sarifMessage{f.Fix.Title}, ArtifactChanges: []sarifArtifactChange{change}, Properties: sarifFixProps{k.Safety}}, x.Name}, true
+	return inputFix{sarifFix{Description: sarifMessage{f.Fix.Title}, ArtifactChanges: []sarifArtifactChange{change}}, x.Name}, true
 }
 
 // location is where l is; an error for a place in the file of a fact.

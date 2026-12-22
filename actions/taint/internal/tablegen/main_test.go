@@ -16,6 +16,13 @@ func TestUpToDate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	adds, err := os.ReadFile("../../schema/webhook-additions.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if spec, err = webhook.Add(spec, adds); err != nil {
+		t.Fatal(err)
+	}
 	over, err := os.ReadFile("../../schema/overrides.tsv")
 	if err != nil {
 		t.Fatal(err)

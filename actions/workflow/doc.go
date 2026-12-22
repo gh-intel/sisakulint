@@ -12,9 +12,9 @@
 //
 // What GitHub does is the reference. Keys and values
 // are checked, the way the template reader does, against the schema of
-// actions/languageservices release-v0.3.61,
+// actions/languageservices release-v0.3.62,
 // workflow-parser/src/workflow-v1.0.json (schema/workflow-v1.0.json,
-// sha256 ba07953f8becf1eae45c56efdbc2577b8121db9f57ed065a4c43edbfaf444c66),
+// sha256 9bd2bcdecc4bcf09bf4ad8b6cb0a14ef03de8314e5f44b71965f88ebf5e2d7b8),
 // with its on replaced by the on-new of actions/runner
 // v2.337.0,
 // src/Sdk/WorkflowParser/workflow-v1.0.json (schema/runner-workflow-v1.0.json,
@@ -37,14 +37,16 @@
 //	string.go     String, Part: a scalar's value and its ${{ }}
 //	workflow.go   Workflow, and the jobs a job needs (NeedClosure)
 //	action.go     ParseActionMetadata, ActionMetadata, ActionInput, ActionOutput, Runs: action.yml
-//	on.go         On, Event, Input, Secret, Output
+//	on.go         On, Event, Input, Secret, Output; On.DispatchChoices: the options of a choice
+//	              input of workflow_dispatch
 //	event.go      EventName: the name of an event; its values are the constants of on-string
 //	              (schema_gen.go)
 //	job.go        Job: runner jobs and calls of reusable workflows, strategy.matrix and the types of
 //	              its values, secrets, the labels of runs-on, defaults.run and Concurrency (of the
 //	              workflow too)
 //	literal.go    MatrixValues: the values an expression that reads only matrix.<key> and its
-//	              properties gives for each combination of the values written
+//	              properties gives for each combination of the values written, a key's
+//	              ${{ }} of fromJSON of strings written in it among them
 //	container.go  Container: a job's container or one of its services
 //	image.go      ImageReference, ImageReferenceOf, DockerImageOf: an image as written
 //	runner_label.go RunnerLabelName, SelfHostedLabel, LinuxLabel, WindowsLabel, MacOSLabel,

@@ -378,3 +378,46 @@ func TestWrittenAliasesAndKeys(t *testing.T) {
 		}
 	}
 }
+
+// TestUncountedWrites: the references written to a file command that are
+// not EnvironmentFileWrites are kept, each place once, with the number of
+// the writes before them, so that the anchors count them.
+func TestUncountedWrites(t *testing.T) {
+	for _, c := range []struct{ run, want string }{
+		// ${{ env.H }} after the = cannot start a name: no line break
+		{`"echo 'a=${{ env.H }}' >> \"$GITHUB_OUTPUT\"; echo '${{ env.H }}=b' >> \"$GITHUB_OUTPUT\""`, `u GITHUB_OUTPUT env.H 0; GITHUB_OUTPUT SideKey env.H`},
+		{`"echo \"a=$H\" >> \"$GITHUB_OUTPUT\"; echo \"$H=b\" >> \"$GITHUB_OUTPUT\""`, `u GITHUB_OUTPUT $H 0; GITHUB_OUTPUT SideKey $H`},
+		{`"echo \"$H=b\" >> \"$GITHUB_ENV\"; echo \"a=${H}\" >> \"$GITHUB_OUTPUT\""`, `GITHUB_ENV SideKey $H; u GITHUB_OUTPUT ${H} 1`},
+		// a length is not the value, and a variable not of env is not a reference
+		{`"echo \"a=${#H}\" >> \"$GITHUB_OUTPUT\"; echo \"a=$V\" >> \"$GITHUB_OUTPUT\""`, ``},
+		// a function called twice writes its place once
+		{`"f() { echo \"a=$H\" >> \"$GITHUB_OUTPUT\"; }; f; f"`, `u GITHUB_OUTPUT $H 0`},
+		// the code after -c of another shell
+		{`"echo \"$H=b\" >> \"$GITHUB_OUTPUT\"; bash -c 'echo \"a=$H\" >> \"$GITHUB_OUTPUT\"; echo \"$H=c\" >> \"$GITHUB_OUTPUT\"'"`, `GITHUB_OUTPUT SideKey $H; u GITHUB_OUTPUT $H 1; GITHUB_OUTPUT SideKey $H`},
+	} {
+		env := "          H: ${{ github.head_ref }}\n"
+		src := "on: pull_request_target\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n" + env + "        run: " + c.run + "\n"
+		w, _ := workflow.Parse(cst.ParseMode([]byte(src), cst.ModeGitHub))
+		if w == nil {
+			t.Fatalf("no workflow: %s", src)
+		}
+		var out []string
+		for _, s := range Analyze(w, nil).Sinks {
+			text := s.Value.Text()
+			u := 0
+			for i, x := range s.EnvironmentFileWrites {
+				for ; u < len(s.UncountedWrites) && s.UncountedWrites[u].Before <= i; u++ {
+					y := s.UncountedWrites[u]
+					out = append(out, fmt.Sprintf("u %s %s %d", y.File, text[y.Span.Start:y.Span.End], y.Before))
+				}
+				out = append(out, fmt.Sprintf("%s %s %s", x.File, x.Side, text[x.Span.Start:x.Span.End]))
+			}
+			for _, y := range s.UncountedWrites[u:] {
+				out = append(out, fmt.Sprintf("u %s %s %d", y.File, text[y.Span.Start:y.Span.End], y.Before))
+			}
+		}
+		if got := strings.Join(out, "; "); got != c.want {
+			t.Errorf("%s:\n got %s\nwant %s", c.run, got, c.want)
+		}
+	}
+}

@@ -1,6 +1,7 @@
 package rules
 
 import (
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -250,6 +251,55 @@ func TestSecretExfiltrationForkPullRequest(t *testing.T) {
 	for _, on := range []string{"pull_request_target", "[pull_request_review, pull_request_target]"} {
 		if got, want := exfilResults(t, exfilRules, wf(on, fork, "$T"), exfilStore(t, untrusted, forkSecrets(false))), []string{"untrusted-destination T api.example.com confirmed"}; !slices.Equal(got, want) {
 			t.Errorf("%s: got %q, want %q", on, got, want)
+		}
+	}
+}
+
+// TestSecretExfiltrationAnswers: on the examples untrusted-destination and
+// fork-pull-request, no answer gives a conditional finding, an answer that
+// removes the harm gives none, and answers that keep the harm give a
+// confirmed finding; the texts of the rule say so, and say no answer that
+// the rule does not take (#1037).
+func TestSecretExfiltrationAnswers(t *testing.T) {
+	example := func(path string) map[string]string {
+		b, err := os.ReadFile("examples/" + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return wfFile(string(b))
+	}
+	const dest = "${{ vars.deploy_host }}"
+	for _, c := range []struct {
+		name  string
+		files map[string]string
+		store *facts.Store
+		want  []string
+	}{
+		{"untrusted-destination, no answer", example("true-positive/secret-exfiltration/untrusted-destination.yml"), exfilStore(t), []string{"untrusted-destination API_KEY www.virustotal.com conditional"}},
+		{"untrusted-destination, trusted", example("true-positive/secret-exfiltration/untrusted-destination.yml"), exfilStore(t, trusted("API_KEY", "www.virustotal.com", true)), nil},
+		{"untrusted-destination, not trusted", example("true-positive/secret-exfiltration/untrusted-destination.yml"), exfilStore(t, trusted("API_KEY", "www.virustotal.com", false)), []string{"untrusted-destination API_KEY www.virustotal.com confirmed"}},
+		{"fork-pull-request, no answer", example("false-positive/secret-exfiltration/fork-pull-request.yml"), exfilStore(t), []string{"untrusted-destination DEPLOY_TOKEN " + dest + " conditional"}},
+		{"fork-pull-request, no secrets to forks", example("false-positive/secret-exfiltration/fork-pull-request.yml"), exfilStore(t, forkSecrets(false)), nil},
+		{"fork-pull-request, secrets to forks, not trusted", example("false-positive/secret-exfiltration/fork-pull-request.yml"), exfilStore(t, forkSecrets(true), trusted("DEPLOY_TOKEN", dest, false)), []string{"untrusted-destination DEPLOY_TOKEN " + dest + " confirmed"}},
+	} {
+		if got := exfilResults(t, exfilRules, c.files, c.store); !slices.Equal(got, c.want) {
+			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
+		}
+	}
+	texts := []string{secretExfiltrationMeta.Problem, secretExfiltrationMeta.Expected, textSecretExfiltrationUntrustedDestination.Detected}
+	for _, f := range secretExfiltrationMeta.FalsePositiveForms {
+		texts = append(texts, f.Text)
+	}
+	for _, s := range texts {
+		for _, stale := range []string{"until a file of facts", "no file of facts says", "assumes that the settings"} {
+			if strings.Contains(s, stale) {
+				t.Errorf("a text of secret-exfiltration has %q: %s", stale, s)
+			}
+		}
+	}
+	for _, s := range []string{"conditional", "confirmed", "--fact"} {
+		if !strings.Contains(secretExfiltrationMeta.Problem, s) {
+			t.Errorf("the Problem of secret-exfiltration does not have %q", s)
 		}
 	}
 }

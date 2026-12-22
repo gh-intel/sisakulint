@@ -149,7 +149,7 @@ func explainRule(w *mdWriter, m Meta, files exampleFiles, sh sharing) {
 		kinds = append(kinds, mdItem{text: md(k.ID.String()), sub: sub})
 	}
 	for _, f := range m.FixKinds {
-		sub := field([]mdItem{{text: nSafety.is(md(f.Safety.String()))}}, nFactKinds, strs(f.FactKinds))
+		sub := field(nil, nFactKinds, strs(f.FactKinds))
 		if len(f.PossibleSideEffects) > 0 {
 			it := mdItem{text: nPossibleSideEffects.name + ":"}
 			for _, e := range f.PossibleSideEffects {

@@ -77,7 +77,7 @@ func TestBaseFor(t *testing.T) {
 }
 
 func TestRegistry(t *testing.T) {
-	b := asking(fixing(ruleOf("b-rule"), FixKind{ID: MustFixKindID("pin"), Title: "pin it", FactKinds: []facts.Kind{facts.KindTestText}, Safety: SafetySafe}), facts.KindTestFlag)
+	b := asking(fixing(ruleOf("b-rule"), FixKind{ID: MustFixKindID("pin"), Title: "pin it", FactKinds: []facts.Kind{facts.KindTestText}}), facts.KindTestFlag)
 	b.UndetectedForms = []UndetectedForm{{ID: MustUndetectedFormID("docker"), Text: "docker:// is not looked at", Disposition: Todo(NeedFact), Examples: []Example{withCause(exampleOf("docker.yml"))}}}
 	b.InconclusiveKinds = []InconclusiveKind{{ID: MustInconclusiveKindID("step-output"), Text: "the output of a step", Disposition: Todo(NeedSameFile), Examples: []Example{exampleOf("step-output.yml")}}}
 	a := ruleOf("a-rule")
@@ -121,7 +121,7 @@ func TestRegistry(t *testing.T) {
 		`"citations":["https://example.com/x"],"targets":["workflow"],`
 	want := `{"schema":"sisakulint/registry/v0","rules":[` +
 		`{"id":"a-rule","default_run":"always","problem":"a rule a-rule detects","expected":"a rule a-rule holds","facets":{"weakness":["script-injection"],"attack_means":["string"]},` + rest + `"finding_kinds":[` + kind("a-rule", "", "") + `],"fix_kinds":[],"undetected_forms":[],"inconclusive_kinds":[],"false_positive_forms":[]},` +
-		`{"id":"b-rule","default_run":"always","problem":"a rule b-rule detects","expected":"a rule b-rule holds","facets":{"weakness":["script-injection"],"attack_means":["string"]},` + rest + `"finding_kinds":[` + kind("b-rule", `"pin"`, `"test.flag"`) + `],"fix_kinds":[{"id":"pin","title":"pin it","fact_kinds":["test.text"],"safety":"safe","possible_side_effects":[]}],` +
+		`{"id":"b-rule","default_run":"always","problem":"a rule b-rule detects","expected":"a rule b-rule holds","facets":{"weakness":["script-injection"],"attack_means":["string"]},` + rest + `"finding_kinds":[` + kind("b-rule", `"pin"`, `"test.flag"`) + `],"fix_kinds":[{"id":"pin","title":"pin it","fact_kinds":["test.text"],"possible_side_effects":[]}],` +
 		`"undetected_forms":[{"id":"docker","text":"docker:// is not looked at","finding_kinds":["b-rule.said"],"disposition":"todo","needs":["fact"],"examples":[` + example("docker.yml") + `]}],` +
 		`"inconclusive_kinds":[{"id":"step-output","text":"the output of a step","disposition":"todo","needs":["same-file"],"examples":[` + example("step-output.yml") + `]}],"false_positive_forms":[]}],"quality_rules":[]}`
 	if string(j) != want {
@@ -159,25 +159,20 @@ func TestRegistryRejects(t *testing.T) {
 		{"two rules, one ID", []Rule{with(func(*Meta) {}), with(func(*Meta) {})}, "twice"},
 		{"unknown fact", []Rule{with(func(m *Meta) { m.FindingKinds[0].FactKinds = []facts.Kind{facts.Kind(200)} })}, "Kind(200)"},
 		{"unknown fact of a fix", []Rule{with(func(m *Meta) {
-			m.FixKinds = []FixKind{{ID: fixF, Title: "t", FactKinds: []facts.Kind{facts.Kind(200)}, Safety: SafetySafe}}
+			m.FixKinds = []FixKind{{ID: fixF, Title: "t", FactKinds: []facts.Kind{facts.Kind(200)}}}
 		})}, "Kind(200)"},
 		{"fix ID twice", []Rule{with(func(m *Meta) {
-			*m = fixing(*m, FixKind{ID: fixF, Title: "t", Safety: SafetySafe}, FixKind{ID: fixF, Title: "u", Safety: SafetyReview, PossibleSideEffects: []ir.SideEffect{ir.SideEffectUnquotedOneWord}})
+			*m = fixing(*m, FixKind{ID: fixF, Title: "t"}, FixKind{ID: fixF, Title: "u", PossibleSideEffects: []ir.SideEffect{ir.SideEffectUnquotedOneWord}})
 		})}, "twice"},
-		{"bad fix ID", []Rule{with(func(m *Meta) { m.FixKinds = []FixKind{{ID: FixKindID{}, Title: "t", Safety: SafetySafe}} })}, "ID"},
-		{"unset safety", []Rule{with(func(m *Meta) { m.FixKinds = []FixKind{{ID: fixF, Title: "t", Safety: SafetyUnset}} })}, "SafetyUnset"},
-		{"a safe fix with a side effect", []Rule{with(func(m *Meta) {
-			m.FixKinds = []FixKind{{ID: fixF, Title: "t", Safety: SafetySafe, PossibleSideEffects: []ir.SideEffect{ir.SideEffectUnquotedOneWord}}}
-		})}, "a safe one none"},
-		{"a fix to review without one", []Rule{with(func(m *Meta) { m.FixKinds = []FixKind{{ID: fixF, Title: "t", Safety: SafetyReview}} })}, "a safe one none"},
+		{"bad fix ID", []Rule{with(func(m *Meta) { m.FixKinds = []FixKind{{ID: FixKindID{}, Title: "t"}} })}, "ID"},
 		{"a side effect twice", []Rule{with(func(m *Meta) {
-			m.FixKinds = []FixKind{{ID: fixF, Title: "t", Safety: SafetyReview, PossibleSideEffects: []ir.SideEffect{ir.SideEffectUnquotedOneWord, ir.SideEffectUnquotedOneWord}}}
+			m.FixKinds = []FixKind{{ID: fixF, Title: "t", PossibleSideEffects: []ir.SideEffect{ir.SideEffectUnquotedOneWord, ir.SideEffectUnquotedOneWord}}}
 		})}, "twice"},
 		{"side effects out of order", []Rule{with(func(m *Meta) {
-			m.FixKinds = []FixKind{{ID: fixF, Title: "t", Safety: SafetyReview, PossibleSideEffects: []ir.SideEffect{ir.SideEffectPatternLiteral, ir.SideEffectUnquotedOneWord}}}
+			m.FixKinds = []FixKind{{ID: fixF, Title: "t", PossibleSideEffects: []ir.SideEffect{ir.SideEffectPatternLiteral, ir.SideEffectUnquotedOneWord}}}
 		})}, "order"},
 		{"a side effect not a value", []Rule{with(func(m *Meta) {
-			m.FixKinds = []FixKind{{ID: fixF, Title: "t", Safety: SafetyReview, PossibleSideEffects: []ir.SideEffect{ir.SideEffect(200)}}}
+			m.FixKinds = []FixKind{{ID: fixF, Title: "t", PossibleSideEffects: []ir.SideEffect{ir.SideEffect(200)}}}
 		})}, "SideEffect(200)"},
 		{"no sources", []Rule{with(func(m *Meta) {
 			m.Citations = nil
@@ -271,7 +266,7 @@ func TestRegistryRejects(t *testing.T) {
 		{"a detected of two lines", []Rule{with(func(m *Meta) { m.FindingKinds[0].Detected = "a\nb" })}, "line break"},
 		{"an impact of two lines", []Rule{with(func(m *Meta) { m.FindingKinds[0].Consequence = "a\nb" })}, "line break"},
 		{"a remedy of two lines", []Rule{with(func(m *Meta) { m.FindingKinds[0].Remedy = "a\nb" })}, "line break"},
-		{"a fix of two lines", []Rule{with(func(m *Meta) { *m = fixing(*m, FixKind{ID: fixF, Title: "a\nb", Safety: SafetySafe}) })}, "line break"},
+		{"a fix of two lines", []Rule{with(func(m *Meta) { *m = fixing(*m, FixKind{ID: fixF, Title: "a\nb"}) })}, "line break"},
 		{"an undetected form of two lines", []Rule{with(func(m *Meta) {
 			m.UndetectedForms = []UndetectedForm{{ID: formL, Text: "a\nb", Disposition: NoAddedGain()}}
 		})}, "line break"},
@@ -296,7 +291,7 @@ func TestRegistryRejects(t *testing.T) {
 			r, _ := facts.ParseRepo("o/r")
 			m.Threat.Incidents = []Incident{{ID: incidentI, Date: MustDate("2026-09-27"), Advisory: MustCitation("https://example.com/a"), Compromised: []facts.Repo{r}, Summary: "s"}}
 		})}, "no kind"},
-		{"a fix no kind refers to", []Rule{with(func(m *Meta) { m.FixKinds = []FixKind{{ID: fixF, Title: "t", Safety: SafetySafe}} })}, "no kind"},
+		{"a fix no kind refers to", []Rule{with(func(m *Meta) { m.FixKinds = []FixKind{{ID: fixF, Title: "t"}} })}, "no kind"},
 		{"an attacker twice", []Rule{with(func(m *Meta) {
 			m.Threat.Actors = append(m.Threat.Actors, Actor{Attacker: AttackerCommenter, Via: "again", Gains: []Gain{GainRunCode}})
 		})}, "twice"},

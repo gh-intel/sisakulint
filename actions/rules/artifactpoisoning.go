@@ -337,7 +337,6 @@ var artifactPoisoningMeta = lint.Meta{
 	FixKinds: []lint.FixKind{{
 		ID:                  RunnerTempPathID,
 		Title:               "put the artifact's files out of the workspace: path: ${{ runner.temp }}/artifacts",
-		Safety:              lint.SafetyReview,
 		PossibleSideEffects: []ir.SideEffect{ir.SideEffectArtifactPathMoved},
 	}},
 }

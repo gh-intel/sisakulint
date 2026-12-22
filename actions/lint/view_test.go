@@ -18,7 +18,7 @@ import (
 type usesRule struct{ id string }
 
 func (r usesRule) Meta() Meta {
-	return fixing(meta(r.id), FixKind{ID: fixF, Title: "write v2", Safety: SafetySafe})
+	return fixing(meta(r.id), FixKind{ID: fixF, Title: "write v2"})
 }
 
 func (r usesRule) Check(_ context.Context, c *RuleContext, v ir.CommitSHAReader) error {
@@ -125,7 +125,7 @@ func TestNarrowedRunMakesOnlyWhatItReads(t *testing.T) {
 			}
 		}
 		rep := Run(context.Background(), in, reg, mapResolver{})
-		if _, err := ApplyFixes(context.Background(), in, reg, mapResolver{}, rep, SafetyReview); err != nil {
+		if _, err := ApplyFixes(context.Background(), in, reg, mapResolver{}, rep, SelectAllFixes()); err != nil {
 			t.Fatal(err)
 		}
 		if len(*made) < 3 { // the run, the check of the fix, the run of ApplyFixes

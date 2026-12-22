@@ -3,8 +3,9 @@
 #   ACTIONS_ALLOW_UNSECURE_COMMANDS to true, and a step comes after.
 # reason: the output is what the script writes at run time. Whether an
 #   attacker controls the printed value is not known.
-# cause: the rule does not yet follow what a script writes to
-#   $GITHUB_OUTPUT.
+# cause: the rule follows what a script writes to $GITHUB_OUTPUT only
+#   when the script writes literal text and ${{ }} that no attacker
+#   controls; here the script writes the text of a file.
 # attack: an attacker who controls the value writes ##[set-env
 #   name=BASH_ENV;]$(id) in it.
 # attack-run-behavior: the step prints the value; were the value an
@@ -19,6 +20,6 @@ jobs:
       ACTIONS_ALLOW_UNSECURE_COMMANDS: true
     steps:
       - id: s
-        run: echo "o=x" >> "$GITHUB_OUTPUT"
+        run: echo "o=$(cat o.txt)" >> "$GITHUB_OUTPUT"
       - run: echo "${{ steps.s.outputs.o }}"
       - run: echo next

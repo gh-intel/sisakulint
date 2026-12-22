@@ -16,7 +16,7 @@ func TestConfigurationKeysOrder(t *testing.T) {
 	for _, k := range configurationKeys {
 		names = append(names, k.name)
 	}
-	want := []string{"exclude", "fail-on", "rule", "skip-rule", "add-rule", "accept", "facts", "repo", "fact", "add-attacker"}
+	want := []string{"exclude", "fail-on", "fail-on-quality", "rule", "skip-rule", "add-rule", "accept", "facts", "repo", "fact", "add-attacker"}
 	if !slices.Equal(names, want) {
 		t.Errorf("the keys are %v, want %v", names, want)
 	}
@@ -109,6 +109,7 @@ func TestConfigurationFileAsFlags(t *testing.T) {
 		{"facts": {"facts.json"}},
 		{"repo": {"o/r"}, "fact": {"repo.public=false", "repo.fork-pr-secrets=false"}},
 		{"add-attacker": {"read-member,triage-account"}},
+		{"rule": {"missing-timeout-minutes"}, "fail-on-quality": {"missing-timeout-minutes"}},
 	}
 	seen := map[string]bool{}
 	for _, c := range cases {

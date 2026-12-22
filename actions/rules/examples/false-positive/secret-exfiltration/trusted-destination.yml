@@ -1,9 +1,9 @@
 # situation: on push, a step uploads a build to VirusTotal with curl and the
 #   secret API_KEY, which VirusTotal issued for this API.
 # reason: no harm: the destination is the service the key is for.
-# cause: the rule does not know the service of a key, and assumes the
-#   destination is not trusted until a file of facts says so
-#   (request.destination-trusted).
+# cause: the rule does not know the service of a key; while no source of
+#   facts answers request.destination-trusted, the finding is conditional on
+#   the destination not being trusted with the key.
 # attack: the attacker takes over the server of the destination, by a breach
 #   of the vendor or by registering the domain when the domain lapses.
 # attack-run-behavior: the request goes to VirusTotal as the key is meant

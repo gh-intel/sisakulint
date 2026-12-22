@@ -869,6 +869,17 @@
       ]
     },
     {
+      "name": "UncountedWrite",
+      "doc": "UncountedWrite is a reference that a run writes to an environment file where an attacker writes nothing of their own with it, which the anchors of the findings count.",
+      "fields": [
+        {"name": "File", "type": "analysis.EnvironmentFile", "doc": "the file command"},
+        {"name": "Text", "type": "string", "doc": "what is written, as written"},
+        {"name": "Before", "type": "int", "doc": "the number of the EnvironmentFileWrites of the sink before it"},
+        {"name": "refIndex", "type": "int", "doc": "of the refs of the sink, for the plan; -1 for a variable", "compare": false},
+        {"name": "start", "type": "int", "doc": "in the value, for the plan", "compare": false}
+      ]
+    },
+    {
       "name": "UndecidedPermission",
       "doc": "UndecidedPermission is a permission of a step of an agent action, or an input of them, whose capabilities the analysis does not decide (actions/agent).",
       "fields": [
@@ -919,6 +930,7 @@
         {"name": "promptRefs", "type": "[]PromptRef", "doc": "the references of its values that reach the agent as text"},
         {"name": "promptDispatch", "type": "bool", "doc": "whether a reference of promptRefs is an input of workflow_dispatch and the step can run on workflow_dispatch past its ifs"},
         {"name": "othersOn", "type": "[]analysis.EventActivity", "doc": "of attackerOn: those on which a run whose actor is not the attacker, whose payload has what they wrote, gets past the ifs (attacker.Table.KeptOthers)"},
+        {"name": "actorRefused", "type": "bool", "doc": "whether the action stops by its check of the actor in every run of each event the step runs on past its ifs (actorRefused): the agent starts in no run, and the events of the other fields leave those events out"},
         {"name": "capabilityGrants", "type": "[]CapabilityGrant", "doc": "what its permissions let the agent do"},
         {"name": "undecidedPermissions", "type": "[]UndecidedPermission", "doc": "its permissions whose capabilities are not decided"},
         {"name": "settingRefs", "type": "[]SettingRef", "doc": "the references of the values of its setting inputs"},
@@ -1965,6 +1977,11 @@
           "doc": "the writes to an environment file whose analysis is inconclusive"
         },
         {
+          "name": "uncountedWrites",
+          "type": "[]UncountedWrite",
+          "doc": "the references it writes to a file command of the runner that are not in environmentFileWrites, because an attacker writes nothing of their own with them there"
+        },
+        {
           "name": "arguments",
           "type": "[]CommandArgument",
           "doc": "for a run of bash or sh, the words of its commands with a value an attacker may control in them"
@@ -2041,6 +2058,17 @@
           "reads": [
             "sink.refs",
             "sink.environment-file-writes",
+            "step-fix.plan"
+          ]
+        },
+        {
+          "name": "UncountedFix",
+          "params": "i int",
+          "result": "FixPlan",
+          "doc": "what the fix of its step gives the reference i of UncountedWrites: that of its reference, or of its variable",
+          "reads": [
+            "sink.refs",
+            "sink.uncounted-writes",
             "step-fix.plan"
           ]
         }

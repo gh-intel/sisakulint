@@ -857,29 +857,6 @@ func TestEndToEnd(t *testing.T) {
 	if again := indent(t, lint.Run(ctx, in, reg, store)); !bytes.Equal(source.ReplaceAll(again, nil), source.ReplaceAll(got, nil)) {
 		t.Errorf("the replay differs:\n%s", again)
 	}
-
-	applied, err := lint.ApplyFixes(ctx, in, reg, store, rep, lint.SafetySafe)
-	if err != nil {
-		t.Fatal(err)
-	}
-	out := applied.Files
-	fixed := fstest.MapFS{}
-	for n, f := range e2eFiles {
-		fixed[n] = f
-		if b, ok := out[facts.MustCleanInputPath(n)]; ok {
-			fixed[n] = &fstest.MapFile{Data: b}
-		}
-	}
-	in2, _ := lint.Enumerate(fixed)
-	for _, f := range lint.Run(ctx, in2, reg, store).Findings {
-		m, _ := reg.Meta(f.Rule)
-		safe := slices.ContainsFunc(m.FixKinds, func(k lint.FixKind) bool {
-			return f.Fix != nil && k.ID == f.Fix.KindID && k.Safety == lint.SafetySafe
-		})
-		if safe {
-			t.Errorf("after the safe fixes, a finding that had a safe fix: %s", f.Detected())
-		}
-	}
 }
 
 // TestRegistryGolden keeps the registry in testdata/registry.golden.json:

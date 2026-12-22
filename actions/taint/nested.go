@@ -30,6 +30,7 @@ func (c scope) nestedScripts(s *Sink) {
 			x.Shell = ShellBash
 		}
 		x.EnvironmentFileWrites, x.InconclusiveWrites, x.Requests, x.VariableCodes = nil, nil, nil, nil
+		x.UncountedWrites = nil
 		x.CallsNotRead = shell.CallsNotRead{}
 		c.fileCommands(&x)
 		x.secretFlow = c.secretFlowOf(&x)
@@ -43,10 +44,20 @@ func (c scope) nestedScripts(s *Sink) {
 				s.VariableCodes = append(s.VariableCodes, v)
 			}
 		}
-		for _, w := range x.EnvironmentFileWrites {
+		// at[j] is the number of the writes of s before the write j of x
+		at := make([]int, len(x.EnvironmentFileWrites)+1)
+		for j, w := range x.EnvironmentFileWrites {
+			at[j] = len(s.EnvironmentFileWrites)
 			if w.RefIndex >= 0 || !hidden(w.Var) {
 				w.Nested = true
 				s.EnvironmentFileWrites = append(s.EnvironmentFileWrites, w)
+			}
+		}
+		at[len(x.EnvironmentFileWrites)] = len(s.EnvironmentFileWrites)
+		for _, u := range x.UncountedWrites {
+			if u.RefIndex >= 0 || !hidden(u.Var) {
+				u.Before = at[u.Before]
+				s.UncountedWrites = append(s.UncountedWrites, u)
 			}
 		}
 		s.InconclusiveWrites = append(s.InconclusiveWrites, x.InconclusiveWrites...)

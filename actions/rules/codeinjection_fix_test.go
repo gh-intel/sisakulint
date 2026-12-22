@@ -14,10 +14,10 @@ import (
 	"github.com/gh-intel/sisakulint/yaml/cst/v1/edit"
 )
 
-// injFixed runs code-injection on the workflow src, applies its fixes of
-// safety, and gives the workflow after them; notes are the notes of the
+// injFixed runs code-injection on the workflow src, applies its fixes of the kinds
+// sel selects, and gives the workflow after them; notes are the notes of the
 // findings without a fix.
-func injFixed(t *testing.T, src string, safety lint.Safety) (out string, notes []string) {
+func injFixed(t *testing.T, src string, sel lint.FixSelection) (out string, notes []string) {
 	t.Helper()
 	rep, in, reg := checkRules(t, []lint.Rule{CodeInjection}, wfFile(src), nil)
 	for _, f := range rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional) {
@@ -27,7 +27,7 @@ func injFixed(t *testing.T, src string, safety lint.Safety) (out string, notes [
 			t.Errorf("a finding with no fix and no reason")
 		}
 	}
-	applied, err := lint.ApplyFixes(context.Background(), in, reg, &refs{}, rep, safety)
+	applied, err := lint.ApplyFixes(context.Background(), in, reg, &refs{}, rep, sel)
 	if err != nil {
 		t.Fatalf("ApplyFixes: %v", err)
 	}
@@ -77,7 +77,7 @@ func TestInjectionFix(t *testing.T) {
 			"on: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          cat <<EOF\n          ${ISSUE_TITLE}\n          EOF\n        env:\n          ISSUE_TITLE: ${{ github.event.issue.title }}\n"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			got, notes := injFixed(t, c.src, lint.SafetyReview)
+			got, notes := injFixed(t, c.src, lint.SelectAllFixes())
 			if got != c.want {
 				t.Errorf("got\n%s\nwant\n%s", got, c.want)
 			}
@@ -105,10 +105,10 @@ func TestInjectionFixReview(t *testing.T) {
 			"on: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/github-script@v7\n        with:\n          script: console.log(process.env.ISSUE_TITLE)\n        env:\n          ISSUE_TITLE: ${{ github.event.issue.title }}\n"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			if got, _ := injFixed(t, c.src, lint.SafetySafe); got != c.src {
+			if got, _ := injFixed(t, c.src, lint.FixSelection{}); got != c.src {
 				t.Errorf("a fix to review is applied as safe:\n%s", got)
 			}
-			got, notes := injFixed(t, c.src, lint.SafetyReview)
+			got, notes := injFixed(t, c.src, lint.SelectAllFixes())
 			if got != c.want || len(notes) != 0 {
 				t.Errorf("got\n%s\nwant\n%s\nnotes %v", got, c.want, notes)
 			}
@@ -141,7 +141,7 @@ func TestInjectionNoFix(t *testing.T) {
 		{"inside a JavaScript string", "on: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/github-script@v7\n        with:\n          script: console.log('x ${{ github.event.issue.title }}')\n", "manual", "JavaScript"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			got, notes := injFixed(t, c.src, lint.SafetyReview)
+			got, notes := injFixed(t, c.src, lint.SelectAllFixes())
 			if got != c.src {
 				t.Errorf("changed:\n%s", got)
 			}
@@ -155,7 +155,7 @@ func TestInjectionNoFix(t *testing.T) {
 // TestInjectionFixPart: a fixable and an unfixable expression in one step;
 // the fix moves the one and leaves the other with its reason.
 func TestInjectionFixPart(t *testing.T) {
-	got, notes := injFixed(t, injStep(`echo ${{ github.event.issue.body }} '${{ github.event.issue.title }}'`), lint.SafetyReview)
+	got, notes := injFixed(t, injStep(`echo ${{ github.event.issue.body }} '${{ github.event.issue.title }}'`), lint.SelectAllFixes())
 	want := injStep(`echo "${ISSUE_BODY}" '${{ github.event.issue.title }}'`) + "        env:\n          ISSUE_BODY: ${{ github.event.issue.body }}\n"
 	if got != want || len(notes) != 1 {
 		t.Errorf("got\n%s\nwant\n%s\nnotes %v", got, want, notes)
@@ -165,7 +165,7 @@ func TestInjectionFixPart(t *testing.T) {
 // A value that may be an array stays, and another expression of the step
 // is moved.
 func TestInjectionFixCollectionPart(t *testing.T) {
-	got, notes := injFixed(t, injStep(`echo "${{ github.event.issue.title || github.event.issue.labels }}" "${{ github.event.issue.body }}"`), lint.SafetyReview)
+	got, notes := injFixed(t, injStep(`echo "${{ github.event.issue.title || github.event.issue.labels }}" "${{ github.event.issue.body }}"`), lint.SelectAllFixes())
 	want := injStep(`echo "${{ github.event.issue.title || github.event.issue.labels }}" "${ISSUE_BODY}"`) + "        env:\n          ISSUE_BODY: ${{ github.event.issue.body }}\n"
 	if got != want || len(notes) != 1 || !strings.Contains(notes[0], "object or an array") {
 		t.Errorf("got\n%s\nwant\n%s\nnotes %v", got, want, notes)
@@ -199,7 +199,7 @@ func TestInjectionFixSameExpression(t *testing.T) {
 // step itself, which the env of the step cannot see.
 func TestInjectionFixStepEnvInExpression(t *testing.T) {
 	src := "on: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"${{ env.T || 'none' }}\"\n        env:\n          T: ${{ github.event.issue.title }}\n"
-	got, notes := injFixed(t, src, lint.SafetyReview)
+	got, notes := injFixed(t, src, lint.SelectAllFixes())
 	if got != src || len(notes) != 1 || !strings.Contains(notes[0], "env of the step") {
 		t.Errorf("got\n%s\nnotes %v", got, notes)
 	}
@@ -207,7 +207,7 @@ func TestInjectionFixStepEnvInExpression(t *testing.T) {
 
 // TestInjectionFixScriptVariable: a name the script uses already.
 func TestInjectionFixScriptVariable(t *testing.T) {
-	got, _ := injFixed(t, injStep("|\n          ISSUE_TITLE=default\n          echo \"${{ github.event.issue.title }}\""), lint.SafetyReview)
+	got, _ := injFixed(t, injStep("|\n          ISSUE_TITLE=default\n          echo \"${{ github.event.issue.title }}\""), lint.SelectAllFixes())
 	if !strings.Contains(got, `echo "${ISSUE_TITLE_2}"`) || !strings.Contains(got, "ISSUE_TITLE_2: ${{ github.event.issue.title }}") {
 		t.Errorf("got\n%s", got)
 	}
@@ -248,7 +248,7 @@ func TestInjectionFixLargeScript(t *testing.T) {
 // where the value was split and globbed: a person looks.
 func TestInjectionFixUnquotedIsReview(t *testing.T) {
 	src := injStep(`echo ${{ github.event.issue.title }}`)
-	if got, _ := injFixed(t, src, lint.SafetySafe); got != src {
+	if got, _ := injFixed(t, src, lint.FixSelection{}); got != src {
 		t.Errorf("applied as safe:\n%s", got)
 	}
 }
@@ -270,7 +270,7 @@ func TestInjectionFixFileCommand(t *testing.T) {
 		{"a heredoc of another form", `'{ printf "t<<EOF\n"; echo "${{ github.event.issue.title }}"; echo EOF; } >> "$GITHUB_OUTPUT"'`, "", 1},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			got, notes := injFixed(t, injStep(c.run), lint.SafetyReview)
+			got, notes := injFixed(t, injStep(c.run), lint.SelectAllFixes())
 			if c.want == "" {
 				c.want = injStep(c.run)
 			}
@@ -287,7 +287,7 @@ func TestInjectionFixFileCommand(t *testing.T) {
 // With safe fixes only, a step whose fix takes line breaks out is left.
 func TestInjectionFixFileCommandSafe(t *testing.T) {
 	src := injStep(`echo "t=${{ github.event.issue.title }}" >> "$GITHUB_OUTPUT"`)
-	if got, _ := injFixed(t, src, lint.SafetySafe); got != src {
+	if got, _ := injFixed(t, src, lint.FixSelection{}); got != src {
 		t.Errorf("a fix to review was applied:\n%s", got)
 	}
 }
@@ -299,10 +299,10 @@ func TestInjectionFixFileCommandSafe(t *testing.T) {
 func TestInjectionFixFileCommandBranch(t *testing.T) {
 	src := "on: pull_request_target\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"h=${{ github.head_ref }}\" >> \"$GITHUB_OUTPUT\"\n"
 	want := "on: pull_request_target\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"h=${HEAD_REF}\" >> \"$GITHUB_OUTPUT\"\n        env:\n          HEAD_REF: ${{ github.head_ref }}\n"
-	if got, _ := injFixed(t, src, lint.SafetyReview); got != want {
+	if got, _ := injFixed(t, src, lint.SelectAllFixes()); got != want {
 		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
-	if got, _ := injFixed(t, src, lint.SafetySafe); got != src {
+	if got, _ := injFixed(t, src, lint.FixSelection{}); got != src {
 		t.Errorf("applied as safe:\n%s", got)
 	}
 }
@@ -339,14 +339,18 @@ func TestInjectionFixWithCommitSHA(t *testing.T) {
 			if !slices.Equal(rules, []string{"code-injection", "commit-sha"}) {
 				t.Fatalf("findings of %v, want one of code-injection and one of commit-sha: the test proves nothing", rules)
 			}
-			for safety, want := range map[lint.Safety]string{lint.SafetyReview: c.review, lint.SafetySafe: ""} {
-				applied, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, safety)
+			for name, sel := range map[string]lint.FixSelection{"all": lint.SelectAllFixes(), "none": {}} {
+				want := c.review
+				if name == "none" {
+					want = ""
+				}
+				applied, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, sel)
 				if err != nil {
-					t.Fatalf("%v: ApplyFixes: %v", safety, err)
+					t.Fatalf("%v: ApplyFixes: %v", name, err)
 				}
 				files := applied.Files
 				if got := string(files[facts.MustCleanInputPath(".github/workflows/w.yml")]); got != want {
-					t.Errorf("%v: got\n%s\nwant\n%s", safety, got, want)
+					t.Errorf("%v: got\n%s\nwant\n%s", name, got, want)
 				}
 			}
 		})
@@ -407,7 +411,7 @@ func TestInjectionFixSideEffects(t *testing.T) {
 // "${NAME}" is one. A person looks.
 func TestInjectionFixCondLeftIsReview(t *testing.T) {
 	src := injStep(`if [[ ${{ github.event.issue.title }} == x ]]; then echo a; fi`)
-	if got, _ := injFixed(t, src, lint.SafetySafe); got != src {
+	if got, _ := injFixed(t, src, lint.FixSelection{}); got != src {
 		t.Errorf("applied as safe:\n%s", got)
 	}
 }
@@ -460,7 +464,7 @@ func TestInjectionFixSharedAcrossRules(t *testing.T) {
 			t.Errorf("the fixes differ: %+v and %+v", fixes[0].Edits, x.Edits)
 		}
 	}
-	a, err := lint.ApplyFixes(context.Background(), in, reg, nil, rep, lint.SafetyReview)
+	a, err := lint.ApplyFixes(context.Background(), in, reg, nil, rep, lint.SelectAllFixes())
 	if err != nil {
 		t.Fatal(err)
 	}

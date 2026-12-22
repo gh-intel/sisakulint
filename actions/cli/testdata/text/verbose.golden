@@ -7,7 +7,7 @@ critical  code-injection.controlled  .github/workflows/env.yml:8:24
     6 |       TITLE: ${{ github.event.issue.title }}
       |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   remedy: pass it through env and read the variable
-  fix (review): move the expressions of the step an attacker controls into its env (1 edits)  [--fix=review]
+  fix: move the expressions of the step an attacker controls into its env (1 edits)  [--fix=code-injection.env-var]
     side effect: The value of the ${{ }} expression is no longer parsed by the program that reads the script (the shell, or the JavaScript runtime of actions/github-script) as part of the script text: characters of the value that the program interpreted before the fix (such as $, `, \, double quotes and line breaks) are taken as plain characters, and a workflow that relied on the program interpreting those characters runs differently.
 
 critical  code-injection.controlled  .github/workflows/env.yml:9:30
@@ -19,7 +19,7 @@ critical  code-injection.controlled  .github/workflows/env.yml:9:30
     6 |       TITLE: ${{ github.event.issue.title }}
       |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   remedy: pass it through env and read the variable
-  fix (review): move the expressions of the step an attacker controls into its env (1 edits)  [--fix=review]
+  fix: move the expressions of the step an attacker controls into its env (1 edits)  [--fix=code-injection.env-var]
     side effect: The value of the ${{ }} expression is no longer parsed by the program that reads the script (the shell, or the JavaScript runtime of actions/github-script) as part of the script text: characters of the value that the program interpreted before the fix (such as $, `, \, double quotes and line breaks) are taken as plain characters, and a workflow that relied on the program interpreting those characters runs differently.
 
 critical  code-injection.controlled  .github/workflows/env.yml:10:30
@@ -31,7 +31,7 @@ critical  code-injection.controlled  .github/workflows/env.yml:10:30
     6 |       TITLE: ${{ github.event.issue.title }}
       |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   remedy: pass it through env and read the variable
-  fix (review): move the expressions of the step an attacker controls into its env (1 edits)  [--fix=review]
+  fix: move the expressions of the step an attacker controls into its env (1 edits)  [--fix=code-injection.env-var]
     side effect: The value of the ${{ }} expression is no longer parsed by the program that reads the script (the shell, or the JavaScript runtime of actions/github-script) as part of the script text: characters of the value that the program interpreted before the fix (such as $, `, \, double quotes and line breaks) are taken as plain characters, and a workflow that relied on the program interpreting those characters runs differently.
 
 critical  code-injection.controlled  .github/workflows/env.yml:11:31
@@ -43,7 +43,7 @@ critical  code-injection.controlled  .github/workflows/env.yml:11:31
     6 |       TITLE: ${{ github.event.issue.title }}
       |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   remedy: pass it through env and read the variable
-  fix (review): move the expressions of the step an attacker controls into its env (1 edits)  [--fix=review]
+  fix: move the expressions of the step an attacker controls into its env (1 edits)  [--fix=code-injection.env-var]
     side effect: The value of the ${{ }} expression is no longer parsed by the program that reads the script (the shell, or the JavaScript runtime of actions/github-script) as part of the script text: characters of the value that the program interpreted before the fix (such as $, `, \, double quotes and line breaks) are taken as plain characters, and a workflow that relied on the program interpreting those characters runs differently.
 
 critical  code-injection.controlled  .github/workflows/issues.yml:11:21
@@ -52,7 +52,7 @@ critical  code-injection.controlled  .github/workflows/issues.yml:11:21
     11 |           echo "${{ github.event.issue.title }}"
        |                     ^^^^^^^^^^^^^^^^^^^^^^^^
   remedy: pass it through env and read the variable
-  fix (review): move the expressions of the step an attacker controls into its env (2 edits)  [--fix=review]
+  fix: move the expressions of the step an attacker controls into its env (2 edits)  [--fix=code-injection.env-var]
     side effect: The value of the ${{ }} expression is no longer parsed by the program that reads the script (the shell, or the JavaScript runtime of actions/github-script) as part of the script text: characters of the value that the program interpreted before the fix (such as $, `, \, double quotes and line breaks) are taken as plain characters, and a workflow that relied on the program interpreting those characters runs differently.
 
 critical  code-injection.wiki  .github/workflows/wiki.yml:8:24
@@ -62,7 +62,7 @@ critical  code-injection.wiki  .github/workflows/wiki.yml:8:24
       |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
   remedy: pass it through env and read the variable
   fact: repo.wiki-open = true
-  fix (review): move the expressions of the step an attacker controls into its env (2 edits)  [--fix=review]
+  fix: move the expressions of the step an attacker controls into its env (2 edits)  [--fix=code-injection.env-var]
     side effect: The value of the ${{ }} expression is no longer parsed by the program that reads the script (the shell, or the JavaScript runtime of actions/github-script) as part of the script text: characters of the value that the program interpreted before the fix (such as $, `, \, double quotes and line breaks) are taken as plain characters, and a workflow that relied on the program interpreting those characters runs differently.
 
 high  commit-sha.unpinned  .github/workflows/alias.yml:6:36 via alias at 10:15

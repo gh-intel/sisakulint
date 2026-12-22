@@ -98,7 +98,6 @@ func factsOf(r lint.Finding, known map[string]facts.RawAnswer) []factLine {
 
 type fixLine struct {
 	kind        lint.FixKindID
-	safety      lint.Safety
 	title       string
 	sideEffects []ir.SideEffect // in the order of the values, each once
 }
@@ -291,7 +290,7 @@ func (f fold) key() string {
 		fmt.Fprintf(&b, " nofix %d %q", f.noFix.Reason, f.noFix.Note)
 	}
 	if x := f.fix; x != nil {
-		fmt.Fprintf(&b, " fix %q %d", x.kind, x.safety)
+		fmt.Fprintf(&b, " fix %q", x.kind)
 	}
 	return b.String()
 }
@@ -394,7 +393,7 @@ func kindFix(reg *lint.Registry, r lint.Finding) *fixLine {
 	if !ok {
 		title = "a fix of the kind " + f.KindID.String()
 	}
-	return &fixLine{kind: f.KindID, safety: k.Safety, title: title, sideEffects: slices.Clone(f.SideEffects)}
+	return &fixLine{kind: f.KindID, title: title, sideEffects: slices.Clone(f.SideEffects)}
 }
 
 // findingFix is the fix of r with its own title (--detail full), or nil.
@@ -403,8 +402,7 @@ func findingFix(reg *lint.Registry, r lint.Finding) *fixLine {
 	if f == nil {
 		return nil
 	}
-	k, _ := fixKind(reg, r.Rule, f.KindID)
-	return &fixLine{kind: f.KindID, safety: k.Safety, title: f.Title, sideEffects: slices.Clone(f.SideEffects)}
+	return &fixLine{kind: f.KindID, title: f.Title, sideEffects: slices.Clone(f.SideEffects)}
 }
 
 // fixKind is the fix kind k of the rule id in the registry.

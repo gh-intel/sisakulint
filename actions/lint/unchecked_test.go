@@ -34,7 +34,7 @@ func (a ownSaid) MarshalJSON() ([]byte, error) {
 // bumper reports each step whose uses is at @v4, and fixes it to @v5: its
 // fix changes uses.ref of the summary of that uses.
 func bumper() Rule {
-	m := fixing(ruleOf("bumper"), FixKind{ID: fixF, Title: "bump", Safety: SafetySafe})
+	m := fixing(ruleOf("bumper"), FixKind{ID: fixF, Title: "bump"})
 	return testRule{meta: m, check: func(_ context.Context, c *RuleContext) error {
 		for _, s := range steps(c) {
 			if s.Uses.Status != workflow.Present {
@@ -88,7 +88,7 @@ func uncheckedAfter(t *testing.T, files map[string]string, rules []Rule, skip ..
 	if len(rep.Errors) != 0 {
 		t.Fatalf("errors %+v", rep.Errors)
 	}
-	return ApplyFixes(context.Background(), in, reg, mapResolver{}, rep, SafetySafe)
+	return ApplyFixes(context.Background(), in, reg, mapResolver{}, rep, SelectAllFixes())
 }
 
 var workflowOnly = []InputKind{InputKindWorkflow}
@@ -126,7 +126,7 @@ func TestUncheckedByTheFields(t *testing.T) {
 // not a checkout).
 func TestUncheckedNotWhenNoFieldChanges(t *testing.T) {
 	a, err := uncheckedAfter(t, map[string]string{wfPath: twoSteps},
-		[]Rule{marker("mark", "m", SafetySafe), reader("uses-reader", workflowOnly, ir.FieldUsesRef, ir.FieldUsesRepo)}, "uses-reader")
+		[]Rule{marker("mark", "m"), reader("uses-reader", workflowOnly, ir.FieldUsesRef, ir.FieldUsesRepo)}, "uses-reader")
 	if err != nil || len(a.Unchecked) != 0 || len(a.Files) != 1 {
 		t.Errorf("unchecked %+v, files %d, %v", a.Unchecked, len(a.Files), err)
 	}
@@ -178,7 +178,7 @@ func TestUncheckedAfterTwoSelects(t *testing.T) {
 	}
 	in, _ := Enumerate(fstest.MapFS{wfPath: {Data: []byte(twoSteps)}})
 	rep := Run(context.Background(), in, reg, mapResolver{})
-	a, err := ApplyFixes(context.Background(), in, reg, mapResolver{}, rep, SafetySafe)
+	a, err := ApplyFixes(context.Background(), in, reg, mapResolver{}, rep, SelectAllFixes())
 	if err != nil || len(a.Unchecked) != 1 || a.Unchecked[0].Rule != MustRuleID("uses-reader") {
 		t.Errorf("unchecked %+v, %v", a.Unchecked, err)
 	}
@@ -196,7 +196,7 @@ func TestUncheckedPanicIsAnError(t *testing.T) {
 		panic("the analysis failed")
 	}
 	t.Cleanup(func() { newIR = ir.New })
-	a, err := ApplyFixes(context.Background(), in, reg, mapResolver{}, rep, SafetySafe)
+	a, err := ApplyFixes(context.Background(), in, reg, mapResolver{}, rep, SelectAllFixes())
 	if err == nil || a.Files != nil {
 		t.Errorf("files %v, err %v", a.Files, err)
 	}
@@ -205,7 +205,7 @@ func TestUncheckedPanicIsAnError(t *testing.T) {
 // TestFixResultJSON: unchecked_rules is in the fix of the report, the IDs
 // of the rules; [] when there is none.
 func TestFixResultJSON(t *testing.T) {
-	rep := Report{Fix: &FixResult{Safety: SafetySafe, Error: "it failed", UncheckedRules: []Unchecked{{Rule: MustRuleID("watcher")}}}}
+	rep := Report{Fix: &FixResult{Error: "it failed", UncheckedRules: []Unchecked{{Rule: MustRuleID("watcher")}}}}
 	b, err := rep.MarshalJSON()
 	if err != nil {
 		t.Fatal(err)
@@ -216,7 +216,7 @@ func TestFixResultJSON(t *testing.T) {
 	if err := schemas(t).Validate("report-v0.json", "#", b); err != nil {
 		t.Errorf("the report does not fit report-v0.json: %v", err)
 	}
-	rep.Fix = &FixResult{Safety: SafetySafe}
+	rep.Fix = &FixResult{}
 	b, _ = rep.MarshalJSON()
 	if !strings.Contains(string(b), `"unchecked_rules":[]`) {
 		t.Errorf("unchecked_rules is required: %s", b)
@@ -245,7 +245,7 @@ func TestUncheckedEmptyOnAnError(t *testing.T) {
 // on push: its edit is in on, out of the summary of the checkout, which is
 // gone after it (its events are none).
 func retarget() Rule {
-	m := fixing(ruleOf("retarget"), FixKind{ID: fixF, Title: "push", Safety: SafetySafe})
+	m := fixing(ruleOf("retarget"), FixKind{ID: fixF, Title: "push"})
 	return testRule{meta: m, check: func(_ context.Context, c *RuleContext) error {
 		i := bytes.Index(c.tree.Bytes(), []byte("on: pull_request_target"))
 		if i < 0 || len(steps(c)) == 0 {

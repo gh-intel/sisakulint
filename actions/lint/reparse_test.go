@@ -22,7 +22,7 @@ import (
 // stays without it.
 func TestFixIsReparsed(t *testing.T) {
 	fixer := meta("fixer")
-	fixer = fixing(fixer, FixKind{ID: fixF, Title: "f", Safety: SafetySafe})
+	fixer = fixing(fixer, FixKind{ID: fixF, Title: "f"})
 	mark := func(c *RuleContext, s workflow.Step) FindingDraft {
 		return FindingDraft{Args: said("x"), Location: At(c.input, s.Base), Fix: &Fix{KindID: fixF, Title: "f", Edits: []edit.Edit{markEdit(c, s, "m")}}}
 	}
@@ -95,7 +95,7 @@ func TestFixCheckLimitBroken(t *testing.T) {
 	}
 	b.WriteString("      - run: echo last\n")
 	fixer := meta("fixer")
-	fixer = fixing(fixer, FixKind{ID: fixF, Title: "f", Safety: SafetySafe})
+	fixer = fixing(fixer, FixKind{ID: fixF, Title: "f"})
 	var last atomic.Int32 // Check runs at once on the fixed inputs
 	rep := run(t, wf(b.String()), nil, unmarkedStep(fixer, func(c *RuleContext, s workflow.Step) FindingDraft {
 		k := fixF
@@ -133,7 +133,7 @@ func TestFixCheckLimit(t *testing.T) {
 		b.WriteString("      - run: echo " + strings.Repeat("x", i%7+1) + "\n")
 	}
 	fixer := meta("fixer")
-	fixer = fixing(fixer, FixKind{ID: fixF, Title: "f", Safety: SafetySafe})
+	fixer = fixing(fixer, FixKind{ID: fixF, Title: "f"})
 	rep := run(t, wf(b.String()), nil, unmarkedStep(fixer, func(c *RuleContext, s workflow.Step) FindingDraft {
 		return FindingDraft{Args: said("x"), Location: At(c.input, s.Base), Fix: &Fix{KindID: fixF, Title: "f", Edits: []edit.Edit{markEdit(c, s, "m")}}}
 	}))
@@ -158,7 +158,7 @@ func TestFixCheckLimit(t *testing.T) {
 
 func TestRuleCannotSayLimit(t *testing.T) {
 	fixer := meta("fixer")
-	fixer = fixing(fixer, FixKind{ID: fixF, Title: "f", Safety: SafetySafe})
+	fixer = fixing(fixer, FixKind{ID: fixF, Title: "f"})
 	rep := run(t, wf(twoSteps), nil, unmarkedStep(fixer, func(c *RuleContext, s workflow.Step) FindingDraft {
 		return FindingDraft{Args: said("x"), Location: At(c.input, s.Base), NoFix: &NoFix{Reason: ir.NoFixReasonTooManyFixes}}
 	}))
@@ -176,7 +176,7 @@ func TestParallelChecksAreDeterministic(t *testing.T) {
 		b.WriteString("      - run: echo " + strings.Repeat("y", i%5+1) + "\n")
 	}
 	fixer := meta("fixer")
-	fixer = fixing(fixer, FixKind{ID: fixF, Title: "f", Safety: SafetySafe})
+	fixer = fixing(fixer, FixKind{ID: fixF, Title: "f"})
 	var first []byte
 	for i := range 5 {
 		// every third fix leaves its finding, so that errors come out of the checks too
@@ -214,7 +214,7 @@ func everyStepOr(m Meta, k int) Rule {
 // fix; the fix must close every one of them.
 func TestSharedFix(t *testing.T) {
 	fixer := meta("fixer")
-	fixer = fixing(fixer, FixKind{ID: fixF, Title: "f", Safety: SafetySafe})
+	fixer = fixing(fixer, FixKind{ID: fixF, Title: "f"})
 	var checks atomic.Int32
 	many := func(n int, closes func(i int) bool) Rule {
 		return testRule{meta: fixer, check: func(_ context.Context, c *RuleContext) error {

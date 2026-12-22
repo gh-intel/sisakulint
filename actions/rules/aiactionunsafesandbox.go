@@ -38,7 +38,7 @@ const reachDispatch = ". On workflow_dispatch, the one who dispatches the workfl
 // the reach of a step: of what, on a step whose prompt has an input of
 // workflow_dispatch.
 func promptDispatchText(what string) string {
-	return what + ", of a step that can run on workflow_dispatch and whose prompt has a ${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs): " + dispatcherChooses
+	return what + ", of a step that can run on workflow_dispatch and whose prompt has a ${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs): " + dispatcherChooses + choiceSafe
 }
 
 // reachOrDispatch reports a place of a step that no attacker's text
@@ -59,6 +59,9 @@ func (aiActionUnsafeSandbox) Check(_ context.Context, c *lint.RuleContext, v ir.
 		if s.Substituted() {
 			substitutedAgent(c, s.At(), s.Chain())
 			continue
+		}
+		if s.ActorRefused() {
+			continue // the action stops before the agent starts, in every run of the step
 		}
 		rp := agentPlace{c: c, at: s.At(), chain: s.Chain(), inner: s.InnerAt()}
 		// what the attacker wrote reaches the agent: the payload of a run, or
