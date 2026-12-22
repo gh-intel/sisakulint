@@ -406,6 +406,85 @@ jobs:
 		"run needs.a.outputs.v NotControlled")
 }
 
+// steps.<id>.outputs.<name> of a step of the same job whose script writes
+// the output to $GITHUB_OUTPUT only as literal text, or as literal text and
+// ${{ }} of which no reference is controlled or inconclusive, gives
+// nothing (#736); a ${{ }} an attacker controls, a variable, a line not
+// read, or a step not a script keeps it inconclusive.
+func TestAnalyzeStepOutputsWritten(t *testing.T) {
+	job := func(run string) string {
+		return `on: issues
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - id: s
+        run: ` + run + `
+      - id: u
+        uses: some/action@v1
+      - run: echo "${{ steps.s.outputs.v }} ${{ steps.u.outputs.v }}"
+`
+	}
+	check(t, job(`echo "v=true" >> "$GITHUB_OUTPUT"`), false,
+		"run steps.s.outputs.v NotControlled",
+		"run steps.u.outputs.v Inconclusive step-output-remote-action")
+	check(t, job(`echo "v=x-${{ github.sha }}" >> "$GITHUB_OUTPUT"`), false,
+		"run github.sha NotControlled",
+		"run steps.s.outputs.v NotControlled",
+		"run steps.u.outputs.v Inconclusive step-output-remote-action")
+	for _, run := range []string{
+		`echo "v=${{ github.event.issue.title }}" >> "$GITHUB_OUTPUT"`,
+		`echo "v=$X" >> "$GITHUB_OUTPUT"`,
+		`echo "v=$(cat f)" >> "$GITHUB_OUTPUT"`,
+		`echo "v=$(cat ${{ github.sha }})" >> "$GITHUB_OUTPUT"`,
+		`echo "v=1" >> "$GITHUB_OUTPUT"; printf '%s\n' "$X" >> "$GITHUB_OUTPUT"`,
+		`echo "w=1" >> "$GITHUB_OUTPUT"`,
+	} {
+		got := []string{"run steps.s.outputs.v Inconclusive step-output-run", "run steps.u.outputs.v Inconclusive step-output-remote-action"}
+		if strings.Contains(run, "issue.title") {
+			got = append([]string{"run github.event.issue.title Controlled issues"}, got...)
+		}
+		if strings.Contains(run, "github.sha") {
+			got = append([]string{"run github.sha NotControlled"}, got...)
+		}
+		check(t, job(run), false, got...)
+	}
+}
+
+// needs, toJson(needs) and needs.<id>.outputs read every output of the
+// jobs needed: nothing when each output is decided as
+// needs.<id>.outputs.<name> is, and a job needed with no outputs has none;
+// one output that is not decided keeps it inconclusive (#767).
+func TestAnalyzeNeedsWholeWritten(t *testing.T) {
+	wf := func(write string) string {
+		return `on: issues
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    outputs:
+      v: ${{ steps.s.outputs.v }}
+    steps:
+      - id: s
+        run: echo "v=` + write + `" >> "$GITHUB_OUTPUT"
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo
+  b:
+    needs: [a, c]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo '${{ toJson(needs) }}' '${{ toJson(needs.a.outputs) }}'
+`
+	}
+	check(t, wf("bat"), false,
+		"run needs NotControlled",
+		"run needs.a.outputs NotControlled")
+	check(t, wf("$X"), false,
+		"run needs Inconclusive job-output",
+		"run needs.a.outputs Inconclusive job-output")
+}
+
 // The kind of needs.<id>.outputs is the form of the job needed; a job not
 // in needs gives nothing, and a composite action has no
 // needs.
@@ -541,7 +620,8 @@ func TestAnalyzeEnvFanOut(t *testing.T) {
 }
 
 // Steps and needs written out whole, or a step
-// or a job of them whole, have their outputs in them.
+// or a job of them whole, have their outputs in them; a job needed with
+// no outputs has none that an attacker may write.
 func TestAnalyzeWholeOutputs(t *testing.T) {
 	check(t, `on: issues
 jobs:
@@ -559,8 +639,8 @@ jobs:
 `, false,
 		"run steps Inconclusive step-output-remote-action",
 		"run steps.s Inconclusive step-output-remote-action",
-		"run needs Inconclusive job-output",
-		"run needs.a Inconclusive job-output",
+		"run needs NotControlled",
+		"run needs.a NotControlled",
 		"run steps.s.outcome NotControlled",
 		"run needs.a.result NotControlled")
 }

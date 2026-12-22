@@ -276,11 +276,11 @@ const dispatcherChooses = "whoever dispatches the workflow chooses the value of 
 // valueGaps are the inconclusive kinds of a value a rule reads:
 // what an attacker may control of it is not analyzed.
 var valueGaps = []lint.InconclusiveKind{
-	{ID: inconclusiveKind(analysis.InconclusiveRefStepRun), Text: "the output of a step that runs a script (steps.<id>.outputs), which the script writes to $GITHUB_OUTPUT", Disposition: lint.Todo(lint.NeedSameFile)},
+	{ID: inconclusiveKind(analysis.InconclusiveRefStepRun), Text: "the output of a step that runs a script (steps.<id>.outputs), which the script writes to $GITHUB_OUTPUT, unless the script writes the output only as literal text and ${{ }} of which no reference is one that an attacker controls or one that is inconclusive", Disposition: lint.Todo(lint.NeedSameFile)},
 	{ID: inconclusiveKind(analysis.InconclusiveRefStepLocalAction), Text: "the output of a step that uses a local action (./, in the workspace of the job, which is the repository that the job checks out; $/, the repository of the action)", Disposition: lint.Todo(lint.NeedRepoFile)},
 	{ID: inconclusiveKind(analysis.InconclusiveRefStepRemoteAction), Text: "the output of a step that uses an action of another repository", Disposition: lint.Todo(lint.NeedFact)},
 	{ID: inconclusiveKind(analysis.InconclusiveRefStepDocker), Text: "the output of a step that runs a Docker image (docker://), which the image writes at run time", Disposition: lint.Limitation(lint.DeciderRunTime)},
-	{ID: inconclusiveKind(analysis.InconclusiveRefJob), Text: "the output of another job of the workflow (needs.<id>.outputs)", Disposition: lint.Todo(lint.NeedSameFile)},
+	{ID: inconclusiveKind(analysis.InconclusiveRefJob), Text: "the output of another job of the workflow (needs.<id>.outputs), unless the value of the output in jobs.<id>.outputs is literal text and outputs of steps that run a script, and each of the scripts writes the output of the step only as literal text and ${{ }} of which no reference is one that an attacker controls or one that is inconclusive", Disposition: lint.Todo(lint.NeedSameFile)},
 	{ID: inconclusiveKind(analysis.InconclusiveRefJobLocalCall), Text: "the output of a job that calls a reusable workflow of the same repository", Disposition: lint.Todo(lint.NeedRepoFile)},
 	{ID: inconclusiveKind(analysis.InconclusiveRefJobRemoteCall), Text: "the output of a job that calls a reusable workflow of another repository", Disposition: lint.Todo(lint.NeedFact)},
 	{ID: inputDispatch, Text: "an input of workflow_dispatch (inputs, github.event.inputs): " + dispatcherChooses, Disposition: lint.Limitation(lint.DeciderDispatcher)},
