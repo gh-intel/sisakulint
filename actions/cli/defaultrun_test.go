@@ -93,6 +93,8 @@ func TestDefaultRunFacts(t *testing.T) {
 		{"--fact answering", []string{"--root", dir, "--fact", "package.advisories[package=actions/download-artifact]=[]"}, true, false},
 		{"--rule names the rule", []string{"--root", dir, "--rule", "known-vulnerable-actions"}, true, false},
 		{"--skip-rule names the rule", []string{"--root", dir, "--skip-rule", "known-vulnerable-actions"}, false, false},
+		{"--add-rule names the rule", []string{"--root", dir, "--add-rule", "known-vulnerable-actions"}, true, false},
+		{"--add-rule and --skip-rule name the rule", []string{"--root", dir, "--add-rule", "known-vulnerable-actions", "--skip-rule", "known-vulnerable-actions"}, false, false},
 		{"--rule names another rule", []string{"--root", dir, "--rule", "commit-sha"}, false, false},
 	} {
 		text := run(t, raw(append(slices.Clone(c.args), "--color", "never", "--detail", "summary")...))

@@ -132,6 +132,13 @@ var configurationKeys = []configurationKey{
 		read:  func(o *options, _ *configurationKey, s string, _ valueOrigin) error { return o.skip.Set(s) },
 	},
 	{
+		name:  "add-rule",
+		form:  formList,
+		help:  "also run the rule with this ID, or the rules with these IDs joined by commas, in addition to the rules that run by default (or that --rule or --skip-rule choose), whatever the default run of the rule (default_run in the JSON of --registry); a rule that --skip-rule names does not run. A rule that this flag adds is not in skipped_rules of the report",
+		merge: mergeUnion,
+		read:  func(o *options, _ *configurationKey, s string, _ valueOrigin) error { return o.add.Set(s) },
+	},
+	{
 		name:  "accept",
 		form:  formOne,
 		help:  "a file of acceptances (schema/acceptances-v0.json): a finding whose certainty is inconclusive, and whose rule, inconclusive kind, input, key_path, span_text and span_lines are equal to those of an entry of the file, does not add 8 to the exit code, and the report keeps the finding with the reason of the entry. When the rule of an entry ran and the input of the entry was read, and the entry matches no inconclusive finding, a line on stderr names the entry; the line does not change the exit code. When the rule of an entry did not run or the input of the entry was not read, nothing is written about the entry",
@@ -206,6 +213,11 @@ func (o *options) givenBy(k *configurationKey, from valueOrigin) string {
 // mergeSelection, which mergeValues leaves from one place only.
 func (o *options) chooseRules(values []keyValue) {
 	for _, v := range values {
+		if v.key.name == "add-rule" && o.selectBy == "" {
+			o.selectBy, o.selectedInFile = o.givenBy(v.key, v.from), v.from == originFile
+		}
+	}
+	for _, v := range values {
 		if v.key.merge == mergeSelection {
 			o.selectBy, o.selectedInFile = o.givenBy(v.key, v.from), v.from == originFile
 		}
@@ -216,6 +228,7 @@ func (o *options) chooseRules(values []keyValue) {
 	case o.skip.set:
 		o.selection = lint.Skip(o.skip.of...)
 	}
+	o.selection = o.selection.With(o.add.of...)
 }
 
 // fileError is the error err of the file p that a key names, given at by
