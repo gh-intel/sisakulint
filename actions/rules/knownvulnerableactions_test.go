@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/gh-intel/sisakulint/actions/facts"
+	"github.com/gh-intel/sisakulint/actions/internal/githubtest"
 	"github.com/gh-intel/sisakulint/actions/lint"
 )
 
@@ -108,6 +109,38 @@ func TestKnownVulnerableUpperCase(t *testing.T) {
 	rep := kvaRun(t, kvaStep("Actions/Download-Artifact@"+kvaSHA), kvaFacts(t, kvaDownload("refs/tags/v4.1.2")...))
 	if kvaKinds(rep) != "advisory-high" {
 		t.Errorf("got %s", kvaKinds(rep))
+	}
+}
+
+// TestKnownVulnerablePackageCase: GitHub compares the package with case when
+// the question has a version, so the package is asked as the uses writes it,
+// of a tag, of a commit and of the path of an action. The severity, the
+// commit and the action at a path are made up.
+func TestKnownVulnerablePackageCase(t *testing.T) {
+	const sha = "5555555555555555555555555555555555555555"
+	for _, c := range []struct{ uses, pkg string }{
+		{"Samsung/CredSweeper@v1.16.0", "Samsung/CredSweeper"},
+		{"Samsung/CredSweeper@" + sha, "Samsung/CredSweeper"},
+		{"Samsung/CredSweeper/Sub/Path@v1.16.0", "Samsung/CredSweeper/Sub/Path"},
+	} {
+		t.Run(c.uses, func(t *testing.T) {
+			s := githubtest.New(t, map[string]string{
+				"/repos/samsung/credsweeper/commits/refs/tags/v1.16.0": sha,
+			})
+			s.Network("samsung/credsweeper", githubtest.Repo{Refs: map[string]string{"refs/tags/v1.16.0": sha}})
+			body := `[{"ghsa_id":"GHSA-q5pw-pp6j-mvfc","severity":"high","withdrawn_at":null,"vulnerabilities":[{"package":{"ecosystem":"actions","name":"` + c.pkg + `"},"vulnerable_version_range":">= 1.11.6, < 1.17.0","first_patched_version":"1.17.0"}]}]`
+			s.Advisories(c.pkg, body)
+			s.Advisories(strings.ToLower(c.pkg), body) // without a version GitHub finds either
+			s.Advisories(c.pkg+"@v1.16.0", body)
+			rep := kvaRun(t, kvaStep(c.uses), s.Resolver())
+			found := rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)
+			if len(found) != 1 {
+				t.Fatalf("got %q, want one finding", kvaKinds(rep))
+			}
+			if a := found[0].Args.(KnownVulnerableActionsAdvisoryHigh); a.GHSAID.String() != "GHSA-q5pw-pp6j-mvfc" || a.Package.String() != c.pkg {
+				t.Errorf("got %s of %s", a.GHSAID, a.Package)
+			}
+		})
 	}
 }
 

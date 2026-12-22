@@ -32,7 +32,7 @@
       "x-go-type": "RefCommit"
     },
     "package-name": {
-      "description": "The name of a package of the actions ecosystem of the GitHub Advisory Database: owner/repo of an action or a reusable workflow, and the path to the action or the workflow in the repository when the action or the workflow is not at the root. GitHub compares owner and repo without case; sisakulint writes owner and repo in lower case, and the path as written.",
+      "description": "The name of a package of the actions ecosystem of the GitHub Advisory Database: owner/repo of an action or a reusable workflow, and the path to the action or the workflow in the repository when the action or the workflow is not at the root. sisakulint keeps the name as the workflow writes the name, because GitHub compares owner and repo with case when a question about advisories has a version. An answer for one spelling of owner and repo answers each other spelling that has no separate answer.",
       "type": "string",
       "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[^@\\s]+)?$",
       "x-go-type": "PackageName"

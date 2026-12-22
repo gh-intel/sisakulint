@@ -40,10 +40,10 @@ func TestWalkedInputPath(t *testing.T) {
 
 func TestPackageName(t *testing.T) {
 	for _, c := range []struct{ in, want string }{
-		{"Tj-Actions/Changed-Files", "tj-actions/changed-files"},
+		{"Samsung/CredSweeper", "Samsung/CredSweeper"},
 		{"super-linter/super-linter/slim", "super-linter/super-linter/slim"},
 		{"github/codeql-action/init", "github/codeql-action/init"},
-		{"Owner/Repo/Some/Path", "owner/repo/Some/Path"},
+		{"Owner/Repo/Some/Path", "Owner/Repo/Some/Path"},
 	} {
 		p, err := ParsePackageName(c.in)
 		if err != nil || p.String() != c.want {

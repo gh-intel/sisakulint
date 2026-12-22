@@ -637,9 +637,11 @@ type WorkflowFile struct {
 // PackageName is the name of a package of the actions ecosystem of the
 // GitHub Advisory Database ($defs/package-name): owner/repo, and the path
 // of the action or the reusable workflow in the repository when it is not
-// at the root. ParsePackageName writes owner and repo in lower case, as
-// GitHub compares them, and the path as written. The zero PackageName is
-// none.
+// at the root. It is kept as written: GET /advisories with a version in
+// affects compares owner and repo with case. Two spellings of one package
+// are not ==, and folded gives what they share: a file of facts or --fact
+// that answers one spelling answers the others (spellings). The zero
+// PackageName is none.
 type PackageName struct{ s string }
 
 var packagePath = regexp.MustCompile(`^[^@\s]+$`)
@@ -651,11 +653,16 @@ func ParsePackageName(s string) (PackageName, error) {
 	if !ok || !repoPart.MatchString(owner) || !repoPart.MatchString(repo) || hasPath && !packagePath.MatchString(path) {
 		return PackageName{}, fmt.Errorf("%q is not owner/repo or owner/repo/path", s)
 	}
-	n := strings.ToLower(owner) + "/" + strings.ToLower(repo)
-	if hasPath {
-		n += "/" + path
+	return PackageName{s}, nil
+}
+
+// folded is p with owner and repo in lower case, and the path as written.
+func (p PackageName) folded() PackageName {
+	parts := strings.SplitN(p.s, "/", 3)
+	for i := range min(len(parts), 2) {
+		parts[i] = strings.ToLower(parts[i])
 	}
-	return PackageName{n}, nil
+	return PackageName{strings.Join(parts, "/")}
 }
 
 func (p PackageName) String() string { return p.s }

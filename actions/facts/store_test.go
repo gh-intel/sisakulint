@@ -241,6 +241,53 @@ func TestStoreAdvisories(t *testing.T) {
 	}
 }
 
+// TestPackageSpellings: an answer for a package written in one case answers
+// the package written in another, in a file of facts (after Of too) and in
+// --fact; a spelling with an answer of its own keeps it, since GitHub can
+// answer two spellings differently and a Recorder writes both. The path is
+// compared with case.
+func TestPackageSpellings(t *testing.T) {
+	const adv = `[{"ghsa_id":"GHSA-q5pw-pp6j-mvfc","severity":"high","vulnerable_version_range":"< 2"}]`
+	entry := func(pkg, value string) string {
+		return `{"query":{"kind":"package.advisories","package":"` + pkg + `","version":"v1"},"state":"found","value":` + value + `}`
+	}
+	s, err := LoadStore([]byte(file(entry("Samsung/CredSweeper", adv), entry("samsung/credsweeper", "[]"), entry("o/r/Path", adv))))
+	if err != nil {
+		t.Fatal(err)
+	}
+	of, err := s.Of(mustRepo(t, "o/r"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	args, err := Arguments(s.Entries())
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, _ := ParsePackageVersion("v1")
+	for name, r := range map[string]Resolver{"file": s, "of": of, "arguments": args} {
+		for _, c := range []struct {
+			pkg   string
+			state State
+			n     int
+		}{
+			{"Samsung/CredSweeper", StateFound, 1},
+			{"samsung/credsweeper", StateFound, 0},
+			{"SAMSUNG/credsweeper", StateFound, 1},
+			{"O/R/Path", StateFound, 1},
+			{"o/r/path", StateUnknown, 0},
+			{"samsung/credsweeper2", StateUnknown, 0},
+		} {
+			p, err := ParsePackageName(c.pkg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if a := (PackageAdvisories{Package: p, Version: v}).Ask(context.Background(), r); a.State != c.state || len(a.Value) != c.n {
+				t.Errorf("%s: %s = %+v, want %v with %d", name, c.pkg, a, c.state, c.n)
+			}
+		}
+	}
+}
+
 func TestStoreUsesTarget(t *testing.T) {
 	file := "{\"schema\":\"sisakulint/facts/v0\",\"facts\":[\n" +
 		`{"query":{"kind":"action.runs-using","repo":"actions/cache","path":"restore","ref":"v4"},"state":"found","value":"node20"},` + "\n" +

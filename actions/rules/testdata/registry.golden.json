@@ -27673,7 +27673,11 @@
             "observed": [
               {
                 "date": "2026-10-15",
-                "what": "affects=actions/download-artifact@v4, @4 and @4.1.2 gave GHSA-cxww-7g56-2vh6 (>= 4.0.0, < 4.1.3), @4.1.3 none; affects=tj-actions/changed-files@main gave none; the package was compared without case, and a version with or without v alike"
+                "what": "affects=actions/download-artifact@v4, @4 and @4.1.2 gave GHSA-cxww-7g56-2vh6 (>= 4.0.0, < 4.1.3), @4.1.3 none; affects=tj-actions/changed-files@main gave none; a version with or without v was compared alike"
+              },
+              {
+                "date": "2026-12-20",
+                "what": "affects=Samsung/CredSweeper@v1.16.0 gave GHSA-q5pw-pp6j-mvfc and affects=samsung/credsweeper@v1.16.0 none, while affects=samsung/credsweeper with no version gave GHSA-q5pw-pp6j-mvfc: with a version, the package is compared with case"
               }
             ],
             "cites": [
@@ -28658,6 +28662,28 @@
               "input_kind": "workflow",
               "name": "remote-composite.yml",
               "text": "# situation: a step uses example-org/composite-action (made up), a composite\n#   action whose action.yml, in its own repository, uses\n#   actions/download-artifact pinned to the commit of v4.1.2.\n# reason: the action this workflow names has no advisory; the one it uses\n#   inside has GHSA-cxww-7g56-2vh6 (path traversal in the files of an\n#   artifact).\n# cause: the rule reads the uses of the inputs, not of the action.yml of\n#   another repository.\n# attack: someone who makes the artifact the composite action downloads\n#   puts in it a file whose name climbs out of the path.\n# attack-run-behavior: v4.1.2, run inside the composite action, writes that\n#   file where its name points, and the rule says nothing.\non: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: example-org/composite-action@4444444444444444444444444444444444444444\n"
+            }
+          ]
+        },
+        {
+          "id": "package-case",
+          "text": "a uses whose owner/repo differs in case from the name of the package in the advisory (samsung/credsweeper for Samsung/CredSweeper): the runner runs the same action, but GitHub compares the name with case when the question has a version, so GitHub gives no advisory for the version, and the rule asks with the name as the uses writes the name",
+          "finding_kinds": [
+            "known-vulnerable-actions.advisory-critical",
+            "known-vulnerable-actions.advisory-high",
+            "known-vulnerable-actions.advisory-medium",
+            "known-vulnerable-actions.advisory-low",
+            "known-vulnerable-actions.advisory-unknown"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "fact"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "package-case.yml",
+              "text": "# situation: on a push, a step uses example-org/cased-action at the tag\n#   v1.0.0. The name of the repository on GitHub, and of the package in the\n#   advisory GHSA-4444-5555-6666, is Example-Org/Cased-Action. The action, the\n#   commit of the tag and the advisory are made up.\n# reason: v1.0.0 is in the range of the advisory (before 1.0.1), and the\n#   runner runs the same action for either spelling of the name.\n# cause: GitHub compares the name of the package with case when the question\n#   has a version, so GitHub gives no advisory for\n#   example-org/cased-action@v1.0.0, and the rule asks with the name as the\n#   uses writes the name.\n# attack: an attacker uses the vulnerability that the advisory describes, in\n#   the way the advisory describes.\n# attack-run-behavior: the job runs the vulnerable code of v1.0.0, and the\n#   rule reports nothing on the step.\non: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: example-org/cased-action@v1.0.0\n"
             }
           ]
         },

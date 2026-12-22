@@ -709,8 +709,9 @@ func fakeGitHub(t *testing.T) facts.Resolver {
 		Has:  map[string][]string{shaFork: nil},
 	})
 	for _, v := range vulnerableE2E {
-		s.Network(v.repo, githubtest.Repo{Refs: map[string]string{"refs/tags/" + v.tag: v.sha, "refs/tags/" + v.fixed: v.fixedSHA}})
-		refs["/repos/"+v.repo+"/commits/refs/tags/"+v.fixed] = v.fixedSHA
+		repo := strings.ToLower(v.repo) // facts.Repo is in lower case
+		s.Network(repo, githubtest.Repo{Refs: map[string]string{"refs/tags/" + v.tag: v.sha, "refs/tags/" + v.fixed: v.fixedSHA}})
+		refs["/repos/"+repo+"/commits/refs/tags/"+v.fixed] = v.fixedSHA
 		body := `[{"ghsa_id":"` + v.ghsa + `","severity":"` + v.severity + `","withdrawn_at":null,"vulnerabilities":[{"package":{"ecosystem":"actions","name":"` + v.repo + `"},"vulnerable_version_range":"< ` + strings.TrimPrefix(v.fixed, "v") + `","first_patched_version":"` + strings.TrimPrefix(v.fixed, "v") + `"}]}]`
 		s.Advisories(v.repo, body)
 		s.Advisories(v.repo+"@"+v.tag, body)
@@ -719,13 +720,14 @@ func fakeGitHub(t *testing.T) facts.Resolver {
 }
 
 // vulnerableE2E are the actions of vulnerable.yml of e2eFiles, and what
-// fakeGitHub answers of them: a tag of the commit, an advisory of its
+// fakeGitHub answers of them (the advisories by the name as written, the
+// rest by the name in lower case): a tag of the commit, an advisory of its
 // version, and the tag of the version that fixes it.
 var vulnerableE2E = []struct{ repo, sha, tag, ghsa, severity, fixed, fixedSHA string }{
 	{"actions/download-artifact", "eaceaf801fd36c7dee90939fad912460b18a1ffe", "v4.1.2", "GHSA-cxww-7g56-2vh6", "high", "v4.1.3", "87c55149d96e628cc2ef7e6fc2aab372015aec85"},
 	{"tj-actions/branch-names", "ab304d8562e2f137165e1d930e6d22d431189074", "v7.0.6", "GHSA-8v8w-v8xg-79rf", "critical", "v7.0.7", "6c999acf206f5561e19f46301bb310e9e70d8815"},
 	{"lycheeverse/lychee-action", "2bb232618be239862e31382c5c0eaeba12e5e966", "v2.0.1", "GHSA-65rg-554r-9j5x", "medium", "v2.0.2", "7cd0af4c74a61395d455af97419279d86aafaede"},
-	{"azure/setup-kubectl", "6025c840858f1afa584a5190a4426c338f59e503", "v2.1", "GHSA-p756-rfxh-x63h", "low", "v3", "901a10e89ea615cf61f57ac05cecdf23e7de06d8"},
+	{"Azure/setup-kubectl", "6025c840858f1afa584a5190a4426c338f59e503", "v2.1", "GHSA-p756-rfxh-x63h", "low", "v3", "901a10e89ea615cf61f57ac05cecdf23e7de06d8"},
 	{"example-org/example-action", "1111111111111111111111111111111111111111", "v1.0.0", "GHSA-2222-3333-4444", "unknown", "v1.0.1", "2222222222222222222222222222222222222222"},
 }
 
