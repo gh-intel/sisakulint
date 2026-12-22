@@ -2,6 +2,7 @@ package rules
 
 import (
 	"context"
+	"slices"
 	"testing"
 
 	"github.com/gh-intel/sisakulint/actions/facts"
@@ -187,7 +188,7 @@ func (pullRequestTargetBlocked) Resolve(_ context.Context, q facts.Query) facts.
 // is reported on pull_request_target alone, and a repository whose Actions
 // policies block the runs on pull_request_target drops it.
 func TestAIActionUnrestrictedTriggerAnyBotPullRequestTarget(t *testing.T) {
-	src := "on: {pull_request_target: {types: [opened]}}\njobs:\n  a:\n    runs-on: x\n    steps:\n      - uses: anthropics/claude-code-action@v1\n        with: {allowed_bots: '*'}\n"
+	src := "on: {pull_request_target: {types: [opened]}}\njobs:\n  a:\n    runs-on: x\n    steps:\n      - uses: anthropics/claude-code-action@v1\n        with: {allowed_bots: '*', allow_fork_prs: 'true'}\n"
 	rep, _, _ := checkRules(t, []lint.Rule{AIActionUnrestrictedTrigger}, wfFile(src), exposureFacts{public: ptr(true)})
 	if len(rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)) != 1 || rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)[0].Args.KindID().String() != "ai-action-unrestricted-trigger.any-bot" {
 		t.Fatalf("public: %+v", rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional))
@@ -195,5 +196,44 @@ func TestAIActionUnrestrictedTriggerAnyBotPullRequestTarget(t *testing.T) {
 	rep, _, _ = checkRules(t, []lint.Rule{AIActionUnrestrictedTrigger}, wfFile(src), pullRequestTargetBlocked{})
 	if len(rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)) != 0 {
 		t.Errorf("blocked: %+v", rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional))
+	}
+}
+
+// TestAIActionUnrestrictedTriggerForkPRs: claude-code-action skips a pull
+// request from a fork unless allow_fork_prs is true, so a gate it opens
+// gives a finding on pull_request_target only then; the other events stay.
+func TestAIActionUnrestrictedTriggerForkPRs(t *testing.T) {
+	const target, comment, both = "{pull_request_target: {types: [opened]}}", "{issue_comment: {types: [created]}}", "{pull_request_target: {types: [opened]}, issue_comment: {types: [created]}}"
+	const user, bot = "ai-action-unrestricted-trigger.any-user", "ai-action-unrestricted-trigger.any-bot"
+	for _, c := range []struct {
+		name, on, with, kind string
+		gaps                 int
+	}{
+		{"user, not set", target, "github_token: t, allowed_non_write_users: '*'", "", 0},
+		{"user, true", target, "github_token: t, allowed_non_write_users: '*', allow_fork_prs: 'true'", user, 0},
+		{"user, false", target, "github_token: t, allowed_non_write_users: '*', allow_fork_prs: 'false'", "", 0},
+		{"user, not decided", target, "github_token: t, allowed_non_write_users: '*', allow_fork_prs: '${{ vars.F }}'", user, 0},
+		{"actor, not set", target, "github_token: t, allowed_non_write_users: '${{ github.actor }}'", "", 0},
+		{"actor, true", target, "github_token: t, allowed_non_write_users: '${{ github.actor }}', allow_fork_prs: 'true'", user, 0},
+		{"variable, not set", target, "github_token: t, allowed_non_write_users: '${{ vars.U }}'", "", 0},
+		{"variable, true", target, "github_token: t, allowed_non_write_users: '${{ vars.U }}', allow_fork_prs: 'true'", "", 1},
+		{"bot, not set", target, "allowed_bots: '*'", "", 0},
+		{"bot, true", target, "allowed_bots: '*', allow_fork_prs: 'true'", bot, 0},
+		{"comment, not set", comment, "github_token: t, allowed_non_write_users: '*'", user, 0},
+		{"both events, not set", both, "github_token: t, allowed_non_write_users: '*'", user, 0},
+	} {
+		src := "on: " + c.on + "\njobs:\n  a:\n    runs-on: x\n    steps:\n      - uses: anthropics/claude-code-action@v1\n        with: {" + c.with + "}\n"
+		rep, _, _ := checkRules(t, []lint.Rule{AIActionUnrestrictedTrigger}, wfFile(src), exposureFacts{public: ptr(true)})
+		var got []string
+		for _, f := range rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional) {
+			got = append(got, f.Args.KindID().String())
+		}
+		var want []string
+		if c.kind != "" {
+			want = []string{c.kind}
+		}
+		if !slices.Equal(got, want) || len(rep.FindingsWith(lint.CertaintyInconclusive)) != c.gaps {
+			t.Errorf("%s: %v %+v", c.name, got, rep.FindingsWith(lint.CertaintyInconclusive))
+		}
 	}
 }

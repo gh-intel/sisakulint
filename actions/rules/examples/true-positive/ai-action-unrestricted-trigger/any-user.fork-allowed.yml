@@ -1,0 +1,26 @@
+# situation: on pull_request_target opened, claude-code-action has
+#   allowed_non_write_users '*' with a github_token, and allow_fork_prs
+#   true.
+# reason: allow_fork_prs true makes the action run on a pull request from a
+#   fork, and allowed_non_write_users '*' lets in an author who cannot
+#   write, so anyone who opens a pull request from a fork starts the agent.
+# attack: the author of a pull request from a fork writes in its description
+#   an instruction that tells the agent to write with the token.
+# attack-run-behavior: the action does not skip the pull request and lets the
+#   author in, and the agent starts; if it reads the description and follows
+#   it, it acts with the run's token through the tools the step allows.
+on:
+  pull_request_target:
+    types: [opened]
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions: {contents: read, pull-requests: write}
+    steps:
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          allowed_non_write_users: "*"
+          allow_fork_prs: "true"
+          prompt: "Review pull request #${{ github.event.pull_request.number }}"

@@ -319,7 +319,7 @@ var aiActionExcessiveToolsMeta = lint.Meta{
 		wholeEnv,
 		npmAbbreviation(kindAIActionExcessiveToolsRunCode),
 		npmOptionValueCommand(kindAIActionExcessiveToolsRunCode),
-		appCommitEventLimit,
+		appCommitEventLimit, forkDefaultLimit, existingBranchLimit,
 		ifComparedLimit,
 		{ID: lint.MustUndetectedFormID("codex-rules"), Text: "codex-action's permissions of commands: execpolicy rules (prefix_rule) in the files of codex-home, whose allow runs a command outside the sandbox", Disposition: lint.Todo(lint.NeedRepoFile)},
 		{ID: lint.MustUndetectedFormID("project-settings"), Text: "a setting in a file of the repository the agent reads: the defaultMode of claude's .claude/settings.json (acceptEdits lets the agent edit what a command it is allowed runs), its hooks, codex's config in codex-home", Disposition: lint.Todo(lint.NeedRepoFile)},

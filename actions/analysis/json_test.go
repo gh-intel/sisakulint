@@ -50,6 +50,7 @@ func TestJSON(t *testing.T) {
 		{AgentInputTrackProgress, `"track_progress"`},
 		{AgentInputUseCommitSigning, `"use_commit_signing"`},
 		{AgentInputSSHSigningKey, `"ssh_signing_key"`},
+		{AgentInputAllowForkPRs, `"allow_fork_prs"`},
 	} {
 		if b, err := json.Marshal(c.v); err != nil || string(b) != c.want {
 			t.Errorf("%v: got %s, %v; want %s", c.v, b, err, c.want)

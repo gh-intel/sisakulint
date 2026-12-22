@@ -313,7 +313,7 @@ var aiActionPromptInjectionMeta = lint.Meta{
 	Citations: []lint.Citation{cvss},
 	Targets:   []lint.InputKind{lint.InputKindWorkflow, lint.InputKindActionMetadata},
 	UndetectedForms: withCalleeUndetected([]lint.UndetectedForm{
-		forkReviewLimit,
+		forkReviewLimit, forkDefaultLimit, existingBranchLimit,
 		repositoryDispatchLimit, appCommitEventLimit, dispatchRelayLimit, dispatchInputCallLimit, dispatchDerivedLimit,
 		jobEnvComposite(false),
 		windowsLabelOtherOS(false),
