@@ -69,7 +69,7 @@ func TestFoldConfirmed(t *testing.T) {
 		t.Fatalf("code-injection.controlled is not one fold of 5 in 2 rows: %+v", ci)
 	}
 	kind, _ := fixKind(registry(t), rules.CodeInjectionID, rules.EnvVarID)
-	if ci.fix == nil || ci.fix.title != kind.Title || ci.fix.safety != lint.SafetyReview {
+	if ci.fix == nil || ci.fix.title != kind.Title {
 		t.Errorf("the fix of the fold is %+v, want the title of the registry, %q", ci.fix, kind.Title)
 	}
 	wiki := byKind[rules.CodeInjectionWiki{}.KindID()]

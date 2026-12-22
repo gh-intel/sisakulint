@@ -37,15 +37,8 @@
       {"const": "high", "description": "The impact is H with a medium likelihood."},
       {"const": "critical", "description": "The impact is H with a high likelihood."}
     ]},
-    "safety": {
-      "description": "Whether a fix may be applied without a person looking.",
-      "oneOf": [
-        {"const": "safe", "description": "It may be applied without a person looking."},
-        {"const": "review", "description": "A person looks first."}
-      ]
-    },
     "side-effect": {
-      "description": "What applying a fix may change besides the finding: why a person looks first.",
+      "description": "What applying a fix may change besides the finding: why a person may look first.",
       "oneOf": [
         {"const": "unquoted-one-word", "description": "An unquoted place becomes one word: a value with blanks is no longer read as several words, and outside [[ ]] is no longer globbed."},
         {"const": "pattern-literal", "description": "On the right of ==, =, != or =~ inside [[ ]], the value is compared as a string, not matched as a pattern or a regular expression."},
@@ -440,19 +433,14 @@
         "id": {"$ref": "#/$defs/id"},
         "title": {"description": "What the fix does.", "type": "string", "minLength": 1},
         "fact_kinds": {"type": "array", "items": {"$ref": "#/$defs/fact-kind"}},
-        "safety": {"$ref": "#/$defs/safety"},
-        "possible_side_effects": {"description": "What a fix of the kind may change besides the finding, with what each is: none for a safe kind, one at least for a kind to review; a fix given has those of them it makes.", "type": "array", "items": {
+        "possible_side_effects": {"description": "What a fix of the kind may change besides the finding, with what each is: a fix given has those of them it makes.", "type": "array", "items": {
           "type": "object",
           "properties": {"id": {"$ref": "#/$defs/side-effect"}, "text": {"type": "string", "minLength": 1}},
           "required": ["id", "text"],
           "additionalProperties": false
         }}
       },
-      "required": ["id", "title", "fact_kinds", "safety", "possible_side_effects"],
-      "oneOf": [
-        {"properties": {"safety": {"const": "safe"}, "possible_side_effects": {"const": []}}},
-        {"properties": {"safety": {"const": "review"}, "possible_side_effects": {"minItems": 1}}}
-      ],
+      "required": ["id", "title", "fact_kinds", "possible_side_effects"],
       "additionalProperties": false
     },
     "quality-example": {"type": "object", "description": "An input that shows what a declaration of a quality rule is about; a test of the rules holds it to what the declaration says.", "properties": {"input_kind": {"$ref": "#/$defs/input-kind"}, "name": {"description": "The name of the file.", "type": "string", "minLength": 1}, "text": {"description": "The input, UTF-8.", "type": "string", "minLength": 1}, "others": {"description": "The other files of the repository the example is, by name: it is run as the whole repository (a caller and the workflow or action it calls).", "type": "array", "items": {"$ref": "#/$defs/example-file"}}, "facts": {"description": "The answers the example runs with (--registry=full only): a fact not here is not known.", "type": "array", "items": {"$ref": "facts-v0.json#/$defs/entry"}}, "notes": {"description": "What the example is about (--registry=full only): what the workflow does, why it is what its declaration says, and for a false positive form or an undetected form what of the rule makes its verdict differ. A quality rule has no threat: no attack, attack_value or attack_run_behavior.", "type": "object", "properties": {"situation": {"type": "string", "minLength": 1}, "reason": {"type": "string", "minLength": 1}, "cause": {"type": "string", "minLength": 1}}, "required": ["situation", "reason"], "additionalProperties": false}}, "required": ["input_kind", "name", "text"], "additionalProperties": false},

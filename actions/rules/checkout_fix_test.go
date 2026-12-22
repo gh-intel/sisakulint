@@ -12,12 +12,12 @@ import (
 	"github.com/gh-intel/sisakulint/actions/lint"
 )
 
-// applied runs rule on src with r and applies its fixes of safety; it gives
+// applied runs rule on src with r and applies its fixes of the kinds sel selects; it gives
 // the workflow after them (src when nothing changed).
-func applied(t *testing.T, rule lint.Rule, src string, r facts.Resolver, safety lint.Safety) string {
+func applied(t *testing.T, rule lint.Rule, src string, r facts.Resolver, sel lint.FixSelection) string {
 	t.Helper()
 	rep, in, reg := checkRules(t, []lint.Rule{rule}, wfFile(src), r)
-	applied, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, safety)
+	applied, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, sel)
 	if err != nil {
 		t.Fatalf("ApplyFixes: %v", err)
 	}
@@ -58,10 +58,10 @@ func TestUntrustedCheckoutFixWith(t *testing.T) {
 	} {
 		src := head + c.with + "      - run: npm ci\n"
 		want := head + c.want + "      - run: npm ci\n"
-		if got := applied(t, UntrustedCheckout, src, checkoutFacts{}, lint.SafetyReview); got != want {
+		if got := applied(t, UntrustedCheckout, src, checkoutFacts{}, lint.SelectAllFixes()); got != want {
 			t.Errorf("%s:\n%s\nwant\n%s", c.name, got, want)
 		}
-		if got := applied(t, UntrustedCheckout, src, checkoutFacts{}, lint.SafetySafe); got != src {
+		if got := applied(t, UntrustedCheckout, src, checkoutFacts{}, lint.FixSelection{}); got != src {
 			t.Errorf("%s: a review fix applied as safe:\n%s", c.name, got)
 		}
 	}
@@ -84,42 +84,39 @@ func TestToctouFix(t *testing.T) {
 	const labeled = "on: {pull_request_target: {types: [labeled]}}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: " + coOld + "\n"
 	for _, c := range []struct {
 		name, with, want string
-		safety           lint.Safety
 	}{
 		{"refs/pull head",
 			"        with:\n          ref: refs/pull/${{ github.event.pull_request.number }}/head\n",
-			"        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetyReview},
+			"        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n"},
 		{"fork's branch",
 			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.ref }}\n",
-			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetyReview},
+			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n"},
 		{"head_ref, any case",
 			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ GitHub.Head_Ref }}\n",
-			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetyReview},
+			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n"},
 		{"head_ref by an index",
 			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github['head_ref'] }}\n",
-			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetyReview},
+			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n"},
 		{"head.ref with spaces",
 			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github . event . pull_request . head . ref }}\n",
-			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetyReview},
+			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n"},
 		{"head_ref with a default is no branch name alone",
 			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github['head_ref'] || 'main' }}\n",
-			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github['head_ref'] || 'main' }}\n", lint.SafetyReview},
+			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github['head_ref'] || 'main' }}\n"},
 		{"the fork alone",
 			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n",
-			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetyReview},
+			"        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request.head.sha }}\n"},
 		{"refs/pull merge",
 			"        with:\n          ref: refs/pull/${{ github.event.pull_request.number }}/merge\n",
-			"        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n", lint.SafetyReview},
+			"        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n"},
 	} {
 		src := labeled + c.with + "      - run: npm ci\n"
 		want := labeled + c.want + "      - run: npm ci\n"
-		if got := applied(t, UntrustedCheckoutToctou, src, checkoutFacts{}, c.safety); got != want {
+		if got := applied(t, UntrustedCheckoutToctou, src, checkoutFacts{}, lint.SelectAllFixes()); got != want {
 			t.Errorf("%s:\n%s\nwant\n%s", c.name, got, want)
 		}
-		if c.safety == lint.SafetyReview {
-			if got := applied(t, UntrustedCheckoutToctou, src, checkoutFacts{}, lint.SafetySafe); got != src {
-				t.Errorf("%s: a review fix applied as safe", c.name)
-			}
+		if got := applied(t, UntrustedCheckoutToctou, src, checkoutFacts{}, lint.FixSelection{}); got != src {
+			t.Errorf("%s: a fix applied with none selected", c.name)
 		}
 	}
 }
@@ -140,12 +137,12 @@ func TestToctouEnvironmentUnknown(t *testing.T) {
 			t.Errorf("untrusted-checkout: no fix %+v", f)
 		}
 	}
-	if _, err := lint.ApplyFixes(context.Background(), in, reg, checkoutFacts{}, rep, lint.SafetyReview); err != nil {
+	if _, err := lint.ApplyFixes(context.Background(), in, reg, checkoutFacts{}, rep, lint.SelectAllFixes()); err != nil {
 		t.Errorf("ApplyFixes: %v", err)
 	}
 	// protected: toctou's fix, safe
 	r := checkoutFacts{protected: ptr(true)}
-	if got := applied(t, UntrustedCheckoutToctou, src, r, lint.SafetyReview); !strings.Contains(got, "ref: '${{ github.event.pull_request.head.sha }}'") {
+	if got := applied(t, UntrustedCheckoutToctou, src, r, lint.SelectAllFixes()); !strings.Contains(got, "ref: '${{ github.event.pull_request.head.sha }}'") {
 		t.Errorf("protected:\n%s", got)
 	}
 }
@@ -157,7 +154,7 @@ func TestUntrustedCheckoutFixKeepsStepPath(t *testing.T) {
 	file, _ := facts.ParseFactInputPath(".github/workflows/w.yml")
 	first, _ := facts.WorkflowStep("a", 0)
 	r := stepFacts{file: file, step: first}
-	got := applied(t, UntrustedCheckout, src, r, lint.SafetyReview)
+	got := applied(t, UntrustedCheckout, src, r, lint.SelectAllFixes())
 	if !strings.Contains(got, "path: data}") || strings.Count(got, "head.sha") != 1 {
 		t.Errorf("after the fix:\n%s", got)
 	}
@@ -192,7 +189,7 @@ func TestCheckoutAfterCommitSHAFix(t *testing.T) {
 	if len(rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)) != 1 || rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)[0].Rule != CommitSHAID {
 		t.Fatalf("%+v", rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional))
 	}
-	if _, err := lint.ApplyFixes(context.Background(), in, reg, store, rep, lint.SafetySafe); err != nil {
+	if _, err := lint.ApplyFixes(context.Background(), in, reg, store, rep, lint.SelectAllFixes()); err != nil {
 		t.Errorf("ApplyFixes: %v", err)
 	}
 }
@@ -221,7 +218,7 @@ func TestFixRefusesAWeakerFinding(t *testing.T) {
 			rep.Findings[i].Fix = nil
 		}
 	}
-	_, err = lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SafetyReview)
+	_, err = lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SelectAllFixes())
 	if err == nil || !strings.Contains(err.Error(), "from confirmed to conditional") || !strings.Contains(err.Error(), "untrusted-checkout") {
 		t.Errorf("err %v", err)
 	}

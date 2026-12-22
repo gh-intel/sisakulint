@@ -298,12 +298,11 @@
     "fix-result": {
       "type": "object",
       "properties": {
-        "safety": {"description": "The fixes asked for: safe, or review for all.", "$ref": "registry-v0.json#/$defs/safety"},
         "written": {"description": "The files written, in the order of their names.", "type": "array", "items": {"type": "string", "minLength": 1}},
         "error": {"description": "Why not every file to fix was written; there only then.", "type": "string", "minLength": 1},
         "unchecked_rules": {"description": "The rules left out of the run (skipped_rules) a field of which the fixes asked for change: the fixes were not checked against them. By ID.", "type": "array", "items": {"$ref": "registry-v0.json#/$defs/id"}}
       },
-      "required": ["safety", "written", "unchecked_rules"],
+      "required": ["written", "unchecked_rules"],
       "additionalProperties": false
     }
   }

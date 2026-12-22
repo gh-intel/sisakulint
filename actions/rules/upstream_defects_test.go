@@ -293,7 +293,7 @@ func TestUpstreamDefectInputs(t *testing.T) {
 func TestUpstreamDefectNoFix(t *testing.T) {
 	src := injStep(`for file in ${{ github.event.pull_request.title }}; do echo "$file"; done`)
 	src = strings.Replace(src, "on: issues", "on: pull_request_target", 1)
-	got, notes := injFixed(t, src, lint.SafetyReview)
+	got, notes := injFixed(t, src, lint.SelectAllFixes())
 	if got != src {
 		t.Errorf("changed:\n%s", got)
 	}

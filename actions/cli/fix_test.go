@@ -19,7 +19,6 @@ const (
 
 type fixJSON struct {
 	Fix *struct {
-		Safety  string
 		Written []string
 		Error   *string
 	}
@@ -60,9 +59,9 @@ func TestFix(t *testing.T) {
 	dir, gh := repo(t), fakeGitHub(t)
 	file := filepath.Join(t.TempDir(), "facts.json")
 	before := run(t, args("--root", dir, "--online", "--github-api", gh.URL))
-	got := run(t, args("--root", dir, "--online", "--github-api", gh.URL, "--write-facts", file, "--fix=review"))
+	got := run(t, args("--root", dir, "--online", "--github-api", gh.URL, "--write-facts", file, "--fix=all"))
 	r := parse(t, got.stdout)
-	if r.Fix == nil || r.Fix.Safety != "review" || strings.Join(r.Fix.Written, " ") != actionPath+" "+ciPath || r.Fix.Error != nil {
+	if r.Fix == nil || strings.Join(r.Fix.Written, " ") != actionPath+" "+ciPath || r.Fix.Error != nil {
 		t.Fatalf("fix = %+v; stderr %s", r.Fix, got.stderr)
 	}
 	if withoutFix(got.stdout) != before.stdout || got.code != before.code || got.code&int(lint.ConfirmedBit) == 0 {
@@ -81,8 +80,8 @@ func TestFix(t *testing.T) {
 
 func TestFixReview(t *testing.T) {
 	dir, gh := repo(t), fakeGitHub(t)
-	r := parse(t, run(t, args("--root", dir, "--online", "--github-api", gh.URL, "--fix=review")).stdout)
-	if r.Fix == nil || r.Fix.Safety != "review" || len(r.Fix.Written) != 2 {
+	r := parse(t, run(t, args("--root", dir, "--online", "--github-api", gh.URL, "--fix=all")).stdout)
+	if r.Fix == nil || len(r.Fix.Written) != 2 {
 		t.Errorf("fix = %+v", r.Fix)
 	}
 }
@@ -94,7 +93,7 @@ func TestFixKeepsPermissions(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	got := run(t, args("--root", dir, "--online", "--github-api", gh.URL, "--fix=review"))
+	got := run(t, args("--root", dir, "--online", "--github-api", gh.URL, "--fix=all"))
 	if r := parse(t, got.stdout); r.Fix == nil || len(r.Fix.Written) != 2 {
 		t.Fatalf("fix = %+v; stderr %s", r.Fix, got.stderr)
 	}
@@ -118,12 +117,12 @@ func TestFixNothing(t *testing.T) {
 		for _, p := range []string{ciPath, actionPath} {
 			os.Chtimes(filepath.Join(dir, p), old, old)
 		}
-		got := run(t, args("--root", dir, "--fix"))
+		got := run(t, args("--root", dir, "--fix=all"))
 		r := parse(t, got.stdout)
 		if r.Fix == nil || len(r.Fix.Written) != 0 || r.Fix.Error != nil || got.code > 7 {
 			t.Errorf("%s: exit %d, fix %+v", name, got.code, r.Fix)
 		}
-		if !strings.Contains(got.stdout, `"fix":{"safety":"safe","written":[],"unchecked_rules":[]}`) {
+		if !strings.Contains(got.stdout, `"fix":{"written":[],"unchecked_rules":[]}`) {
 			t.Errorf("%s: %s", name, got.stdout)
 		}
 		for _, p := range []string{ciPath, actionPath} {
@@ -150,7 +149,7 @@ func TestFixRefusesSymlink(t *testing.T) {
 	dir, gh := repo(t), fakeGitHub(t)
 	symlinked(t, dir)
 	ci := read(t, dir, ciPath)
-	got := run(t, args("--root", dir, "--online", "--github-api", gh.URL, "--fix=review"))
+	got := run(t, args("--root", dir, "--online", "--github-api", gh.URL, "--fix=all"))
 	r := parse(t, got.stdout)
 	if got.code != ExitFix || r.Fix == nil || r.Fix.Error == nil || len(r.Fix.Written) != 0 {
 		t.Errorf("exit %d, fix %+v; want %d, an error, nothing written", got.code, r.Fix, ExitFix)
@@ -197,7 +196,7 @@ func TestFixWritesNothingOnAFailure(t *testing.T) {
 	}
 	t.Cleanup(func() { os.Chmod(workflows, 0o755) })
 	action := read(t, dir, actionPath)
-	got := run(t, args("--root", dir, "--online", "--github-api", gh.URL, "--fix=review"))
+	got := run(t, args("--root", dir, "--online", "--github-api", gh.URL, "--fix=all"))
 	r := parse(t, got.stdout)
 	if got.code != ExitFix || r.Fix == nil || r.Fix.Error == nil || len(r.Fix.Written) != 0 {
 		t.Errorf("exit %d, fix %+v; want %d, an error, nothing written", got.code, r.Fix, ExitFix)
@@ -216,7 +215,7 @@ func TestFixLongName(t *testing.T) {
 	if err := os.Rename(filepath.Join(dir, ciPath), filepath.Join(dir, long)); err != nil {
 		t.Fatal(err)
 	}
-	got := run(t, args("--root", dir, "--online", "--github-api", gh.URL, "--fix=review"))
+	got := run(t, args("--root", dir, "--online", "--github-api", gh.URL, "--fix=all"))
 	if r := parse(t, got.stdout); r.Fix == nil || r.Fix.Error != nil || strings.Join(r.Fix.Written, " ") != actionPath+" "+long {
 		t.Errorf("exit %d, fix %+v", got.code, r.Fix)
 	}
@@ -235,7 +234,7 @@ func noTemporary(t *testing.T, dir string) {
 func TestFixAndWriteFail(t *testing.T) {
 	dir, gh := repo(t), fakeGitHub(t)
 	symlinked(t, dir)
-	base := []string{"--root", dir, "--online", "--github-api", gh.URL, "--fix=review"}
+	base := []string{"--root", dir, "--online", "--github-api", gh.URL, "--fix=all"}
 	if got := run(t, args(append(base, "--write-facts", filepath.Join(t.TempDir(), "no/dir/f.json"))...)); got.code != ExitFix {
 		t.Errorf("the fixes and the facts fail: exit %d, want %d", got.code, ExitFix)
 	}
@@ -252,11 +251,14 @@ func TestFixUsage(t *testing.T) {
 		env  Env
 		says string
 	}{
-		{"--fix=all", args("--root", dir, "--fix=all"), ""},
-		{"--fix=false", args("--root", dir, "--fix=false"), ""},
-		{"--fix with stdin", Env{Args: []string{"--fix=review", "--stdin-name", ciPath}, Stdin: strings.NewReader(ci)}, ""},
-		{"--fix after a PATH", args("--root", dir, ciPath, "--fix=review"), ""},
-		{"--fix review", args("--root", dir, "--fix=review", "review"), "--fix=review"},
+		{"--fix alone", args("--root", dir, "--fix"), "--fix=all"},
+		{"--fix=safe", args("--root", dir, "--fix=safe"), "safe"},
+		{"--fix=review", args("--root", dir, "--fix=review"), "review"},
+		{"a name with no fix kind", args("--root", dir, "--fix=commit-sha"), "commit-sha"},
+		{"a rule that is not there", args("--root", dir, "--fix=no-such-rule.pin-sha"), "no-such-rule"},
+		{"a fix kind the rule has not", args("--root", dir, "--fix=commit-sha.no-such-kind"), "no-such-kind"},
+		{"--fix with stdin", Env{Args: []string{"--fix=all", "--stdin-name", ciPath}, Stdin: strings.NewReader(ci)}, ""},
+		{"--fix after a PATH", args("--root", dir, ciPath, "--fix=all"), ""},
 	} {
 		got := run(t, c.env)
 		if got.code != ExitUsage || got.stdout != "" || !strings.Contains(got.stderr, c.says) {
@@ -272,5 +274,36 @@ func TestStdinOpensNoRoot(t *testing.T) {
 	got := run(t, Env{Args: []string{"--root", filepath.Join(t.TempDir(), "nope"), "--stdin-name", ciPath}, Stdin: strings.NewReader("on: push\njobs: {}\n")})
 	if got.code > 7 {
 		t.Errorf("stdin with a root that is not there: exit %d, stderr %s", got.code, got.stderr)
+	}
+}
+
+// TestFixByName: --fix=<rule>.<fix kind> writes the fixes of that kind and no
+// other kind of the same input.
+func TestFixByName(t *testing.T) {
+	const inj = ".github/workflows/inj.yml"
+	const src = "on: issues\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: echo \"${{ github.event.issue.title }}\"\n"
+	for _, c := range []struct {
+		fix            string
+		pinned, quoted bool
+	}{
+		{"commit-sha.pin-sha", true, false},
+		{"code-injection.env-var", false, true},
+		{"commit-sha.pin-sha,code-injection.env-var", true, true},
+	} {
+		dir, gh := repo(t), fakeGitHub(t)
+		if err := os.WriteFile(filepath.Join(dir, inj), []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		got := run(t, args("--root", dir, "--online", "--github-api", gh.URL, "--fix="+c.fix))
+		if r := parse(t, got.stdout); r.Fix == nil || r.Fix.Error != nil {
+			t.Fatalf("%s: fix = %+v; stderr %s", c.fix, r.Fix, got.stderr)
+		}
+		text := read(t, dir, inj)
+		if pinned := strings.Contains(text, "actions/checkout@"+shaCheckout); pinned != c.pinned {
+			t.Errorf("%s: pinned %v, want %v:\n%s", c.fix, pinned, c.pinned, text)
+		}
+		if moved := !strings.Contains(text, `echo "${{ github.event.issue.title }}"`); moved != c.quoted {
+			t.Errorf("%s: the expression moved to env %v, want %v:\n%s", c.fix, moved, c.quoted, text)
+		}
 	}
 }

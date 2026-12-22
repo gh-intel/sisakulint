@@ -173,6 +173,12 @@ func Main(ctx context.Context, e Env) int {
 	if err != nil {
 		panic(err) // the rules are checked by their tests
 	}
+	var fixSel lint.FixSelection
+	if o.fix.given {
+		if fixSel, err = o.fix.selection(reg); err != nil {
+			return fail(ExitUsage, err)
+		}
+	}
 	if o.version {
 		if _, err := io.WriteString(e.Stdout, versionText(debug.ReadBuildInfo())); err != nil {
 			return fail(ExitIO, err)
@@ -346,7 +352,7 @@ func Main(ctx context.Context, e Env) int {
 		if tree != nil {
 			files = tree // a symlink of the tree is one to Lstat: refused as --root refuses it
 		}
-		diff, unchecked, err = dryRun(ctx, files, in, reg, r, whole, o.fix.safety, nil)
+		diff, unchecked, err = dryRun(ctx, files, in, reg, r, whole, fixSel, nil)
 		if err != nil {
 			fmt.Fprintf(e.Stderr, "sisakulint: --dry-run: %v\n", err)
 			fixFailed = true
@@ -354,13 +360,13 @@ func Main(ctx context.Context, e Env) int {
 		for _, u := range unchecked {
 			fmt.Fprintf(e.Stderr, "sisakulint: %s\n", uncheckedText(u))
 		}
-	case o.fix.safety != lint.SafetyUnset && snapshot != nil:
+	case o.fix.given && snapshot != nil:
 		if !snapshotFailed {
-			rep.Fix = applyFix(ctx, snapshot, in, reg, r, whole, o.fix.safety, treeSymlink(tree))
+			rep.Fix = applyFix(ctx, snapshot, in, reg, r, whole, fixSel, treeSymlink(tree))
 			fixFailed = rep.Fix.Error != ""
 		}
-	case o.fix.safety != lint.SafetyUnset:
-		rep.Fix = applyFix(ctx, root, in, reg, r, whole, o.fix.safety, nil)
+	case o.fix.given:
+		rep.Fix = applyFix(ctx, root, in, reg, r, whole, fixSel, nil)
 		fixFailed = rep.Fix.Error != ""
 	}
 	writeFailed := snapshotFailed
@@ -468,7 +474,7 @@ func parseArgs(args []string, stderr io.Writer) (options, error) {
 	var factsOut, api optional
 	fs.Var(&factsOut, "write-facts", "write the facts this run asked, and the answers, as a file of facts")
 	fs.BoolVar(&o.online, "online", false, "ask the GitHub API what the file of facts does not answer; the token is GITHUB_TOKEN")
-	fs.Var(&o.fix, "fix", "write the safe fixes to the files; --fix=review writes all")
+	fs.Var(&o.fix, "fix", "write the fixes of the named fix kinds to the files: --fix=<rule>.<fix kind>[,<rule>.<fix kind>...], or --fix=all for every fix kind (--fix alone writes nothing and exits 64)")
 	fs.BoolVar(&o.dryRun, "dry-run", false, "with --fix: write nothing, and write on stdout, instead of the report, the diff of what --fix would write (for git apply)")
 	fs.Var(&api, "github-api", "the root of the GitHub API, for GitHub Enterprise Server: an https URL, or an http URL of a loopback address (with --online or --remote)")
 	var pullRequest, pullRequestHead optional
@@ -668,7 +674,7 @@ func parseArgs(args []string, stderr io.Writer) (options, error) {
 			return named && g.from == originCommandLine
 		}):
 			return o, errors.New("--remote names the repository; it takes no --repo and no --fact input.repository")
-		case o.fix.safety != lint.SafetyUnset && !snapshotDir.set && !o.dryRun:
+		case o.fix.given && !snapshotDir.set && !o.dryRun:
 			return o, errors.New("--remote reads the files of GitHub and writes none; give --dry-run for the diff of the fixes, or --write-snapshot DIR to fix the files written there")
 		}
 		if pullRequest.set {
@@ -716,23 +722,26 @@ func parseArgs(args []string, stderr io.Writer) (options, error) {
 		}
 		o.pullRequestHead = sha
 	}
+	if o.fix.bare {
+		return o, errors.New("--fix alone writes nothing: name the fix kinds as --fix=<rule>.<fix kind>[,...], or give --fix=all")
+	}
 	if o.root == "" {
 		return o, errors.New("--root is empty; leave it out for the current directory")
 	}
 	if o.dryRun {
 		switch {
-		case o.fix.safety == lint.SafetyUnset:
-			return o, errors.New("--dry-run shows what --fix would write; give --fix or --fix=review")
+		case !o.fix.given:
+			return o, errors.New("--dry-run shows what --fix would write; give --fix=<rule>.<fix kind> or --fix=all")
 		case o.format == formatJSON:
 			return o, errors.New("--dry-run cannot be used with --format json, because --dry-run writes the diff on stdout; to write the report as JSON too, use --report FILE")
 		case o.format == formatSARIF:
 			return o, errors.New("--dry-run cannot be used with --format sarif, because --dry-run writes the diff on stdout; to write the report as SARIF too, use --sarif FILE")
 		}
 	}
-	if len(o.added) != 0 && o.fix.safety != lint.SafetyUnset {
+	if len(o.added) != 0 && o.fix.given {
 		return o, errors.New("--add-attacker cannot be used with --fix: the check of the fixes runs the rules without the added attackers, so a finding that only an added attacker gives could not be checked")
 	}
-	if (o.htmlOut != "" || o.serve.set) && o.fix.safety != lint.SafetyUnset {
+	if (o.htmlOut != "" || o.serve.set) && o.fix.given {
 		return o, errors.New("--html and --serve draw the findings before the fixes; they cannot go with --fix")
 	}
 	o.paths = fs.Args()
@@ -740,9 +749,6 @@ func parseArgs(args []string, stderr io.Writer) (options, error) {
 		for _, p := range o.paths {
 			if strings.HasPrefix(p, "-") {
 				return o, fmt.Errorf("%s: flags go before PATH (or put -- before a PATH that starts with -)", p)
-			}
-			if o.fix.safety != lint.SafetyUnset && (p == "safe" || p == "review") {
-				return o, fmt.Errorf("%s: write --fix=%s (or put -- before a PATH named %s)", p, p, p)
 			}
 		}
 	}
@@ -772,7 +778,7 @@ func parseArgs(args []string, stderr io.Writer) (options, error) {
 		if len(o.paths) > 0 {
 			return o, errors.New("--stdin-name reads one file from stdin; it takes no PATH")
 		}
-		if o.fix.safety != lint.SafetyUnset {
+		if o.fix.given {
 			return o, errors.New("--fix writes files; it cannot write stdin")
 		}
 		o.stdinName = n

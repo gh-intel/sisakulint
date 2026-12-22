@@ -39,7 +39,7 @@ func TestExamplesUsage(t *testing.T) {
 		{"--examples=no-such-rule", "--html", out},
 		{"--examples", "--html", out, "--root", "."},
 		{"--examples", "--html", out, "--facts", "f.json"},
-		{"--examples", "--html", out, "--fix"},
+		{"--examples", "--html", out, "--fix=all"},
 		{"--examples", "--html", out, "x.yml"},
 	} {
 		if got := run(t, raw(a...)); got.code != ExitUsage {

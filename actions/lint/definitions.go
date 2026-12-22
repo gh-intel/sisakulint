@@ -28,7 +28,6 @@ var (
 	vgNeed               = ValueGroupID{"need"}
 	vgAddedAttacker      = ValueGroupID{"added-attacker"}
 	vgDecider            = ValueGroupID{"decider"}
-	vgSafety             = ValueGroupID{"safety"}
 	vgSeverity           = ValueGroupID{"severity"}
 	vgLikelihood         = ValueGroupID{"likelihood"}
 	vgInputKind          = ValueGroupID{"input-kind"}
@@ -102,7 +101,6 @@ func Definitions() TermDefinitions {
 	group(vgNeed, "need", "", false, valueDefinitions(needValues()))
 	group(vgAddedAttacker, "added-attacker", addedAttackerDescription, false, valueDefinitions(addedAttackerValues()))
 	group(vgDecider, "decider", "", false, valueDefinitions(deciderValues()))
-	group(vgSafety, "safety", "", false, valueDefinitions(safetyValues()))
 	group(vgSeverity, "severity", severityDescription, false, valueDefinitions(severityValues()))
 	group(vgLikelihood, "likelihood", likelihoodDescription, false, valueDefinitions(likelihoodValues()))
 	group(vgInputKind, "input-kind", "", false, valueDefinitions(inputKindValues()))

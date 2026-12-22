@@ -15,7 +15,7 @@ func TestDefinitionsOrder(t *testing.T) {
 	for _, g := range Definitions().ValueGroups {
 		got = append(got, g.ID.String())
 	}
-	want := []string{"attacker", "run-starter", "gain", "weakness", "attack-means", "disposition", "need", "added-attacker", "decider", "safety", "severity", "likelihood", "input-kind", "fact-kind",
+	want := []string{"attacker", "run-starter", "gain", "weakness", "attack-means", "disposition", "need", "added-attacker", "decider", "severity", "likelihood", "input-kind", "fact-kind",
 		"attack-vector", "attack-complexity", "attack-requirements", "privileges-required", "user-interaction", "impact", "exploit-maturity", "score-rating"}
 	if !slices.Equal(got, want) {
 		t.Errorf("the value groups are\n%q\nwant\n%q", got, want)

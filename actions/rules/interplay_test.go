@@ -159,7 +159,7 @@ func checkInterplay(t *testing.T, name string, in lint.Inputs, all *lint.Registr
 		}
 		res := r()
 		rep := lint.Run(ctx, in, one, res)
-		a, err := lint.ApplyFixes(ctx, in, one, res, rep, lint.SafetyReview)
+		a, err := lint.ApplyFixes(ctx, in, one, res, rep, lint.SelectAllFixes())
 		if err != nil {
 			t.Errorf("%s, %s alone: %v", name, m.ID, err)
 			continue

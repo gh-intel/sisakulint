@@ -806,7 +806,7 @@ func (p pass) checkFix(f FindingDraft, apply bool) (*Fix, *NoFix) {
 		return nil, broken
 	}
 	fk, _ := m.FixKind(x.KindID) // the registry has checked that the kinds refer to fixes of the rule
-	if err := checkSideEffects(fk.Safety, x.SideEffects); err != nil {
+	if err := checkSideEffects(x.SideEffects); err != nil {
 		fail("the fix %s: %v", x.KindID, err)
 		return nil, broken
 	}

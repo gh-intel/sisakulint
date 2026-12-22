@@ -77,12 +77,12 @@ func TestWriteSnapshotFix(t *testing.T) {
 	g := githubtest.NewGit(t)
 	g.Commit("o/r", "main", files)
 	dir := filepath.Join(t.TempDir(), "snap")
-	got := run(t, args("--remote", "o/r", "--github-api", g.URL().String(), "--write-snapshot", dir, "--fix=review", "--rule", "code-injection"))
+	got := run(t, args("--remote", "o/r", "--github-api", g.URL().String(), "--write-snapshot", dir, "--fix=all", "--rule", "code-injection"))
 	if got.code >= ExitUsage {
 		t.Fatalf("exit %d: %s", got.code, got.stderr)
 	}
 	local := repoOfFiles(t, files)
-	if l := run(t, args("--root", local, "--fix=review", "--rule", "code-injection")); l.code >= ExitUsage {
+	if l := run(t, args("--root", local, "--fix=all", "--rule", "code-injection")); l.code >= ExitUsage {
 		t.Fatalf("--root --fix: exit %d", l.code)
 	}
 	for _, p := range []string{".github/workflows/other.yml", ".github/workflows/called.yml"} {
@@ -111,7 +111,7 @@ func TestWriteSnapshotFixSymlink(t *testing.T) {
 	g := githubtest.NewGit(t)
 	g.Commit("o/r", "main", files)
 	dir := filepath.Join(t.TempDir(), "snap")
-	got := run(t, args("--remote", "o/r", "--github-api", g.URL().String(), "--write-snapshot", dir, "--fix=review", "--rule", "code-injection"))
+	got := run(t, args("--remote", "o/r", "--github-api", g.URL().String(), "--write-snapshot", dir, "--fix=all", "--rule", "code-injection"))
 	if got.code != ExitFix {
 		t.Errorf("a fix of a symlink of the tree: exit %d, want %d (%s)", got.code, ExitFix, got.stderr)
 	}

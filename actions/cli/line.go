@@ -87,8 +87,7 @@ func (p *printer) tags(r lint.Finding) string {
 		tags = append(tags, "accepted by --accept: "+clean(a.Reason))
 	}
 	if r.Fix != nil {
-		k, _ := fixKind(p.reg, r.Rule, r.Fix.KindID) // a kind not in the registry has no safety: review
-		tags = append(tags, applyFlag(k.Safety))
+		tags = append(tags, applyFlag(r.Rule, r.Fix.KindID))
 	}
 	for _, v := range r.Location.Via {
 		tags = append(tags, "via alias at "+p.lineCol(r.Location.File.Input, v.Start))

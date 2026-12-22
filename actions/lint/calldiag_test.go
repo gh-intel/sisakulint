@@ -42,7 +42,7 @@ func TestCallDiagnosticsCalledNotRead(t *testing.T) {
 // of its call (which the reading again does not give) is dropped for its
 // new diagnostic.
 func TestFixDiagnosticBesideCallDiagnostic(t *testing.T) {
-	fixer := fixing(meta("fixer"), FixKind{ID: fixF, Title: "f", Safety: SafetySafe})
+	fixer := fixing(meta("fixer"), FixKind{ID: fixF, Title: "f"})
 	rule := testRule{meta: fixer, check: func(_ context.Context, c *RuleContext) error {
 		if c.input.Name.String() != ".github/workflows/ci.yml" {
 			return nil

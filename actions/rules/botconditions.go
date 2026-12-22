@@ -110,7 +110,6 @@ var botConditionsMeta = lint.Meta{
 	FixKinds: []lint.FixKind{{
 		ID:                  AuthorContextID,
 		Title:               "compare the author of the pull request in place of the actor: github.event.pull_request.user.login",
-		Safety:              lint.SafetyReview,
 		PossibleSideEffects: []ir.SideEffect{ir.SideEffectActorNotCompared},
 	}},
 }

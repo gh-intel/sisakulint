@@ -170,7 +170,7 @@ func TestExplain(t *testing.T) {
 // its group is; the sources are the rule's and what its text cites, each
 // once.
 func TestExplainFields(t *testing.T) {
-	m := fixing(ruleOf("a-rule"), FixKind{ID: MustFixKindID("pin"), Title: "pin it", FactKinds: []facts.Kind{facts.KindTestText}, Safety: SafetyReview, PossibleSideEffects: []ir.SideEffect{ir.SideEffectUnquotedOneWord}})
+	m := fixing(ruleOf("a-rule"), FixKind{ID: MustFixKindID("pin"), Title: "pin it", FactKinds: []facts.Kind{facts.KindTestText}, PossibleSideEffects: []ir.SideEffect{ir.SideEffectUnquotedOneWord}})
 	m = asking(m, facts.KindTestFlag)
 	k := &m.FindingKinds[0]
 	// each sentence has punctuation, so that one written without md is seen
@@ -206,7 +206,7 @@ func TestExplainFields(t *testing.T) {
 		"- E: A\n",
 		"- incident i: 2025-03-14, CVE-2025-30066: it happened; again\n  - advisory: <https://example.com/ghsa>\n  - compromised: o/c\n  - downstream: o/d, o/e\n",
 		"- targets: workflow\n- facets:\n  - weakness: script-injection\n  - attack-means: string\n- default run: always: in a run without --rule, the rule runs unless --skip-rule names the rule\n\n### finding kinds\n",
-		"### fix kinds\n\n- pin: pin it\n  - safety: review\n  - fact kinds: test.text\n  - possible side effects:\n    - unquoted-one-word: An unquoted place becomes one word: a value with blanks is no longer read as several words, and outside &#91;&#91; ]] is no longer globbed.\n",
+		"### fix kinds\n\n- pin: pin it\n  - fact kinds: test.text\n  - possible side effects:\n    - unquoted-one-word: An unquoted place becomes one word: a value with blanks is no longer read as several words, and outside &#91;&#91; ]] is no longer globbed.\n",
 		"### undetected forms\n\n- o: not an attack\\*\n  - finding kinds: a-rule.said\n  - disposition: no-added-gain\n  - example: o.yml (workflow, undetected)\n    ```yaml\n    on: push\n    ```\n- r: b reports it\n  - finding kinds: a-rule.said\n  - disposition: other-rule (rule: b-rule)\n  - example: r.yml (workflow, undetected)\n    ```yaml\n    on: push\n    ```\n- l: the run decides\n  - finding kinds: a-rule.said\n  - disposition: limitation (decided by: run-time)\n  - example: l.yml (workflow, undetected)\n    ```yaml\n    on: push\n    ```\n",
 		"### inconclusive\n\n- g: a place\n  - disposition: todo (needs: same-file, fact)\n  - example: g.yml (workflow, inconclusive)\n    ```yaml\n    on: push\n    ```\n",
 		"### false positive forms\n\n- f: an if keeps it out\n  - finding kinds: a-rule.said\n  - disposition: todo (needs: same-file)\n  - example: f.yml (workflow, false-positive)\n    ```yaml\n    on: push\n    ```\n- p: a private repository\n  - finding kinds: a-rule.said\n  - fact kinds:\n    - repo.public (provider: repo-setting, answer that removes the finding: false)\n  - example: p.yml (workflow, false-positive)\n    ```yaml\n    on: push\n    ```\n\n### threat",

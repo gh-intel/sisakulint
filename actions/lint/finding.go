@@ -280,7 +280,3 @@ type Severity uint8
 
 // InputKind is what an input is read as ($defs/kind of schema/registry-v0.json).
 type InputKind uint8
-
-// Safety is whether a fix may be applied without a person looking
-// ($defs/safety of schema/registry-v0.json).
-type Safety uint8

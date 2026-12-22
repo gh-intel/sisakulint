@@ -146,7 +146,7 @@ func TestArtipackedFix(t *testing.T) {
 		artifactJob("permissions: write-all\n", coV4+upHidden+stepNext),
 		artifactJob("permissions: write-all\n", coV4+upHidden+upHidden+stepNext),
 	} {
-		out := applied(t, Artipacked, src, artifactFacts{}, lint.SafetyReview)
+		out := applied(t, Artipacked, src, artifactFacts{}, lint.SelectAllFixes())
 		rep, _, _ := checkRules(t, []lint.Rule{Artipacked}, wfFile(out), artifactFacts{})
 		if len(rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)) != 0 {
 			t.Errorf("after the fix:\n%s\n%+v", out, rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional))
@@ -256,7 +256,7 @@ func TestArtipackedTwoSteps(t *testing.T) {
 			t.Errorf("no fix: %+v", f.NoFix)
 		}
 	}
-	out := applied(t, Artipacked, src, artifactFacts{}, lint.SafetyReview)
+	out := applied(t, Artipacked, src, artifactFacts{}, lint.SelectAllFixes())
 	if rep, _, _ := checkRules(t, []lint.Rule{Artipacked}, wfFile(out), artifactFacts{}); len(rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)) != 0 {
 		t.Errorf("after the fix:\n%s\n%+v", out, rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional))
 	}

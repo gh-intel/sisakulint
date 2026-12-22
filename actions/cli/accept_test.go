@@ -145,7 +145,7 @@ func TestAcceptUnmatchedStderr(t *testing.T) {
 func TestAcceptWithFix(t *testing.T) {
 	dir := twoPlaces(t, "${{ inputs.runner }}")
 	both := acceptFile(t, dir, "jobs.a.runs-on", "jobs.b.runs-on")
-	if got := run(t, raw("--root", dir, "--accept", both, "--fix", "--dry-run")); got.code != 0 {
+	if got := run(t, raw("--root", dir, "--accept", both, "--fix=all", "--dry-run")); got.code != 0 {
 		t.Errorf("exit %d, want 0\n%s%s", got.code, got.stdout, got.stderr)
 	}
 }

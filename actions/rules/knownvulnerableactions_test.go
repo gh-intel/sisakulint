@@ -122,7 +122,7 @@ func TestKnownVulnerableFix(t *testing.T) {
 		t.Fatalf("got %+v", rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional))
 	}
 	reg, _ := lint.NewRegistry([]lint.Rule{KnownVulnerableActions})
-	out, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SafetyReview)
+	out, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SelectAllFixes())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -290,7 +290,7 @@ func TestKnownVulnerableFixKeepsPath(t *testing.T) {
 		t.Fatalf("got %+v %+v", rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional), rep.FindingsWith(lint.CertaintyInconclusive))
 	}
 	reg, _ := lint.NewRegistry([]lint.Rule{KnownVulnerableActions})
-	out, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SafetyReview)
+	out, err := lint.ApplyFixes(context.Background(), in, reg, r, rep, lint.SelectAllFixes())
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -185,13 +185,9 @@ func (m Meta) FixKind(id FixKindID) (FixKind, bool) {
 }
 
 // checkSideEffects is whether es, the side effects of a fix kind or of a
-// fix of safety s, hold to the contract: values, each once and in the
-// order of the values, none when it is safe and one at least when it is
-// to review.
-func checkSideEffects(s Safety, es []ir.SideEffect) error {
-	if (s == SafetyReview) != (len(es) > 0) {
-		return fmt.Errorf("it is %v with the side effects %v: one at least to review, a safe one none", s, es)
-	}
+// fix, hold to the contract: values, each once and in the order of the
+// values.
+func checkSideEffects(es []ir.SideEffect) error {
 	for i, e := range es {
 		if _, err := ir.ParseSideEffect(e.String()); err != nil {
 			return fmt.Errorf("%v is not a side effect", e)
@@ -334,10 +330,8 @@ type FixKind struct {
 	ID        FixKindID    // one per rule
 	Title     string       // what a fix of the kind does
 	FactKinds []facts.Kind // the kinds of facts it needs
-	Safety    Safety
 	// PossibleSideEffects are what a fix of the kind may change besides
-	// the finding, each once: none when it is safe, one at least when it
-	// is to review. A fix has those of them it makes.
+	// the finding, each once. A fix has those of them it makes.
 	PossibleSideEffects []ir.SideEffect
 }
 
@@ -424,10 +418,10 @@ func newRegistry(rules []Rule, allowNoCitations bool, quality ...QualityRule) (*
 				return nil, fmt.Errorf("%s: the fix %s is declared twice", m.ID, f.ID)
 			}
 			fixes[f.ID] = true
-			if f.Title == "" || !f.Safety.valid() {
-				return nil, fmt.Errorf("%s: the fix %s needs a Title and a Safety (it has %q and %v)", m.ID, f.ID, f.Title, f.Safety)
+			if f.Title == "" {
+				return nil, fmt.Errorf("%s: the fix %s needs a Title", m.ID, f.ID)
 			}
-			if err := checkSideEffects(f.Safety, f.PossibleSideEffects); err != nil {
+			if err := checkSideEffects(f.PossibleSideEffects); err != nil {
 				return nil, fmt.Errorf("%s: the fix %s: %w", m.ID, f.ID, err)
 			}
 			if err := knownFacts(m.ID.s+": fix "+f.ID.s, f.FactKinds); err != nil {
@@ -1031,7 +1025,6 @@ func (r *Registry) marshalJSON(form registryForm) ([]byte, error) {
 		ID          FixKindID        `json:"id"`
 		Title       string           `json:"title"`
 		Facts       []facts.Kind     `json:"fact_kinds"`
-		Safety      Safety           `json:"safety"`
 		SideEffects []sideEffectJSON `json:"possible_side_effects"`
 	}
 	type metricJSON struct {
@@ -1255,7 +1248,7 @@ func (r *Registry) marshalJSON(form registryForm) ([]byte, error) {
 			for _, e := range f.PossibleSideEffects {
 				es = append(es, sideEffectJSON{e, e.Text()})
 			}
-			j.FixKinds = append(j.FixKinds, fixJSON{f.ID, f.Title, nonNil(f.FactKinds), f.Safety, es})
+			j.FixKinds = append(j.FixKinds, fixJSON{f.ID, f.Title, nonNil(f.FactKinds), es})
 		}
 		out.Rules = append(out.Rules, j)
 	}
