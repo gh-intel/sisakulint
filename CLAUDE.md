@@ -27,6 +27,10 @@ CI also runs `GOOS=linux GOARCH=arm go vet ./...` (the release builds linux/arm,
 | `actions/artifact` | Analysis shared by the artifact rules |
 | `actions/agent` | Analysis shared by the rules for AI agent actions |
 | `actions/job` | Analysis shared by the job rules (privileged events, approvals, token writes, secrets, `runs-on` labels) |
+| `actions/attacker` | Reads an `if` as it is in a run that an attacker triggers: the table of runs for each event and activity type |
+| `actions/calls` | The graph of which job or step calls which reusable workflow or composite action among the inputs |
+| `actions/composite` | Reads the actions that a step runs, and the steps of composite actions, to a depth of four |
+| `actions/labeler` | Reads the `actions/labeler` steps that let an attacker get a label with a token other than the `GITHUB_TOKEN` |
 | `actions/ir` | The intermediate representation (IR) that rules read, and the per-group `View` readers generated from `views.json`. Rules read only the IR |
 | `actions/cvss4` | CVSS v4.0 scoring, a port of the FIRST reference implementation |
 | `actions/facts`, `actions/facts/github` | The external facts that rules ask about, and the answers from the GitHub API |
