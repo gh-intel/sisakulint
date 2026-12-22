@@ -163,7 +163,7 @@
 - facets:
   - weakness: untrusted-reference
   - attack-means: code, operation
-- default run: given-facts: the rule runs, with all its kinds of findings, when --rule names the rule; in a run without --rule, the rule runs only when --facts or --fact (also the key facts or fact of a configuration file) answers the fact repo.action-list with found (a value) or with absent (an answer, written in a file of facts or in --fact, that the fact does not exist); a fact that the file of facts and --fact leave out has no answer, and then the rule does not run, and --online alone does not make the rule run either
+- default run: given-facts: the rule runs, with all its kinds of findings, when --rule or --add-rule names the rule; in a run without --rule in which --add-rule does not name the rule, the rule runs only when --facts or --fact (also the key facts or fact of a configuration file) answers the fact repo.action-list with found (a value) or with absent (an answer, written in a file of facts or in --fact, that the fact does not exist); a fact that the file of facts and --fact leave out has no answer, and then the rule does not run, and --online alone does not make the rule run either; when --skip-rule names the rule, the rule does not run, even when --add-rule names the rule
 
 ### finding kinds
 
@@ -507,7 +507,7 @@
 
 ### undetected forms
 
-- list-unknown: a run that names the rule with --rule but has no answer of repo.action-list: the rule has no list to compare the uses with, and reports nothing
+- list-unknown: a run that names the rule with --rule or --add-rule but has no answer of repo.action-list: the rule has no list to compare the uses with, and reports nothing
   - finding kinds: action-list.unlisted, action-list.unlisted-image, action-list.unlisted-service
   - disposition: todo (needs: fact)
   - example: list-unknown.yml (workflow, undetected)
@@ -13628,7 +13628,7 @@ Another rule declares each of these with the same text: the text is under shared
 - expected: every uses of another repository and every uses of a Docker image is one that the setting of allowed actions of GitHub allows, and, when the setting requires a full commit SHA, every uses of an action names a full commit SHA
 - targets: workflow, action-metadata
 - quality rule: a finding of the quality rule alone gives no attacker a gain, and the findings of the quality rule set no bit of the exit code
-- default run: given-facts: the rule runs, with all its kinds of findings, when --rule names the rule; in a run without --rule, the rule runs only when --facts or --fact (also the key facts or fact of a configuration file) answers the fact repo.allowed-actions with found (a value) or with absent (an answer, written in a file of facts or in --fact, that the fact does not exist); a fact that the file of facts and --fact leave out has no answer, and then the rule does not run, and --online alone does not make the rule run either
+- default run: given-facts: the rule runs, with all its kinds of findings, when --rule or --add-rule names the rule; in a run without --rule in which --add-rule does not name the rule, the rule runs only when --facts or --fact (also the key facts or fact of a configuration file) answers the fact repo.allowed-actions with found (a value) or with absent (an answer, written in a file of facts or in --fact, that the fact does not exist); a fact that the file of facts and --fact leave out has no answer, and then the rule does not run, and --online alone does not make the rule run either; when --skip-rule names the rule, the rule does not run, even when --add-rule names the rule
 
 ### finding kinds
 
@@ -13910,7 +13910,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 ### undetected forms
 
-- list-unknown: a run that names the rule with --rule but has no answer of repo.allowed-actions: the rule has no setting to compare the uses with, and reports nothing
+- list-unknown: a run that names the rule with --rule or --add-rule but has no answer of repo.allowed-actions: the rule has no setting to compare the uses with, and reports nothing
   - finding kinds: allowed-actions.unstarted-run, allowed-actions.failed-job, allowed-actions.unpinned-action
   - disposition: todo (needs: fact)
   - example: list-unknown.yml (workflow, undetected)
@@ -14239,7 +14239,7 @@ Another rule declares each of these with the same text: the text is under shared
 - expected: every uses that names an action or a reusable workflow of another repository names one of a repository that is not archived
 - targets: workflow, action-metadata
 - quality rule: a finding of the quality rule alone gives no attacker a gain, and the findings of the quality rule set no bit of the exit code
-- default run: facts: the rule runs, with all its kinds of findings (also those that need no fact), when --rule names the rule; in a run without --rule, the rule runs when --online is given, or when --facts or --fact gives a found or absent answer to any fact of repo.archived
+- default run: facts: the rule runs, with all its kinds of findings (also those that need no fact), when --rule or --add-rule names the rule; in a run without --rule, the rule runs when --online is given, or when --facts or --fact gives a found or absent answer to any fact of repo.archived; when --skip-rule names the rule, the rule does not run, even when --add-rule names the rule
 
 ### finding kinds
 
@@ -38105,7 +38105,7 @@ Another rule declares each of these with the same text: the text is under shared
 - expected: every JavaScript action (an action whose runs.using names a Node.js version) declares runs.using: node24 or later; no env sets ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION or FORCE_JAVASCRIPT_ACTIONS_TO_NODE20; and the node-version of actions/setup-node names a Node.js version that is still supported
 - targets: workflow, action-metadata
 - quality rule: a finding of the quality rule alone gives no attacker a gain, and the findings of the quality rule set no bit of the exit code
-- default run: facts: the rule runs, with all its kinds of findings (also those that need no fact), when --rule names the rule; in a run without --rule, the rule runs when --online is given, or when --facts or --fact gives a found or absent answer to any fact of action.runs-using
+- default run: facts: the rule runs, with all its kinds of findings (also those that need no fact), when --rule or --add-rule names the rule; in a run without --rule, the rule runs when --online is given, or when --facts or --fact gives a found or absent answer to any fact of action.runs-using; when --skip-rule names the rule, the rule does not run, even when --add-rule names the rule
 
 ### finding kinds
 
@@ -45692,7 +45692,7 @@ Another rule declares each of these with the same text: the text is under shared
 - facets:
   - weakness: untrusted-reference
   - attack-means: operation
-- default run: facts: the rule runs, with all its kinds of findings (also those that need no fact), when --rule names the rule; in a run without --rule, the rule runs when --online is given, or when --facts or --fact gives a found or absent answer to any fact of git.commit-ref
+- default run: facts: the rule runs, with all its kinds of findings (also those that need no fact), when --rule or --add-rule names the rule; in a run without --rule, the rule runs when --online is given, or when --facts or --fact gives a found or absent answer to any fact of git.commit-ref; when --skip-rule names the rule, the rule does not run, even when --add-rule names the rule
 
 ### finding kinds
 
@@ -46140,7 +46140,7 @@ Another rule declares each of these with the same text: the text is under shared
 - facets:
   - weakness: untrusted-reference
   - attack-means: string, code, operation
-- default run: facts: the rule runs, with all its kinds of findings (also those that need no fact), when --rule names the rule; in a run without --rule, the rule runs when --online is given, or when --facts or --fact gives a found or absent answer to any fact of package.advisories
+- default run: facts: the rule runs, with all its kinds of findings (also those that need no fact), when --rule or --add-rule names the rule; in a run without --rule, the rule runs when --online is given, or when --facts or --fact gives a found or absent answer to any fact of package.advisories; when --skip-rule names the rule, the rule does not run, even when --add-rule names the rule
 
 ### finding kinds
 
@@ -47590,7 +47590,7 @@ Another rule declares each of these with the same text: the text is under shared
 - expected: every job on a runner writes timeout-minutes
 - targets: workflow
 - quality rule: a finding of the quality rule alone gives no attacker a gain, and the findings of the quality rule set no bit of the exit code
-- default run: named: the rule runs only when --rule names the rule
+- default run: named: the rule runs only when --rule or --add-rule names the rule
 
 ### finding kinds
 
@@ -51611,7 +51611,7 @@ Another rule declares each of these with the same text: the text is under shared
 - expected: a private key is kept where a workflow does not read it whole, such as a key management service that signs the JWT of a GitHub App, or a token that expires is used in place of an SSH key
 - targets: workflow
 - quality rule: a finding of the quality rule alone gives no attacker a gain, and the findings of the quality rule set no bit of the exit code
-- default run: named: the rule runs only when --rule names the rule
+- default run: named: the rule runs only when --rule or --add-rule names the rule
 
 ### finding kinds
 
@@ -69219,7 +69219,7 @@ Another rule declares each of these with the same text: the text is under shared
 - expected: every name that a \${{ }} reads from vars as a value, or gives to fromJSON(), is the name of a configuration variable defined at the repository level or the organization level (repo.configuration-variables), or defined at the environment level (repo.environment-configuration-variables) of an environment whose configuration variables the place of the \${{ }} reads
 - targets: workflow
 - quality rule: a finding of the quality rule alone gives no attacker a gain, and the findings of the quality rule set no bit of the exit code
-- default run: given-facts: the rule runs, with all its kinds of findings, when --rule names the rule; in a run without --rule, the rule runs only when --facts or --fact (also the key facts or fact of a configuration file) answers a fact of repo.configuration-variables or repo.environment-configuration-variables with found (a value) or with absent (an answer, written in a file of facts or in --fact, that the fact does not exist); a fact that the file of facts and --fact leave out has no answer, and then the rule does not run, and --online alone does not make the rule run either
+- default run: given-facts: the rule runs, with all its kinds of findings, when --rule or --add-rule names the rule; in a run without --rule in which --add-rule does not name the rule, the rule runs only when --facts or --fact (also the key facts or fact of a configuration file) answers a fact of repo.configuration-variables or repo.environment-configuration-variables with found (a value) or with absent (an answer, written in a file of facts or in --fact, that the fact does not exist); a fact that the file of facts and --fact leave out has no answer, and then the rule does not run, and --online alone does not make the rule run either; when --skip-rule names the rule, the rule does not run, even when --add-rule names the rule
 
 ### finding kinds
 
@@ -69354,7 +69354,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 ### undetected forms
 
-- list-unknown: a run that names the rule with --rule but has no answer of repo.configuration-variables, or has the answer absent (without --rule, the rule does not run in such a run, and the report lists the rule among the skipped rules): the rule has no list of defined names to compare the names with, and reports nothing; also a run with --repo whose file of facts has repo.configuration-variables only in an entry without the argument repo: such an entry does not match the query of the rule, which has the argument repo
+- list-unknown: a run that names the rule with --rule or --add-rule but has no answer of repo.configuration-variables, or has the answer absent (in a run that names the rule with neither --rule nor --add-rule and has an answer of neither repo.configuration-variables nor repo.environment-configuration-variables, the rule does not run, and the report lists the rule among the skipped rules): the rule has no list of defined names to compare the names with, and reports nothing; also a run with --repo whose file of facts has repo.configuration-variables only in an entry without the argument repo: such an entry does not match the query of the rule, which has the argument repo
   - finding kinds: unset-configuration-variable.empty-value, unset-configuration-variable.failed-from-json
   - disposition: todo (needs: fact)
   - example: list-unknown.yml (workflow, undetected)

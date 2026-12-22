@@ -7,8 +7,8 @@ import (
 	"github.com/gh-intel/sisakulint/actions/lint"
 )
 
-// selectFlag is the rules of --rule or --skip-rule (the keys rule and
-// skip-rule): each value names a rule, or rules with IDs joined by commas.
+// selectFlag is the rules of --rule, --skip-rule or --add-rule (the keys
+// rule, skip-rule and add-rule): each value names a rule, or rules with IDs joined by commas.
 type selectFlag struct {
 	of  []lint.Selector
 	set bool

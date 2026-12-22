@@ -11,7 +11,7 @@ import (
 	"testing"
 )
 
-const notRunKVA = "not run  known-vulnerable-actions: the rule runs, with all its kinds of findings (also those that need no fact), when --rule names the rule; in a run without --rule, the rule runs when --online is given, or when --facts or --fact gives a found or absent answer to any fact of package.advisories\n"
+const notRunKVA = "not run  known-vulnerable-actions: the rule runs, with all its kinds of findings (also those that need no fact), when --rule or --add-rule names the rule; in a run without --rule, the rule runs when --online is given, or when --facts or --fact gives a found or absent answer to any fact of package.advisories; when --skip-rule names the rule, the rule does not run, even when --add-rule names the rule\n"
 
 // factsWithout writes the file of facts of dir with no answer of
 // package.advisories: with none of its entries, or, when unknown, with

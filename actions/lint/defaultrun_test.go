@@ -249,16 +249,16 @@ func TestDefaultRunText(t *testing.T) {
 	if got := (DefaultRun{}).Text(); got != "in a run without --rule, the rule runs unless --skip-rule names the rule" {
 		t.Errorf("always: %q", got)
 	}
-	if got, want := DefaultRunNamed().Text(), "the rule runs only when --rule names the rule"; got != want {
+	if got, want := DefaultRunNamed().Text(), "the rule runs only when --rule or --add-rule names the rule"; got != want {
 		t.Errorf("named: %q", got)
 	}
 	got := DefaultRunFacts(facts.KindPackageAdvisories, facts.KindGitCommitTags).Text()
-	want := "the rule runs, with all its kinds of findings (also those that need no fact), when --rule names the rule; in a run without --rule, the rule runs when --online is given, or when --facts or --fact gives a found or absent answer to any fact of package.advisories or git.commit-tags"
+	want := "the rule runs, with all its kinds of findings (also those that need no fact), when --rule or --add-rule names the rule; in a run without --rule, the rule runs when --online is given, or when --facts or --fact gives a found or absent answer to any fact of package.advisories or git.commit-tags; when --skip-rule names the rule, the rule does not run, even when --add-rule names the rule"
 	if got != want {
 		t.Errorf("facts: %q", got)
 	}
 	got = DefaultRunGivenFacts(facts.KindRepoActionList).Text()
-	want = "the rule runs, with all its kinds of findings, when --rule names the rule; in a run without --rule, the rule runs only when --facts or --fact (also the key facts or fact of a configuration file) answers the fact repo.action-list with found (a value) or with absent (an answer, written in a file of facts or in --fact, that the fact does not exist); a fact that the file of facts and --fact leave out has no answer, and then the rule does not run, and --online alone does not make the rule run either"
+	want = "the rule runs, with all its kinds of findings, when --rule or --add-rule names the rule; in a run without --rule in which --add-rule does not name the rule, the rule runs only when --facts or --fact (also the key facts or fact of a configuration file) answers the fact repo.action-list with found (a value) or with absent (an answer, written in a file of facts or in --fact, that the fact does not exist); a fact that the file of facts and --fact leave out has no answer, and then the rule does not run, and --online alone does not make the rule run either; when --skip-rule names the rule, the rule does not run, even when --add-rule names the rule"
 	if got != want {
 		t.Errorf("given facts: %q", got)
 	}

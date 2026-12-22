@@ -1403,7 +1403,7 @@
       "undetected_forms": [
         {
           "id": "list-unknown",
-          "text": "a run that names the rule with --rule but has no answer of repo.action-list: the rule has no list to compare the uses with, and reports nothing",
+          "text": "a run that names the rule with --rule or --add-rule but has no answer of repo.action-list: the rule has no list to compare the uses with, and reports nothing",
           "finding_kinds": [
             "action-list.unlisted",
             "action-list.unlisted-image",
@@ -47904,7 +47904,7 @@
       "undetected_forms": [
         {
           "id": "list-unknown",
-          "text": "a run that names the rule with --rule but has no answer of repo.allowed-actions: the rule has no setting to compare the uses with, and reports nothing",
+          "text": "a run that names the rule with --rule or --add-rule but has no answer of repo.allowed-actions: the rule has no setting to compare the uses with, and reports nothing",
           "finding_kinds": [
             "allowed-actions.unstarted-run",
             "allowed-actions.failed-job",
@@ -50456,7 +50456,7 @@
       "undetected_forms": [
         {
           "id": "list-unknown",
-          "text": "a run that names the rule with --rule but has no answer of repo.configuration-variables, or has the answer absent (without --rule, the rule does not run in such a run, and the report lists the rule among the skipped rules): the rule has no list of defined names to compare the names with, and reports nothing; also a run with --repo whose file of facts has repo.configuration-variables only in an entry without the argument repo: such an entry does not match the query of the rule, which has the argument repo",
+          "text": "a run that names the rule with --rule or --add-rule but has no answer of repo.configuration-variables, or has the answer absent (in a run that names the rule with neither --rule nor --add-rule and has an answer of neither repo.configuration-variables nor repo.environment-configuration-variables, the rule does not run, and the report lists the rule among the skipped rules): the rule has no list of defined names to compare the names with, and reports nothing; also a run with --repo whose file of facts has repo.configuration-variables only in an entry without the argument repo: such an entry does not match the query of the rule, which has the argument repo",
           "finding_kinds": [
             "unset-configuration-variable.empty-value",
             "unset-configuration-variable.failed-from-json"

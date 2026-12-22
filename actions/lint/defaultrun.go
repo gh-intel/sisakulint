@@ -8,8 +8,9 @@ import (
 	"github.com/gh-intel/sisakulint/actions/facts"
 )
 
-// DefaultRun is whether a rule runs in a run that does not name the rule
-// with --rule: a run that names no rule, and a run of Skip. It is made by
+// DefaultRun is whether a rule runs in a run that names the rule with
+// neither --rule nor --add-rule: a run that names no rule, a run of Skip,
+// and a run of With that names other rules. It is made by
 // DefaultRunNamed, DefaultRunFacts and
 // DefaultRunGivenFacts; the zero DefaultRun is always, the default run of
 // every rule but those.
@@ -27,14 +28,14 @@ const (
 	defaultRunGivenFacts
 )
 
-// DefaultRunNamed is a DefaultRun: the rule runs only when Only names the
-// rule.
+// DefaultRunNamed is a DefaultRun: the rule runs only when Only or With
+// names the rule.
 func DefaultRunNamed() DefaultRun { return DefaultRun{kind: defaultRunNamed} }
 
 // DefaultRunFacts is a DefaultRun: the rule runs when the run asks GitHub,
 // or has an answer of a fact of k or more (FactSources), or when Only
-// names the rule. It is for a rule that, with no answer of those facts,
-// reports every place that needs one of the facts alike (each
+// or With names the rule. It is for a rule that, with no answer of those
+// facts, reports every place that needs one of the facts alike (each
 // conditional, or each inconclusive), whatever the place's form: such
 // results tell no place from another. The kinds of the rule's findings
 // that need no fact run with the rule.
@@ -44,10 +45,10 @@ func DefaultRunFacts(k facts.Kind, more ...facts.Kind) DefaultRun {
 
 // DefaultRunGivenFacts is a DefaultRun: the rule runs when the run has an
 // answer of a fact of k or more from --facts or --fact (FactSources), or
-// when Only names the rule. --online alone does not run the rule: for a
-// kind that --online does not answer, or answers only with a token that a
-// run in CI does not have, a rule of DefaultRunFacts would run in such a
-// run with no answer.
+// when Only or With names the rule. --online alone does not run the
+// rule: for a kind that --online does not answer, or answers only with
+// a token that a run in CI does not have, a rule of DefaultRunFacts would
+// run in such a run with no answer.
 func DefaultRunGivenFacts(k facts.Kind, more ...facts.Kind) DefaultRun {
 	return DefaultRun{kind: defaultRunGivenFacts, factKinds: append([]facts.Kind{k}, more...)}
 }
@@ -105,11 +106,11 @@ func (d DefaultRun) check() error {
 func (d DefaultRun) Text() string {
 	switch d.kind {
 	case defaultRunNamed:
-		return "the rule runs only when --rule names the rule"
+		return "the rule runs only when --rule or --add-rule names the rule"
 	case defaultRunFacts:
-		return "the rule runs, with all its kinds of findings (also those that need no fact), when --rule names the rule; in a run without --rule, the rule runs when --online is given, or when --facts or --fact gives a found or absent answer to any fact of " + d.kindsText()
+		return "the rule runs, with all its kinds of findings (also those that need no fact), when --rule or --add-rule names the rule; in a run without --rule, the rule runs when --online is given, or when --facts or --fact gives a found or absent answer to any fact of " + d.kindsText() + "; when --skip-rule names the rule, the rule does not run, even when --add-rule names the rule"
 	case defaultRunGivenFacts:
-		return "the rule runs, with all its kinds of findings, when --rule names the rule; in a run without --rule, the rule runs only when --facts or --fact (also the key facts or fact of a configuration file) answers " + d.givenText() + " with found (a value) or with absent (an answer, written in a file of facts or in --fact, that the fact does not exist); a fact that the file of facts and --fact leave out has no answer, and then the rule does not run, and --online alone does not make the rule run either"
+		return "the rule runs, with all its kinds of findings, when --rule or --add-rule names the rule; in a run without --rule in which --add-rule does not name the rule, the rule runs only when --facts or --fact (also the key facts or fact of a configuration file) answers " + d.givenText() + " with found (a value) or with absent (an answer, written in a file of facts or in --fact, that the fact does not exist); a fact that the file of facts and --fact leave out has no answer, and then the rule does not run, and --online alone does not make the rule run either; when --skip-rule names the rule, the rule does not run, even when --add-rule names the rule"
 	}
 	return "in a run without --rule, the rule runs unless --skip-rule names the rule"
 }

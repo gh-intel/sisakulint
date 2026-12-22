@@ -101,7 +101,7 @@ var configurationKeys = []configurationKey{
 	{
 		name:  "fail-on-quality",
 		form:  formList,
-		help:  "add 32 to the exit code when a quality rule with this ID, or a quality rule with one of these IDs joined by commas, reports a finding (a quality rule has no severity, so --fail-on does not apply). A quality rule that is not named sets no bit. --fail-on-quality does not make the rule run: a quality rule whose default run is named runs only when --rule names it",
+		help:  "add 32 to the exit code when a quality rule with this ID, or a quality rule with one of these IDs joined by commas, reports a finding (a quality rule has no severity, so --fail-on does not apply). A quality rule that is not named sets no bit. --fail-on-quality does not make the rule run: a quality rule whose default run is named runs only when --rule or --add-rule names the quality rule",
 		merge: mergeUnion,
 		read: func(o *options, k *configurationKey, s string, from valueOrigin) error {
 			o.failQualityBy = o.givenBy(k, from)
@@ -127,7 +127,7 @@ var configurationKeys = []configurationKey{
 	{
 		name:  "skip-rule",
 		form:  formList,
-		help:  "run every rule but the one with this ID, or but those with these IDs joined by commas; the fixes of --fix are checked only with the rules that run. A rule whose default run does not hold in the run (default_run in the JSON of --registry, and default run among the item names of --explain terms) does not run either",
+		help:  "run every rule but the one with this ID, or but those with these IDs joined by commas; the fixes of --fix are checked only with the rules that run. A rule whose default run does not hold in the run (default_run in the JSON of --registry, and default run among the item names of --explain terms) does not run either, unless --add-rule names the rule",
 		merge: mergeSelection,
 		read:  func(o *options, _ *configurationKey, s string, _ valueOrigin) error { return o.skip.Set(s) },
 	},
