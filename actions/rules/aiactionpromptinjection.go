@@ -30,7 +30,7 @@ func (aiActionPromptInjection) Meta() lint.Meta { return aiActionPromptInjection
 
 var valueUnknown = lint.MustInconclusiveKindID("value-unknown")
 
-func (aiActionPromptInjection) Check(_ context.Context, c *lint.RuleContext, v ir.AIActionPromptInjectionReader) error {
+func (aiActionPromptInjection) Check(ctx context.Context, c *lint.RuleContext, v ir.AIActionPromptInjectionReader) error {
 	// a value of the env of a job or of the workflow reaches each agent
 	// step under it from one place: what each step gives it is joined there
 	// and reported after all the steps (outerReports)
@@ -41,7 +41,7 @@ func (aiActionPromptInjection) Check(_ context.Context, c *lint.RuleContext, v i
 			continue
 		}
 		rp := agentPlace{c: c, at: s.At(), chain: s.Chain(), inner: s.InnerAt()}
-		gr := gateReachOf(c, s.Action(), s.ActorOn(), s.OpenGates(), s.InconclusiveSettings())
+		gr := gateReachOf(ctx, c, s.Action(), s.ActorOn(), s.ForksUnless(), s.OpenGates(), s.InconclusiveSettings())
 		seen := anchors{}
 		outerSeen := map[string]anchors{} // by the key path of the value of the env
 		for _, p := range s.PromptRefs() {
@@ -85,13 +85,11 @@ func (aiActionPromptInjection) Check(_ context.Context, c *lint.RuleContext, v i
 				// payload has what the attacker wrote, or in which a variable
 				// or a secret the attacker writes is theirs (EveryRunOn)
 				own, others := within(notWiki(p.On), s.ActorOn()), append(notWiki(p.OthersOn), p.EveryRunOn...)
-				var cond *lint.Condition
+				rch, cond := reachOf(c, gr, own, others)
 				evidence, related := valueEvidence(c, r, r.Text)
-				switch {
-				case len(others) > 0, len(within(own, gr.open)) > 0:
-				case len(within(own, gr.bot)) > 0:
-					cond = isPublic(c)
-				case len(within(own, gr.undecided)) > 0:
+				switch rch {
+				case reached:
+				case reachGate:
 					inconclusive(lint.InconclusiveDraft{KindID: gateExpr, Location: loc, Related: slices.Concat(evidence, related), Note: r.Text + " reaches the agent only in a run the attacker triggers, and whom the step lets start the agent then is not decided"})
 					continue
 				default:
@@ -192,11 +190,18 @@ func (o *outerReports) report() {
 // attacker in: as anyone (any-user, unchecked, or every event of actorOn
 // when the attacker of the run gets past the gate of claude-code-action
 // left closed, analysis.BarrierAgentGate) and as a bot (any-bot); and those
-// on which whom a gate lets in is not decided (gate-expr).
-type gateReach struct{ open, bot, undecided []analysis.EventActivity }
+// on which whom a gate lets in is not decided (gate-expr). Those of the
+// unless fields hold only under the condition unless, for a step pinned to a
+// commit whose version is not known (forkCommit).
+type gateReach struct {
+	open, bot, undecided                   []analysis.EventActivity
+	unlessOpen, unlessBot, unlessUndecided []analysis.EventActivity
+	unless                                 *lint.Condition
+}
 
-func gateReachOf(c *lint.RuleContext, action analysis.AgentAction, actorOn []analysis.EventActivity, gates []ir.OpenGate, settings []ir.InconclusiveSetting) gateReach {
+func gateReachOf(ctx context.Context, c *lint.RuleContext, action analysis.AgentAction, actorOn []analysis.EventActivity, forksUnless []ir.MissingCommit, gates []ir.OpenGate, settings []ir.InconclusiveSetting) gateReach {
 	var r gateReach
+	gates, settings, r.unless = forkCommit(ctx, c, forksUnless, gates, settings)
 	if action == analysis.AgentActionClaudeCode && c.Barriers().Passes(analysis.BarrierAgentGate) {
 		r.open = append(r.open, actorOn...)
 	}
@@ -204,13 +209,16 @@ func gateReachOf(c *lint.RuleContext, action analysis.AgentAction, actorOn []ana
 		switch g.Gate {
 		case analysis.AgentGateAnyUser, analysis.AgentGateUnchecked:
 			r.open = append(r.open, g.OpenOn...)
+			r.unlessOpen = append(r.unlessOpen, g.OpenUnlessOn...)
 		case analysis.AgentGateAnyBot:
 			r.bot = append(r.bot, g.OpenOn...)
+			r.unlessBot = append(r.unlessBot, g.OpenUnlessOn...)
 		}
 	}
 	for _, g := range settings {
 		if g.Kind == analysis.InconclusiveAgentGate {
 			r.undecided = append(r.undecided, g.UndecidedOn...)
+			r.unlessUndecided = append(r.unlessUndecided, g.UndecidedUnlessOn...)
 		}
 	}
 	return r
@@ -286,7 +294,7 @@ var aiActionPromptInjectionMeta = lint.Meta{
 			FindingText:     textAIActionPromptInjectionPrompt,
 			Attackers:       []lint.Attacker{lint.AttackerForkPRAuthor, lint.AttackerIssueAuthor, lint.AttackerCommenter, lint.AttackerAnyoneWhoForks},
 			Preconditions:   []lint.PreconditionID{attackerWrites, textInPrompt, actorNotAuthor, promptSteers, callersEvents},
-			FactKinds:       []facts.Kind{facts.KindRepoPublic},
+			FactKinds:       []facts.Kind{facts.KindRepoPublic, facts.KindGitCommitContains},
 			CVSS:            promptCVSS,
 			ExploitMaturity: metric(lint.ExploitMaturityProofOfConcept, "in 2026 a researcher showed that an issue title, written by ${{ }} into the prompt of cline/cline's triage agent, steered it into running commands; an unauthorized publish of cline followed, which only others tie to the workflow", clinejection),
 		},
@@ -294,7 +302,7 @@ var aiActionPromptInjectionMeta = lint.Meta{
 			FindingText:     textAIActionPromptInjectionEnv,
 			Attackers:       []lint.Attacker{lint.AttackerForkPRAuthor, lint.AttackerIssueAuthor, lint.AttackerCommenter, lint.AttackerAnyoneWhoForks},
 			Preconditions:   []lint.PreconditionID{attackerWrites, agentReadsEnv, actorNotAuthor, promptSteers, callersEvents},
-			FactKinds:       []facts.Kind{facts.KindRepoPublic},
+			FactKinds:       []facts.Kind{facts.KindRepoPublic, facts.KindGitCommitContains},
 			CVSS:            promptCVSS,
 			ExploitMaturity: metric(lint.ExploitMaturityProofOfConcept, "in 2025 researchers showed on a fork that an issue whose title and body google-gemini/gemini-cli's triage gave run-gemini-cli in env steered the agent into printing its secrets; Google fixed it", promptPwnd),
 		},
@@ -313,7 +321,7 @@ var aiActionPromptInjectionMeta = lint.Meta{
 	Citations: []lint.Citation{cvss},
 	Targets:   []lint.InputKind{lint.InputKindWorkflow, lint.InputKindActionMetadata},
 	UndetectedForms: withCalleeUndetected([]lint.UndetectedForm{
-		forkReviewLimit, forkDefaultLimit, existingBranchLimit,
+		forkReviewLimit, forkDefaultRefLimit, existingBranchLimit,
 		repositoryDispatchLimit, appCommitEventLimit, dispatchRelayLimit, dispatchInputCallLimit, dispatchDerivedLimit,
 		jobEnvComposite(false),
 		windowsLabelOtherOS(false),

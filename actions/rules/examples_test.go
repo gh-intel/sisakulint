@@ -40,7 +40,12 @@ func (limitFacts) Resolve(ctx context.Context, q facts.Query) facts.RawAnswer {
 		return facts.RawAnswer{State: facts.StateAbsent}
 	case facts.CheckoutExecuted:
 		return facts.RawAnswer{State: facts.StateFound, Value: []byte("true")}
-	case facts.RepoEnvironmentProtected, facts.GitCommitContains:
+	case facts.GitCommitContains:
+		// of claude-code-action, a commit but that of v1.0.286 is of the
+		// newest version, as the tag v1 is
+		has := q.Repo.String() == "anthropics/claude-code-action" && q.SHA.String() != claudeForksCommit
+		return facts.RawAnswer{State: facts.StateFound, Value: []byte(strconv.FormatBool(has))}
+	case facts.RepoEnvironmentProtected:
 		return facts.RawAnswer{State: facts.StateFound, Value: []byte("false")}
 	case facts.RepoDefaultTokenWrite, facts.RepoPublic:
 		return facts.RawAnswer{State: facts.StateFound, Value: []byte("true")}

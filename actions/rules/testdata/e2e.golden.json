@@ -14,6 +14,12 @@
       "diagnostics": []
     },
     {
+      "name": ".github/workflows/agent-pinned.yml",
+      "input_kind": "workflow",
+      "state": "read",
+      "diagnostics": []
+    },
+    {
       "name": ".github/workflows/agent.yml",
       "input_kind": "workflow",
       "state": "read",
@@ -199,6 +205,7 @@
   "reported_inputs": [
     ".github/actions/build/action.yml",
     ".github/actions/old-node/action.yml",
+    ".github/workflows/agent-pinned.yml",
     ".github/workflows/agent.yml",
     ".github/workflows/app-commit.yml",
     ".github/workflows/argument.yml",
@@ -577,6 +584,1365 @@
       "span_text": "v2",
       "span_lines": "- uses: inner/action@v2",
       "fingerprint": "9e0dcf341349305462776d741f806b7efef720dedf5233f4ffd99ea141b4d58f"
+    },
+    {
+      "rule": "impostor-commit",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 172,
+        "end": 212,
+        "line": 9,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "impostor-commit.fork-commit",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "repo": "anthropics/claude-code-action",
+        "sha": "acfe7992852970efb4fee683d63d628e3e52df67"
+      },
+      "detected": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 is pinned to a commit that no branch and no tag of anthropics/claude-code-action has",
+      "consequence": "the step runs the code of a commit that exists only in a fork repository, and any GitHub user can create a fork repository and push commits to the fork repository; when no repository has the commit, the job fails in the step Set up job, and no step of the job runs",
+      "remedy": "pin a commit of a branch or a tag of the repository",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "query": {
+          "kind": "git.commit-ref",
+          "repo": "anthropics/claude-code-action",
+          "sha": "acfe7992852970efb4fee683d63d628e3e52df67"
+        },
+        "absent": true
+      },
+      "key_path": "jobs.bot.steps[0].uses",
+      "span_text": "acfe7992852970efb4fee683d63d628e3e52df67",
+      "span_lines": "- uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+      "fingerprint": "4db95dfeca6e9115e5bcdf8c53b4ccbb8d7386c9e30853305c550a4a5ffa7b6c"
+    },
+    {
+      "rule": "ai-action-prompt-injection",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 247,
+        "end": 278,
+        "line": 11,
+        "column": 22,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-prompt-injection.env",
+        "action": "claude-code-action",
+        "env": "TITLE",
+        "expr_ref": "github.event.pull_request.title"
+      },
+      "detected": "github.event.pull_request.title in env TITLE of anthropics/claude-code-action gives the agent what an attacker wrote",
+      "consequence": "the agent reads the env through its tools, as the workflow means it to, and the attacker's text in it steers the agent with the run's token and its API key",
+      "remedy": "keep what an attacker writes out of the agent: run it only on events whose payload holds only what those who can write wrote, and allow it only the tools the task needs",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "query": {
+              "kind": "git.commit-contains",
+              "repo": "anthropics/claude-code-action",
+              "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+              "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+            },
+            "eq": false
+          },
+          {
+            "query": {
+              "kind": "repo.pull-request-target-allowed",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "key_path": "jobs.bot.steps[0].env.TITLE",
+      "span_text": "github.event.pull_request.title",
+      "span_lines": "TITLE: ${{ github.event.pull_request.title }}",
+      "fingerprint": "af2656a7298eb7c0adff666f4fad450989b8d995c8dbafb36c44a269eed29791"
+    },
+    {
+      "rule": "ai-action-unrestricted-trigger",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 383,
+        "end": 386,
+        "line": 14,
+        "column": 36,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-unrestricted-trigger.any-user",
+        "action": "claude-code-action",
+        "input": "allowed_non_write_users",
+        "gate_value": "*"
+      },
+      "detected": "allowed_non_write_users of anthropics/claude-code-action is '*', which lets anyone start the agent",
+      "consequence": "anyone who opens an issue or comments starts the agent with the run's token and the agent's API key, and the prompt they write steers it",
+      "remedy": "list the users who may start the agent, not '*' nor a value that is the run's actor, or leave the input out so that only those who can write start it",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "query": {
+              "kind": "git.commit-contains",
+              "repo": "anthropics/claude-code-action",
+              "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+              "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+            },
+            "eq": false
+          },
+          {
+            "query": {
+              "kind": "repo.pull-request-target-allowed",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "key_path": "jobs.bot.steps[0].with.allowed_non_write_users",
+      "span_text": "\"*\"",
+      "span_lines": "allowed_non_write_users: \"*\"",
+      "fingerprint": "eaba4690338923332112f6b48b35b8dc7dd33aa4cd9ba4f7ef41998ba3940bb6"
+    },
+    {
+      "rule": "ai-action-unrestricted-trigger",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 411,
+        "end": 414,
+        "line": 15,
+        "column": 25,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-unrestricted-trigger.any-bot",
+        "action": "claude-code-action",
+        "gate_value": "*"
+      },
+      "detected": "allowed_bots of anthropics/claude-code-action is '*', which lets any bot start the agent",
+      "consequence": "a GitHub App anyone makes opens an issue or comments on a public repository, and its bot starts the agent with a prompt it writes, past the check of the actor",
+      "remedy": "list the bots you trust in allowed_bots, not '*' nor a value that is the run's actor, or leave it out",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "all": [
+              {
+                "query": {
+                  "kind": "repo.public"
+                },
+                "eq": true
+              },
+              {
+                "query": {
+                  "kind": "git.commit-contains",
+                  "repo": "anthropics/claude-code-action",
+                  "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+                  "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+                },
+                "eq": false
+              }
+            ]
+          },
+          {
+            "query": {
+              "kind": "repo.pull-request-target-allowed",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "key_path": "jobs.bot.steps[0].with.allowed_bots",
+      "span_text": "\"*\"",
+      "span_lines": "allowed_bots: \"*\"",
+      "fingerprint": "7baa1b19c677682d9aa43529c0713088623d51abcfefae5fd610bea67de6097b"
+    },
+    {
+      "rule": "ai-action-prompt-injection",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 446,
+        "end": 476,
+        "line": 16,
+        "column": 32,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-prompt-injection.prompt",
+        "action": "claude-code-action",
+        "input": "prompt",
+        "expr_ref": "github.event.pull_request.body"
+      },
+      "detected": "github.event.pull_request.body in prompt of anthropics/claude-code-action puts what an attacker wrote into the agent's prompt",
+      "consequence": "the attacker's text steers the agent over the workflow's prompt: it runs what the step lets it run, with the run's token and the agent's API key, and writes what it is told to",
+      "remedy": "keep what an attacker writes out of the agent: run it only on events whose payload holds only what those who can write wrote, give it the number of the issue and not its text, and allow it only the tools the task needs; moving the value into env does not help, as the agent reads it there",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "query": {
+              "kind": "git.commit-contains",
+              "repo": "anthropics/claude-code-action",
+              "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+              "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+            },
+            "eq": false
+          },
+          {
+            "query": {
+              "kind": "repo.pull-request-target-allowed",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "key_path": "jobs.bot.steps[0].with.prompt",
+      "span_text": "github.event.pull_request.body",
+      "span_lines": "prompt: \"Review: ${{ github.event.pull_request.body }}\"",
+      "fingerprint": "e789983e3a6ea6b81a1b4226fe65a9f88ceb55b814f232adaf746d4a0ccec0ec"
+    },
+    {
+      "rule": "impostor-commit",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 572,
+        "end": 612,
+        "line": 20,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "impostor-commit.fork-commit",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "repo": "anthropics/claude-code-action",
+        "sha": "acfe7992852970efb4fee683d63d628e3e52df67"
+      },
+      "detected": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 is pinned to a commit that no branch and no tag of anthropics/claude-code-action has",
+      "consequence": "the step runs the code of a commit that exists only in a fork repository, and any GitHub user can create a fork repository and push commits to the fork repository; when no repository has the commit, the job fails in the step Set up job, and no step of the job runs",
+      "remedy": "pin a commit of a branch or a tag of the repository",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "query": {
+          "kind": "git.commit-ref",
+          "repo": "anthropics/claude-code-action",
+          "sha": "acfe7992852970efb4fee683d63d628e3e52df67"
+        },
+        "absent": true
+      },
+      "key_path": "jobs.tools.steps[0].uses",
+      "span_text": "acfe7992852970efb4fee683d63d628e3e52df67",
+      "span_lines": "- uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+      "fingerprint": "e460e7c0bdf3ef990d56c475c99ccbab5ce5dacbe8d98e19fb4a043b3560dfaa"
+    },
+    {
+      "rule": "ai-action-unrestricted-trigger",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 651,
+        "end": 654,
+        "line": 22,
+        "column": 25,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-unrestricted-trigger.any-bot",
+        "action": "claude-code-action",
+        "gate_value": "*"
+      },
+      "detected": "allowed_bots of anthropics/claude-code-action is '*', which lets any bot start the agent",
+      "consequence": "a GitHub App anyone makes opens an issue or comments on a public repository, and its bot starts the agent with a prompt it writes, past the check of the actor",
+      "remedy": "list the bots you trust in allowed_bots, not '*' nor a value that is the run's actor, or leave it out",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "all": [
+              {
+                "query": {
+                  "kind": "repo.public"
+                },
+                "eq": true
+              },
+              {
+                "query": {
+                  "kind": "git.commit-contains",
+                  "repo": "anthropics/claude-code-action",
+                  "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+                  "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+                },
+                "eq": false
+              }
+            ]
+          },
+          {
+            "query": {
+              "kind": "repo.pull-request-target-allowed",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "key_path": "jobs.tools.steps[0].with.allowed_bots",
+      "span_text": "\"*\"",
+      "span_lines": "allowed_bots: \"*\"",
+      "fingerprint": "5af74f97ef48b0a40fac6adc9f13dbcc1bfac8a2779d3506ce95314580f3be19"
+    },
+    {
+      "rule": "ai-action-unsafe-sandbox",
+      "severity": "high",
+      "certainty": "inconclusive",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 746,
+        "end": 862,
+        "line": 24,
+        "column": 24,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-unsafe-sandbox.setting-expr"
+      },
+      "detected": "--allowedTools \"Bash,WebFetch,Bash(gh issue edit:*)\" --append-system-prompt \"${{ github.event.pull_request.title }}\" is a ${{ }} or names a file; whether it takes a layer of the sandbox off is not known",
+      "consequence": "a setting of an action that runs an AI agent takes a layer of its sandbox off: the limits on the commands it runs (claude's bypassPermissions, codex's danger-full-access), or the privileges of its process (codex's safety-strategy unsafe), so that nothing holds back an agent an attacker's text steers",
+      "remedy": "the rule ai-action-unsafe-sandbox examined the place and could not decide whether the place has the problem that the rule looks for. A person decides: look at the place and at where the value at the place comes from. When the place does not have the problem, an entry for the place in a file of acceptances (--accept; the form of the file is schema/acceptances-v0.json) makes the place no longer add 8 to the exit code",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "key_path": "jobs.tools.steps[0].with.claude_args",
+      "span_text": "--allowedTools \"Bash,WebFetch,Bash(gh issue edit:*)\" --append-system-prompt \"${{ github.event.pull_request.title }}\"",
+      "span_lines": "claude_args: --allowedTools \"Bash,WebFetch,Bash(gh issue edit:*)\" --append-system-prompt \"${{ github.event.pull_request.title }}\"",
+      "fingerprint": "fbc09db4625962c2d0fb150e8cafddb7649f7e33fc59796395c24068b297b862"
+    },
+    {
+      "rule": "ai-action-excessive-tools",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 762,
+        "end": 766,
+        "line": 24,
+        "column": 40,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-excessive-tools.run-code",
+        "action": "claude-code-action",
+        "tool": "Bash"
+      },
+      "detected": "Bash lets the agent of anthropics/claude-code-action run any code it chooses",
+      "consequence": "an agent an attacker's text steers runs their commands, with the run's token, the secrets in its env, the token actions/checkout leaves in .git/config and, with the sudo of GitHub-hosted runners, the job's secrets in the runner's memory, and sends them out",
+      "remedy": "allow only the commands the task needs, with their arguments fixed, and, when the agent has a tool that edits files, do not allow a shell, an interpreter or a build; or run the agent only on events whose payload holds only what those who can write wrote",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "all": [
+              {
+                "query": {
+                  "kind": "repo.public"
+                },
+                "eq": true
+              },
+              {
+                "query": {
+                  "kind": "git.commit-contains",
+                  "repo": "anthropics/claude-code-action",
+                  "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+                  "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+                },
+                "eq": false
+              }
+            ]
+          },
+          {
+            "query": {
+              "kind": "repo.pull-request-target-allowed",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "key_path": "jobs.tools.steps[0].with.claude_args",
+      "span_text": "Bash",
+      "span_lines": "claude_args: --allowedTools \"Bash,WebFetch,Bash(gh issue edit:*)\" --append-system-prompt \"${{ github.event.pull_request.title }}\"",
+      "fingerprint": "3af87824a50efbb1e223316adc5f7124db8e421bb48280c751ddf52e6f039c50"
+    },
+    {
+      "rule": "ai-action-excessive-tools",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 767,
+        "end": 775,
+        "line": 24,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-excessive-tools.send-network",
+        "action": "claude-code-action",
+        "tool": "WebFetch"
+      },
+      "detected": "WebFetch lets the agent of anthropics/claude-code-action send to a host it chooses",
+      "consequence": "an attacker's text makes the agent send what it reads, the files of the workspace and of the runner, to the attacker's host",
+      "remedy": "allow fetching only from fixed domains (WebFetch(domain:…)), or not at all",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "all": [
+              {
+                "query": {
+                  "kind": "repo.public"
+                },
+                "eq": true
+              },
+              {
+                "query": {
+                  "kind": "git.commit-contains",
+                  "repo": "anthropics/claude-code-action",
+                  "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+                  "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+                },
+                "eq": false
+              }
+            ]
+          },
+          {
+            "query": {
+              "kind": "repo.pull-request-target-allowed",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "key_path": "jobs.tools.steps[0].with.claude_args",
+      "span_text": "WebFetch",
+      "span_lines": "claude_args: --allowedTools \"Bash,WebFetch,Bash(gh issue edit:*)\" --append-system-prompt \"${{ github.event.pull_request.title }}\"",
+      "fingerprint": "cd373a41ff1719ef3e0cdaf54dcd076497faa93241d85540d6d3d8b5e5056920"
+    },
+    {
+      "rule": "ai-action-excessive-tools",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 776,
+        "end": 797,
+        "line": 24,
+        "column": 54,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-excessive-tools.write-token",
+        "action": "claude-code-action",
+        "tool": "Bash(gh issue edit:*)"
+      },
+      "detected": "Bash(gh issue edit:*) lets the agent of anthropics/claude-code-action write with the token where it chooses",
+      "consequence": "an attacker's text makes the agent comment, label, push or merge wherever the token can write, not only on what it works on",
+      "remedy": "fix the target in the permission (no *), use tools whose target the action fixes (claude-code-action's use_commit_signing), or give the step a token that writes only what the task needs",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "all": [
+              {
+                "query": {
+                  "kind": "repo.public"
+                },
+                "eq": true
+              },
+              {
+                "query": {
+                  "kind": "git.commit-contains",
+                  "repo": "anthropics/claude-code-action",
+                  "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+                  "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+                },
+                "eq": false
+              }
+            ]
+          },
+          {
+            "query": {
+              "kind": "repo.pull-request-target-allowed",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "key_path": "jobs.tools.steps[0].with.claude_args",
+      "span_text": "Bash(gh issue edit:*)",
+      "span_lines": "claude_args: --allowedTools \"Bash,WebFetch,Bash(gh issue edit:*)\" --append-system-prompt \"${{ github.event.pull_request.title }}\"",
+      "fingerprint": "0b3f6548a49fccb0d65da05666e8f4a1933ac8b4730704a78f8abae87686065a"
+    },
+    {
+      "rule": "ai-action-excessive-tools",
+      "severity": "critical",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 827,
+        "end": 858,
+        "line": 24,
+        "column": 105,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-excessive-tools.setting-value",
+        "action": "claude-code-action",
+        "input": "claude_args",
+        "expr_ref": "github.event.pull_request.title"
+      },
+      "detected": "github.event.pull_request.title in claude_args of anthropics/claude-code-action lets an attacker add flags or keys to the agent's settings",
+      "consequence": "closing the quote around the value, the attacker allows the agent any tool or takes its sandbox off, and the agent need not follow them",
+      "remedy": "keep what an attacker writes out of the setting inputs: give it to the agent as text, through the prompt or env, behind the action's check of the actor",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "all": [
+              {
+                "query": {
+                  "kind": "repo.public"
+                },
+                "eq": true
+              },
+              {
+                "query": {
+                  "kind": "git.commit-contains",
+                  "repo": "anthropics/claude-code-action",
+                  "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+                  "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+                },
+                "eq": false
+              }
+            ]
+          },
+          {
+            "query": {
+              "kind": "repo.pull-request-target-allowed",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "key_path": "jobs.tools.steps[0].with.claude_args",
+      "span_text": "github.event.pull_request.title",
+      "span_lines": "claude_args: --allowedTools \"Bash,WebFetch,Bash(gh issue edit:*)\" --append-system-prompt \"${{ github.event.pull_request.title }}\"",
+      "fingerprint": "7ed6b0e03bc95dd3a23edb820cb26b98e60d6ff2e276c6e0361125127448b434"
+    },
+    {
+      "rule": "dangerous-triggers",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 876,
+        "end": 1238,
+        "line": 26,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.secrets",
+        "privileged_on": [
+          "pull_request_target"
+        ],
+        "secrets": [
+          "NPM_TOKEN"
+        ]
+      },
+      "detected": "the job runs on pull_request_target, which an attacker triggers, with no approval, and reads the secrets NPM_TOKEN",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them the secrets and what they open past the repository",
+      "remedy": "move the secrets to a job that the attacker's events do not run, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "query": {
+          "kind": "repo.pull-request-target-allowed",
+          "input_path": ".github/workflows/agent-pinned.yml"
+        },
+        "eq": true
+      },
+      "key_path": "jobs.later",
+      "span_text": "runs-on: [self-hosted, linux]\nsteps:\n  - uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67\n    with:\n      allowed_bots: \"*\"\n      prompt: \"Review #${{ github.event.pull_request.number }}\"\n      claude_args: --allowedTools Bash\n  - run: npm publish\n    env:\n      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}",
+      "span_lines": "runs-on: [self-hosted, linux]\nsteps:\n  - uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67\n    with:\n      allowed_bots: \"*\"\n      prompt: \"Review #${{ github.event.pull_request.number }}\"\n      claude_args: --allowedTools Bash\n  - run: npm publish\n    env:\n      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}",
+      "fingerprint": "d1974397e4cea810750cda415054b29e9a8a655ab38f62abd4887e31348473e3"
+    },
+    {
+      "rule": "self-hosted-runner",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 886,
+        "end": 897,
+        "line": 26,
+        "column": 15,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "self-hosted-runner.private",
+        "label": "self-hosted"
+      },
+      "detected": "the job runs on a self-hosted runner (self-hosted) of a private or internal repository that runs the workflows of pull requests from its forks",
+      "consequence": "one who may read the repository and fork it, which every member of the enterprise reads for an internal one, can open a pull request that runs their code on the runner, whose state persists for the jobs after it: their secrets, their tokens and the runner's network",
+      "remedy": "turn off Run workflows from fork pull requests, which the rule reads as the fact repo.fork-pr-run-workflows (with the fact false, the rule reports nothing), or run the jobs on GitHub-hosted runners: with a label of a GitHub-hosted runner in runs-on, the rule reports nothing. On self-hosted runners that no pull request from a fork reaches, declare a label of runs-on that only those runners have trusted with the fact repo.runner-label-trusted (true for the label, in a file of facts, --fact, or fact in --config): the rule then reports nothing for the job. An ephemeral runner removes the files and the processes that a job leaves on the machine of the runner before the next job, and the code of a pull request still reaches the network of the runner while the job runs.",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "all": [
+              {
+                "query": {
+                  "kind": "repo.public"
+                },
+                "eq": false
+              },
+              {
+                "query": {
+                  "kind": "repo.allow-forking"
+                },
+                "eq": true
+              },
+              {
+                "query": {
+                  "kind": "repo.fork-pr-run-workflows"
+                },
+                "eq": true
+              }
+            ]
+          },
+          {
+            "query": {
+              "kind": "repo.runner-label-trusted",
+              "runner_label": "linux"
+            },
+            "eq": false
+          }
+        ]
+      },
+      "key_path": "jobs.later.runs-on[0]",
+      "span_text": "self-hosted",
+      "span_lines": "runs-on: [self-hosted, linux]",
+      "fingerprint": "2efe33e20325fae41d018a25eb9fff641ca73454ba0f4f3ebb71bce93e937c97"
+    },
+    {
+      "rule": "self-hosted-runner",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 886,
+        "end": 897,
+        "line": 26,
+        "column": 15,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "self-hosted-runner.public",
+        "label": "self-hosted"
+      },
+      "detected": "the job runs on a self-hosted runner (self-hosted) of a public repository",
+      "consequence": "anyone who opens a pull request can run their code on the runner, whose state persists for the jobs after it: their secrets, their tokens and the runner's network",
+      "remedy": "run the jobs of a public repository on GitHub-hosted runners: with a label of a GitHub-hosted runner in runs-on, the rule reports nothing. An owner of the organization can instead put the self-hosted runners in a runner group that does not allow public repositories: no job of the repository reaches those runners; declare a label of runs-on that only those runners have trusted with the fact repo.runner-label-trusted (true for the label, in a file of facts, --fact, or fact in --config), and the rule reports nothing for the job (otherwise the false positive form group-access). An ephemeral runner removes the files and the processes that a job leaves on the machine of the runner before the next job, and the code of a pull request still reaches the network of the runner while the job runs.",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "query": {
+              "kind": "repo.public"
+            },
+            "eq": true
+          },
+          {
+            "query": {
+              "kind": "repo.runner-label-trusted",
+              "runner_label": "linux"
+            },
+            "eq": false
+          }
+        ]
+      },
+      "key_path": "jobs.later.runs-on[0]",
+      "span_text": "self-hosted",
+      "span_lines": "runs-on: [self-hosted, linux]",
+      "fingerprint": "750735b8bca0289fc3abb83a1fb9acfca4f6b781ffe66160452b41a22f3a022b"
+    },
+    {
+      "rule": "ai-action-execution-order",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 931,
+        "end": 1001,
+        "line": 28,
+        "column": 15,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-execution-order.later-secrets",
+        "action": "claude-code-action"
+      },
+      "detected": "a step after anthropics/claude-code-action holds secrets its agent does not",
+      "consequence": "an agent an attacker's text steers leaves a process, a BASH_ENV or a PATH in the environment files, or another action's source, and the later step runs it with its secrets",
+      "remedy": "run the agent as the last step of a job of its own, and pass its output to a new job; keep the secrets of the steps after it out of that job",
+      "related": [
+        {
+          "location": {
+            "file": {
+              "input": ".github/workflows/agent-pinned.yml"
+            },
+            "start": 1168,
+            "end": 1179,
+            "line": 33,
+            "column": 14,
+            "exact": true,
+            "via": []
+          },
+          "note": "steps[1] holds secrets.NPM_TOKEN, which the agent does not"
+        }
+      ],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "all": [
+              {
+                "query": {
+                  "kind": "repo.public"
+                },
+                "eq": true
+              },
+              {
+                "query": {
+                  "kind": "git.commit-contains",
+                  "repo": "anthropics/claude-code-action",
+                  "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+                  "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+                },
+                "eq": false
+              }
+            ]
+          },
+          {
+            "query": {
+              "kind": "repo.pull-request-target-allowed",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "key_path": "jobs.later.steps[0].uses",
+      "span_text": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+      "span_lines": "- uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+      "fingerprint": "2681d3f9066accff112ff728ded1bb7b9ef155d485ec0012ce5a8fb7c2844354"
+    },
+    {
+      "rule": "impostor-commit",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 961,
+        "end": 1001,
+        "line": 28,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "impostor-commit.fork-commit",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "repo": "anthropics/claude-code-action",
+        "sha": "acfe7992852970efb4fee683d63d628e3e52df67"
+      },
+      "detected": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 is pinned to a commit that no branch and no tag of anthropics/claude-code-action has",
+      "consequence": "the step runs the code of a commit that exists only in a fork repository, and any GitHub user can create a fork repository and push commits to the fork repository; when no repository has the commit, the job fails in the step Set up job, and no step of the job runs",
+      "remedy": "pin a commit of a branch or a tag of the repository",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "query": {
+          "kind": "git.commit-ref",
+          "repo": "anthropics/claude-code-action",
+          "sha": "acfe7992852970efb4fee683d63d628e3e52df67"
+        },
+        "absent": true
+      },
+      "key_path": "jobs.later.steps[0].uses",
+      "span_text": "acfe7992852970efb4fee683d63d628e3e52df67",
+      "span_lines": "- uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+      "fingerprint": "54a9e8cac06ae987f0e0cfe4f16959327739b41704c10268c37bcd1a46972b25"
+    },
+    {
+      "rule": "ai-action-unrestricted-trigger",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 1040,
+        "end": 1043,
+        "line": 30,
+        "column": 25,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-unrestricted-trigger.any-bot",
+        "action": "claude-code-action",
+        "gate_value": "*"
+      },
+      "detected": "allowed_bots of anthropics/claude-code-action is '*', which lets any bot start the agent",
+      "consequence": "a GitHub App anyone makes opens an issue or comments on a public repository, and its bot starts the agent with a prompt it writes, past the check of the actor",
+      "remedy": "list the bots you trust in allowed_bots, not '*' nor a value that is the run's actor, or leave it out",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "all": [
+              {
+                "query": {
+                  "kind": "repo.public"
+                },
+                "eq": true
+              },
+              {
+                "query": {
+                  "kind": "git.commit-contains",
+                  "repo": "anthropics/claude-code-action",
+                  "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+                  "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+                },
+                "eq": false
+              }
+            ]
+          },
+          {
+            "query": {
+              "kind": "repo.pull-request-target-allowed",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "key_path": "jobs.later.steps[0].with.allowed_bots",
+      "span_text": "\"*\"",
+      "span_lines": "allowed_bots: \"*\"",
+      "fingerprint": "e7fd521a0683ec9c4c1c718e2293099efbbc6f70b290e7aff44698b2168fe159"
+    },
+    {
+      "rule": "ai-action-excessive-tools",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 1150,
+        "end": 1154,
+        "line": 32,
+        "column": 39,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-excessive-tools.run-code",
+        "action": "claude-code-action",
+        "tool": "Bash"
+      },
+      "detected": "Bash lets the agent of anthropics/claude-code-action run any code it chooses",
+      "consequence": "an agent an attacker's text steers runs their commands, with the run's token, the secrets in its env, the token actions/checkout leaves in .git/config and, with the sudo of GitHub-hosted runners, the job's secrets in the runner's memory, and sends them out",
+      "remedy": "allow only the commands the task needs, with their arguments fixed, and, when the agent has a tool that edits files, do not allow a shell, an interpreter or a build; or run the agent only on events whose payload holds only what those who can write wrote",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "all": [
+              {
+                "query": {
+                  "kind": "repo.public"
+                },
+                "eq": true
+              },
+              {
+                "query": {
+                  "kind": "git.commit-contains",
+                  "repo": "anthropics/claude-code-action",
+                  "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+                  "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+                },
+                "eq": false
+              }
+            ]
+          },
+          {
+            "query": {
+              "kind": "repo.pull-request-target-allowed",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "key_path": "jobs.later.steps[0].with.claude_args",
+      "span_text": "Bash",
+      "span_lines": "claude_args: --allowedTools Bash",
+      "fingerprint": "018cee41ba6dce1ea60d91be0741aa7f0128282f1ffd1d4856bcad7c2b7fe05d"
+    },
+    {
+      "rule": "ai-action-execution-order",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 1299,
+        "end": 1369,
+        "line": 39,
+        "column": 15,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-execution-order.edited-code",
+        "action": "claude-code-action"
+      },
+      "detected": "a step after anthropics/claude-code-action runs the code its agent can edit",
+      "consequence": "an agent an attacker's text steers edits a script, a build or a hook, and the later step runs it with what the job holds: its token, its secrets, the network and the runner's sudo",
+      "remedy": "run the agent as the last step of a job of its own, and pass its output to a new job; or check out the workspace again before a step runs its code",
+      "related": [
+        {
+          "location": {
+            "file": {
+              "input": ".github/workflows/agent-pinned.yml"
+            },
+            "start": 1543,
+            "end": 1551,
+            "line": 44,
+            "column": 14,
+            "exact": true,
+            "via": []
+          },
+          "note": "steps[1] runs npm test, which the agent can edit"
+        }
+      ],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "all": [
+              {
+                "query": {
+                  "kind": "repo.public"
+                },
+                "eq": true
+              },
+              {
+                "query": {
+                  "kind": "git.commit-contains",
+                  "repo": "anthropics/claude-code-action",
+                  "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+                  "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+                },
+                "eq": false
+              }
+            ]
+          },
+          {
+            "query": {
+              "kind": "repo.pull-request-target-allowed",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "key_path": "jobs.edit.steps[0].uses",
+      "span_text": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+      "span_lines": "- uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+      "fingerprint": "3ee964d5f8b24a304d121885e17ce966f38b2bea805424f892d9681c0495fc24"
+    },
+    {
+      "rule": "impostor-commit",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 1329,
+        "end": 1369,
+        "line": 39,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "impostor-commit.fork-commit",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "repo": "anthropics/claude-code-action",
+        "sha": "acfe7992852970efb4fee683d63d628e3e52df67"
+      },
+      "detected": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 is pinned to a commit that no branch and no tag of anthropics/claude-code-action has",
+      "consequence": "the step runs the code of a commit that exists only in a fork repository, and any GitHub user can create a fork repository and push commits to the fork repository; when no repository has the commit, the job fails in the step Set up job, and no step of the job runs",
+      "remedy": "pin a commit of a branch or a tag of the repository",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "query": {
+          "kind": "git.commit-ref",
+          "repo": "anthropics/claude-code-action",
+          "sha": "acfe7992852970efb4fee683d63d628e3e52df67"
+        },
+        "absent": true
+      },
+      "key_path": "jobs.edit.steps[0].uses",
+      "span_text": "acfe7992852970efb4fee683d63d628e3e52df67",
+      "span_lines": "- uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+      "fingerprint": "1dd990c3146c7a94af9ce5d0a89859da56344fa6fb03c2c641d1a20e0d0d43ad"
+    },
+    {
+      "rule": "ai-action-unrestricted-trigger",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 1408,
+        "end": 1411,
+        "line": 41,
+        "column": 25,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-unrestricted-trigger.any-bot",
+        "action": "claude-code-action",
+        "gate_value": "*"
+      },
+      "detected": "allowed_bots of anthropics/claude-code-action is '*', which lets any bot start the agent",
+      "consequence": "a GitHub App anyone makes opens an issue or comments on a public repository, and its bot starts the agent with a prompt it writes, past the check of the actor",
+      "remedy": "list the bots you trust in allowed_bots, not '*' nor a value that is the run's actor, or leave it out",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "all": [
+              {
+                "query": {
+                  "kind": "repo.public"
+                },
+                "eq": true
+              },
+              {
+                "query": {
+                  "kind": "git.commit-contains",
+                  "repo": "anthropics/claude-code-action",
+                  "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+                  "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+                },
+                "eq": false
+              }
+            ]
+          },
+          {
+            "query": {
+              "kind": "repo.pull-request-target-allowed",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "key_path": "jobs.edit.steps[0].with.allowed_bots",
+      "span_text": "\"*\"",
+      "span_lines": "allowed_bots: \"*\"",
+      "fingerprint": "925c2a17e55c4b4ca953ae2d813c9244d76ee27df9a6c6ccb096e819ab5f83cc"
+    },
+    {
+      "rule": "impostor-commit",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 1642,
+        "end": 1682,
+        "line": 48,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "impostor-commit.fork-commit",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "repo": "anthropics/claude-code-action",
+        "sha": "acfe7992852970efb4fee683d63d628e3e52df67"
+      },
+      "detected": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 is pinned to a commit that no branch and no tag of anthropics/claude-code-action has",
+      "consequence": "the step runs the code of a commit that exists only in a fork repository, and any GitHub user can create a fork repository and push commits to the fork repository; when no repository has the commit, the job fails in the step Set up job, and no step of the job runs",
+      "remedy": "pin a commit of a branch or a tag of the repository",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "query": {
+          "kind": "git.commit-ref",
+          "repo": "anthropics/claude-code-action",
+          "sha": "acfe7992852970efb4fee683d63d628e3e52df67"
+        },
+        "absent": true
+      },
+      "key_path": "jobs.auto.steps[0].uses",
+      "span_text": "acfe7992852970efb4fee683d63d628e3e52df67",
+      "span_lines": "- uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+      "fingerprint": "c61c4253f27ccd47d77b847164720b4a816154b36d09b2d119fcef29db80df5d"
+    },
+    {
+      "rule": "ai-action-unrestricted-trigger",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 1721,
+        "end": 1724,
+        "line": 50,
+        "column": 25,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-unrestricted-trigger.any-bot",
+        "action": "claude-code-action",
+        "gate_value": "*"
+      },
+      "detected": "allowed_bots of anthropics/claude-code-action is '*', which lets any bot start the agent",
+      "consequence": "a GitHub App anyone makes opens an issue or comments on a public repository, and its bot starts the agent with a prompt it writes, past the check of the actor",
+      "remedy": "list the bots you trust in allowed_bots, not '*' nor a value that is the run's actor, or leave it out",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "all": [
+              {
+                "query": {
+                  "kind": "repo.public"
+                },
+                "eq": true
+              },
+              {
+                "query": {
+                  "kind": "git.commit-contains",
+                  "repo": "anthropics/claude-code-action",
+                  "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+                  "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+                },
+                "eq": false
+              }
+            ]
+          },
+          {
+            "query": {
+              "kind": "repo.pull-request-target-allowed",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "key_path": "jobs.auto.steps[0].with.allowed_bots",
+      "span_text": "\"*\"",
+      "span_lines": "allowed_bots: \"*\"",
+      "fingerprint": "5842150b59258ab660f7fec1bc55e14d209e85594bfc8692cb6f03d4b70fd6e2"
+    },
+    {
+      "rule": "ai-action-excessive-tools",
+      "severity": "high",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 1816,
+        "end": 1858,
+        "line": 52,
+        "column": 24,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "ai-action-excessive-tools.auto-mode",
+        "action": "claude-code-action",
+        "source": "--permission-mode auto"
+      },
+      "detected": "--permission-mode auto starts the agent of anthropics/claude-code-action in a mode where a classifier, not its permissions, decides what runs",
+      "consequence": "an agent an attacker's text steers runs their commands unless the classifier stops them, with the run's token, the secrets in its env, the token actions/checkout leaves in .git/config and, with the sudo of GitHub-hosted runners, the job's secrets in the runner's memory, and sends them out",
+      "remedy": "start the agent in a mode that runs only what its permissions allow (--permission-mode dontAsk, which denies each tool call that the allowed tools do not allow, with the tools the task needs), or run it only on events whose payload holds only what those who can write wrote",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "all": [
+          {
+            "all": [
+              {
+                "query": {
+                  "kind": "repo.public"
+                },
+                "eq": true
+              },
+              {
+                "query": {
+                  "kind": "git.commit-contains",
+                  "repo": "anthropics/claude-code-action",
+                  "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+                  "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+                },
+                "eq": false
+              }
+            ]
+          },
+          {
+            "query": {
+              "kind": "repo.pull-request-target-allowed",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "key_path": "jobs.auto.steps[0].with.claude_args",
+      "span_text": "--permission-mode auto --allowedTools Read",
+      "span_lines": "claude_args: --permission-mode auto --allowedTools Read",
+      "fingerprint": "52d52b2d935d221ecc1b09a53da763a9803d7f5adc5e7585db963a3b5d698283"
     },
     {
       "rule": "dangerous-triggers",
@@ -11578,6 +12944,772 @@
       "certainty": "confirmed",
       "location": {
         "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 85,
+        "end": 88,
+        "line": 6,
+        "column": 3,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "missing-timeout-minutes.job",
+        "job": "bot"
+      },
+      "detected": "the job bot has no timeout-minutes",
+      "consequence": "a job that stops making progress runs until GitHub cancels the job after 360 minutes, and the job uses the runner for the whole 360 minutes",
+      "remedy": "write timeout-minutes on the job, a little above the time that the job usually takes",
+      "related": [],
+      "evidence": [],
+      "fingerprint": "9997694fa8ee58c44deffa04d6d27292d1908e87c9cfd1771570fc2c06ca0437"
+    },
+    {
+      "rule": "archived-uses",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 172,
+        "end": 212,
+        "line": 9,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "archived-uses.archived-repository",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "repo": "anthropics/claude-code-action"
+      },
+      "detected": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 names anthropics/claude-code-action, a repository that is archived",
+      "consequence": "an archived repository is read-only and is no longer maintained: when an error or a vulnerability is found in the action or the reusable workflow, the repository gets no fixed version, and the runner still runs the version that the uses names (the rule known-vulnerable-actions of this linter reports an advisory of the GitHub Advisory Database about the action)",
+      "remedy": "replace the action or the reusable workflow with one that is maintained, or fork the repository, maintain the fork, and point the uses to the fork",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.archived",
+          "repo": "anthropics/claude-code-action"
+        },
+        "eq": true
+      },
+      "fingerprint": "6d7c47a5e2662f59159227948ad2c6aafe422d529ba4d4f5060617db289d7743"
+    },
+    {
+      "rule": "dependabot-github-actions",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 172,
+        "end": 212,
+        "line": 9,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dependabot-github-actions.unversioned-sha",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "directory": "/"
+      },
+      "detected": "Renovate updates the file, but does not update anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 and every other uses of the same file that is pinned to a commit SHA without a version comment, if there are any; and no entry of .github/dependabot.yml with package-ecosystem github-actions lists /, the directory that an entry would have to list for Dependabot to read the file, with version updates enabled (an entry whose open-pull-requests-limit is 0 does not count)",
+      "consequence": "Renovate skips a uses pinned to a commit SHA when the line of the uses has no comment that names a version; a uses pinned to a commit SHA never gets a Dependabot alert or a security update, whatever the configuration, so when a new version is released, no pull request updates the uses, and the workflow keeps running the old commit until a person changes the uses",
+      "remedy": "write the version of the commit as a comment at the end of the line of each such uses, such as # v4.1.0, so that Renovate updates the uses; or create .github/dependabot.yml with version: 2 if the repository has none, and add to the updates of .github/dependabot.yml an entry with package-ecosystem: github-actions whose key directory: or key directories: lists the directory named in the finding",
+      "related": [
+        {
+          "location": {
+            "file": {
+              "input": ".github/workflows/agent-pinned.yml"
+            },
+            "start": 572,
+            "end": 612,
+            "line": 20,
+            "column": 45,
+            "exact": true,
+            "via": []
+          },
+          "note": "another uses that is not updated"
+        },
+        {
+          "location": {
+            "file": {
+              "input": ".github/workflows/agent-pinned.yml"
+            },
+            "start": 961,
+            "end": 1001,
+            "line": 28,
+            "column": 45,
+            "exact": true,
+            "via": []
+          },
+          "note": "another uses that is not updated"
+        },
+        {
+          "location": {
+            "file": {
+              "input": ".github/workflows/agent-pinned.yml"
+            },
+            "start": 1329,
+            "end": 1369,
+            "line": 39,
+            "column": 45,
+            "exact": true,
+            "via": []
+          },
+          "note": "another uses that is not updated"
+        },
+        {
+          "location": {
+            "file": {
+              "input": ".github/workflows/agent-pinned.yml"
+            },
+            "start": 1642,
+            "end": 1682,
+            "line": 48,
+            "column": 45,
+            "exact": true,
+            "via": []
+          },
+          "note": "another uses that is not updated"
+        }
+      ],
+      "evidence": [],
+      "condition": {
+        "all": [
+          {
+            "query": {
+              "kind": "dependabot.version-updates",
+              "package_ecosystem": "github-actions",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": false
+          },
+          {
+            "query": {
+              "kind": "renovate.manager-enabled",
+              "manager": "github-actions",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "fingerprint": "2f910dc5067a9e7802984140bfe150c4f9a0d0c3162ea3ba49dbd13df32b4c80"
+    },
+    {
+      "rule": "dependabot-github-actions",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 172,
+        "end": 212,
+        "line": 9,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dependabot-github-actions.no-update-tool",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "directory": "/"
+      },
+      "detected": "no update tool updates anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 and every other such uses of the same file, if there are any: no entry of .github/dependabot.yml with package-ecosystem github-actions lists /, the directory that an entry would have to list for Dependabot to read the file, with version updates enabled (an entry whose open-pull-requests-limit is 0 does not count), and no Renovate configuration in the repository updates the file",
+      "consequence": "when a new version of an action or a reusable workflow is released, no pull request updates the uses; a uses pinned to a commit SHA never gets a Dependabot alert or a security update, whatever the configuration, so version updates are the only updates of such a uses, and without them the workflow keeps running the old commit until a person changes the uses",
+      "remedy": "create .github/dependabot.yml with version: 2 if the repository has none, and add to the updates of .github/dependabot.yml an entry with package-ecosystem: github-actions whose key directory: or key directories: lists the directory named in the finding; or configure Renovate to update the file",
+      "related": [
+        {
+          "location": {
+            "file": {
+              "input": ".github/workflows/agent-pinned.yml"
+            },
+            "start": 572,
+            "end": 612,
+            "line": 20,
+            "column": 45,
+            "exact": true,
+            "via": []
+          },
+          "note": "another uses that is not updated"
+        },
+        {
+          "location": {
+            "file": {
+              "input": ".github/workflows/agent-pinned.yml"
+            },
+            "start": 961,
+            "end": 1001,
+            "line": 28,
+            "column": 45,
+            "exact": true,
+            "via": []
+          },
+          "note": "another uses that is not updated"
+        },
+        {
+          "location": {
+            "file": {
+              "input": ".github/workflows/agent-pinned.yml"
+            },
+            "start": 1329,
+            "end": 1369,
+            "line": 39,
+            "column": 45,
+            "exact": true,
+            "via": []
+          },
+          "note": "another uses that is not updated"
+        },
+        {
+          "location": {
+            "file": {
+              "input": ".github/workflows/agent-pinned.yml"
+            },
+            "start": 1642,
+            "end": 1682,
+            "line": 48,
+            "column": 45,
+            "exact": true,
+            "via": []
+          },
+          "note": "another uses that is not updated"
+        }
+      ],
+      "evidence": [],
+      "condition": {
+        "all": [
+          {
+            "query": {
+              "kind": "dependabot.version-updates",
+              "package_ecosystem": "github-actions",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": false
+          },
+          {
+            "query": {
+              "kind": "renovate.manager-enabled",
+              "manager": "github-actions",
+              "input_path": ".github/workflows/agent-pinned.yml"
+            },
+            "eq": false
+          }
+        ]
+      },
+      "fingerprint": "cd9e1f07404df10967571037f1f4b50af854fa3b6328ff81709a083f115bc20e"
+    },
+    {
+      "rule": "deprecated-node-runtime",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 172,
+        "end": 212,
+        "line": 9,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "deprecated-node-runtime.used-action",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "runs_using": "node12, node16 or node20"
+      },
+      "detected": "the action anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 declares runs.using: node12, node16 or node20, an older Node.js version than node24",
+      "consequence": "GitHub-hosted runners run the action on Node.js 24 (seen on 2026-10-20), not on the Node.js version that the action declares, and add a warning to every run of every job that uses the action; code of the action that depends on the declared Node.js version may behave differently on Node.js 24",
+      "remedy": "use a version of the action whose runs.using is node24, ask the maintainer of the action for such a version, or replace the action with one that is maintained",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "any": [
+          {
+            "query": {
+              "kind": "action.runs-using",
+              "repo": "anthropics/claude-code-action",
+              "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+            },
+            "eq": "node12"
+          },
+          {
+            "query": {
+              "kind": "action.runs-using",
+              "repo": "anthropics/claude-code-action",
+              "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+            },
+            "eq": "node16"
+          },
+          {
+            "query": {
+              "kind": "action.runs-using",
+              "repo": "anthropics/claude-code-action",
+              "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+            },
+            "eq": "node20"
+          }
+        ]
+      },
+      "fingerprint": "4733745f01ced40e17988f82daa5a7fce12e4594ed474c208532b7ef2ed0939a"
+    },
+    {
+      "rule": "missing-timeout-minutes",
+      "certainty": "confirmed",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 483,
+        "end": 488,
+        "line": 17,
+        "column": 3,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "missing-timeout-minutes.job",
+        "job": "tools"
+      },
+      "detected": "the job tools has no timeout-minutes",
+      "consequence": "a job that stops making progress runs until GitHub cancels the job after 360 minutes, and the job uses the runner for the whole 360 minutes",
+      "remedy": "write timeout-minutes on the job, a little above the time that the job usually takes",
+      "related": [],
+      "evidence": [],
+      "fingerprint": "065f74a6abdba279b1a6586408347d68b89196a719b847cd8506c95258320996"
+    },
+    {
+      "rule": "archived-uses",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 572,
+        "end": 612,
+        "line": 20,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "archived-uses.archived-repository",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "repo": "anthropics/claude-code-action"
+      },
+      "detected": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 names anthropics/claude-code-action, a repository that is archived",
+      "consequence": "an archived repository is read-only and is no longer maintained: when an error or a vulnerability is found in the action or the reusable workflow, the repository gets no fixed version, and the runner still runs the version that the uses names (the rule known-vulnerable-actions of this linter reports an advisory of the GitHub Advisory Database about the action)",
+      "remedy": "replace the action or the reusable workflow with one that is maintained, or fork the repository, maintain the fork, and point the uses to the fork",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.archived",
+          "repo": "anthropics/claude-code-action"
+        },
+        "eq": true
+      },
+      "fingerprint": "19a82a5433ff1f6457db08e709d6014e3a95c8ae1676b2f050cf7c977f61e5e6"
+    },
+    {
+      "rule": "deprecated-node-runtime",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 572,
+        "end": 612,
+        "line": 20,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "deprecated-node-runtime.used-action",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "runs_using": "node12, node16 or node20"
+      },
+      "detected": "the action anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 declares runs.using: node12, node16 or node20, an older Node.js version than node24",
+      "consequence": "GitHub-hosted runners run the action on Node.js 24 (seen on 2026-10-20), not on the Node.js version that the action declares, and add a warning to every run of every job that uses the action; code of the action that depends on the declared Node.js version may behave differently on Node.js 24",
+      "remedy": "use a version of the action whose runs.using is node24, ask the maintainer of the action for such a version, or replace the action with one that is maintained",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "any": [
+          {
+            "query": {
+              "kind": "action.runs-using",
+              "repo": "anthropics/claude-code-action",
+              "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+            },
+            "eq": "node12"
+          },
+          {
+            "query": {
+              "kind": "action.runs-using",
+              "repo": "anthropics/claude-code-action",
+              "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+            },
+            "eq": "node16"
+          },
+          {
+            "query": {
+              "kind": "action.runs-using",
+              "repo": "anthropics/claude-code-action",
+              "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+            },
+            "eq": "node20"
+          }
+        ]
+      },
+      "fingerprint": "642694710b1aed874291a54387ffce79c3545a5f08760e7478f3937e9dfad45d"
+    },
+    {
+      "rule": "missing-timeout-minutes",
+      "certainty": "confirmed",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 865,
+        "end": 870,
+        "line": 25,
+        "column": 3,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "missing-timeout-minutes.job",
+        "job": "later"
+      },
+      "detected": "the job later has no timeout-minutes",
+      "consequence": "a job that stops making progress runs until GitHub cancels the job after 360 minutes, and the job uses the runner for the whole 360 minutes",
+      "remedy": "write timeout-minutes on the job, a little above the time that the job usually takes",
+      "related": [],
+      "evidence": [],
+      "fingerprint": "00555ccca4ecd845c69ab36028bef45209a3a48df7a18b9a2d99160b27ee24d4"
+    },
+    {
+      "rule": "archived-uses",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 961,
+        "end": 1001,
+        "line": 28,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "archived-uses.archived-repository",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "repo": "anthropics/claude-code-action"
+      },
+      "detected": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 names anthropics/claude-code-action, a repository that is archived",
+      "consequence": "an archived repository is read-only and is no longer maintained: when an error or a vulnerability is found in the action or the reusable workflow, the repository gets no fixed version, and the runner still runs the version that the uses names (the rule known-vulnerable-actions of this linter reports an advisory of the GitHub Advisory Database about the action)",
+      "remedy": "replace the action or the reusable workflow with one that is maintained, or fork the repository, maintain the fork, and point the uses to the fork",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.archived",
+          "repo": "anthropics/claude-code-action"
+        },
+        "eq": true
+      },
+      "fingerprint": "b5ee173b230be24adb427bf63c6f95bd3b0f01d1e07d303ef0fa7bfec2ac6534"
+    },
+    {
+      "rule": "deprecated-node-runtime",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 961,
+        "end": 1001,
+        "line": 28,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "deprecated-node-runtime.used-action",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "runs_using": "node12, node16 or node20"
+      },
+      "detected": "the action anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 declares runs.using: node12, node16 or node20, an older Node.js version than node24",
+      "consequence": "GitHub-hosted runners run the action on Node.js 24 (seen on 2026-10-20), not on the Node.js version that the action declares, and add a warning to every run of every job that uses the action; code of the action that depends on the declared Node.js version may behave differently on Node.js 24",
+      "remedy": "use a version of the action whose runs.using is node24, ask the maintainer of the action for such a version, or replace the action with one that is maintained",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "any": [
+          {
+            "query": {
+              "kind": "action.runs-using",
+              "repo": "anthropics/claude-code-action",
+              "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+            },
+            "eq": "node12"
+          },
+          {
+            "query": {
+              "kind": "action.runs-using",
+              "repo": "anthropics/claude-code-action",
+              "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+            },
+            "eq": "node16"
+          },
+          {
+            "query": {
+              "kind": "action.runs-using",
+              "repo": "anthropics/claude-code-action",
+              "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+            },
+            "eq": "node20"
+          }
+        ]
+      },
+      "fingerprint": "8a08d87d81367f2dc3b904fe020c8efdc384214e0475ccf526ba0047f3868fc8"
+    },
+    {
+      "rule": "missing-timeout-minutes",
+      "certainty": "confirmed",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 1241,
+        "end": 1245,
+        "line": 36,
+        "column": 3,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "missing-timeout-minutes.job",
+        "job": "edit"
+      },
+      "detected": "the job edit has no timeout-minutes",
+      "consequence": "a job that stops making progress runs until GitHub cancels the job after 360 minutes, and the job uses the runner for the whole 360 minutes",
+      "remedy": "write timeout-minutes on the job, a little above the time that the job usually takes",
+      "related": [],
+      "evidence": [],
+      "fingerprint": "8e70a5bdd67ef71421897656b3c6451c2239055b3393007b47a07760e8d57f54"
+    },
+    {
+      "rule": "archived-uses",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 1329,
+        "end": 1369,
+        "line": 39,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "archived-uses.archived-repository",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "repo": "anthropics/claude-code-action"
+      },
+      "detected": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 names anthropics/claude-code-action, a repository that is archived",
+      "consequence": "an archived repository is read-only and is no longer maintained: when an error or a vulnerability is found in the action or the reusable workflow, the repository gets no fixed version, and the runner still runs the version that the uses names (the rule known-vulnerable-actions of this linter reports an advisory of the GitHub Advisory Database about the action)",
+      "remedy": "replace the action or the reusable workflow with one that is maintained, or fork the repository, maintain the fork, and point the uses to the fork",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.archived",
+          "repo": "anthropics/claude-code-action"
+        },
+        "eq": true
+      },
+      "fingerprint": "a7ea329a70e6d2492cf819987487fa0a98bb237ac3d2d2292f716249ed1822d5"
+    },
+    {
+      "rule": "deprecated-node-runtime",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 1329,
+        "end": 1369,
+        "line": 39,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "deprecated-node-runtime.used-action",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "runs_using": "node12, node16 or node20"
+      },
+      "detected": "the action anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 declares runs.using: node12, node16 or node20, an older Node.js version than node24",
+      "consequence": "GitHub-hosted runners run the action on Node.js 24 (seen on 2026-10-20), not on the Node.js version that the action declares, and add a warning to every run of every job that uses the action; code of the action that depends on the declared Node.js version may behave differently on Node.js 24",
+      "remedy": "use a version of the action whose runs.using is node24, ask the maintainer of the action for such a version, or replace the action with one that is maintained",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "any": [
+          {
+            "query": {
+              "kind": "action.runs-using",
+              "repo": "anthropics/claude-code-action",
+              "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+            },
+            "eq": "node12"
+          },
+          {
+            "query": {
+              "kind": "action.runs-using",
+              "repo": "anthropics/claude-code-action",
+              "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+            },
+            "eq": "node16"
+          },
+          {
+            "query": {
+              "kind": "action.runs-using",
+              "repo": "anthropics/claude-code-action",
+              "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+            },
+            "eq": "node20"
+          }
+        ]
+      },
+      "fingerprint": "9889b5c40420fcacea7114574ef417fc648822f15f41c088deda55c7238f9b13"
+    },
+    {
+      "rule": "missing-timeout-minutes",
+      "certainty": "confirmed",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 1554,
+        "end": 1558,
+        "line": 45,
+        "column": 3,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "missing-timeout-minutes.job",
+        "job": "auto"
+      },
+      "detected": "the job auto has no timeout-minutes",
+      "consequence": "a job that stops making progress runs until GitHub cancels the job after 360 minutes, and the job uses the runner for the whole 360 minutes",
+      "remedy": "write timeout-minutes on the job, a little above the time that the job usually takes",
+      "related": [],
+      "evidence": [],
+      "fingerprint": "74bfae76e3cffdf230f51a835fb6841c5c01e060a42771ed17e705d02bf4ce07"
+    },
+    {
+      "rule": "archived-uses",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 1642,
+        "end": 1682,
+        "line": 48,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "archived-uses.archived-repository",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "repo": "anthropics/claude-code-action"
+      },
+      "detected": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 names anthropics/claude-code-action, a repository that is archived",
+      "consequence": "an archived repository is read-only and is no longer maintained: when an error or a vulnerability is found in the action or the reusable workflow, the repository gets no fixed version, and the runner still runs the version that the uses names (the rule known-vulnerable-actions of this linter reports an advisory of the GitHub Advisory Database about the action)",
+      "remedy": "replace the action or the reusable workflow with one that is maintained, or fork the repository, maintain the fork, and point the uses to the fork",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.archived",
+          "repo": "anthropics/claude-code-action"
+        },
+        "eq": true
+      },
+      "fingerprint": "4bf40160f9611ce4dcea40688ba5f12fb855c57ef7e152f4d192375798f03c62"
+    },
+    {
+      "rule": "deprecated-node-runtime",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 1642,
+        "end": 1682,
+        "line": 48,
+        "column": 45,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "deprecated-node-runtime.used-action",
+        "uses": "anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67",
+        "runs_using": "node12, node16 or node20"
+      },
+      "detected": "the action anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 declares runs.using: node12, node16 or node20, an older Node.js version than node24",
+      "consequence": "GitHub-hosted runners run the action on Node.js 24 (seen on 2026-10-20), not on the Node.js version that the action declares, and add a warning to every run of every job that uses the action; code of the action that depends on the declared Node.js version may behave differently on Node.js 24",
+      "remedy": "use a version of the action whose runs.using is node24, ask the maintainer of the action for such a version, or replace the action with one that is maintained",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "any": [
+          {
+            "query": {
+              "kind": "action.runs-using",
+              "repo": "anthropics/claude-code-action",
+              "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+            },
+            "eq": "node12"
+          },
+          {
+            "query": {
+              "kind": "action.runs-using",
+              "repo": "anthropics/claude-code-action",
+              "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+            },
+            "eq": "node16"
+          },
+          {
+            "query": {
+              "kind": "action.runs-using",
+              "repo": "anthropics/claude-code-action",
+              "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+            },
+            "eq": "node20"
+          }
+        ]
+      },
+      "fingerprint": "2ce962d93754956121517a9cb1339b808313465ecda64ee1a982b2832335b580"
+    },
+    {
+      "rule": "missing-timeout-minutes",
+      "certainty": "confirmed",
+      "location": {
+        "file": {
           "input": ".github/workflows/agent.yml"
         },
         "start": 80,
@@ -20476,6 +22608,15 @@
       "query": {
         "kind": "action.definition",
         "repo": "anthropics/claude-code-action",
+        "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+      },
+      "state": "absent",
+      "source": "github"
+    },
+    {
+      "query": {
+        "kind": "action.definition",
+        "repo": "anthropics/claude-code-action",
         "ref": "v1"
       },
       "state": "absent",
@@ -20801,6 +22942,16 @@
       "query": {
         "kind": "action.runs-using",
         "repo": "anthropics/claude-code-action",
+        "ref": "acfe7992852970efb4fee683d63d628e3e52df67"
+      },
+      "state": "unknown",
+      "reason": "github: no reader of the metadata of an action was given",
+      "source": "github"
+    },
+    {
+      "query": {
+        "kind": "action.runs-using",
+        "repo": "anthropics/claude-code-action",
         "ref": "v1"
       },
       "state": "unknown",
@@ -20961,6 +23112,15 @@
         "kind": "dependabot.version-updates",
         "package_ecosystem": "github-actions",
         "input_path": ".github/actions/build/action.yml"
+      },
+      "state": "unknown",
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+    },
+    {
+      "query": {
+        "kind": "dependabot.version-updates",
+        "package_ecosystem": "github-actions",
+        "input_path": ".github/workflows/agent-pinned.yml"
       },
       "state": "unknown",
       "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
@@ -21190,6 +23350,17 @@
     },
     {
       "query": {
+        "kind": "git.commit-contains",
+        "repo": "anthropics/claude-code-action",
+        "sha": "acfe7992852970efb4fee683d63d628e3e52df67",
+        "commit": "4a461cbbb72e467c61b1e47547fc0d7dacece34a"
+      },
+      "state": "unknown",
+      "reason": "github: HTTP 422",
+      "source": "github"
+    },
+    {
+      "query": {
         "kind": "git.commit-ref",
         "repo": "actions/checkout",
         "sha": "019216bb322ee2a2b2259739ceacae26020c46bb"
@@ -21251,6 +23422,16 @@
         "kind": "git.commit-ref",
         "repo": "anthropics/claude-code-action",
         "sha": "6fed3ca145920b639991cb756090506e1bcaf515"
+      },
+      "state": "unknown",
+      "reason": "github: the repository is not there, or the token cannot see it",
+      "source": "github"
+    },
+    {
+      "query": {
+        "kind": "git.commit-ref",
+        "repo": "anthropics/claude-code-action",
+        "sha": "acfe7992852970efb4fee683d63d628e3e52df67"
       },
       "state": "unknown",
       "reason": "github: the repository is not there, or the token cannot see it",
@@ -22103,6 +24284,15 @@
       "query": {
         "kind": "renovate.manager-enabled",
         "manager": "github-actions",
+        "input_path": ".github/workflows/agent-pinned.yml"
+      },
+      "state": "unknown",
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+    },
+    {
+      "query": {
+        "kind": "renovate.manager-enabled",
+        "manager": "github-actions",
         "input_path": ".github/workflows/agent.yml"
       },
       "state": "unknown",
@@ -22556,6 +24746,14 @@
       },
       "state": "unknown",
       "reason": "github: the fact names no repository (no --repo)"
+    },
+    {
+      "query": {
+        "kind": "repo.pull-request-target-allowed",
+        "input_path": ".github/workflows/agent-pinned.yml"
+      },
+      "state": "unknown",
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {

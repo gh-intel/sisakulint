@@ -75,7 +75,7 @@ func (vd verdict) counted(c *lint.RuleContext, l ir.LaterStep) []lint.Related {
 	return out
 }
 
-func (aiActionExecutionOrder) Check(_ context.Context, c *lint.RuleContext, v ir.AIActionExecutionOrderReader) error {
+func (aiActionExecutionOrder) Check(ctx context.Context, c *lint.RuleContext, v ir.AIActionExecutionOrderReader) error {
 	for _, s := range v.AgentSteps() {
 		if s.Substituted() {
 			substitutedAgent(c, s.At(), s.Chain())
@@ -89,7 +89,7 @@ func (aiActionExecutionOrder) Check(_ context.Context, c *lint.RuleContext, v ir
 		if !ok {
 			continue
 		}
-		gr := gateReachOf(c, s.Action(), s.ActorOn(), s.OpenGates(), s.InconclusiveSettings())
+		gr := gateReachOf(ctx, c, s.Action(), s.ActorOn(), s.ForksUnless(), s.OpenGates(), s.InconclusiveSettings())
 		own := within(s.AttackerOn(), s.ActorOn())
 		// another's run: one whose payload has what the attacker wrote, or
 		// one in which a variable or a secret the attacker writes reaches
@@ -103,9 +103,9 @@ func (aiActionExecutionOrder) Check(_ context.Context, c *lint.RuleContext, v ir
 		var reachOn []analysis.EventActivity
 		switch stepReach {
 		case reached:
-			reachOn = append(slices.Clone(others), within(own, append(slices.Clone(gr.open), gr.bot...))...)
+			reachOn = append(slices.Clone(others), within(own, slices.Concat(gr.open, gr.bot, gr.unlessOpen, gr.unlessBot))...)
 		case reachGate:
-			reachOn = within(own, gr.undecided)
+			reachOn = within(own, slices.Concat(gr.undecided, gr.unlessUndecided))
 		}
 		var later []ir.LaterStep
 		for _, l := range s.LaterSteps() {
@@ -247,7 +247,7 @@ var aiActionExecutionOrderMeta = lint.Meta{
 			FindingText:     textAIActionExecutionOrderEditedCode,
 			Attackers:       toolsAttackers,
 			Preconditions:   []lint.PreconditionID{textReaches, promptSteers, residueRuns, actorNotAuthor, callersEvents},
-			FactKinds:       []facts.Kind{facts.KindRepoPublic},
+			FactKinds:       []facts.Kind{facts.KindRepoPublic, facts.KindGitCommitContains},
 			CVSS:            toolsCVSS(agentAT, editedCodeImpact),
 			ExploitMaturity: orderMaturity,
 		},
@@ -255,7 +255,7 @@ var aiActionExecutionOrderMeta = lint.Meta{
 			FindingText:     textAIActionExecutionOrderLaterSecrets,
 			Attackers:       toolsAttackers,
 			Preconditions:   []lint.PreconditionID{textReaches, promptSteers, residueRuns, actorNotAuthor, callersEvents},
-			FactKinds:       []facts.Kind{facts.KindRepoPublic},
+			FactKinds:       []facts.Kind{facts.KindRepoPublic, facts.KindGitCommitContains},
 			CVSS:            toolsCVSS(agentAT, laterSecretsImpact),
 			ExploitMaturity: orderMaturity,
 		},
@@ -276,7 +276,7 @@ var aiActionExecutionOrderMeta = lint.Meta{
 		jobEnvComposite(true),
 		windowsLabelOtherOS(true),
 		wholeEnv,
-		appCommitEventLimit, forkDefaultLimit, existingBranchLimit,
+		appCommitEventLimit, forkDefaultRefLimit, existingBranchLimit,
 		{ID: lint.MustUndetectedFormID("remote-composite"), Text: agentRemoteCompositeText, Disposition: lint.Todo(lint.NeedFact)},
 		{ID: lint.MustUndetectedFormID("action-metadata"), Text: "an agent's step in an action metadata file: the steps of its caller's job after it, and the credentials its inputs pass to the steps after it, are not read", Disposition: lint.Todo(lint.NeedRepoFile)},
 		{ID: lint.MustUndetectedFormID("codex-environment-file"), Text: "codex's workspace-write sandbox writing the environment files ($GITHUB_ENV, $GITHUB_PATH): the rule holds that it cannot, as they are outside its writable roots, and reads it as an agent that only edits", Disposition: lint.Limitation(lint.DeciderRunTime)},

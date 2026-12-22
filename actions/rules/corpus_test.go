@@ -26,6 +26,10 @@ import (
 // the ref's name, so that every finding gets a fix and every fix is checked.
 // With commits, it answers every git.commit-ref with refs/heads/main;
 // without, not at all, as a run without the network.
+// claudeForksCommit is the commit of v1.0.286 of claude-code-action, whose
+// allow_fork_prs defaults to true.
+const claudeForksCommit = "acfe7992852970efb4fee683d63d628e3e52df67"
+
 type anyRef struct{ commits bool }
 
 func (a anyRef) Resolve(_ context.Context, q facts.Query) facts.RawAnswer {
@@ -37,6 +41,11 @@ func (a anyRef) Resolve(_ context.Context, q facts.Query) facts.RawAnswer {
 			// that has it (v4.4.0's), as on GitHub: the pin of commit-sha
 			// then makes no new finding of untrusted-checkout
 			commit = "11d5960a326750d5838078e36cf38b85af677262"
+		}
+		if q.Repo.String() == "anthropics/claude-code-action" && q.Ref == "v1.0.286" {
+			// the commit of the tag, which lacks the commit of v1.0.288: the
+			// pin of commit-sha then keeps the reading of allow_fork_prs
+			commit = claudeForksCommit
 		}
 		// the two download actions are at a commit of prcode's tables of
 		// the major the ref names, as on GitHub: the pin of commit-sha then

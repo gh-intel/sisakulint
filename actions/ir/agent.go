@@ -479,17 +479,21 @@ func (x *IR) projectAgentStep(pl place, a agent.Step, j *workflow.Job, evs []ana
 			o.actorOn = append(o.actorOn, e)
 		}
 	}
-	gateEvents := a.GateEvents(o.actorOn)
+	gateEvents, unlessEvents := a.GateEvents(o.actorOn)
+	if m := a.ForksUnless; m != nil && len(unlessEvents) > 0 {
+		o.forksUnless = []MissingCommit{{Repo: m.Repo, SHA: m.SHA, Commit: m.Commit}}
+	}
 	for _, g := range a.OpenGates {
-		o.openGates = append(o.openGates, OpenGate{Gate: g.Gate, Input: g.Input, Text: g.Text, OpenOn: slices.Clone(gateEvents), At: pl.handle(g.At)})
+		o.openGates = append(o.openGates, OpenGate{Gate: g.Gate, Input: g.Input, Text: g.Text, OpenOn: slices.Clone(gateEvents), OpenUnlessOn: slices.Clone(unlessEvents), At: pl.handle(g.At)})
 	}
 	for _, g := range a.GateInputs {
 		open, undecided := gateOn(x.table(), a.Action, g, gateEvents, ifs)
-		if len(open) > 0 {
-			o.openGates = append(o.openGates, OpenGate{Gate: g.Gate, Input: g.Input, Text: g.Value.Text(), OpenOn: open, At: pl.handle(g.At)})
+		openUnless, undecidedUnless := gateOn(x.table(), a.Action, g, unlessEvents, ifs)
+		if len(open)+len(openUnless) > 0 {
+			o.openGates = append(o.openGates, OpenGate{Gate: g.Gate, Input: g.Input, Text: g.Value.Text(), OpenOn: open, OpenUnlessOn: openUnless, At: pl.handle(g.At)})
 		}
-		if len(undecided) > 0 {
-			o.inconclusiveSettings = append(o.inconclusiveSettings, InconclusiveSetting{Kind: analysis.InconclusiveAgentGate, Input: g.Input, Text: g.Value.Text(), UndecidedOn: undecided, At: pl.handle(g.At)})
+		if len(undecided)+len(undecidedUnless) > 0 {
+			o.inconclusiveSettings = append(o.inconclusiveSettings, InconclusiveSetting{Kind: analysis.InconclusiveAgentGate, Input: g.Input, Text: g.Value.Text(), UndecidedOn: undecided, UndecidedUnlessOn: undecidedUnless, At: pl.handle(g.At)})
 		}
 	}
 	for _, u := range a.UnsafeSettings {
@@ -499,6 +503,7 @@ func (x *IR) projectAgentStep(pl place, a agent.Step, j *workflow.Job, evs []ana
 		s := InconclusiveSetting{Kind: g.Kind, Input: g.Input, Text: g.Text, At: pl.handle(g.At)}
 		if g.Kind == analysis.InconclusiveAgentGate {
 			s.UndecidedOn = slices.Clone(gateEvents) // the whole with, or the whole value of an input
+			s.UndecidedUnlessOn = slices.Clone(unlessEvents)
 		}
 		o.inconclusiveSettings = append(o.inconclusiveSettings, s)
 	}
