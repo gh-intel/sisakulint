@@ -183,6 +183,8 @@ func (y symbol) Equal(v expr.Value) expr.Truth {
 		}
 	case own:
 		return expr.TruthFalse
+	case oneOf:
+		return o.Equal(expr.AbstractValue(y)) // the same on either side of ==
 	}
 	return expr.TruthUnknown
 }

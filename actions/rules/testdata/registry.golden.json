@@ -13372,7 +13372,7 @@
       "false_positive_forms": [
         {
           "id": "approval-if",
-          "text": "an if of the job that keeps out the runs of forks (github.event.workflow_run.head_repository.full_name == github.repository), when the run before it is of pull_request: a run of pull_request_target or issue_comment before it has the repository as its head too, and which it is is in that workflow",
+          "text": "an if of the job that keeps out the runs of forks (github.event.workflow_run.head_repository.full_name == github.repository) and does not compare github.event.workflow_run.event with pull_request, when the run before it is of pull_request: a run of pull_request_target or issue_comment before it has the repository as its head too, and which it is is in that workflow",
           "finding_kinds": [
             "artifact-poisoning.executed",
             "artifact-poisoning.download"
@@ -22237,6 +22237,11 @@
             },
             {
               "input_kind": "workflow",
+              "name": "token-write.same-repository-run.yml",
+              "text": "# situation: on workflow_run, a job whose token may write actions runs the\n#   failed jobs of the run before it again, only if that run is of\n#   pull_request and its head repository is this repository.\n# reason: the head repository of the pull_request run of a fork's pull\n#   request is the fork, so the if skips it, and a run of issue_comment,\n#   which has this repository as its head repository, is not of\n#   pull_request.\n# attack: the attacker opens a pull request from a fork, which starts the\n#   workflow build.\n# attack-run-behavior: for the build run of the fork's pull request,\n#   workflow_run.head_repository.full_name is the fork, not\n#   github.repository, so the if is false and the job retry is skipped: no\n#   step gets the token.\non:\n  workflow_run:\n    workflows: [build]\n    types: [completed]\npermissions:\n  actions: write\njobs:\n  retry:\n    if: >-\n      github.event.workflow_run.event == 'pull_request' &&\n      github.event.workflow_run.head_repository.full_name == github.repository\n    runs-on: ubuntu-latest\n    steps:\n      - run: gh api -X POST \"repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs\"\n        env:\n          GH_TOKEN: ${{ github.token }}\n          REPO: ${{ github.repository }}\n          RUN_ID: ${{ github.event.workflow_run.id }}\n"
+            },
+            {
+              "input_kind": "workflow",
               "name": "token-write.yml",
               "text": "# situation: on issues, the job, with permissions: {}, puts the issue's\n#   title into a run by ${{ }}.\n# reason: with permissions: {} the job's token has no scope, so it writes\n#   nothing, and the job reads no secret: code run through the title gets\n#   neither.\n# attack-value: github.event.issue.title = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: opening the issue starts the job a, and the script\n#   becomes echo \"\"; echo PWNED; echo \"\", so echo PWNED runs as a command;\n#   the job's token has no scope (permissions: {}) and the job reads no\n#   secret, so a command in its place finds no token that writes and no\n#   secret.\non: issues\njobs:\n  a:\n    runs-on: ubuntu-latest\n    permissions: {}\n    steps:\n      - run: echo \"${{ github.event.issue.title }}\"\n"
             }
@@ -22713,6 +22718,25 @@
               "input_kind": "workflow",
               "name": "gollum.yml",
               "text": "# situation: on gollum, a job with write-all runs.\n# reason: an edit of the wiki triggers it, only where\n#   anyone may edit it.\n# cause: gollum is not among the privileged events the rule\n#   reads.\n# attack: where anyone may edit the wiki, the attacker edits a page of it.\n# attack-run-behavior: the edit starts the job a on gollum with a token\n#   that writes every scope; the job runs echo only, and a flaw in its steps\n#   would run the editor's code with that token.\non: gollum\npermissions: write-all\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo\n"
+            }
+          ]
+        },
+        {
+          "id": "existing-branch-workflow-run",
+          "text": "a job on workflow_run with an if that lets in only the runs of pull_request whose head repository is the repository (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository), after the run of a pull request that someone without write access opens between two branches that the repository already has: such a run passes the if. The code and the branches of the pull request are of those who can write; the attacker writes only the title and the body, which reach the job only when the run before it passes them on (in an artifact, for one) or the job asks the API for them. The rule takes every pull_request run of someone without write access for one from a fork",
+          "finding_kinds": [
+            "dangerous-triggers.token-write",
+            "dangerous-triggers.secrets"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "repo-file"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "existing-branch-workflow-run.yml",
+              "text": "# situation: on workflow_run, a job with a token that may write contents asks\n#   the API for the title of the pull request of the run before it and runs\n#   the title through eval, only if that run is of pull_request and its head\n#   repository is this repository.\n# reason: anyone with read access can open a pull request between two branches\n#   that the repository already has. The head repository of its run is the\n#   repository itself, so the if lets the run in, and the title is what the\n#   attacker wrote.\n# cause: the rule takes every pull_request run of someone without write access\n#   for one from a fork, which the if keeps out.\n# attack: the attacker opens a pull request between two branches of the\n#   repository, with the title $(echo PWNED).\n# attack-run-behavior: the build run of the pull request starts the job a,\n#   whose if is true; eval runs the command in the title, in the job that\n#   holds the token.\non:\n  workflow_run:\n    workflows: [build]\n    types: [completed]\npermissions:\n  contents: write\n  pull-requests: read\njobs:\n  a:\n    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          title=\"$(gh api \"repos/$REPO/pulls/$NUMBER\" --jq .title)\"\n          eval \"echo \\\"$title\\\"\"\n        env:\n          GH_TOKEN: ${{ github.token }}\n          REPO: ${{ github.repository }}\n          NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}\n"
             }
           ]
         },

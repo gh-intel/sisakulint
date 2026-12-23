@@ -64,6 +64,9 @@ func TestDangerousTriggers(t *testing.T) {
 		{"pull_request", exposedJob("pull_request", "permissions: write-all\n", "", readKey), nil},
 		{"if push", exposedJob("[push, issues]", "permissions: write-all\n", "    if: github.event_name == 'push'\n", readKey), nil},
 		{"called", exposedJob("workflow_call", "permissions: write-all\n", "", readKey), nil},
+		{"workflow_run, pull_request of the repository", exposedJob("workflow_run", "permissions: {actions: write}\n", "    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository\n", readKey), nil},
+		{"workflow_run, the head repository alone", exposedJob("workflow_run", "permissions: {actions: write}\n", "    if: github.event.workflow_run.head_repository.full_name == github.repository\n", readKey), []want{{"dangerous-triggers.token-write", ""}, {"dangerous-triggers.secrets", ""}}},
+		{"workflow_run, pull_request alone", exposedJob("workflow_run", "permissions: {actions: write}\n", "    if: github.event.workflow_run.event == 'pull_request'\n", readKey), []want{{"dangerous-triggers.token-write", ""}, {"dangerous-triggers.secrets", ""}}},
 		{"actor checked", exposedJob("{issue_comment: {types: [created]}}", "permissions: {contents: write}\n", "    if: contains(fromJson('[\"OWNER\",\"MEMBER\",\"COLLABORATOR\"]'), github.event.comment.author_association)\n", readKey), nil},
 		{"actor checked, issues too", exposedJob("[issue_comment, issues]", "permissions: {}\n", "    if: github.event_name == 'issues' || github.event.comment.author_association == 'OWNER'\n", readKey), []want{{"dangerous-triggers.secrets", ""}}},
 	} {
