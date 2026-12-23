@@ -49,6 +49,7 @@
 //	suite_github_test.go  the suite cases ModeGitHub judges differently; the
 //	                  bound on what ModeGitHub changes (CST_CORPUS=full: all the corpus)
 //	fuzz_test.go      FuzzParse, seeded with the suite and the corpus
+//	maybepair_test.go the look-ahead for flow pairs against the grammar; FuzzMaybePair
 //	bench_test.go     benchmarks; results in BENCH.md
 //	builder_test.go   building trees by hand for the tree and view tests
 //	internal/suitetest  reading the suite's data release; does not import cst

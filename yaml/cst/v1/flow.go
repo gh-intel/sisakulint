@@ -566,9 +566,11 @@ func (p *parser) cNsFlowMapAdjacentValue(n int, c ctx) bool {
 
 // [150] ns-flow-pair(n,c)
 func (p *parser) nsFlowPair(n int, c ctx) bool {
-	if !p.maybePair(p.pos) {
-		return false
-	}
+	return p.maybePair(p.pos) && p.readFlowPair(n, c)
+}
+
+// readFlowPair is ns-flow-pair(n,c) without the look-ahead of maybePair.
+func (p *parser) readFlowPair(n int, c ctx) bool {
 	return p.memoFail(memoPair, n, c, func() bool {
 		return p.pair(func() bool {
 			if p.explicitKey(n, c) {
