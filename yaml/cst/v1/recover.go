@@ -179,14 +179,16 @@ scan:
 // line, within the 1024 characters an implicit key may have. It saves
 // parsing every flow sequence entry twice. It must not miss a pair, so a
 // quote is taken to open a quoted scalar only where a node can start (at
-// pos, after '[', '{', ',', after "? " or ": ", or after a property);
-// elsewhere it is part of a plain scalar ("it's").
+// pos, after '[', '{', ',', after "? " or ": ", after the ':' that follows
+// a quoted or flow collection key ([149]), or after a property); elsewhere it
+// is part of a plain scalar ("it's").
 func (p *parser) maybePair(pos int) bool {
 	if p.at(pos) == '?' {
 		return true
 	}
 	depth, chars := 0, 0
 	nodeStart := true
+	json := false // a quoted scalar or a flow collection has just ended
 	for i := pos; i < len(p.src) && chars <= 1025; i++ {
 		if p.src[i]&0xC0 != 0x80 {
 			chars++
@@ -199,24 +201,29 @@ func (p *parser) maybePair(pos int) bool {
 			continue
 		case '[', '{':
 			depth++
-			nodeStart = true
+			nodeStart, json = true, false
 			continue
 		case ']', '}':
 			if depth == 0 {
 				return false
 			}
 			depth--
+			nodeStart, json = false, true
+			continue
 		case ',':
 			if depth == 0 {
 				return false
 			}
-			nodeStart = true
+			nodeStart, json = true, false
 			continue
-		case ':', '?':
-			if b == ':' && depth == 0 {
+		case ':':
+			if depth == 0 {
 				return true
 			}
-			nodeStart = isWhite(p.at(i + 1))
+			nodeStart, json = json || isWhite(p.at(i+1)), false
+			continue
+		case '?':
+			nodeStart, json = nodeStart && isWhite(p.at(i+1)), false
 			continue
 		case '#':
 			if i > pos && isWhite(p.src[i-1]) {
@@ -224,14 +231,18 @@ func (p *parser) maybePair(pos int) bool {
 			}
 		case '&', '!':
 			if nodeStart {
-				for i+1 < len(p.src) && p.nsChar(i+1) > 0 && !isFlowIndicator(p.src[i+1]) {
-					i++
-				}
+				i = p.propertyEnd(i) - 1
 				continue
 			}
 		case '"', '\'':
 			if nodeStart {
-				for i++; i < len(p.src) && p.src[i] != b; i++ {
+				for i++; i < len(p.src); i++ {
+					if p.src[i] == b {
+						if b == '"' || p.at(i+1) != b {
+							break
+						}
+						i++ // '' is an escaped quote ([117])
+					}
 					if p.src[i] == '\n' || p.src[i] == '\r' {
 						return false
 					}
@@ -239,9 +250,31 @@ func (p *parser) maybePair(pos int) bool {
 						i++
 					}
 				}
+				nodeStart, json = false, true
+				continue
 			}
 		}
-		nodeStart = false
+		nodeStart, json = false, false
 	}
 	return false
+}
+
+// propertyEnd is where the tag or anchor at pos ends for maybePair: a
+// verbatim tag ([98]) after its '>', as it may hold flow indicators; any
+// other property before the next white space or flow indicator.
+func (p *parser) propertyEnd(pos int) int {
+	i := pos + 1
+	if p.src[pos] == '!' && p.at(i) == '<' {
+		j := i + 1
+		for s := p.uriChar(j); s > 0; s = p.uriChar(j) {
+			j += s
+		}
+		if p.at(j) == '>' {
+			return j + 1
+		}
+	}
+	for s := p.nsChar(i); s > 0 && !isFlowIndicator(p.src[i]); s = p.nsChar(i) {
+		i += s
+	}
+	return i
 }
