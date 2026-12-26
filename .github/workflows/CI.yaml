@@ -1,5 +1,11 @@
 name: CI
-on: [push, pull_request]
+# A push to a branch does not start a run: the pull_request event already checks
+# the commits of a pull request. Tags stay, because release.yml runs no tests.
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  pull_request:
 permissions: {}
 jobs:
   lint:
