@@ -19235,7 +19235,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 ### false positive forms
 
-- approval-if: an if of the job that keeps out the runs of forks (github.event.workflow_run.head_repository.full_name == github.repository), when the run before it is of pull_request: a run of pull_request_target or issue_comment before it has the repository as its head too, and which it is is in that workflow
+- approval-if: an if of the job that keeps out the runs of forks (github.event.workflow_run.head_repository.full_name == github.repository) and does not compare github.event.workflow_run.event with pull_request, when the run before it is of pull_request: a run of pull_request_target or issue_comment before it has the repository as its head too, and which it is is in that workflow
   - finding kinds: artifact-poisoning.executed, artifact-poisoning.download
   - disposition: todo (needs: repo-file)
   - example: approval-if.yml (workflow, false-positive)
@@ -35303,6 +35303,40 @@ Another rule declares each of these with the same text: the text is under shared
           steps:
             - run: echo "${{ github.event.issue.title }}"
       ```
+    - token-write.same-repository-run.yml (workflow, true-negative)
+      ```yaml
+      # situation: on workflow_run, a job whose token may write actions runs the
+      #   failed jobs of the run before it again, only if that run is of
+      #   pull_request and its head repository is this repository.
+      # reason: the head repository of the pull_request run of a fork's pull
+      #   request is the fork, so the if skips it, and a run of issue_comment,
+      #   which has this repository as its head repository, is not of
+      #   pull_request.
+      # attack: the attacker opens a pull request from a fork, which starts the
+      #   workflow build.
+      # attack-run-behavior: for the build run of the fork's pull request,
+      #   workflow_run.head_repository.full_name is the fork, not
+      #   github.repository, so the if is false and the job retry is skipped: no
+      #   step gets the token.
+      on:
+        workflow_run:
+          workflows: [build]
+          types: [completed]
+      permissions:
+        actions: write
+      jobs:
+        retry:
+          if: >-
+            github.event.workflow_run.event == 'pull_request' &&
+            github.event.workflow_run.head_repository.full_name == github.repository
+          runs-on: ubuntu-latest
+          steps:
+            - run: gh api -X POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+              env:
+                GH_TOKEN: ${{ github.token }}
+                REPO: ${{ github.repository }}
+                RUN_ID: ${{ github.event.workflow_run.id }}
+      ```
     - token-write.yml (workflow, true-negative)
       ```yaml
       # situation: on issues, the job, with permissions: {}, puts the issue's
@@ -35761,6 +35795,46 @@ Another rule declares each of these with the same text: the text is under shared
         runs-on: ubuntu-latest
         steps:
           - run: echo
+    ```
+- existing-branch-workflow-run: a job on workflow_run with an if that lets in only the runs of pull_request whose head repository is the repository (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository), after the run of a pull request that someone without write access opens between two branches that the repository already has: such a run passes the if. The code and the branches of the pull request are of those who can write; the attacker writes only the title and the body, which reach the job only when the run before it passes them on (in an artifact, for one) or the job asks the API for them. The rule takes every pull_request run of someone without write access for one from a fork
+  - finding kinds: dangerous-triggers.token-write, dangerous-triggers.secrets
+  - disposition: todo (needs: repo-file)
+  - example: existing-branch-workflow-run.yml (workflow, undetected)
+    ```yaml
+    # situation: on workflow_run, a job with a token that may write contents asks
+    #   the API for the title of the pull request of the run before it and runs
+    #   the title through eval, only if that run is of pull_request and its head
+    #   repository is this repository.
+    # reason: anyone with read access can open a pull request between two branches
+    #   that the repository already has. The head repository of its run is the
+    #   repository itself, so the if lets the run in, and the title is what the
+    #   attacker wrote.
+    # cause: the rule takes every pull_request run of someone without write access
+    #   for one from a fork, which the if keeps out.
+    # attack: the attacker opens a pull request between two branches of the
+    #   repository, with the title $(echo PWNED).
+    # attack-run-behavior: the build run of the pull request starts the job a,
+    #   whose if is true; eval runs the command in the title, in the job that
+    #   holds the token.
+    on:
+      workflow_run:
+        workflows: [build]
+        types: [completed]
+    permissions:
+      contents: write
+      pull-requests: read
+    jobs:
+      a:
+        if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository
+        runs-on: ubuntu-latest
+        steps:
+          - run: |
+              title="$(gh api "repos/$REPO/pulls/$NUMBER" --jq .title)"
+              eval "echo \"$title\""
+            env:
+              GH_TOKEN: ${{ github.token }}
+              REPO: ${{ github.repository }}
+              NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
     ```
 
 ### false positive forms

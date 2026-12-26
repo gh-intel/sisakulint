@@ -32,6 +32,15 @@ const (
 	// Of a review, the pull request is one the
 	// attacker opened from a branch of the repository.
 	RunOthersComment
+	// RunAfterForkPullRequest is workflow_run after a run of pull_request
+	// of the attacker's pull request from their fork: its head repository
+	// is the fork. RunOwn of workflow_run is after a run of any other event
+	// of beforeRunEvents, whose head repository may be the repository. A
+	// pull request that the attacker opens between two branches the
+	// repository already has is no run of the table: its head and its code
+	// are of those who can write (the undetected form
+	// existing-branch-workflow-run of dangerous-triggers).
+	RunAfterForkPullRequest
 )
 
 // row is a path below github, lowered, and its value in a run.
@@ -94,6 +103,39 @@ var baseHeadRows = []row{
 	{"event.pull_request.head.repo.owner.login", expr.AbstractValue(repositoryOwner)},
 }
 
+// workflowRunRows are the rows of workflow_run, whatever the run before
+// it.
+var workflowRunRows = []row{
+	{"event.workflow_run.head_branch", expr.AbstractValue(chosen{})},
+	{"event.workflow_run.repository.full_name", expr.AbstractValue(repository)},
+	{"event.workflow_run.repository.owner.login", expr.AbstractValue(repositoryOwner)},
+}
+
+// afterForkPullRequestRows are the run before workflow_run in
+// RunAfterForkPullRequest: of pull_request, whose head repository is the
+// attacker's fork, or null once they delete the fork, as in forkHeadRows.
+var afterForkPullRequestRows = []row{
+	{"event.workflow_run.event", expr.String(eventPullRequest)},
+	{"event.workflow_run.head_repository.fork", expr.AbstractValue(oneOf{expr.Bool(true), null})},
+	{"event.workflow_run.head_repository.full_name", expr.AbstractValue(oneOf{ownRepo, null})},
+	{"event.workflow_run.head_repository.owner.login", expr.AbstractValue(oneOf{ownLogin, null})},
+}
+
+// beforeRunRows are the event of the run before workflow_run in the run k,
+// with the head repository where the event decides it: the two are read as
+// one pair, as an if may compare both. In RunDependabot, which ActorStopped
+// reads on workflow_run, the event is any of beforeRunEvents.
+func beforeRunRows(k RunKind) []row {
+	events := beforeRunEvents
+	switch k {
+	case RunAfterForkPullRequest:
+		return afterForkPullRequestRows
+	case RunOwn:
+		events = slices.DeleteFunc(slices.Clone(events), func(e string) bool { return e == eventPullRequest })
+	}
+	return []row{{"event.workflow_run.event", expr.AbstractValue(set(events))}}
+}
+
 // object is what the attacker wrote of an event: its rows, and the
 // activity types only its author triggers, whose actor is the attacker.
 type object struct {
@@ -122,10 +164,10 @@ func authored(prefix string) []row {
 func types(ts ...workflow.ActivityType) []workflow.ActivityType { return ts }
 
 // objects are the events of the table (not push, not merge_group).
-// workflow_run has no row of its head repository: the run
-// before it may be of pull_request_target or issue_comment, which the
-// attacker triggers on the default branch of the repository. Its event is
-// one of beforeRunEvents.
+// workflow_run has a row of its head repository only after a run of
+// pull_request (beforeRunRows): the run before it may be of
+// pull_request_target or issue_comment, which the attacker triggers on the
+// default branch of the repository.
 var objects = map[workflow.EventName]object{
 	workflow.EventNameIssues:                   {rows: authored("issue"), actors: types(workflow.ActivityTypeOpened), acts: types(workflow.ActivityTypeOpened, workflow.ActivityTypeEdited, workflow.ActivityTypeClosed, workflow.ActivityTypeReopened)},
 	workflow.EventNameIssueComment:             {rows: authored("comment"), on: authored("issue"), actors: types(workflow.ActivityTypeCreated), acts: types(workflow.ActivityTypeCreated, workflow.ActivityTypeEdited, workflow.ActivityTypeDeleted)},
@@ -134,17 +176,21 @@ var objects = map[workflow.EventName]object{
 	workflow.EventNamePullRequestReviewComment: {rows: authored("comment"), on: slices.Concat(pullRequestRows, baseHeadRows), actors: types(workflow.ActivityTypeCreated), acts: types(workflow.ActivityTypeCreated, workflow.ActivityTypeEdited, workflow.ActivityTypeDeleted), branchHead: true},
 	workflow.EventNamePullRequestReview:        {rows: authored("review"), on: slices.Concat(pullRequestRows, baseHeadRows), actors: types(workflow.ActivityTypeSubmitted), acts: types(workflow.ActivityTypeSubmitted, workflow.ActivityTypeEdited), branchHead: true},
 	workflow.EventNamePullRequestTarget:        {rows: pullRequestRows, actors: types(workflow.ActivityTypeOpened), acts: types(workflow.ActivityTypeOpened, workflow.ActivityTypeEdited, workflow.ActivityTypeClosed, workflow.ActivityTypeReopened, workflow.ActivityTypeSynchronize, workflow.ActivityTypeReadyForReview, workflow.ActivityTypeConvertedToDraft)},
-	workflow.EventNameWorkflowRun:              {rows: []row{{"event.workflow_run.head_branch", expr.AbstractValue(chosen{})}, {"event.workflow_run.event", expr.AbstractValue(set(beforeRunEvents))}}},
+	workflow.EventNameWorkflowRun:              {rows: workflowRunRows},
 	workflow.EventNameFork:                     {rows: []row{{"event.forkee.full_name", ownRepo}, {"event.forkee.owner.login", ownLogin}}, anyActor: true},
 	workflow.EventNameGollum:                   {anyActor: true},
 }
+
+// eventPullRequest is the event pull_request as github.event.workflow_run.event
+// has it.
+const eventPullRequest = "pull_request"
 
 // beforeRunEvents are the events of a run before workflow_run that one
 // without write access starts: not push, schedule, workflow_dispatch,
 // merge_group, release, repository_dispatch and the other events that need
 // write access or more.
 var beforeRunEvents = []string{
-	"pull_request", "pull_request_target", "pull_request_review", "pull_request_review_comment",
+	eventPullRequest, "pull_request_target", "pull_request_review", "pull_request_review_comment",
 	"issues", "issue_comment", "discussion", "discussion_comment", "fork", "watch", "gollum",
 	"check_run", "check_suite", "status", "workflow_run",
 }
@@ -154,6 +200,9 @@ var beforeRunEvents = []string{
 func Runs(e analysis.EventActivity) []RunKind {
 	if _, ok := objects[e.Name()]; !ok {
 		return nil
+	}
+	if e.Name() == workflow.EventNameWorkflowRun {
+		return []RunKind{RunOwn, RunAfterForkPullRequest}
 	}
 	if e.Name() != workflow.EventNamePullRequestTarget {
 		if objects[e.Name()].on != nil {
@@ -185,6 +234,9 @@ func (t Table) rowsOf(e analysis.EventActivity, k RunKind, actor bool) []row {
 	out = append(out, o.rows...)
 	if o.branchHead {
 		out = append(out, baseHeadRows...)
+	}
+	if e.Name() == workflow.EventNameWorkflowRun {
+		out = append(out, beforeRunRows(k)...)
 	}
 	if e.Name() == workflow.EventNamePullRequestTarget {
 		if k == RunBaseBranch {
