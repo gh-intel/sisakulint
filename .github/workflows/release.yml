@@ -9,7 +9,7 @@ permissions: {}
 
 jobs:
   goreleaser:
-    runs-on: ubuntu-latest
+    runs-on: gh-intel-4vcpu-ubuntu-2404-arm-public
     timeout-minutes: 30
     permissions:
       contents: write
@@ -40,7 +40,7 @@ jobs:
 
   after_release:
     needs: goreleaser
-    runs-on: ubuntu-latest
+    runs-on: gh-intel-4vcpu-ubuntu-2404-arm-public
     timeout-minutes: 10
     steps:
       - name: Checkout tap repository
