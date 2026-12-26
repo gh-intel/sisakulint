@@ -7,8 +7,8 @@ permissions: {}
 jobs:
   analyze:
     name: Analyze
-    runs-on: ubuntu-latest  # GoはLinuxで動作するため、ubuntu-latestを使用
-    timeout-minutes: 120    # Goの解析に適したタイムアウトを設定
+    runs-on: gh-intel-4vcpu-ubuntu-2404-arm-public
+    timeout-minutes: 75     # the runner VM stops 90 minutes after boot
     permissions:
       actions: read
       contents: read
@@ -26,6 +26,7 @@ jobs:
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: false
       - name: Initialize CodeQL
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
@@ -42,7 +43,7 @@ jobs:
     name: Announce CodeQL problems
     needs: analyze
     if: ${{ always() }}
-    runs-on: ubuntu-latest
+    runs-on: gh-intel-4vcpu-ubuntu-2404-arm-public
     timeout-minutes: 5
     permissions:
       issues: write
