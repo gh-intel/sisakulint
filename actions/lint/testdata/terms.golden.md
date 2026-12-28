@@ -112,6 +112,7 @@ The item names are the names listed below. Most item names start an item of a li
 - log-reader: Anyone who can view the logs of the repository's workflow runs: signed in to GitHub with read access; on a public repository, anyone with an account.
 - advisory-attacker: Whoever an advisory of the GitHub Advisory Database says can exploit the vulnerability it describes: who that is differs from one advisory to another.
 - destination-holder: Whoever runs the server of a destination the workflow names, or takes it over: a breached vendor, or whoever registers a lapsed domain.
+- variable-reader: Anyone who can read the values of the configuration variables of the repository through the REST API: those who have the Variables permission on the repository, and the apps and tokens given that permission; on a public repository too, nobody without the permission.
 
 ### run-starter
 

@@ -72,17 +72,23 @@ func credentialsCVSS(pr lint.Metric[lint.PrivilegesRequired]) lint.CVSS {
 // github-emulator 059a18bc gave the same (oracle finding GTS-70495c2911),
 // the app read and wrote the configuration variables of the repository,
 // and the REST API gave only the names of the secrets. The emulator runs no
-// workflow, so the part of the kind about the log of a workflow run rests
-// on the documentation of GitHub (variableConceptDocs), not on gitsune.
+// workflow, so what the kind says about the log of a workflow run (the
+// runner does not mask the value) rests on the documentation of GitHub
+// (variableConceptDocs), not on gitsune.
+//
+// The kind leaves out the readers of the log of a workflow run. A run of
+// github.com read a configuration variable in container.credentials.password,
+// and the log of the run did not show the value: the runner gives the
+// password to docker login on the standard input. The kind does not check
+// whether another step prints the value.
 
 // variableCVSS is credentialsCVSS for a password kept in a configuration
-// variable: the value is not in the file, and is read where a workflow
-// run prints the value or from the REST API.
+// variable: the value is not in the file, and is read from the REST API.
 func variableCVSS() lint.CVSS {
-	b := credentialsCVSS(metric(lint.PrivilegesRequiredLow, "the value is read by one who reads the log of a workflow run that prints the value (signed in to GitHub; on a private or internal repository, with read access), or by one who may read the configuration variables of the repository through the REST API"))
-	b.AV = metric(lint.AttackVectorNetwork, "the attacker reads the log of a workflow run, or calls the REST API, over the network")
-	b.AC = metric(lint.AttackComplexityLow, "the value is plain text where it is printed and in the answer of the REST API")
-	b.AT = metric(lint.AttackRequirementsPresent, "a step of a workflow run must print the value, or the attacker must hold a credential that may read the configuration variables of the repository")
+	b := credentialsCVSS(metric(lint.PrivilegesRequiredLow, "the value is read by one who has the Variables permission on the repository, or by an app or a token given that permission, on a public repository as on a private one"))
+	b.AV = metric(lint.AttackVectorNetwork, "the attacker calls the REST API over the network")
+	b.AC = metric(lint.AttackComplexityLow, "the value is plain text in the answer of the REST API")
+	b.AT = metric(lint.AttackRequirementsPresent, "the attacker must hold a credential that may read the configuration variables of the repository")
 	return b
 }
 
@@ -129,8 +135,8 @@ var credentialsMeta = lint.Meta{
 		// made of the first true positive, public.yml
 		{
 			FindingText:     textCredentialsConfigurationVariable,
-			Attackers:       []lint.Attacker{lint.AttackerLogReader},
-			Preconditions:   []lint.PreconditionID{plainTextVariable, readableLog},
+			Attackers:       []lint.Attacker{lint.AttackerVariableReader},
+			Preconditions:   []lint.PreconditionID{plainTextVariable},
 			CVSS:            variableCVSS(),
 			ExploitMaturity: noVariableIncident,
 		},
@@ -141,14 +147,13 @@ var credentialsMeta = lint.Meta{
 			Via:      "reads the workflow file, or a clone or a fork of the repository",
 			Gains:    []lint.Gain{lint.GainUseRegistryAccount},
 		}, {
-			Attacker: lint.AttackerLogReader,
-			Via:      "reads the log of a workflow run in which a step printed the value of the configuration variable that holds the password",
+			Attacker: lint.AttackerVariableReader,
+			Via:      "reads the value of the configuration variable that holds the password through the REST API",
 			Gains:    []lint.Gain{lint.GainUseRegistryAccount},
 		}},
 		Preconditions: []lint.Precondition{
 			{ID: readableFile, Text: "the workflow file is read by anyone in a public repository (repo.public true), and by those with read access, the apps given its contents and whoever has their tokens in a private or internal one, where every member of the enterprise has read access to an internal one; the runner gives the password to docker login as written", Cites: []lint.Citation{credentialDocs, internalReaders}},
 			{ID: plainTextVariable, Text: "GitHub keeps the value of a configuration variable as plain text and does not register the value as a secret: the documentation of GitHub says that variables store non-sensitive configuration information, that variables render unmasked in build outputs, and that passwords belong in secrets; the REST API gives the value of a configuration variable to whoever may read the configuration variables of the repository, among them an app that has the Variables permission on the repository, and gives only the name of a secret", Cites: []lint.Citation{variableConceptDocs, variableRESTDocs, variableAppPermission}},
-			readableLogPre,
 			{ID: historyKeeps, Text: "the history keeps the password after the file no longer has it, and one who had access keeps a clone, so only revoking it ends the exposure", Cites: []lint.Citation{collaborators}},
 		},
 	},

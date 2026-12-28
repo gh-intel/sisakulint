@@ -115,3 +115,31 @@ func certainty(f lint.Finding) string {
 	}
 	return "conditional"
 }
+
+// TestConfigurationVariableAttackers: the kind
+// credentials.configuration-variable names only those who read the variable
+// through the REST API. The runner gives the password of a container to
+// docker login on the standard input, so the log does not show the
+// password, and the rule does not check whether a step prints the variable.
+func TestConfigurationVariableAttackers(t *testing.T) {
+	m := Credentials.Meta()
+	for _, k := range m.FindingKinds {
+		if k.ID != kindCredentialsConfigurationVariable {
+			continue
+		}
+		if !slices.Equal(k.Attackers, []lint.Attacker{lint.AttackerVariableReader}) {
+			t.Errorf("attackers %v", k.Attackers)
+		}
+		if k.CVSS.PR.Value != lint.PrivilegesRequiredLow {
+			t.Errorf("privileges required %v", k.CVSS.PR.Value)
+		}
+		if slices.Contains(k.Preconditions, readableLog) {
+			t.Error("the precondition that a log is read")
+		}
+	}
+	for _, a := range m.Threat.Actors {
+		if a.Attacker == lint.AttackerLogReader {
+			t.Error("the threat names the readers of a log")
+		}
+	}
+}

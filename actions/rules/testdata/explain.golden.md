@@ -34722,28 +34722,25 @@ Another rule declares each of these with the same text: the text is under shared
   - consequence: GitHub keeps the value of a configuration variable as plain text: the runner does not mask the value in the log of a workflow run, and the REST API gives the value to whoever may read the configuration variables of the repository, such as an app that has the Variables permission on the repository
   - remedy: revoke the password, and pass a new one from a secret of the repository, \${{ secrets.NAME }}
   - severity: medium (found from the CVSS metrics below by the table)
-  - attackers: log-reader
-  - preconditions: plain-text-variable, readable-log
+  - attackers: variable-reader
+  - preconditions: plain-text-variable
   - true positives:
     - configuration-variable.yml (workflow, true-positive)
       ```yaml
       # situation: the job's container credentials read the registry password
       #   from the configuration variable REGISTRY_PASSWORD, ${{
-      #   vars.REGISTRY_PASSWORD }}, and a later step prints the same variable.
+      #   vars.REGISTRY_PASSWORD }}; no step prints the variable.
       # reason: the password is the value of a configuration variable, not of a
       #   secret. GitHub keeps the value of a configuration variable as plain
-      #   text, the runner does not register the value as a secret, and the REST
-      #   API gives the value to whoever may read the configuration variables of
-      #   the repository.
-      # attack: one who may read the logs of the repository reads the log of a
-      #   run of the workflow, and takes the password that the step printed; an
-      #   app that has the Variables permission on the repository reads the
-      #   password from the REST API without any run.
+      #   text, and the REST API gives the value to whoever may read the
+      #   configuration variables of the repository.
+      # attack: an app that has the Variables permission on the repository reads
+      #   the password from the REST API, without any run of the workflow.
       # attack-run-behavior: the runner evaluates ${{ vars.REGISTRY_PASSWORD }} to
-      #   the value of the variable and logs in to ghcr.io with u and the value;
-      #   the step echo prints the value in the log as it is, since the runner
-      #   masks only the values of secrets. The registry takes the same pair from
-      #   the reader of the log, who logs in to the account outside the run.
+      #   the value of the variable and logs in to ghcr.io with u and the value,
+      #   which docker login takes on the standard input, so the log does not show
+      #   the value. The registry takes the same pair from the holder of the app,
+      #   who logs in to the account outside the run.
       on: push
       jobs:
         a:
@@ -34754,29 +34751,24 @@ Another rule declares each of these with the same text: the text is under shared
               username: u
               password: ${{ vars.REGISTRY_PASSWORD }}
           steps:
-            - run: echo "$REGISTRY_PASSWORD"
-              env:
-                REGISTRY_PASSWORD: ${{ vars.REGISTRY_PASSWORD }}
+            - run: echo hi
       ```
   - true negatives:
     - configuration-variable.yml (workflow, true-negative)
       ```yaml
       # situation: the job's container is pulled with the registry password read
       #   from the secret REGISTRY_PASSWORD; the user name of the registry is read
-      #   from the configuration variable REGISTRY_USER, and a step prints the
-      #   variable.
-      # reason: the password is the value of a secret, which the runner masks in
-      #   the log and the REST API never gives; the configuration variable holds
-      #   the user name only, which is not a credential by itself.
-      # attack: one who may read the logs of the repository reads the log of a
-      #   run of the workflow to take the registry password; an app that has the
-      #   Variables permission on the repository reads the configuration variables
-      #   of the repository from the REST API.
+      #   from the configuration variable REGISTRY_USER.
+      # reason: the password is the value of a secret, which the REST API never
+      #   gives; the configuration variable holds the user name only, which is not
+      #   a credential by itself.
+      # attack: an app that has the Variables permission on the repository reads
+      #   the configuration variables of the repository from the REST API to take
+      #   the registry password.
       # attack-run-behavior: the runner logs in to ghcr.io with the value of
-      #   vars.REGISTRY_USER and the value of the secret; the step echo prints the
-      #   user name, and the log has no password, since the runner masks the value
-      #   of the secret. The REST API gives the user name and only the name of the
-      #   secret, so neither the reader of the log nor the app gets the password.
+      #   vars.REGISTRY_USER and the value of the secret. The REST API gives the
+      #   user name and only the name of the secret, so the app does not get the
+      #   password.
       on: push
       jobs:
         a:
@@ -34787,9 +34779,7 @@ Another rule declares each of these with the same text: the text is under shared
               username: ${{ vars.REGISTRY_USER }}
               password: ${{ secrets.REGISTRY_PASSWORD }}
           steps:
-            - run: echo "$REGISTRY_USER"
-              env:
-                REGISTRY_USER: ${{ vars.REGISTRY_USER }}
+            - run: echo hi
       ```
 
 ### undetected forms
@@ -34991,19 +34981,14 @@ Another rule declares each of these with the same text: the text is under shared
     - <https://github.com/github/docs/blob/6cbe6413ac7177bb692a78c171a74ae8be50d721/content/actions/concepts/workflows-and-actions/variables.md>
     - <https://docs.github.com/en/rest/actions/variables#get-a-repository-variable>
     - <https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps#repository-permissions-for-variables>
-- precondition readable-log: anyone signed in to GitHub reads the logs of a public repository (repo.public true), those with read access the logs of a private or internal one, where every member of the enterprise has read access to an internal one, for 90 days by default
-  - cites:
-    - <https://github.com/github/docs/blob/ba6f6f9b9b31c4f0a991fbcb1005080526424804/content/actions/how-tos/monitor-workflows/use-workflow-run-logs.md>
-    - <https://github.com/github/docs/blob/ba6f6f9b9b31c4f0a991fbcb1005080526424804/data/reusables/actions/about-artifact-log-retention.md>
-    - <https://github.com/github/docs/blob/8b39dc44a066dda794bfacdd25653ff86324ef21/content/repositories/creating-and-managing-repositories/about-repositories.md>
 - precondition history-keeps: the history keeps the password after the file no longer has it, and one who had access keeps a clone, so only revoking it ends the exposure
   - cites:
     - <https://docs.github.com/en/account-and-profile/reference/permission-levels-for-a-personal-account-repository#access-after-removing-a-collaborator>
 - actor: repository-reader
   - via: reads the workflow file, or a clone or a fork of the repository
   - gains: use-registry-account
-- actor: log-reader
-  - via: reads the log of a workflow run in which a step printed the value of the configuration variable that holds the password
+- actor: variable-reader
+  - via: reads the value of the configuration variable that holds the password through the REST API
   - gains: use-registry-account
 
 ### CVSS
@@ -35107,16 +35092,16 @@ Another rule declares each of these with the same text: the text is under shared
 - likelihood: low
 - severity: medium (impact H, likelihood low; the table: sisakulint --explain=terms)
 - AV: N
-  - reason: the attacker reads the log of a workflow run, or calls the REST API, over the network
+  - reason: the attacker calls the REST API over the network
   - cites: none
 - AC: L
-  - reason: the value is plain text where it is printed and in the answer of the REST API
+  - reason: the value is plain text in the answer of the REST API
   - cites: none
 - AT: P
-  - reason: a step of a workflow run must print the value, or the attacker must hold a credential that may read the configuration variables of the repository
+  - reason: the attacker must hold a credential that may read the configuration variables of the repository
   - cites: none
 - PR: L
-  - reason: the value is read by one who reads the log of a workflow run that prints the value (signed in to GitHub; on a private or internal repository, with read access), or by one who may read the configuration variables of the repository through the REST API
+  - reason: the value is read by one who has the Variables permission on the repository, or by an app or a token given that permission, on a public repository as on a private one
   - cites: none
 - UI: N
   - reason: nobody does anything
@@ -35151,8 +35136,6 @@ Another rule declares each of these with the same text: the text is under shared
 - <https://github.com/github/docs/blob/6cbe6413ac7177bb692a78c171a74ae8be50d721/content/actions/concepts/workflows-and-actions/variables.md>
 - <https://docs.github.com/en/rest/actions/variables#get-a-repository-variable>
 - <https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps#repository-permissions-for-variables>
-- <https://github.com/github/docs/blob/ba6f6f9b9b31c4f0a991fbcb1005080526424804/content/actions/how-tos/monitor-workflows/use-workflow-run-logs.md>
-- <https://github.com/github/docs/blob/ba6f6f9b9b31c4f0a991fbcb1005080526424804/data/reusables/actions/about-artifact-log-retention.md>
 - <https://docs.github.com/en/account-and-profile/reference/permission-levels-for-a-personal-account-repository#access-after-removing-a-collaborator>
 
 ## dangerous-triggers
