@@ -49,7 +49,7 @@ type Simple struct {
 // what every command in it writes or reads. Body is the commands of its
 // lists in order, the condition of an if or a while with the rest; the
 // words of for and select and the inside of case and (( )) are not read
-// into it.
+// into it. Of the inside of case, only the word before in is in Subject.
 type Compound struct {
 	span      Span
 	list      Span // for and select: the words after the name
@@ -59,6 +59,7 @@ type Compound struct {
 	Var       *Word         // for and select: the name they assign; nil for for (( ; ; ))
 	In        []Word        // for and select: the words after in, which bash expands before the loop
 	HasIn     bool          // for and select: in is written (without it, the words are "$@")
+	Subject   *Word         // case: the word before in, which Walk does not give; nil when case is not followed by a word and in
 	Body      []Command
 	Redirects []Redirect
 	// lists: for if, where each list of Body starts, in order: the

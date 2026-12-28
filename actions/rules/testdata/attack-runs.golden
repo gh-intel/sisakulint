@@ -467,6 +467,7 @@ actions/rules/examples/true-positive/output-clobbering/controlled.status-commit.
 actions/rules/examples/true-positive/output-clobbering/wiki.yml	true-positive	harm shows
 actions/rules/examples/true-negative/output-clobbering/controlled.yml	true-negative	no harm
 actions/rules/examples/true-negative/output-clobbering/controlled.background-exec.yml	true-negative	no harm
+actions/rules/examples/true-negative/output-clobbering/controlled.case-constants.yml	true-negative	no harm
 actions/rules/examples/true-negative/output-clobbering/controlled.closed-on-each-path.yml	true-negative	no harm
 actions/rules/examples/true-negative/output-clobbering/controlled.fork.yml	true-negative	no harm
 actions/rules/examples/true-negative/output-clobbering/controlled.if-guard.yml	true-negative	not run: skipped-by-if

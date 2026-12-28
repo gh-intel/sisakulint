@@ -290,9 +290,15 @@ func (c scope) fileCommands(s *Sink) {
 			}
 		}
 		for _, c := range cases {
-			// what case writes is not read
+			// what case writes is not read: a value of the attacker in its
+			// patterns and arms may be written. One in its subject is only
+			// compared with the patterns.
 			sp := c.Span()
-			if strings.Contains(f.script[sp.Start:sp.End], file.String()) && f.taintedText(file == analysis.EnvironmentFilePath, sp) {
+			rest := sp
+			if c.Subject != nil && f.onlyCompared(*c.Subject) {
+				rest.Start = c.Subject.Span.End
+			}
+			if strings.Contains(f.script[sp.Start:sp.End], file.String()) && f.taintedText(file == analysis.EnvironmentFilePath, rest) {
 				f.gap(file, analysis.InconclusiveWriteWriterUnknown, sp)
 			}
 		}
@@ -406,8 +412,8 @@ func targets(script string, cs []shell.Command) []target {
 }
 
 // casesOf are the case commands of cs, at any depth outside substitutions.
-func casesOf(cs []shell.Command) []shell.Command {
-	var out []shell.Command
+func casesOf(cs []shell.Command) []*shell.Compound {
+	var out []*shell.Compound
 	shell.Walk("", cs, shell.Enclosing{}, shell.Visitor{Command: func(c shell.Command, at shell.Enclosing) bool {
 		if substitution(at.Env) {
 			return false
@@ -418,6 +424,31 @@ func casesOf(cs []shell.Command) []shell.Command {
 		return true
 	}})
 	return out
+}
+
+// onlyCompared is whether the subject w of a case gives its value to the
+// comparison with the patterns and to nothing else: every part is literal
+// text (a ${{ }} is, Masked), or a parameter whose expansion runs no command and assigns
+// no variable (${NAME:=word}, ${NAME[i=1]}, ${NAME@P}).
+func (f *fileScan) onlyCompared(w shell.Word) bool {
+	for _, p := range w.Parts {
+		switch p.Kind {
+		case shell.PartLiteral, shell.PartParam:
+		case shell.PartParamOp:
+			x := p.Param
+			if x == nil || x.Subscript != nil || x.Offset != nil || x.Length != nil || x.Op == shell.ParamOpAssign || x.Change() == shell.ParamChangeOther || x.Value() == shell.ParamValueIndirect {
+				return false
+			}
+			for _, v := range x.Words {
+				if !f.onlyCompared(v) {
+					return false
+				}
+			}
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 // substitution is whether a command Walk gives in env is the first of the

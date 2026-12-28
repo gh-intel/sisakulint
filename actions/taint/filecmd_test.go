@@ -226,6 +226,25 @@ func TestWrittenConstructs(t *testing.T) {
 		// case is not read
 		{"case", `'case x in a) echo "t=$T" ;; esac >> "$GITHUB_OUTPUT"'`, `gap GITHUB_OUTPUT writer-unknown case x in a) echo "t=$T" ;; esac >> "$GITHUB_OUTPUT"`},
 		{"write in case", `'case x in a) echo "t=$T" >> "$GITHUB_OUTPUT" ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case x in a) echo "t=$T" >> "$GITHUB_OUTPUT" ;; esac`},
+		// only the subject of case has the value, which is compared with the
+		// patterns: what the arms write is constant
+		{"constants in case", `'case "$T" in a) echo "flag=1" >> "$GITHUB_OUTPUT" ;; *) echo "flag=" >> "$GITHUB_OUTPUT" ;; esac'`, ``},
+		{"constants in case, unquoted", `'case $T in (a|b) echo flag=1 >> $GITHUB_OUTPUT ;; esac'`, ``},
+		{"constants in case, an expression", `'case "${{ github.event.issue.title }}" in a) echo "flag=1" >> "$GITHUB_OUTPUT" ;; esac'`, ``},
+		{"constants in case, a step output", `'case "${{ steps.first.outputs.label }}" in a) echo "flag=1" >> "$GITHUB_OUTPUT" ;; esac'`, ``},
+		{"constants in case, lower case", `'case "${T,,}" in a) echo "flag=1" >> "$GITHUB_OUTPUT" ;; esac'`, ``},
+		{"constants in case, a default", `'case "${T:-none}" in a) echo "flag=1" >> "$GITHUB_OUTPUT" ;; esac'`, ``},
+		{"constants in case, $GITHUB_ENV", `'case "$T" in a) echo "flag=1" >> "$GITHUB_ENV" ;; esac'`, ``},
+		{"constants in case, $GITHUB_PATH", `'case "$T" in a) echo /opt/x >> "$GITHUB_PATH" ;; esac'`, ``},
+		{"constants in case, a redirect of case", `'case "$T" in a) echo "flag=1" ;; esac >> "$GITHUB_OUTPUT"'`, ``},
+		{"constants in case, in on the next line", `"case \"$T\"\nin a) echo flag=1 >> \"$GITHUB_OUTPUT\" ;; esac"`, ``},
+		// a value in an arm, of the same case
+		{"value in an arm", `'case "$T" in a) echo "flag=1" >> "$GITHUB_OUTPUT" ;; *) echo "t=$T" >> "$GITHUB_OUTPUT" ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case "$T" in a) echo "flag=1" >> "$GITHUB_OUTPUT" ;; *) echo "t=$T" >> "$GITHUB_OUTPUT" ;; esac`},
+		{"expression in an arm", `'case "$T" in a) echo "t=${{ github.event.issue.title }}" >> "$GITHUB_OUTPUT" ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case "$T" in a) echo "t=${{ github.event.issue.title }}" >> "$GITHUB_OUTPUT" ;; esac`},
+		// a subject that does more than give the value to the comparison
+		{"subject that assigns", `'case "${x:=$T}" in *) echo "t=$x" >> "$GITHUB_OUTPUT" ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case "${x:=$T}" in *) echo "t=$x" >> "$GITHUB_OUTPUT" ;; esac`},
+		{"subject that assigns inside", `'case "${N:-${x:=$T}}" in *) echo "t=$x" >> "$GITHUB_OUTPUT" ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case "${N:-${x:=$T}}" in *) echo "t=$x" >> "$GITHUB_OUTPUT" ;; esac`},
+		{"subject that writes", `'case "$(echo "t=$T" >> "$GITHUB_OUTPUT")" in *) : ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case "$(echo "t=$T" >> "$GITHUB_OUTPUT")" in *) : ;; esac`},
 		// an array's list in case
 		{"array in case", `'case x in a) arr=( $T ); echo "k=${arr[0]}" >> "$GITHUB_OUTPUT" ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case x in a) arr=( $T ); echo "k=${arr[0]}" >> "$GITHUB_OUTPUT" ;; esac`},
 		// a ' in a comment of case begins no quote

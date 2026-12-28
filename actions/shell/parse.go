@@ -432,9 +432,21 @@ func (p *parser) forClause() *Compound {
 
 // caseClause reads case ... esac without reading the patterns and the
 // commands inside: a case inside at the place of a command opens another.
+// The word before in, which bash expands once before it compares any
+// pattern, is the Subject.
 func (p *parser) caseClause() *Compound {
 	c := &Compound{Kind: CompoundCase}
 	p.i++
+	if !p.done() && p.tok().kind == tokWord {
+		in := p.i + 1
+		for in < len(p.toks) && p.toks[in].kind == tokNewline {
+			in++
+		}
+		if in < len(p.toks) && p.kw(in, "in") {
+			w := p.word(p.tok().w)
+			c.Subject = &w
+		}
+	}
 	depth, cmdPos := 1, false
 	for !p.done() {
 		t := p.tok()
