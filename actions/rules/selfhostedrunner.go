@@ -90,6 +90,10 @@ func (selfHostedRunner) Check(ctx context.Context, c *lint.RuleContext, v ir.Sel
 	// nothing undecided. It asks the facts only for such a label.
 	reached := sync.OnceValue(func() bool { return !c.Refuted(ctx, lint.Any(*isPublic(c), *forkPRRuns(c))) })
 	for _, j := range v.Jobs() {
+		// decided is whether a label as written is self-hosted: a runner of
+		// the job has every label of runs-on, so no value of another label
+		// moves the job to a GitHub-hosted runner
+		decided := false
 		// the combinations of the matrix that give the same self-hosted
 		// label at the runs-on of the job are one finding
 		var order []string
@@ -99,6 +103,7 @@ func (selfHostedRunner) Check(ctx context.Context, c *lint.RuleContext, v ir.Sel
 			if !r.HasSelfHostedLabel {
 				continue
 			}
+			decided = decided || !r.Matrix
 			k := r.Label.String()
 			if _, ok := sets[k]; !ok {
 				order = append(order, k)
@@ -112,7 +117,7 @@ func (selfHostedRunner) Check(ctx context.Context, c *lint.RuleContext, v ir.Sel
 			c.Report(lint.FindingDraft{Location: c.At(r.At), Anchor: "private", Args: SelfHostedRunnerPrivate{Label: k}, Condition: withTrust(c, forkPRRuns(c), sets[k])})
 		}
 		for _, g := range j.InconclusiveLabels() {
-			if !reached() {
+			if decided || !reached() {
 				continue
 			}
 			if g.Dispatch {
@@ -216,8 +221,8 @@ var selfHostedRunnerMeta = lint.Meta{
 		{ID: lint.MustUndetectedFormID("custom-label"), Text: "a runs-on of labels of its own without self-hosted, such as linux.2xlarge: a runner may be made without the default labels, and whether a self-hosted runner has them is not known", Disposition: lint.Todo(lint.NeedFact)},
 	}),
 	InconclusiveKinds: withRemoteCalleeUnknown([]lint.InconclusiveKind{
-		{ID: inputDispatch, Text: "a label of runs-on with a ${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or in a string with other text: " + dispatcherChooses + choiceRead, Disposition: lint.Limitation(lint.DeciderDispatcher)},
-		{ID: runsOnExpr, Text: "a label of runs-on with a ${{ }} that refers to no input of workflow_dispatch and that the rule does not read as values written in the matrix, such as an input of workflow_call, a value of the matrix in a string with other text, or a value of the matrix that is itself a ${{ }}", Disposition: lint.Todo(lint.NeedSameFile)},
+		{ID: inputDispatch, Text: "a label of runs-on with a ${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or in a string with other text, in a runs-on without the label self-hosted written as text beside it: " + dispatcherChooses + choiceRead, Disposition: lint.Limitation(lint.DeciderDispatcher)},
+		{ID: runsOnExpr, Text: "a label of runs-on with a ${{ }} that refers to no input of workflow_dispatch and that the rule does not read as values written in the matrix, such as an input of workflow_call, a value of the matrix in a string with other text, or a value of the matrix that is itself a ${{ }}, in a runs-on without the label self-hosted written as text beside it: a runner has every label of runs-on, so that label decides that the runner is self-hosted", Disposition: lint.Todo(lint.NeedSameFile)},
 	}),
 	FalsePositiveForms: []lint.FalsePositiveForm{
 		{ID: lint.MustFalsePositiveFormID("group-access"), Text: "a job whose labels only self-hosted runners of the organization have, where all those runners are in runner groups that do not allow public repositories: GitHub does not let a public repository use any runner of such a runner group, and a runner group does not allow public repositories by default", FindingKinds: []lint.FindingKindID{kindSelfHostedRunnerPublic}, Disposition: lint.Todo(lint.NeedFact)},
