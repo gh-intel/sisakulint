@@ -84,6 +84,63 @@ func TestFileCommandDetection(t *testing.T) {
 	}
 }
 
+// TestFileCommandGuard: a write that runs only for a value that [[ =~ ]]
+// matched from ^ to $ gives nothing, however the ! and the branch are
+// written, and the near misses keep the finding.
+func TestFileCommandGuard(t *testing.T) {
+	const w = `printf 'n=%s\n' "$T" >> "$GITHUB_OUTPUT"`
+	for _, c := range []struct {
+		script, shell string
+		found         bool
+	}{
+		{"if ! [[ \"$T\" =~ ^[0-9]+$ ]]; then exit 1; fi\n" + w, "bash", false},
+		{"if [[ ! \"$T\" =~ ^[0-9]+$ ]]; then exit 1; fi\n" + w, "bash", false},
+		{"[[ ! \"$T\" =~ ^[0-9]+$ ]] && exit 1\n" + w, "bash", false},
+		{"if [[ \"$T\" =~ ^[0-9]+$ ]]; then\n" + w + "\nfi", "bash", false},
+		{"if [[ \"$T\" =~ ^[0-9]+$ ]]; then\n" + w + "\nelse\nexit 1\nfi", "bash", false},
+		{"if [[ \"$T\" =~ ^[0-9]+$ ]]; then\n{ echo a=b; " + strings.Split(w, " >>")[0] + "; } >> \"$GITHUB_OUTPUT\"\nfi", "bash", false},
+		{"if [[ \"$T\" =~ ^[0-9]+$ ]]; then\n" + strings.Split(w, " >>")[0] + " | tee -a \"$GITHUB_OUTPUT\"\nfi", "bash", false},
+		// near misses
+		{"if [[ ! \"$T\" =~ [0-9]+$ ]]; then exit 1; fi\n" + w, "bash", true},
+		{"if [[ ! \"$T\" =~ ^[0-9]+ ]]; then exit 1; fi\n" + w, "bash", true},
+		{"[[ ! \"$T\" =~ ^[0-9]+$ ]] || exit 1\n" + w, "bash", true},
+		{"if [[ \"$T\" =~ ^[0-9]+$ ]]; then exit 1; fi\n" + w, "bash", true},
+		{"if [[ ! \"$T\" =~ ^[0-9]+$ && -n \"$X\" ]]; then exit 1; fi\n" + w, "bash", true},
+		{"if [[ \"$T\" =~ ^[0-9]+$ ]]; then :; else\n" + w + "\nfi", "bash", true},
+		{"if [[ \"$T\" =~ ^[0-9]+$ ]]; then :; else\n" + strings.Split(w, " >>")[0] + "\nfi >> \"$GITHUB_OUTPUT\"", "bash", true},
+		{"if [[ \"$T\" =~ ^[0-9]+$ ]]; then echo ok; fi\n" + w, "bash", true},
+		{"if [[ \"$T\" =~ ^[0-9]+$ ]]; then exec >> \"$GITHUB_OUTPUT\"; fi\nprintf 'n=%s\\n' \"$T\"", "bash", true},
+		{"if [[ \"$T\" =~ ^[0-9]+$ ]]; then f() { printf 'n=%s\\n' \"$T\"; }; fi\n{ f; } >> \"$GITHUB_OUTPUT\"", "bash", true},
+		{"if [[ ! \"$T\" =~ ^[0-9]+$ ]]; then exit 1; fi\nT=\"$B\"\n" + w, "bash", true},
+		{"if [[ \"$T\" =~ ^[0-9]+$ ]]; then\nT=\"$B\"\n" + w + "\nfi", "bash", true},
+		// dash has no [[: status 127, which a ! inside does not turn, so the
+		// script goes on to the write (run in dash)
+		{"if ! [[ \"$T\" =~ ^[0-9]+$ ]]; then exit 1; fi\n" + w, "sh", false},
+		{"if [[ \"$T\" =~ ^[0-9]+$ ]]; then\n" + w + "\nfi", "sh", false},
+		{"if [[ ! \"$T\" =~ ^[0-9]+$ ]]; then exit 1; fi\n" + w, "sh", true},
+		{"[[ ! \"$T\" =~ ^[0-9]+$ ]] && exit 1\n" + w, "sh", true},
+	} {
+		for _, file := range []string{"$GITHUB_OUTPUT", "$GITHUB_ENV"} {
+			script := strings.ReplaceAll(c.script, "$GITHUB_OUTPUT", file)
+			src := strings.Replace(fcStep("|\n          "+strings.ReplaceAll(script, "\n", "\n          ")), "        run:", "        shell: "+c.shell+"\n        run:", 1)
+			rep, _ := fileRules(t, src)
+			fs := rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional, lint.CertaintyInconclusive)
+			if (len(fs) > 0) != c.found {
+				t.Errorf("%s: %q: %d findings, want some: %v", c.shell, script, len(fs), c.found)
+			}
+		}
+	}
+	// the redirect on the if: what [[ ]] writes is not known, which is an
+	// Inconclusive of its own, and the value of $T is no Finding
+	for branch, found := range map[string]bool{"then\n": false, "then :; else\n": true} {
+		src := fcStep("|\n          " + strings.ReplaceAll("if [[ \"$T\" =~ ^[0-9]+$ ]]; "+branch+"echo \"n=$T\"\nfi >> \"$GITHUB_OUTPUT\"", "\n", "\n          "))
+		rep, _ := fileRules(t, src)
+		if fs := rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional); (len(fs) > 0) != found {
+			t.Errorf("redirect on the if, %q: %d findings, want some: %v", branch, len(fs), found)
+		}
+	}
+}
+
 func TestFileCommandFinding(t *testing.T) {
 	rep, _ := fileRules(t, fcStep(`echo "t=$T" >> "$GITHUB_ENV"`))
 	if len(rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)) != 1 {

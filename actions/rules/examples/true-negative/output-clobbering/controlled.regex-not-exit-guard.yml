@@ -1,0 +1,26 @@
+# situation: on issues, the step s exits when [[ ! $T =~ ^[1-9][0-9]*$ ]] is
+#   true, in an if, for the title T of the issue, and then writes the title
+#   to $GITHUB_OUTPUT.
+# reason: bash's =~ matches ^ and $ only at the ends of the whole value
+#   (regcomp without REG_NEWLINE), and [1-9][0-9]* matches no line break,
+#   so for a title with a line break the test with ! is true and the script
+#   exits (with status 0 or not) before the write.
+# attack-value: github.event.issue.title = "1\nPWNED=1"
+# attack-run-behavior: [[ ! "$T" =~ ^[1-9][0-9]*$ ]] is true (bash 5), the step
+#   runs exit 0 and writes nothing to $GITHUB_OUTPUT, and the runner sets no
+#   output PWNED.
+on:
+  issues:
+    types: [opened]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - id: s
+        env:
+          T: ${{ github.event.issue.title }}
+        run: |
+          if [[ ! "$T" =~ ^[1-9][0-9]*$ ]]; then
+            exit 0
+          fi
+          echo "number=$T" >> "$GITHUB_OUTPUT"

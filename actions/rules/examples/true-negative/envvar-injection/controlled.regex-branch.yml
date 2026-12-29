@@ -1,0 +1,30 @@
+# situation: on issues, the step s writes the title T of the issue to
+#   $GITHUB_ENV only inside the branch of an if that
+#   [[ $T =~ ^[1-9][0-9]*$ ]] opens, once with an else and once without.
+# reason: bash's =~ matches ^ and $ only at the ends of the whole value
+#   (regcomp without REG_NEWLINE), and [1-9][0-9]* matches no line break,
+#   so for a title with a line break the test is false and bash does not run
+#   the commands after then.
+# attack-value: github.event.issue.title = "1\nPWNED=1"
+# attack-run-behavior: [[ "$T" =~ ^[1-9][0-9]*$ ]] is false (bash 5), so
+#   the first if runs nothing, the second runs exit 0, the step writes nothing
+#   to $GITHUB_ENV, and the runner sets no environment variable PWNED.
+on:
+  issues:
+    types: [opened]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - id: s
+        env:
+          T: ${{ github.event.issue.title }}
+        run: |
+          if [[ "$T" =~ ^[1-9][0-9]*$ ]]; then
+            echo "NUMBER=$T" >> "$GITHUB_ENV"
+          fi
+          if [[ "$T" =~ ^[1-9][0-9]*$ ]]; then
+            echo "NUMBER2=$T" >> "$GITHUB_ENV"
+          else
+            exit 0
+          fi

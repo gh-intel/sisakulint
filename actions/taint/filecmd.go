@@ -215,8 +215,7 @@ type fileScan struct {
 	holes    []shell.Span
 	holePart []int // the part of s.Value of each hole
 	vis      *shell.NameVisibility
-	list     []shell.Command   // the script's list
-	guards   []shell.LineGuard // of list: after them a variable holds no line break
+	guards   []shell.LineGuard // in the script's list: after them, or in a branch of them, a variable holds no line break
 }
 
 // fileCommands reads what the run s writes to $GITHUB_ENV, $GITHUB_OUTPUT
@@ -231,7 +230,7 @@ func (c scope) fileCommands(s *Sink) {
 	}
 	sc := c.readSink(s).Script
 	f.vis = c.scripts.Visibility(f.script, sc)
-	f.list, f.guards = sc.List, shell.LineGuards(f.script, sc.List)
+	f.guards = shell.LineGuards(f.script, sc.List, s.Shell == ShellBash)
 	s.CallsNotRead.Join(f.vis.CallsNotRead())
 	writes := shell.Writes(f.script, sc, shell.WriteOptions{
 		Target:      func(w shell.Word) bool { return f.fileOf(w) != analysis.EnvironmentFileUnset },
@@ -973,7 +972,7 @@ func (r *lineReader) value(x frag, side analysis.Side, d *openDoc) {
 				}
 			}
 		}
-		if writes && o.Part.Kind == shell.PartParam && side == analysis.SideValue && r.file != analysis.EnvironmentFilePath && r.f.guarded(o.Part.Name, x.w) {
+		if writes && o.Part.Kind == shell.PartParam && side == analysis.SideValue && r.file != analysis.EnvironmentFilePath && r.f.guarded(o, x.w) {
 			writes = false // [[ $T =~ ^[0-9]+$ ]] || exit 1 before: no line break
 		}
 		if !writes {
@@ -1063,9 +1062,21 @@ func (r *lineReader) uncount(u UncountedWrite) {
 	r.f.s.UncountedWrites = append(r.f.s.UncountedWrites, u)
 }
 
-// guarded is whether the variable name holds no line break where the write
-// w runs: w is in the script's list, not in a function, after a guard of
-// name (shell.LineGuard).
-func (f *fileScan) guarded(name shell.VarName, w *shell.Write) bool {
-	return w != nil && !w.InFunc && w.Top != nil && shell.LineGuardHolds(f.guards, f.list, name, w.Top)
+// guarded is whether the variable whose value o is holds no line break where
+// the write w runs: w is in the script's list, not in a function, where a
+// guard of the variable holds (shell.LineGuard). When the redirect is on an
+// if of the list (if ...; fi >> file), the command that writes o tells the
+// branch.
+func (f *fileScan) guarded(o *shell.Out, w *shell.Write) bool {
+	if w == nil || w.InFunc || w.Top == nil {
+		return false
+	}
+	if shell.LineGuardHolds(f.guards, o.Part.Name, w.At) {
+		return true
+	}
+	if w.At != w.Top || o.By == nil {
+		return false
+	}
+	at, by := w.At.Span(), o.By.Span()
+	return at.Start <= by.Start && by.End <= at.End && shell.LineGuardHolds(f.guards, o.Part.Name, o.By)
 }

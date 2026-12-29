@@ -15,6 +15,26 @@ func TestLineGuard(t *testing.T) {
 		{"[[ \"${T}\" =~ ^([0-9]+|x[a-f0-9]{2})$ ]] || exit 1" + w, true},
 		{"[[ $T =~ ^[[:alnum:]_\\-]+$ ]] || { echo bad; exit 2; }" + w, true},
 		{"[[ $T =~ ^v[0-9]+\\.[0-9]+$ ]] || exit 1\necho \"$T\"; echo \"${T}\"" + w, true},
+		// the ! inside the [[ ]]
+		{"if [[ ! \"$T\" =~ ^[1-9][0-9]*$ ]]; then\n  echo bad >&2\n  exit 1\nfi" + w, true},
+		{"if [[ ! ( $T =~ ^[0-9]+$ ) ]]; then exit 1; fi" + w, true},
+		{"[[ ! \"$T\" =~ ^[1-9][0-9]*$ ]] && exit 1" + w, true},
+		{"[[ ! $T =~ ^[0-9]+$ ]] && { echo bad; exit 1; }" + w, true},
+		{"! [[ $T =~ ^[0-9]+$ ]] && exit 1" + w, true},
+		{"! [[ ! $T =~ ^[0-9]+$ ]] || exit 1" + w, true},
+		{"[[ ! $T =~ ^[0-9]+$ ]] || exit 1" + w, false}, // inverted
+		{"! [[ ! $T =~ ^[0-9]+$ ]] && exit 1" + w, false},
+		{"! ! [[ $T =~ ^[0-9]+$ ]] && exit 1" + w, false},
+		{"if ! [[ ! $T =~ ^[0-9]+$ ]]; then exit 1; fi" + w, false},
+		{"if [[ ! ! $T =~ ^[0-9]+$ ]]; then exit 1; fi" + w, false},
+		{"if [[ ! $T =~ ^[0-9]+$ && -n \"$X\" ]]; then exit 1; fi" + w, false}, // does not exit when X is empty
+		{"if [[ ! $T =~ ^[0-9]+$ ]] && true; then exit 1; fi" + w, false},
+		{"if [[ ! $T =~ ^[0-9]+$ ]]; then echo bad; fi" + w, false},
+		{"if [[ ! $T =~ ^[0-9]+$ ]]; then exit 1; elif true; then :; fi" + w, false},
+		{"if [[ ! $T =~ [0-9]+$ ]]; then exit 1; fi" + w, false},
+		{"if [[ ! $T =~ ^[0-9]+ ]]; then exit 1; fi" + w, false},
+		{"if [[ ! $T =~ ^[0-9]+$ ]]; then exit 1; fi\nT=$U" + w, false},
+		{"[[ ! $T =~ ^[0-9]+$ ]] && exit 1\nT=$U" + w, false},
 		// near misses
 		{"if [[ \"$T\" =~ ^[1-9][0-9]*$ ]]; then exit 1; fi" + w, false},     // not negated
 		{"if ! ! [[ \"$T\" =~ ^[1-9][0-9]*$ ]]; then exit 1; fi" + w, false}, // negated twice
@@ -47,10 +67,67 @@ func TestLineGuard(t *testing.T) {
 		{"[[ $T =~ ^[0-9]+$ ]] || exit 1\necho \"t=${T:-$'\\n'}\" >> \"$GITHUB_OUTPUT\"", false},
 	} {
 		s := Parse(tc.script)
-		gs := LineGuards(tc.script, s.List)
+		gs := LineGuards(tc.script, s.List, true)
 		name, _ := NameOf("T")
-		if got := LineGuardHolds(gs, s.List, name, s.List[len(s.List)-1]); got != tc.want {
+		if got := LineGuardHolds(gs, name, s.List[len(s.List)-1]); got != tc.want {
 			t.Errorf("%q: %v, want %v", tc.script, got, tc.want)
+		}
+	}
+}
+
+// TestLineGuardBranch reads whether $T holds no line break at the command
+// W, which writes it, for bash and for a shell without [[ (dash), where
+// [[ is a command not found: a ! inside the [[ ]] does not turn its status.
+func TestLineGuardBranch(t *testing.T) {
+	const m, not = "[[ \"$T\" =~ ^[1-9][0-9]*$ ]]", "[[ ! \"$T\" =~ ^[1-9][0-9]*$ ]]"
+	for _, tc := range []struct {
+		script   string
+		bash, sh bool
+	}{
+		{"if " + m + "; then W; fi", true, true},
+		{"if " + m + "; then W; else exit 1; fi", true, true},
+		{"if " + m + "; then :; { for i in 1 2; do W; done; }; T=x; fi", true, true},
+		{"if " + m + "; then W; elif true; then :; fi", true, true},
+		{"if ! " + not + "; then W; fi", true, false},
+		{"if " + not + "; then exit 1; else W; fi", true, false},
+		{"if ! " + m + "; then T=x; else W; fi", true, true},
+		{"if " + not + "; then :; elif true; then W; fi", true, false},
+		{"if " + not + "; then exit 1; fi; W", true, false},
+		{not + " && exit 1; W", true, false},
+		{"if ! " + m + "; then exit 1; fi; W", true, true},
+		// near misses
+		{"if " + m + "; then :; else W; fi", false, false},
+		{"if " + m + "; then :; elif true; then W; fi", false, false},
+		{"if " + m + "; then :; fi; W", false, false},
+		{"if " + not + "; then W; exit 1; fi", false, false},
+		{"if ! " + m + "; then W; exit 1; fi", false, false},
+		{"if " + m + " || true; then W; fi", false, false},
+		{"if true; " + m + "; then W; fi", false, false},
+		{"if [[ \"$T\" =~ ^[1-9][0-9]*$ || -n $X ]]; then W; fi", false, false},
+		{"if [[ \"$T\" =~ [0-9]+$ ]]; then W; fi", false, false},
+		{"if [[ \"$T\" =~ ^[0-9]+ ]]; then W; fi", false, false},
+		{"if " + m + "; then T=$U; W; fi", false, false},
+		{"if " + m + "; then for i in 1 2; do W; T=$U; done; fi", false, false},
+		{"if " + m + "; then eval \"$C\"; W; fi", false, false},
+		{"f() { T=$U; }; if " + m + "; then f; W; fi", false, false},
+	} {
+		s := Parse(tc.script)
+		var at Command
+		Walk(tc.script, s.List, Enclosing{}, Visitor{Command: func(c Command, _ Enclosing) bool {
+			if x, ok := c.(*Simple); ok && tc.script[x.Span().Start:x.Span().End] == "W" {
+				at = c
+			}
+			return true
+		}})
+		if at == nil {
+			t.Fatalf("%q: no W", tc.script)
+		}
+		name, _ := NameOf("T")
+		if got := LineGuardHolds(LineGuards(tc.script, s.List, true), name, at); got != tc.bash {
+			t.Errorf("bash %q: %v, want %v", tc.script, got, tc.bash)
+		}
+		if got := LineGuardHolds(LineGuards(tc.script, s.List, false), name, at); got != tc.sh {
+			t.Errorf("sh %q: %v, want %v", tc.script, got, tc.sh)
 		}
 	}
 }

@@ -154,7 +154,7 @@
 - branch-not-run: an assignment in a branch of if, after && or ||, in the body of a loop, or in the body of a function called there, that bash does not run (if false; then s=\$KEY; fi): the rule does not read the value of a condition, so the rule reads the assignment as one that may run, and reads the variable as one that may hold the value of the assignment
 - tr-in-substitution: a \${{ }} written in a \$( ) whose tr takes out the line breaks: the whole substitution is read as the attacker's value
 - own-random-delimiter: a heredoc delimiter the author made random, such as D=\$(uuidgen): the rule accepts as random only the delimiter of its own fix, ghadelimiter\_ and 16 random bytes in hex set in a variable before the heredoc, and still reports a random delimiter of another form
-- guard-not-read: a value the script tests before the write and exits on a value with a line break, in a form other than &#91;&#91; \$V =\~ ^...\$ ]] with exit at the top of the script (if ! &#91;&#91; ]]; then ...; exit; fi, or &#91;&#91; ]] || exit) whose regular expression is written out and matches no line break: a case (case "\$T" in \*&#91;!0-9]\*) exit 1;; esac), a regular expression held in a variable (&#91;&#91; \$T =\~ \$re ]]), a test inside a function or a branch, or a script that may set the variable again after the test (eval, source, a function, a trap): the rule reads the value as the attacker's
+- guard-not-read: a value the script tests before the write, so that no value with a line break reaches the write, in a form other than &#91;&#91; \$V =\~ ^...\$ ]] alone in its &#91;&#91; ]] at the top of the script (an if with no elif and no else that exits, with ! before the &#91;&#91; or after it; &#91;&#91; ]] || exit; &#91;&#91; ! ]] && exit; or a write in the branch of an if that runs only for a value that matches) whose regular expression is written out and matches no line break: a case (case "\$T" in \*&#91;!0-9]\*) exit 1;; esac), a regular expression held in a variable (&#91;&#91; \$T =\~ \$re ]]), a test inside a function or a branch, a write after &#91;&#91; ]] && in the same list, a write after an if with an elif or an else that exits, a ! after the &#91;&#91; in a script that sh runs where sh is bash (dash has no &#91;&#91;, and goes on to the write), or a script that may set the variable again after the test (eval, source, a function, a trap): the rule reads the value as the attacker's
 - stopped-commands: a value printed between ::stop-commands::TOKEN and ::TOKEN::, where TOKEN is a value the step chooses at random for each run, and the runner reads no command
 
 ## action-list
@@ -43463,6 +43463,39 @@ Another rule declares each of these with the same text: the text is under shared
                 out=/dev/null
                 echo "V=$V" >> "$out"
       ```
+    - controlled.regex-branch.yml (workflow, true-negative)
+      ```yaml
+      # situation: on issues, the step s writes the title T of the issue to
+      #   $GITHUB_ENV only inside the branch of an if that
+      #   [[ $T =~ ^[1-9][0-9]*$ ]] opens, once with an else and once without.
+      # reason: bash's =~ matches ^ and $ only at the ends of the whole value
+      #   (regcomp without REG_NEWLINE), and [1-9][0-9]* matches no line break,
+      #   so for a title with a line break the test is false and bash does not run
+      #   the commands after then.
+      # attack-value: github.event.issue.title = "1\nPWNED=1"
+      # attack-run-behavior: [[ "$T" =~ ^[1-9][0-9]*$ ]] is false (bash 5), so
+      #   the first if runs nothing, the second runs exit 0, the step writes nothing
+      #   to $GITHUB_ENV, and the runner sets no environment variable PWNED.
+      on:
+        issues:
+          types: [opened]
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - id: s
+              env:
+                T: ${{ github.event.issue.title }}
+              run: |
+                if [[ "$T" =~ ^[1-9][0-9]*$ ]]; then
+                  echo "NUMBER=$T" >> "$GITHUB_ENV"
+                fi
+                if [[ "$T" =~ ^[1-9][0-9]*$ ]]; then
+                  echo "NUMBER2=$T" >> "$GITHUB_ENV"
+                else
+                  exit 0
+                fi
+      ```
     - controlled.regex-exit-guard.yml (workflow, true-negative)
       ```yaml
       # situation: on issues, the step s exits unless the title of the issue
@@ -43495,6 +43528,62 @@ Another rule declares each of these with the same text: the text is under shared
                 echo "NUMBER=pr.$T" >> "$GITHUB_ENV"
                 [[ $T =~ ^([0-9]+|x[a-f0-9]{2})$ ]] || { echo bad >&2; exit 0; }
                 echo "NUMBER2=$T" >> "$GITHUB_ENV"
+      ```
+    - controlled.regex-not-and-exit-guard.yml (workflow, true-negative)
+      ```yaml
+      # situation: on issues, the step s runs [[ ! $T =~ ^[1-9][0-9]*$ ]] && exit for
+      #   the title T of the issue, and then writes the title to
+      #   $GITHUB_ENV.
+      # reason: bash's =~ matches ^ and $ only at the ends of the whole value
+      #   (regcomp without REG_NEWLINE), and [1-9][0-9]* matches no line break,
+      #   so for a title with a line break the test with ! is true and the script
+      #   exits (with status 0 or not) before the write.
+      # attack-value: github.event.issue.title = "1\nPWNED=1"
+      # attack-run-behavior: [[ ! "$T" =~ ^[1-9][0-9]*$ ]] is true (bash 5), the step
+      #   runs exit 0 and writes nothing to $GITHUB_ENV, and the runner sets no
+      #   environment variable PWNED.
+      on:
+        issues:
+          types: [opened]
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - id: s
+              env:
+                T: ${{ github.event.issue.title }}
+              run: |
+                [[ ! "$T" =~ ^[1-9][0-9]*$ ]] && exit 0
+                echo "NUMBER=$T" >> "$GITHUB_ENV"
+      ```
+    - controlled.regex-not-exit-guard.yml (workflow, true-negative)
+      ```yaml
+      # situation: on issues, the step s exits when [[ ! $T =~ ^[1-9][0-9]*$ ]] is
+      #   true, in an if, for the title T of the issue, and then writes the title
+      #   to $GITHUB_ENV.
+      # reason: bash's =~ matches ^ and $ only at the ends of the whole value
+      #   (regcomp without REG_NEWLINE), and [1-9][0-9]* matches no line break,
+      #   so for a title with a line break the test with ! is true and the script
+      #   exits (with status 0 or not) before the write.
+      # attack-value: github.event.issue.title = "1\nPWNED=1"
+      # attack-run-behavior: [[ ! "$T" =~ ^[1-9][0-9]*$ ]] is true (bash 5), the step
+      #   runs exit 0 and writes nothing to $GITHUB_ENV, and the runner sets no
+      #   environment variable PWNED.
+      on:
+        issues:
+          types: [opened]
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - id: s
+              env:
+                T: ${{ github.event.issue.title }}
+              run: |
+                if [[ ! "$T" =~ ^[1-9][0-9]*$ ]]; then
+                  exit 0
+                fi
+                echo "NUMBER=$T" >> "$GITHUB_ENV"
       ```
     - controlled.space-cut-expansion.yml (workflow, true-negative)
       ```yaml
@@ -45697,9 +45786,10 @@ Another rule declares each of these with the same text: the text is under shared
       #   tested with case, and then writes the title to $GITHUB_ENV.
       # reason: the arm *[!0-9]* matches a title with a line break, so such a
       #   title makes the script exit before the write (exit 0 here; exit 1 the same).
-      # cause: the rule reads a guard only as [[ $V =~ ^...$ ]] with exit at the
-      #   top of the script, not a case, a test of the exit status, or a regular
-      #   expression held in a variable.
+      # cause: the rule reads a guard only as [[ $V =~ ^...$ ]] at the top of the
+      #   script, with an exit for a value that does not match or the write in the
+      #   branch of a value that matches, not a case, a test of the exit status, or
+      #   a regular expression held in a variable.
       # attack-value: github.event.issue.title = "1\nPWNED=1"
       # attack-run-behavior: the case runs exit 0, the step writes nothing to
       #   $GITHUB_ENV, and the runner sets no environment variable PWNED.
@@ -49518,6 +49608,39 @@ Another rule declares each of these with the same text: the text is under shared
                 out=/dev/null
                 echo "v=$V" >> "$out"
       ```
+    - controlled.regex-branch.yml (workflow, true-negative)
+      ```yaml
+      # situation: on issues, the step s writes the title T of the issue to
+      #   $GITHUB_OUTPUT only inside the branch of an if that
+      #   [[ $T =~ ^[1-9][0-9]*$ ]] opens, once with an else and once without.
+      # reason: bash's =~ matches ^ and $ only at the ends of the whole value
+      #   (regcomp without REG_NEWLINE), and [1-9][0-9]* matches no line break,
+      #   so for a title with a line break the test is false and bash does not run
+      #   the commands after then.
+      # attack-value: github.event.issue.title = "1\nPWNED=1"
+      # attack-run-behavior: [[ "$T" =~ ^[1-9][0-9]*$ ]] is false (bash 5), so
+      #   the first if runs nothing, the second runs exit 0, the step writes nothing
+      #   to $GITHUB_OUTPUT, and the runner sets no output PWNED.
+      on:
+        issues:
+          types: [opened]
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - id: s
+              env:
+                T: ${{ github.event.issue.title }}
+              run: |
+                if [[ "$T" =~ ^[1-9][0-9]*$ ]]; then
+                  echo "number=$T" >> "$GITHUB_OUTPUT"
+                fi
+                if [[ "$T" =~ ^[1-9][0-9]*$ ]]; then
+                  echo "number2=$T" >> "$GITHUB_OUTPUT"
+                else
+                  exit 0
+                fi
+      ```
     - controlled.regex-exit-guard.yml (workflow, true-negative)
       ```yaml
       # situation: on issues, the step s exits unless the title of the issue
@@ -49550,6 +49673,62 @@ Another rule declares each of these with the same text: the text is under shared
                 echo "number=pr.$T" >> "$GITHUB_OUTPUT"
                 [[ $T =~ ^([0-9]+|x[a-f0-9]{2})$ ]] || { echo bad >&2; exit 0; }
                 echo "number2=$T" >> "$GITHUB_OUTPUT"
+      ```
+    - controlled.regex-not-and-exit-guard.yml (workflow, true-negative)
+      ```yaml
+      # situation: on issues, the step s runs [[ ! $T =~ ^[1-9][0-9]*$ ]] && exit for
+      #   the title T of the issue, and then writes the title to
+      #   $GITHUB_OUTPUT.
+      # reason: bash's =~ matches ^ and $ only at the ends of the whole value
+      #   (regcomp without REG_NEWLINE), and [1-9][0-9]* matches no line break,
+      #   so for a title with a line break the test with ! is true and the script
+      #   exits (with status 0 or not) before the write.
+      # attack-value: github.event.issue.title = "1\nPWNED=1"
+      # attack-run-behavior: [[ ! "$T" =~ ^[1-9][0-9]*$ ]] is true (bash 5), the step
+      #   runs exit 0 and writes nothing to $GITHUB_OUTPUT, and the runner sets no
+      #   output PWNED.
+      on:
+        issues:
+          types: [opened]
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - id: s
+              env:
+                T: ${{ github.event.issue.title }}
+              run: |
+                [[ ! "$T" =~ ^[1-9][0-9]*$ ]] && exit 0
+                echo "number=$T" >> "$GITHUB_OUTPUT"
+      ```
+    - controlled.regex-not-exit-guard.yml (workflow, true-negative)
+      ```yaml
+      # situation: on issues, the step s exits when [[ ! $T =~ ^[1-9][0-9]*$ ]] is
+      #   true, in an if, for the title T of the issue, and then writes the title
+      #   to $GITHUB_OUTPUT.
+      # reason: bash's =~ matches ^ and $ only at the ends of the whole value
+      #   (regcomp without REG_NEWLINE), and [1-9][0-9]* matches no line break,
+      #   so for a title with a line break the test with ! is true and the script
+      #   exits (with status 0 or not) before the write.
+      # attack-value: github.event.issue.title = "1\nPWNED=1"
+      # attack-run-behavior: [[ ! "$T" =~ ^[1-9][0-9]*$ ]] is true (bash 5), the step
+      #   runs exit 0 and writes nothing to $GITHUB_OUTPUT, and the runner sets no
+      #   output PWNED.
+      on:
+        issues:
+          types: [opened]
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - id: s
+              env:
+                T: ${{ github.event.issue.title }}
+              run: |
+                if [[ ! "$T" =~ ^[1-9][0-9]*$ ]]; then
+                  exit 0
+                fi
+                echo "number=$T" >> "$GITHUB_OUTPUT"
       ```
     - controlled.space-cut-expansion.yml (workflow, true-negative)
       ```yaml
@@ -51688,9 +51867,10 @@ Another rule declares each of these with the same text: the text is under shared
       #   tested with case, and then writes the title to $GITHUB_OUTPUT.
       # reason: the arm *[!0-9]* matches a title with a line break, so such a
       #   title makes the script exit before the write (exit 0 here; exit 1 the same).
-      # cause: the rule reads a guard only as [[ $V =~ ^...$ ]] with exit at the
-      #   top of the script, not a case, a test of the exit status, or a regular
-      #   expression held in a variable.
+      # cause: the rule reads a guard only as [[ $V =~ ^...$ ]] at the top of the
+      #   script, with an exit for a value that does not match or the write in the
+      #   branch of a value that matches, not a case, a test of the exit status, or
+      #   a regular expression held in a variable.
       # attack-value: github.event.issue.title = "1\nPWNED=1"
       # attack-run-behavior: the case runs exit 0, the step writes nothing to
       #   $GITHUB_OUTPUT, and the runner sets no output PWNED.
