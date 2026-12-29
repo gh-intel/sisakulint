@@ -1,6 +1,7 @@
 package job
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/gh-intel/sisakulint/actions/analysis"
@@ -175,6 +176,30 @@ func TestPullRequestsWriteOf(t *testing.T) {
 		j := w.Jobs.Value.Entries[0].Value.Value
 		if got := PullRequestsWriteOf(j.Permissions, w.Permissions); got != c.want {
 			t.Errorf("job %q wf %q: got %v, want %v", c.job, c.wf, got, c.want)
+		}
+	}
+}
+
+// TestLimitedWritesOf: the scopes written write when each is a limited one.
+func TestLimitedWritesOf(t *testing.T) {
+	for _, c := range []struct{ perms, want string }{
+		{"{issues: write, pull-requests: write, contents: read}", "issues pull-requests"},
+		{"{statuses: write, id-token: write}", ""},
+		{"{statuses: write, id-token: none}", "statuses"},
+		{"{issues: write, contents: write}", ""},
+		{"{issues: write, contents: '${{ inputs.a }}'}", ""},
+		{"{issue: write}", ""}, // no scope: GitHub refuses it
+		{"{issues: read}", ""},
+		{"write-all", ""},
+		{"{}", ""},
+	} {
+		w := parse(t, "on: push\npermissions: "+c.perms+"\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo\n")
+		var got []string
+		for _, s := range LimitedWritesOf(w.Jobs.Value.Entries[0].Value.Value.Permissions, w.Permissions) {
+			got = append(got, s.String())
+		}
+		if s := strings.Join(got, " "); s != c.want {
+			t.Errorf("%s: %q, want %q", c.perms, s, c.want)
 		}
 	}
 }

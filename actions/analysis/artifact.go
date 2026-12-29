@@ -3,6 +3,7 @@ package analysis
 import (
 	"encoding/json"
 	"errors"
+	"strings"
 )
 
 // CredentialFile is where a step leaves a credential, in the workspace or in
@@ -45,6 +46,38 @@ const (
 var tokenWriteNames = [...]string{"TokenWriteYes", "TokenWriteNo", "TokenWriteUnwritten"}
 
 func (w TokenWrite) String() string { return tokenWriteNames[w] }
+
+// LimitedScope is a scope of permissions whose write access changes what
+// people and tools say about the code, and not the code, a release, a
+// package, a deployment or a run: the endpoints that take it are listed in
+// https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps
+// (merging a pull request takes contents). Any scope not here counts as one
+// that may do more.
+type LimitedScope uint8
+
+const (
+	LimitedScopeChecks LimitedScope = iota
+	LimitedScopeDiscussions
+	LimitedScopeIssues
+	LimitedScopePullRequests
+	LimitedScopeStatuses
+)
+
+var limitedScopeNames = [...]string{"checks", "discussions", "issues", "pull-requests", "statuses"}
+
+// String is the name of s in permissions.
+func (s LimitedScope) String() string { return limitedScopeNames[s] }
+
+// ParseLimitedScope is the limited scope that name, a key of permissions,
+// is; false for any other.
+func ParseLimitedScope(name string) (LimitedScope, bool) {
+	for i, n := range limitedScopeNames {
+		if strings.EqualFold(n, name) {
+			return LimitedScope(i), true
+		}
+	}
+	return 0, false
+}
 
 // WriteAll is where write-all is written for a job's GITHUB_TOKEN: the
 // job's permissions, else the workflow's when the job writes none.

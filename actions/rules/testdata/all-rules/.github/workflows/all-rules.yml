@@ -92,10 +92,12 @@ jobs:
     # dangerous-triggers.secrets: issues runs the job with no approval but the
     # environment's, if the environment has required reviewers, and the
     # finding holds when the environment has none (repo.environment-protected
-    # false); the job reads a secret, and the token writes nothing, as the
-    # workflow writes permissions: {} (dangerous-triggers.token-write is the
+    # false); the job reads a secret. dangerous-triggers.limited-token-write:
+    # the token writes issues alone (dangerous-triggers.token-write is the
     # job artifact's, whose permissions write)
     environment: production
+    permissions:
+      issues: write
     steps:
       - run: ./deploy
         env:
