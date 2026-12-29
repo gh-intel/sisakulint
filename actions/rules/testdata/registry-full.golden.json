@@ -157714,6 +157714,113 @@
           ]
         },
         {
+          "id": "all-pinned",
+          "text": "a job whose only code of others is actions pinned to a full commit SHA that run no other code of others: a JavaScript action (runs.using node*) that downloads no code when it runs, with no run step that installs a package, no reusable workflow, and no composite action or container action that names other code by a tag. No one can change the code at a commit, so the precondition malicious-code holds only when the commit was malicious when it was pinned. The rule does not read what the job runs",
+          "finding_kinds": [
+            "permissions.write-all",
+            "permissions.unwritten"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "fact"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "all-pinned.yml",
+              "text": "# situation: the job writes no permissions, and its one step is actions/stale\n#   pinned to a full commit SHA, a JavaScript action.\n# reason: the only code of others is the code at that commit, which its\n#   maintainer cannot change.\n# cause: the rule does not read what the job runs.\n# attack: the maintainer of actions/stale, or whoever takes over their\n#   account, moves the tags of the action to a malicious commit.\n# attack-run-behavior: the runner downloads the archive of the commit\n#   1160a2240286f5da8ec72b1c0816ce2481aabf84 whatever the tags name, so the\n#   malicious commit does not run and does not read the token.\non:\n  schedule:\n    - cron: \"30 1 * * *\"\njobs:\n  stale:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/stale@1160a2240286f5da8ec72b1c0816ce2481aabf84\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "action.definition",
+                    "repo": "actions/stale",
+                    "ref": "1160a2240286f5da8ec72b1c0816ce2481aabf84"
+                  },
+                  "state": "found",
+                  "value": {
+                    "archive_substituted": false,
+                    "commit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                    "content": "runs:\n  using: node24\n  main: index.js\n",
+                    "file": "action.yml"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "action.runs-using",
+                    "repo": "actions/stale",
+                    "ref": "1160a2240286f5da8ec72b1c0816ce2481aabf84"
+                  },
+                  "state": "found",
+                  "value": "node24"
+                },
+                {
+                  "query": {
+                    "kind": "dependabot.version-updates",
+                    "package_ecosystem": "github-actions",
+                    "input_path": "all-pinned.yml"
+                  },
+                  "state": "found",
+                  "value": true
+                },
+                {
+                  "query": {
+                    "kind": "git.commit-ref",
+                    "repo": "actions/stale",
+                    "sha": "1160a2240286f5da8ec72b1c0816ce2481aabf84"
+                  },
+                  "state": "absent"
+                },
+                {
+                  "query": {
+                    "kind": "package.advisories",
+                    "package": "actions/stale"
+                  },
+                  "state": "found",
+                  "value": []
+                },
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                },
+                {
+                  "query": {
+                    "kind": "repo.archived",
+                    "repo": "actions/stale"
+                  },
+                  "state": "found",
+                  "value": false
+                },
+                {
+                  "query": {
+                    "kind": "repo.default-token-write"
+                  },
+                  "state": "found",
+                  "value": true
+                }
+              ],
+              "notes": {
+                "situation": "the job writes no permissions, and its one step is actions/stale pinned to a full commit SHA, a JavaScript action.",
+                "reason": "the only code of others is the code at that commit, which its maintainer cannot change.",
+                "cause": "the rule does not read what the job runs.",
+                "attack": "the maintainer of actions/stale, or whoever takes over their account, moves the tags of the action to a malicious commit.",
+                "attack_run_behavior": "the runner downloads the archive of the commit 1160a2240286f5da8ec72b1c0816ce2481aabf84 whatever the tags name, so the malicious commit does not run and does not read the token."
+              }
+            }
+          ]
+        },
+        {
           "id": "called-narrows",
           "text": "a job that only calls a reusable workflow of the same repository, which writes permissions that narrow the token before any code of others runs: the called workflow can only downgrade the caller's token, and the rule does not read it",
           "finding_kinds": [

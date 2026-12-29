@@ -52524,6 +52524,30 @@ Another rule declares each of these with the same text: the text is under shared
         steps:
           - run: echo hello
     ```
+- all-pinned: a job whose only code of others is actions pinned to a full commit SHA that run no other code of others: a JavaScript action (runs.using node\*) that downloads no code when it runs, with no run step that installs a package, no reusable workflow, and no composite action or container action that names other code by a tag. No one can change the code at a commit, so the precondition malicious-code holds only when the commit was malicious when it was pinned. The rule does not read what the job runs
+  - finding kinds: permissions.write-all, permissions.unwritten
+  - disposition: todo (needs: fact)
+  - example: all-pinned.yml (workflow, false-positive)
+    ```yaml
+    # situation: the job writes no permissions, and its one step is actions/stale
+    #   pinned to a full commit SHA, a JavaScript action.
+    # reason: the only code of others is the code at that commit, which its
+    #   maintainer cannot change.
+    # cause: the rule does not read what the job runs.
+    # attack: the maintainer of actions/stale, or whoever takes over their
+    #   account, moves the tags of the action to a malicious commit.
+    # attack-run-behavior: the runner downloads the archive of the commit
+    #   1160a2240286f5da8ec72b1c0816ce2481aabf84 whatever the tags name, so the
+    #   malicious commit does not run and does not read the token.
+    on:
+      schedule:
+        - cron: "30 1 * * *"
+    jobs:
+      stale:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/stale@1160a2240286f5da8ec72b1c0816ce2481aabf84
+    ```
 - called-narrows: a job that only calls a reusable workflow of the same repository, which writes permissions that narrow the token before any code of others runs: the called workflow can only downgrade the caller's token, and the rule does not read it
   - finding kinds: permissions.write-all, permissions.unwritten
   - disposition: todo (needs: repo-file)
