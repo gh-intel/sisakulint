@@ -90,7 +90,7 @@ func (f *secretFlow) checkedDigits(p shell.Part) bool {
 // lineGuards are the shell.LineGuards of the run, read once.
 func (f *secretFlow) lineGuards() []shell.LineGuard {
 	if f.guardsMemo == nil {
-		g := lineGuards(f.text, f.script, f.holeIn)
+		g := lineGuards(f.text, f.script, f.s.Shell, f.holeIn)
 		f.guardsMemo = &g
 	}
 	return *f.guardsMemo
@@ -98,9 +98,10 @@ func (f *secretFlow) lineGuards() []shell.LineGuard {
 
 // lineGuards are the shell.LineGuards of script, whose text is text, with no
 // ${{ }} in their test (holeIn): the runner writes the regular expression
-// there, which may admit anything.
-func lineGuards(text string, script *shell.Script, holeIn func(start, end int) bool) []shell.LineGuard {
-	return slices.DeleteFunc(shell.LineGuards(text, script.List), func(g shell.LineGuard) bool { return holeIn(g.Test.Start, g.Test.End) })
+// there, which may admit anything. Only bash is known to have [[: sh is dash
+// on the Ubuntu runners.
+func lineGuards(text string, script *shell.Script, sh Shell, holeIn func(start, end int) bool) []shell.LineGuard {
+	return slices.DeleteFunc(shell.LineGuards(text, script.List), func(g shell.LineGuard) bool { return holeIn(g.Test.Start, g.Test.End) || g.BashOnly && sh != ShellBash })
 }
 
 // fixedReader reads the assignments whose values a parameter may have.

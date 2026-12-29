@@ -25,8 +25,12 @@ type LineGuard struct {
 	CommandFree bool
 	// Digits is whether P admits digits alone, or nothing.
 	Digits bool
-	list   []Command
-	from   int
+	// BashOnly is whether the script goes on with any value where the shell
+	// has no [[, as dash does: [[ is a command not found there, which is
+	// false, and the ! that makes it true stands inside the [[ ]].
+	BashOnly bool
+	list     []Command
+	from     int
 }
 
 // LineGuards are the guards among the commands of list, a script's list.
@@ -232,7 +236,7 @@ func matchOf(script string, s *Simple) (g LineGuard, negated, ok bool) {
 	if !regexLineFree(re) {
 		return g, false, false
 	}
-	return LineGuard{Name: v[0].Name, Test: s.span, CommandFree: regexCommandFree(re), Digits: regexDigits(re)}, negated, true
+	return LineGuard{Name: v[0].Name, Test: s.span, CommandFree: regexCommandFree(re), Digits: regexDigits(re), BashOnly: negated}, negated, true
 }
 
 // regexCommandFree is whether no string that re matches, of which

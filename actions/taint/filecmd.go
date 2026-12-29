@@ -230,7 +230,7 @@ func (c scope) fileCommands(s *Sink) {
 	}
 	sc := c.readSink(s).Script
 	f.vis = c.scripts.Visibility(f.script, sc)
-	f.guards = lineGuards(f.script, sc, func(start, end int) bool {
+	f.guards = lineGuards(f.script, sc, s.Shell, func(start, end int) bool {
 		return slices.ContainsFunc(f.holes, func(h shell.Span) bool { return h.Start < end && start < h.End })
 	})
 	s.CallsNotRead.Join(f.vis.CallsNotRead())

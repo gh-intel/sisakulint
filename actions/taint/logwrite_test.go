@@ -250,6 +250,11 @@ func TestLogWritesChecked(t *testing.T) {
 		{word + "printf '::%s::/x' \"$TITLE\"", 1},
 		{word + "printf '%s%s%s' :: \"$TITLE\" ::/x", 1},
 		{word + "echo \"##[$TITLE]/x\"", 1},
+		{word + "echo \"::set-output name=$TITLE::true\"", 1},
+		{word + "echo \"::set-output name=${TITLE}::true\"", 1},
+		{word + "echo \"##[set-output name=$TITLE;]true\"", 1},
+		{word + "printf '::set-output name=%s::true' \"$TITLE\"", 1},
+		{word + "echo \"::set-output name=v::$TITLE\"", 0},
 		{"[[ $TITLE =~ ^${{ matrix.re }}$ ]] || exit 1\necho \"$TITLE\"", 1},
 		{"set -x\n" + digits + "echo ok", 1}, // the trace of the check
 		{"p() { echo \"$TITLE\"; }\np\n" + digits + "p", 1},
@@ -258,6 +263,41 @@ func TestLogWritesChecked(t *testing.T) {
 			strings.ReplaceAll(c.run, "\n", "\n          ") + "\n      - run: echo next\n"
 		if got := logRefs(t, src); len(got) != c.want {
 			t.Errorf("%s\n%q, want %d", c.run, got, c.want)
+		}
+	}
+}
+
+// TestLogWritesCheckedSh: sh may be dash, which has no [[. There a ! inside
+// the [[ ]] lets every value through, and a ! or an || outside lets none (run
+// with dash 0.5.12: "[[: not found").
+func TestLogWritesCheckedSh(t *testing.T) {
+	const echo = "\necho \"build $TITLE\""
+	for _, c := range []struct {
+		run      string
+		bash, sh int
+	}{
+		{"if [[ ! \"$TITLE\" =~ ^[0-9]+$ ]]; then exit 1; fi" + echo, 0, 1},
+		{"[[ ! \"$TITLE\" =~ ^[0-9]+$ ]] && exit 1" + echo, 0, 1},
+		{"if ! [[ ! \"$TITLE\" =~ ^[0-9]+$ ]]; then" + echo + "\nfi", 0, 1},
+		{"if ! [[ \"$TITLE\" =~ ^[0-9]+$ ]]; then exit 1; fi" + echo, 0, 0},
+		{"[[ \"$TITLE\" =~ ^[0-9]+$ ]] || exit 1" + echo, 0, 0},
+		{"if [[ \"$TITLE\" =~ ^[0-9]+$ ]]; then" + echo + "\nfi", 0, 0},
+	} {
+		src := func(top, step string) string {
+			return "on: issues\n" + top + "jobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - id: s\n" + step + "        env:\n          TITLE: ${{ github.event.issue.title }}\n        run: |\n          " +
+				strings.ReplaceAll(c.run, "\n", "\n          ") + "\n      - run: echo next\n"
+		}
+		for _, v := range []struct {
+			name, src string
+			want      int
+		}{
+			{"default", src("", ""), c.bash},
+			{"sh", src("", "        shell: sh\n"), c.sh},
+			{"defaults sh", src("defaults: {run: {shell: sh}}\n", ""), c.sh},
+		} {
+			if got := logRefs(t, v.src); len(got) != v.want {
+				t.Errorf("%s: %s\n%q, want %d", v.name, c.run, got, v.want)
+			}
 		}
 	}
 }

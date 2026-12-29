@@ -290,9 +290,10 @@ func (c scope) unsecureCommands(s *Sink, f *secretFlow) {
 }
 
 // commandsWritten is whether each :: and ##[ of text starts a workflow
-// command whose name is written out, up to the blank, the :: or the ] after
-// it. Where one does not (echo "::$LEVEL::x"), a value with no : and no [
-// may name the command.
+// command whose name and properties are written out, up to the :: or the ]
+// after them. Where one does not (echo "::$LEVEL::x", echo "::set-output
+// name=$N::x", printf '::set-output name=%s::x'), a value with no : and no [
+// may name the command, or the output that it sets.
 func commandsWritten(text string) bool {
 	for i := 0; i < len(text); {
 		n := 0
@@ -312,7 +313,7 @@ func commandsWritten(text string) bool {
 			end = "]"
 		}
 		j := strings.Index(name, end)
-		if len(name) == len(rest) || j < 0 || j > 0 && name[0] != ' ' {
+		if len(name) == len(rest) || j < 0 || j > 0 && name[0] != ' ' || strings.ContainsAny(name[:j], "$`%") {
 			return false
 		}
 		i += n + len(rest) - len(name) + j + len(end)

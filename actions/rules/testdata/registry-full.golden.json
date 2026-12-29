@@ -737,7 +737,7 @@
       "ref": "false-positive-form/guard-not-read",
       "kind": "false-positive-form",
       "id": "guard-not-read",
-      "text": "a value the script tests before the write and exits on a value with a line break, in a form other than a [[ $V =~ ^...$ ]] at the top of the script that exits when the value does not match (if ! [[ ]]; then ...; exit; fi, [[ ]] || exit, or either with the ! inside the [[ ]]), or whose then holds the write (if [[ ]]; then ...; fi), and whose regular expression is written out and matches no line break: a case (case \"$T\" in *[!0-9]*) exit 1;; esac), a regular expression held in a variable ([[ $T =~ $re ]]), a test inside a function or a branch, or a script that may set the variable again after the test (eval, source, a function, a trap): the rule reads the value as the attacker's"
+      "text": "a value the script tests before the write and exits on a value with a line break, in a form other than a [[ $V =~ ^...$ ]] at the top of the script that exits when the value does not match (if ! [[ ]]; then ...; exit; fi, [[ ]] || exit, or either with the ! inside the [[ ]]), or whose then holds the write (if [[ ]]; then ...; fi), and whose regular expression is written out and matches no line break: a case (case \"$T\" in *[!0-9]*) exit 1;; esac), a regular expression held in a variable ([[ $T =~ $re ]]), a test inside a function or a branch, a ! inside the [[ ]] in a script of sh, which has no [[ when sh is dash and then goes on, or a script that may set the variable again after the test (eval, source, a function, a trap): the rule reads the value as the attacker's"
     },
     {
       "ref": "undetected-form/secret-input",
@@ -185863,7 +185863,7 @@
         },
         {
           "id": "guard-not-read",
-          "text": "a value the script tests before the script prints the value, and does not print when the value may hold a command, in a form other than a [[ $V =~ ^...$ ]] at the top of the script that exits when the value does not match, or whose then prints the value, and whose regular expression is written out and matches no line break and none of :, [, ] and \\: a case, a regular expression held in a variable, a test inside a function or a branch, a script that may set the variable again after the test, a script with a :: or a ##[ that no literal name of a command follows, or a regular expression that matches a : but not both ##[ and ], where the value stands after other text on the line",
+          "text": "a value the script tests before the script prints the value, and does not print when the value may hold a command, in a form other than a [[ $V =~ ^...$ ]] at the top of the script that exits when the value does not match, or whose then prints the value, and whose regular expression is written out and matches no line break and none of :, [, ] and \\: a case, a regular expression held in a variable, a test inside a function or a branch, a ! inside the [[ ]] in a script of sh, which has no [[ when sh is dash and then goes on, a script that may set the variable again after the test, a script with a :: or a ##[ that no literal name of a command follows, or whose properties are not literal (::error file=$F::), or a regular expression that matches a : but not both ##[ and ], where the value stands after other text on the line",
           "finding_kinds": [
             "set-output-injection.controlled"
           ],
