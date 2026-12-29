@@ -140,6 +140,12 @@
       "diagnostics": []
     },
     {
+      "name": ".github/workflows/limited-write.yml",
+      "input_kind": "workflow",
+      "state": "read",
+      "diagnostics": []
+    },
+    {
       "name": ".github/workflows/outputs.yml",
       "input_kind": "workflow",
       "state": "read",
@@ -226,6 +232,7 @@
     ".github/workflows/labeled.yml",
     ".github/workflows/labeler.yml",
     ".github/workflows/least-privilege.yml",
+    ".github/workflows/limited-write.yml",
     ".github/workflows/outputs.yml",
     ".github/workflows/pwn.yml",
     ".github/workflows/quality.yml",
@@ -9141,6 +9148,48 @@
       "span_text": "inherit",
       "span_lines": "secrets: inherit",
       "fingerprint": "7101d6ad7ce91a1f2f966c3ad527702d3b4f3bdb344779724fa4030b1f952367"
+    },
+    {
+      "rule": "dangerous-triggers",
+      "severity": "low",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/limited-write.yml"
+        },
+        "start": 60,
+        "end": 143,
+        "line": 5,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.limited-token-write",
+        "privileged_on": [
+          "issues"
+        ],
+        "write_scopes": [
+          "issues"
+        ]
+      },
+      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write issues",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that writes those scopes: it can comment, label and close, or report a commit status or a check run, as github-actions[bot]; it cannot push or release",
+      "remedy": "keep the attacker's code and the values the attacker writes out of the job, take out a scope that the job does not need, or have a person approve the job with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "call_paths": [],
+      "condition": {
+        "query": {
+          "kind": "repo.environment-protected",
+          "environment": "production"
+        },
+        "eq": false
+      },
+      "key_path": "jobs.triage",
+      "span_text": "runs-on: ubuntu-latest\nenvironment: production\nsteps:\n  - run: ./triage",
+      "span_lines": "runs-on: ubuntu-latest\nenvironment: production\nsteps:\n  - run: ./triage",
+      "fingerprint": "520b00ab372117851b2e1f6e1280a884e06e9f874db5c7a01106e20e6ce83594"
     },
     {
       "rule": "dangerous-triggers",
@@ -19279,6 +19328,31 @@
         ]
       },
       "fingerprint": "eb618c1ed02077fe279707f5da54aacf7e3689fa8417f14c964315397298e870"
+    },
+    {
+      "rule": "missing-timeout-minutes",
+      "certainty": "confirmed",
+      "location": {
+        "file": {
+          "input": ".github/workflows/limited-write.yml"
+        },
+        "start": 48,
+        "end": 54,
+        "line": 4,
+        "column": 3,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "missing-timeout-minutes.job",
+        "job": "triage"
+      },
+      "detected": "the job triage has no timeout-minutes",
+      "consequence": "a job that stops making progress runs until GitHub cancels the job after 360 minutes, and the job uses the runner for the whole 360 minutes",
+      "remedy": "write timeout-minutes on the job, a little above the time that the job usually takes",
+      "related": [],
+      "evidence": [],
+      "fingerprint": "710712f019c75c54f70b56699f337913136e72a95ba9fcf0e31d5921f9404452"
     },
     {
       "rule": "missing-timeout-minutes",

@@ -452,7 +452,7 @@ func cacheValueGaps() []lint.InconclusiveKind {
 	out := slices.Clone(valueGaps)
 	for i := range out {
 		if out[i].ID == inputDispatch {
-			out[i].Text = "an input of workflow_dispatch (inputs, github.event.inputs): " + dispatcherChooses + ". In the key or the path of a cache, an input of the type choice whose options are each written out of ASCII letters, digits and -_.,:/@+= alone gives no such place, and an input of the type boolean gives no such place, when workflow_call declares no input of the same name: " + choiceRefused + ". In the ref or the repository of a checkout, an input of the type choice gives the place still: an option names a ref, and the rule does not read the code of the ref"
+			out[i].Text = "an input of workflow_dispatch (inputs, github.event.inputs): " + dispatcherChooses + ". In the key or the path of a cache, an input of the type choice whose options are each written out of ASCII letters, digits and -_.,:/@+= alone gives no such place, and an input of the type boolean gives no such place, when workflow_call declares no input of the same name: " + choiceRefused + ". In the ref or the repository of a checkout, an input of the type choice gives the place still: an option names a ref, and the rule does not read the code of the ref. " + dispatchOwnTag
 		}
 	}
 	return out

@@ -1,10 +1,11 @@
 package prcode
 
 import (
-	"github.com/gh-intel/sisakulint/actions/attacker"
 	"slices"
+	"strings"
 
 	"github.com/gh-intel/sisakulint/actions/analysis"
+	"github.com/gh-intel/sisakulint/actions/attacker"
 	"github.com/gh-intel/sisakulint/actions/calls"
 	"github.com/gh-intel/sisakulint/actions/expr"
 	"github.com/gh-intel/sisakulint/actions/job"
@@ -37,6 +38,61 @@ func checkoutDispatchInput(w *workflow.Workflow, with workflow.Field[workflow.Ma
 		e, ok := with.Value.Lookup(in.String())
 		return ok && e.Value.Status == workflow.Present && job.DispatchInputs(w, e.Value.Value)
 	})
+}
+
+// ownTag is whether the checkout with brings nothing but a tag of the
+// repository of the run, whatever the ${{ }} of its ref give: the ref starts
+// with the literal refs/tags/, and with names no other repository or server.
+// actions/checkout fetches such a ref as the refspec
+// +refs/tags/<x>:refs/tags/<x> (getRefSpec of src/ref-helper.ts, v5.0.0), and
+// git refuses the refspec when <x> has a colon, a line break, .. or ^ (run
+// with git fetch on 2026-12-29), so <x> cannot leave refs/tags/. Only one who
+// can write to the repository makes a tag of it.
+func ownTag(with workflow.Field[workflow.Map[workflow.String]]) bool {
+	if with.Status != workflow.Present {
+		return false
+	}
+	if _, ok := with.Value.Lookup("github-server-url"); ok {
+		return false
+	}
+	if e, ok := with.Value.Lookup(analysis.CheckoutInputRepository.String()); ok && !baseRepository(e.Value) {
+		return false
+	}
+	e, ok := with.Value.Lookup(analysis.CheckoutInputRef.String())
+	return ok && e.Value.Status == workflow.Present && strings.HasPrefix(literalStart(e.Value.Value), "refs/tags/")
+}
+
+// baseRepository is whether f, the repository of a checkout, is one ${{ }}
+// that is the repository of the run (baseRepos).
+func baseRepository(f workflow.Field[workflow.String]) bool {
+	if f.Status != workflow.Present || len(f.Value.Parts) != 1 || !f.Value.Parts[0].Expr || f.Value.Parts[0].Tree == nil {
+		return false
+	}
+	pth, ok := expr.AccessPath(f.Value.Parts[0].Tree)
+	return ok && isBaseRepoPath(pth)
+}
+
+// literalStart is the literal text that v starts with in every run: the text
+// before its first ${{ }}, or, when v starts with a ${{ }} that is a call of
+// format, the text of the format string before its first brace.
+func literalStart(v workflow.String) string {
+	if len(v.Parts) == 0 {
+		return v.AsString()
+	}
+	p := v.Parts[0]
+	if !p.Expr {
+		return v.Text()[p.Span.Start:p.Span.End]
+	}
+	c, ok := p.Tree.(*expr.Call)
+	if !ok || !expr.EqualName(c.Name, "format") || len(c.Args) == 0 {
+		return ""
+	}
+	l, ok := c.Args[0].(*expr.Literal)
+	if !ok || l.Kind != expr.LitString {
+		return ""
+	}
+	text, _, _ := strings.Cut(l.Str, "{")
+	return text
 }
 
 // anyDispatchInput is whether an input in with refers to an input of

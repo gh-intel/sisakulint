@@ -52,6 +52,7 @@ func (x *IR) projectJob(j job.Job) *Job {
 		approval:       j.Approval,
 		environment:    j.Environment,
 		tokenWrite:     j.TokenWrite,
+		limitedWrites:  j.LimitedWrites,
 		secrets:        Secrets{All: j.Secrets.All, Names: j.Secrets.Names},
 		writeAll:       j.WriteAll,
 		calledOnly:     j.CalledOnly,

@@ -53,6 +53,14 @@ func (dangerousTriggers) Check(_ context.Context, c *lint.RuleContext, v ir.Dang
 		names := eventsOf(evs)
 		switch j.TokenWrite() {
 		case analysis.TokenWriteYes:
+			if scopes := j.LimitedWrites(); len(scopes) > 0 {
+				written := make([]string, len(scopes))
+				for i, s := range scopes {
+					written[i] = s.String()
+				}
+				c.Report(lint.FindingDraft{Location: c.At(j.At()), Anchor: anchorToken, Args: DangerousTriggersLimitedTokenWrite{PrivilegedOn: names, WriteScopes: written}, Condition: approval, Related: labeler})
+				break
+			}
 			c.Report(lint.FindingDraft{Location: c.At(j.At()), Anchor: anchorToken, Args: DangerousTriggersTokenWrite{PrivilegedOn: names}, Condition: approval, Related: labeler})
 		case analysis.TokenWriteUnwritten:
 			c.Report(lint.FindingDraft{Location: c.At(j.At()), Anchor: anchorToken, Args: DangerousTriggersTokenWrite{PrivilegedOn: names}, Condition: allOf(approval, defaultWrites(c)), Related: labeler})
@@ -109,6 +117,15 @@ var (
 		SI: metric(lint.ImpactHigh, "what it pushes or releases reaches those who use the repository"),
 		SA: metric(lint.ImpactNone, "nothing past the repository is made unavailable by this as such"),
 	}
+	exposedLimitedToken = lint.CVSS{
+		AV: exposedToken.AV, AC: exposedToken.AC, AT: exposedToken.AT, PR: exposedToken.PR, UI: exposedToken.UI,
+		VC: metric(lint.ImpactNone, "one who triggers the event can read the repository already"),
+		VI: metric(lint.ImpactLow, "the token writes comments, labels, reviews, commit statuses or check runs, and neither the code, a release nor a package"),
+		VA: metric(lint.ImpactLow, "the token can close or lock an issue, a pull request or a discussion"),
+		SC: exposedToken.SC,
+		SI: metric(lint.ImpactNone, "nothing that those who use the repository take is written"),
+		SA: exposedToken.SA,
+	}
 	exposedSecrets = lint.CVSS{
 		AV: exposedToken.AV, AC: exposedToken.AC, AT: exposedToken.AT, PR: exposedToken.PR, UI: exposedToken.UI,
 		VC: metric(lint.ImpactHigh, "the attacker reads the secrets"),
@@ -149,6 +166,14 @@ var dangerousTriggersMeta = lint.Meta{
 			FactKinds:       []facts.Kind{facts.KindRepoDefaultTokenWrite, facts.KindRepoEnvironmentProtected},
 			CVSS:            exposedToken,
 			ExploitMaturity: metric(lint.ExploitMaturityUnreported, "the reports found name what a flaw took from such a job as a personal access token among its secrets (spotbugs-2024), not its GITHUB_TOKEN"),
+		},
+		{
+			FindingText:     textDangerousTriggersLimitedTokenWrite,
+			Attackers:       exposureAttackers,
+			Preconditions:   []lint.PreconditionID{privilegedJob, noApproval, tokenWrites, flawInJob, appStatusCheck},
+			FactKinds:       []facts.Kind{facts.KindRepoEnvironmentProtected},
+			CVSS:            exposedLimitedToken,
+			ExploitMaturity: metric(lint.ExploitMaturityUnreported, "no report found names a GITHUB_TOKEN with only such scopes as what an attack took"),
 		},
 		{
 			FindingText:     textDangerousTriggersSecrets,
@@ -197,16 +222,16 @@ var dangerousTriggersMeta = lint.Meta{
 	}),
 	InconclusiveKinds: withRemoteCalleeUnknown(automaticLabelKinds),
 	FalsePositiveForms: append([]lint.FalsePositiveForm{
-		forkFlagReview(kindDangerousTriggersSecrets, kindDangerousTriggersTokenWrite),
-		{ID: lint.MustFalsePositiveFormID("approval-if"), Text: "an if that lets in only the comments of the owner and the members (author_association OWNER, MEMBER), in a job that reads nothing of the issue or pull request the comment is on, where every member has a role that can write: such a comment on an attacker's issue runs the job, but the job reads nothing that the attacker wrote; the rule does not tell such a job apart from a job that reads what the attacker wrote. The rule reads such an if as keeping out the attacker's own comment, and reports nothing for a job on the activity types that the attacker triggers themselves alone (issue_comment created); it still reports a job whose on has other activity types (edited, deleted), whose runs are not read with the attacker as the actor. A member whose role is read only is the undetected form insider-association", FindingKinds: []lint.FindingKindID{kindDangerousTriggersTokenWrite, kindDangerousTriggersSecrets}, Disposition: lint.Todo(lint.NeedSameFile)},
-		{ID: lint.MustFalsePositiveFormID("no-sink"), Text: "a job in which an attacker can run no code: the rule does not read the sinks, and holds this as the precondition of AT:P", FindingKinds: []lint.FindingKindID{kindDangerousTriggersTokenWrite, kindDangerousTriggersSecrets}, Disposition: lint.Todo(lint.NeedSameFile)},
-		{ID: lint.MustFalsePositiveFormID("environment-protected"), Text: "a job whose environment has required reviewers, who approve it before it runs; for the kind dangerous-triggers.secrets of a job that calls a reusable workflow, a job whose called workflow has such an environment on every job that reads the secrets: GitHub passes the secrets only to the runners of the jobs that read the secrets, and the job that calls has no environment of its own (GitHub does not accept environment on a job that calls a reusable workflow)", FindingKinds: []lint.FindingKindID{kindDangerousTriggersTokenWrite, kindDangerousTriggersSecrets}, FactKinds: []facts.Kind{facts.KindRepoEnvironmentProtected}},
+		forkFlagReview(kindDangerousTriggersSecrets, kindDangerousTriggersTokenWrite, kindDangerousTriggersLimitedTokenWrite),
+		{ID: lint.MustFalsePositiveFormID("approval-if"), Text: "an if that lets in only the comments of the owner and the members (author_association OWNER, MEMBER), in a job that reads nothing of the issue or pull request the comment is on, where every member has a role that can write: such a comment on an attacker's issue runs the job, but the job reads nothing that the attacker wrote; the rule does not tell such a job apart from a job that reads what the attacker wrote. The rule reads such an if as keeping out the attacker's own comment, and reports nothing for a job on the activity types that the attacker triggers themselves alone (issue_comment created); it still reports a job whose on has other activity types (edited, deleted), whose runs are not read with the attacker as the actor. A member whose role is read only is the undetected form insider-association", FindingKinds: []lint.FindingKindID{kindDangerousTriggersTokenWrite, kindDangerousTriggersLimitedTokenWrite, kindDangerousTriggersSecrets}, Disposition: lint.Todo(lint.NeedSameFile)},
+		{ID: lint.MustFalsePositiveFormID("no-sink"), Text: "a job in which an attacker can run no code: the rule does not read the sinks, and holds this as the precondition of AT:P", FindingKinds: []lint.FindingKindID{kindDangerousTriggersTokenWrite, kindDangerousTriggersLimitedTokenWrite, kindDangerousTriggersSecrets}, Disposition: lint.Todo(lint.NeedSameFile)},
+		{ID: lint.MustFalsePositiveFormID("environment-protected"), Text: "a job whose environment has required reviewers, who approve it before it runs; for the kind dangerous-triggers.secrets of a job that calls a reusable workflow, a job whose called workflow has such an environment on every job that reads the secrets: GitHub passes the secrets only to the runners of the jobs that read the secrets, and the job that calls has no environment of its own (GitHub does not accept environment on a job that calls a reusable workflow)", FindingKinds: []lint.FindingKindID{kindDangerousTriggersTokenWrite, kindDangerousTriggersLimitedTokenWrite, kindDangerousTriggersSecrets}, FactKinds: []facts.Kind{facts.KindRepoEnvironmentProtected}},
 		{ID: lint.MustFalsePositiveFormID("inherit-unread"), Text: "a job that calls with secrets: inherit a reusable workflow of the repository whose contents the linter does not have, and whose jobs read no secret, by name or without a name: a workflow file that is not among the inputs, or the repository's own workflow called by owner/repo/path@ref when the linter is given the name of the repository (--repo); also a called workflow whose contents the linter has, when a job of the called workflow calls with secrets: inherit, in turn, such a reusable workflow. GitHub passes the runner of a job of the called workflow only the secrets that the job reads, and the rule assumes that the jobs of a called workflow whose contents the linter does not have read every secret", FindingKinds: []lint.FindingKindID{kindDangerousTriggersSecrets}, Disposition: lint.Todo(lint.NeedRepoFile)},
 		{ID: lint.MustFalsePositiveFormID("remote-inherit-unread"), Text: "a job that calls with secrets: inherit a reusable workflow of another repository that the fact workflow.definition does not answer, and whose jobs read no secret, by name or without a name, directly or through a called workflow whose contents the linter has; or a job of a repository of a user account that calls with secrets: inherit a reusable workflow of a repository of an organization, whose jobs get no secret of the calling repository (observed on 2026-10-22: the called workflow got only github_token). The rule assumes that the jobs of a called workflow whose contents the linter does not have read every secret, and does not compare the owner of the calling repository with the owner of the called repository", FindingKinds: []lint.FindingKindID{kindDangerousTriggersSecrets}, Disposition: lint.Todo(lint.NeedFact)},
 		{ID: lint.MustFalsePositiveFormID("named-unread"), Text: "a job that passes secrets one by one under secrets: to a reusable workflow whose contents the linter does not have (a workflow file that is not among the inputs, the repository's own workflow called by owner/repo/path@ref, or a reusable workflow of another repository that the fact workflow.definition does not answer), when no job of the called workflow reads any of the passed secrets: GitHub passes the runner of a job of the called workflow only the passed secrets that the job reads, so no passed secret reaches a runner, and the rule assumes that the jobs of the called workflow read every passed secret. When the jobs read some of the passed secrets, the finding holds, and the argument secrets names more secrets than GitHub passes", FindingKinds: []lint.FindingKindID{kindDangerousTriggersSecrets}, Disposition: lint.Todo(lint.NeedRepoFile, lint.NeedFact)},
 		{ID: lint.MustFalsePositiveFormID("default-token-read"), Text: "a job that writes no permissions, in a repository whose default token is read", FindingKinds: []lint.FindingKindID{kindDangerousTriggersTokenWrite}, FactKinds: []facts.Kind{facts.KindRepoDefaultTokenWrite}},
-		labelNameIf(kindDangerousTriggersTokenWrite, kindDangerousTriggersSecrets),
-	}, automaticLabelFalsePositives(kindDangerousTriggersTokenWrite, kindDangerousTriggersSecrets)...),
+		labelNameIf(kindDangerousTriggersTokenWrite, kindDangerousTriggersLimitedTokenWrite, kindDangerousTriggersSecrets),
+	}, automaticLabelFalsePositives(kindDangerousTriggersTokenWrite, kindDangerousTriggersLimitedTokenWrite, kindDangerousTriggersSecrets)...),
 }
 
 // labelApprovedCheckoutLimit is a job that a label approves and whose checkout

@@ -75,7 +75,8 @@
 //     closed), all of whose places are QuotingUnknown, as bash refuses to run it.
 //
 // The tree does not read the inside of the ( ) of an array's assignment
-// and of case (TextParams gives the parameters of their bytes). It reads
+// and of case (TextParams gives the parameters of their bytes, and CaseArms
+// the commands of the arms of a case). It reads
 // the operator of a ${ } and the words after it (ParamExpansion), the
 // expressions of $(( )), (( )) and for (( ; ; )) (Arithmetic), the name
 // and the words after in of for and select (Compound.Var, Compound.In),

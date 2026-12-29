@@ -350,6 +350,7 @@
         "job.environment",
         "job.automatic-approval",
         "job.token-write",
+        "job.limited-writes",
         "job.secrets"
       ],
       "fixes": []

@@ -238,3 +238,33 @@ func TestSelfHostedRunnerTrustUnknown(t *testing.T) {
 		}
 	}
 }
+
+// TestSelfHostedRunnerExprBeside: a label the rule cannot read is not
+// undecided beside the label self-hosted as written, which decides that the
+// runner is self-hosted; beside another label, or a self-hosted that only
+// the matrix gives, it is.
+func TestSelfHostedRunnerExprBeside(t *testing.T) {
+	matrix := "    strategy:\n      matrix: {os: [self-hosted, ubuntu-latest]}\n"
+	for _, c := range []struct {
+		name, runsOn, strategy string
+		public, gaps           int
+	}{
+		{"run id", "[self-hosted, linux, 'run-${{ github.run_id }}']", "", 1, 0},
+		{"expression first", "['run-${{ github.run_id }}', self-hosted]", "", 1, 0},
+		{"any case", "[Self-Hosted, '${{ vars.POOL }}']", "", 1, 0},
+		{"two expressions", "[self-hosted, '${{ vars.A }}', '${{ vars.B }}']", "", 1, 0},
+		{"mapping", "{group: big, labels: [self-hosted, '${{ vars.POOL }}']}", "", 1, 0},
+		{"dispatch input", "[self-hosted, '${{ inputs.runner }}']", "", 1, 0},
+		{"other label", "[linux, 'run-${{ github.run_id }}']", "", 0, 1},
+		{"near miss", "[self-hosted-x, 'run-${{ github.run_id }}']", "", 0, 1},
+		{"dispatch input, other label", "[linux, '${{ inputs.runner }}']", "", 0, 1},
+		{"matrix", "['${{ matrix.os }}', 'run-${{ github.run_id }}']", matrix, 1, 1},
+	} {
+		src := "on:\n  workflow_dispatch:\n    inputs:\n      runner: {type: string}\njobs:\n  a:\n    runs-on: " + c.runsOn + "\n" + c.strategy + "    steps:\n      - run: echo\n"
+		rep, _, _ := checkRules(t, []lint.Rule{SelfHostedRunner}, wfFile(src), forkFacts{public: ptr(true)})
+		public := len(rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional))
+		if gaps := len(rep.FindingsWith(lint.CertaintyInconclusive)); public != c.public || gaps != c.gaps {
+			t.Errorf("%s: %d public, %d inconclusive, want %d, %d", c.name, public, gaps, c.public, c.gaps)
+		}
+	}
+}
