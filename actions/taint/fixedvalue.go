@@ -4,7 +4,9 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/gh-intel/sisakulint/actions/analysis"
 	"github.com/gh-intel/sisakulint/actions/shell"
+	"github.com/gh-intel/sisakulint/actions/workflow"
 )
 
 // unfollowedNames are what a run may assign in a way that
@@ -37,15 +39,73 @@ var shellSetNames = map[string]bool{"_": true, "PWD": true, "OLDPWD": true, "REP
 // which bash replaces with the names of files.
 const globChars = `*?[(\`
 
+// fixedPiece is whether the piece o of what a command writes is a number
+// that the shell makes (numberPart), or a parameter whose value is fixed
+// (fixedParam).
+func (f *secretFlow) fixedPiece(o shell.Out) bool {
+	switch {
+	case o.Part == nil:
+		return false
+	case o.Kind == shell.OutParam:
+		return f.numberPart(*o.Part) || f.fixedParam(*o.Part)
+	}
+	return o.Kind == shell.OutOpaque && f.numberPart(*o.Part)
+}
+
+// numberPart is whether p is $?, $# or $(( )), whose value is digits, after
+// a sign for $(( )), whatever the values it reads are (bashref, "Special
+// Parameters" and "Arithmetic Expansion"). An expression bash cannot
+// evaluate gives no value: the command is not run. A ${{ }} in $(( )) may
+// end the expression, and a $(( whose parentheses do not match inside it
+// ($((a) | (b))) is a $( ) of subshells: neither is a number.
+func (f *secretFlow) numberPart(p shell.Part) bool {
+	switch p.Kind {
+	case shell.PartParam:
+		n := p.Name.String()
+		return n == "?" || n == "#"
+	case shell.PartArith:
+		return p.Arith != nil && !f.holeIn(p.Span.Start, p.Span.End) && f.balanced(p.Arith)
+	}
+	return false
+}
+
+// balanced is whether each ) of the literals of a closes a ( of them.
+func (f *secretFlow) balanced(a *shell.Arithmetic) bool {
+	depth := 0
+	for _, p := range a.Parts {
+		if p.Kind != shell.PartLiteral || p.Quote == shell.QuoteSingle || p.Quote == shell.QuoteANSI {
+			continue
+		}
+		for _, c := range f.text[p.Span.Start:p.Span.End] {
+			switch c {
+			case '(':
+				depth++
+			case ')':
+				depth--
+			}
+			if depth < 0 {
+				return false
+			}
+		}
+	}
+	return depth == 0
+}
+
+// constantArith is whether a reads no value: whether bash can evaluate it
+// is the same in every run.
+func constantArith(a *shell.Arithmetic) bool {
+	return len(a.Names) == 0 && !slices.ContainsFunc(a.Parts, func(p shell.Part) bool { return p.Kind != shell.PartLiteral })
+}
+
 // fixedParam is whether the parameter p, a piece of what a command writes,
-// has a value of literal text of the run alone: each assignment that
-// reaches it (shell.NameVisibility) gives literal text, or variables of
-// which the same is true; on no path does it have the value from before the
+// has a value of literal text of the run and of numbers that the shell makes
+// (numberPart) alone: each assignment that
+// reaches it (shell.NameVisibility) gives literal text, such numbers, or
+// variables of which the same is true; on no path does it have the value from before the
 // run (env, or a file an earlier step wrote); and the run assigns it in no
 // way NameVisibility does not follow. A value with a line break is none: it
-// ends the line of the environment file. A number that arithmetic assigns
-// ((( n = x ))) is not looked for: it has digits and a sign alone. Each
-// assignment is read once.
+// ends the line of the environment file. A number that (( n = x ))
+// assigns is not looked for. Each assignment is read once.
 func (f *secretFlow) fixedParam(p shell.Part) bool {
 	if fn := f.funcAt(p.Span.Start); fn != nil && (len(f.callsOf(fn)) == 0 || f.unfollowed().call) {
 		return false // a call the tree does not have may run it: what reaches it is not known
@@ -61,6 +121,9 @@ type fixedReader struct {
 	// globbed is whether a word outside quotes may have the value, and
 	// pattern whether a literal of it has a byte of globChars
 	globbed, pattern bool
+	// mayFail is whether the value being read has a $(( )) of values that
+	// bash may fail to evaluate: it then does not assign
+	mayFail bool
 }
 
 func (r *fixedReader) param(p shell.Part) bool {
@@ -98,7 +161,12 @@ func (r *fixedReader) assignments(as []shell.Assignment) bool {
 		if a.Value.Span == a.At {
 			r.globbed = true // a word of for or select
 		}
-		if !r.parts(a.Value.Parts, a.Value.Span.Start) {
+		around := r.mayFail
+		r.mayFail = false
+		ok := r.parts(a.Value.Parts, a.Value.Span.Start)
+		failing := r.mayFail
+		r.mayFail = around
+		if !ok || failing && !r.kept(a) {
 			return false
 		}
 		if a.Append && !r.assignments(r.f.vis.Bases(a)) {
@@ -108,11 +176,52 @@ func (r *fixedReader) assignments(as []shell.Assignment) bool {
 	return len(as) > 0
 }
 
+// kept is whether the value the variable of a keeps when bash fails to
+// evaluate a $(( )) of a is fixed too: bash goes on with the next command of
+// the script, also with -e (seen with bash 5.2). A variable with no value in
+// the script has none before it either, unless env or a step before gives it
+// one.
+func (r *fixedReader) kept(a shell.Assignment) bool {
+	before := r.f.vis.Reaching(a.Name, a.At)
+	assigned := slices.DeleteFunc(slices.Clone(before), func(b shell.Assignment) bool { return b.Before })
+	if (len(before) == 0 || len(assigned) < len(before)) && r.f.givenBefore(a.Name.String()) {
+		return false
+	}
+	return len(assigned) == 0 || r.assignments(assigned)
+}
+
+// givenBefore is whether env, or a line a script before writes to
+// $GITHUB_ENV, gives the variable name a value, or may (a line not read).
+// What an action before writes there is not known, and not looked for.
+func (f *secretFlow) givenBefore(name string) bool {
+	if _, ok := f.c.runnerVariable(name); ok || f.inEnv(name) {
+		return true
+	}
+	for _, e := range f.c.envs {
+		if e.Status == workflow.Dynamic {
+			return true
+		}
+	}
+	for i := range f.c.before {
+		for _, w := range f.c.writesOf(i) {
+			if w.file == analysis.EnvironmentFileEnv && (w.unread || w.name == name) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // parts is whether the parts ps, from the byte from on, are literal text
-// with no line break and no ${{ }}, and parameters of which param is true.
+// with no line break and no ${{ }}, numbers that the shell makes
+// (numberPart), and parameters of which param is true.
 func (r *fixedReader) parts(ps []shell.Part, from int) bool {
 	for _, p := range ps {
 		if p.Span.End < from {
+			continue
+		}
+		if r.f.numberPart(p) {
+			r.mayFail = r.mayFail || p.Kind == shell.PartArith && !constantArith(p.Arith)
 			continue
 		}
 		switch p.Kind {
