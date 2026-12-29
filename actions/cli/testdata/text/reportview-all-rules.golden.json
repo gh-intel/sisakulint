@@ -5410,6 +5410,51 @@
     },
     {
       "rule": "dangerous-triggers",
+      "severity": "low",
+      "certainty": "conditional",
+      "kind_id": "dangerous-triggers.limited-token-write",
+      "detected": "the job runs on issues, pull_request_target, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write issues",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that writes those scopes: it can comment, label and close, or report a commit status or a check run, as github-actions[bot]; it cannot push or release",
+      "remedy": "keep the attacker's code and the values the attacker writes out of the job, take out a scope that the job does not need, or have a person approve the job with an environment that has required reviewers",
+      "fingerprint": "06f09f2e06bee45f9dbf028fc1c780cc8f752b3139117a3e263069916da291bf",
+      "args": {
+        "kind_id": "dangerous-triggers.limited-token-write",
+        "privileged_on": [
+          "issues",
+          "pull_request_target"
+        ],
+        "write_scopes": [
+          "issues"
+        ]
+      },
+      "path": [
+        {
+          "role": "event",
+          "events": [
+            "issues",
+            "pull_request_target"
+          ]
+        },
+        {
+          "role": "finding",
+          "input": ".github/workflows/all-rules.yml",
+          "line": 91,
+          "column": 5,
+          "key_path": "jobs.deploy",
+          "job": "deploy",
+          "source": "    runs-on: [self-hosted, linux]"
+        }
+      ],
+      "related": [],
+      "condition": {
+        "id": 0,
+        "op": "leaf",
+        "text": "{\"query\":{\"kind\":\"repo.environment-protected\",\"environment\":\"production\"},\"eq\":false}",
+        "truth": "unknown"
+      }
+    },
+    {
+      "rule": "dangerous-triggers",
       "severity": "high",
       "certainty": "conditional",
       "kind_id": "dangerous-triggers.secrets",
@@ -5590,7 +5635,7 @@
         {
           "role": "evidence",
           "input": ".github/workflows/all-rules.yml",
-          "line": 109,
+          "line": 111,
           "column": 18,
           "key_path": "jobs.env-variable.steps[0].env.TITLE",
           "job": "env-variable",
@@ -5599,20 +5644,20 @@
           "source": "          TITLE: ${{ github.event.issue.title }}",
           "snippet": [
             {
-              "line": 108,
+              "line": 110,
               "text": "      - env:"
             },
             {
-              "line": 109,
+              "line": 111,
               "text": "          TITLE: ${{ github.event.issue.title }}",
               "at": true
             },
             {
-              "line": 110,
+              "line": 112,
               "text": "          PAGE: ${{ github.event.pages[0].title }}"
             },
             {
-              "line": 111,
+              "line": 113,
               "text": "        run: eval \"echo $TITLE $PAGE\""
             }
           ]
@@ -5620,7 +5665,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/all-rules.yml",
-          "line": 111,
+          "line": 113,
           "column": 25,
           "key_path": "jobs.env-variable.steps[0].run",
           "job": "env-variable",
@@ -5628,19 +5673,19 @@
           "source": "        run: eval \"echo $TITLE $PAGE\"",
           "snippet": [
             {
-              "line": 108,
+              "line": 110,
               "text": "      - env:"
             },
             {
-              "line": 109,
+              "line": 111,
               "text": "          TITLE: ${{ github.event.issue.title }}"
             },
             {
-              "line": 110,
+              "line": 112,
               "text": "          PAGE: ${{ github.event.pages[0].title }}"
             },
             {
-              "line": 111,
+              "line": 113,
               "text": "        run: eval \"echo $TITLE $PAGE\"",
               "at": true
             }
@@ -5668,7 +5713,7 @@
         {
           "role": "evidence",
           "input": ".github/workflows/all-rules.yml",
-          "line": 110,
+          "line": 112,
           "column": 17,
           "key_path": "jobs.env-variable.steps[0].env.PAGE",
           "job": "env-variable",
@@ -5677,20 +5722,20 @@
           "source": "          PAGE: ${{ github.event.pages[0].title }}",
           "snippet": [
             {
-              "line": 108,
+              "line": 110,
               "text": "      - env:"
             },
             {
-              "line": 109,
+              "line": 111,
               "text": "          TITLE: ${{ github.event.issue.title }}"
             },
             {
-              "line": 110,
+              "line": 112,
               "text": "          PAGE: ${{ github.event.pages[0].title }}",
               "at": true
             },
             {
-              "line": 111,
+              "line": 113,
               "text": "        run: eval \"echo $TITLE $PAGE\""
             }
           ]
@@ -5698,7 +5743,7 @@
         {
           "role": "finding",
           "input": ".github/workflows/all-rules.yml",
-          "line": 111,
+          "line": 113,
           "column": 32,
           "key_path": "jobs.env-variable.steps[0].run",
           "job": "env-variable",
@@ -5706,19 +5751,19 @@
           "source": "        run: eval \"echo $TITLE $PAGE\"",
           "snippet": [
             {
-              "line": 108,
+              "line": 110,
               "text": "      - env:"
             },
             {
-              "line": 109,
+              "line": 111,
               "text": "          TITLE: ${{ github.event.issue.title }}"
             },
             {
-              "line": 110,
+              "line": 112,
               "text": "          PAGE: ${{ github.event.pages[0].title }}"
             },
             {
-              "line": 111,
+              "line": 113,
               "text": "        run: eval \"echo $TITLE $PAGE\"",
               "at": true
             }
@@ -16057,10 +16102,12 @@
         "    # dangerous-triggers.secrets: issues runs the job with no approval but the",
         "    # environment's, if the environment has required reviewers, and the",
         "    # finding holds when the environment has none (repo.environment-protected",
-        "    # false); the job reads a secret, and the token writes nothing, as the",
-        "    # workflow writes permissions: {} (dangerous-triggers.token-write is the",
+        "    # false); the job reads a secret. dangerous-triggers.limited-token-write:",
+        "    # the token writes issues alone (dangerous-triggers.token-write is the",
         "    # job artifact's, whose permissions write)",
         "    environment: production",
+        "    permissions:",
+        "      issues: write",
         "    steps:",
         "      - run: ./deploy",
         "        env:",

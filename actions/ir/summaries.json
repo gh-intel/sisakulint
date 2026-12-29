@@ -1571,6 +1571,11 @@
           "doc": "whether its GITHUB_TOKEN may write"
         },
         {
+          "name": "limitedWrites",
+          "type": "[]analysis.LimitedScope",
+          "doc": "the scopes its GITHUB_TOKEN may write, when its permissions, else the workflow's, write only scopes that change neither the code, a release nor a package (analysis.LimitedScope); none otherwise"
+        },
+        {
           "name": "writeAll",
           "type": "analysis.WriteAll",
           "doc": "where write-all holds for its GITHUB_TOKEN: its permissions, else the workflow's"

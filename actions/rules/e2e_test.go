@@ -204,6 +204,15 @@ jobs:
         env:
           K: ${{ secrets.DEPLOY_KEY }}
 `)},
+	".github/workflows/limited-write.yml": {Data: []byte(`on: issues
+permissions: {issues: write}
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: ./triage
+`)},
 	".github/workflows/least-privilege.yml": {Data: []byte(`on: push
 jobs:
   release:

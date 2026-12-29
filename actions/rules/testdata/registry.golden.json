@@ -22534,23 +22534,6 @@
           "true_positives": [
             {
               "input_kind": "workflow",
-              "name": ".github/workflows/labeled.yml",
-              "text": "# situation: the workflows of fooagen/zellij\n#   (https://github.com/fooagen/zellij/tree/039c8d5962dd341bb58dd7dcd09eb2cf7389ac7a/.github).\n#   For the example, build-artefacts.yaml is named labeled.yml and the\n#   directory docs is named pages. In the workflows, labeler.yaml runs\n#   actions/labeler on pull_request_target with a personal access token; the\n#   configuration .github/labeler.yaml adds the label documentation to a pull\n#   request that changes a Markdown file under pages/; labeled.yml runs on\n#   pull_request_target on labeled when the label is documentation, with the\n#   permission pull-requests write. On 2026-04-25 a pull request from a fork\n#   got the label, and the labeled run succeeded.\n# reason: a label that the personal access token adds starts the labeled run\n#   with no person approving the run, and the token of the run can write.\n# attack-value: the file pages/package.json in the pull request's merge commit = \"{\\\"scripts\\\":{\\\"preinstall\\\":\\\"echo PWNED\\\"}}\"\n# attack-run-behavior: the attacker opens a pull request from a fork that\n#   changes a .mdx file under pages/; actions/labeler adds the label\n#   documentation, which starts labeled.yml with a token that can write to the\n#   pull requests; code that a flaw of the job runs gets the token.\nname: Build Docs Artefacts\n\non:\n  pull_request_target:\n    types: [labeled]\n\npermissions:\n  contents: read\n  pull-requests: write\n\njobs:\n  build-and-greet:\n    if: github.event.label.name == 'documentation'\n    runs-on: ubuntu-latest\n\n    steps:\n      - name: Checkout PR code\n        uses: actions/checkout@v4\n        with:\n          ref: refs/pull/${{ github.event.number }}/merge\n\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: 20\n          cache: npm\n          cache-dependency-path: 'pages/package-lock.json'\n\n      - name: Install dependencies\n        working-directory: pages\n        run: npm ci\n\n      - name: Build Docusaurus artifacts\n        working-directory: pages\n        run: npm run build\n\n      - name: Post Welcome Comment\n        uses: actions/github-script@v7\n        with:\n          script: |\n            const gifUrl = \"https://media.giphy.com/media/KJ1f5iTl4Oo7u/giphy.gif\";\n\n            github.rest.issues.createComment({\n              issue_number: context.issue.number,\n              owner: context.repo.owner,\n              repo: context.repo.repo,\n              body: `👋 **Thanks for contributing to our documentation!**\\n\\nThe artifacts have been successfully built for this pull request.\\n\\n![Thank You GIF](${gifUrl})`\n            })\n",
-              "others": [
-                {
-                  "input_kind": "repo-file",
-                  "name": ".github/labeler.yaml",
-                  "text": "documentation:\n  - changed-files:\n      - any-glob-to-any-file:\n          - 'pages/**/*.md'\n          - 'pages/**/*.mdx'\n      - all-globs-to-all-files:\n          - 'pages/**/*.md'\n          - 'pages/**/*.mdx'\n"
-                },
-                {
-                  "input_kind": "workflow",
-                  "name": ".github/workflows/labeler.yaml",
-                  "text": "name: \"Auto Labeler\"\n\non:\n  pull_request_target:\n    types: [opened]\n\npermissions:\n  contents: read\n  pull-requests: write\n\njobs:\n  triage:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Apply Documentation Label\n        uses: actions/labeler@v5\n        with:\n          configuration-path: .github/labeler.yaml\n          sync-labels: true\n          repo-token: ${{ secrets.PAT }}\n"
-                }
-              ]
-            },
-            {
-              "input_kind": "workflow",
               "name": "token-write.remote-callee.yml",
               "text": "# situation: a job calls the reusable workflow .github/workflows/w.yml of\n#   the repository example-org/dangerous-triggers-remote, which the fact\n#   workflow.definition answers with the workflow of the true positive\n#   token-write (token-write.yml) of the rule, with on: workflow_call in\n#   place of the on of token-write.yml. The job passes its secrets with\n#   secrets: inherit. In the true positive, on issues, a job whose token may\n#   write contents echoes the issue's title, written in by ${{ }}.\n# reason: the jobs of a reusable workflow run on the event that started the\n#   run of the calling job, so the reason of the true positive holds: issues\n#   runs the job for anyone who opens an issue, with no approval, and\n#   contents: write gives its token write; the title written in by ${{ }} is\n#   a flaw that runs the opener's code in the job that holds that token.\n# attack-value: github.event.issue.title = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: opening the issue starts the job a, which has no if\n#   and waits for no approval, with a token that has contents: write; the\n#   script becomes echo \"\"; echo PWNED; echo \"\", and the shell runs echo\n#   PWNED as a command, so any command the attacker writes in its place runs\n#   in the job that holds that token.\non: issues\njobs:\n  c:\n    uses: example-org/dangerous-triggers-remote/.github/workflows/w.yml@v1\n    secrets: inherit\n"
             },
@@ -22580,6 +22563,167 @@
               "input_kind": "workflow",
               "name": "token-write.yml",
               "text": "# situation: on issues, the job, with permissions: {}, puts the issue's\n#   title into a run by ${{ }}.\n# reason: with permissions: {} the job's token has no scope, so it writes\n#   nothing, and the job reads no secret: code run through the title gets\n#   neither.\n# attack-value: github.event.issue.title = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: opening the issue starts the job a, and the script\n#   becomes echo \"\"; echo PWNED; echo \"\", so echo PWNED runs as a command;\n#   the job's token has no scope (permissions: {}) and the job reads no\n#   secret, so a command in its place finds no token that writes and no\n#   secret.\non: issues\njobs:\n  a:\n    runs-on: ubuntu-latest\n    permissions: {}\n    steps:\n      - run: echo \"${{ github.event.issue.title }}\"\n"
+            }
+          ]
+        },
+        {
+          "id": "dangerous-triggers.limited-token-write",
+          "detected": "the job runs on {privileged_on}, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write {write_scopes}",
+          "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that writes those scopes: it can comment, label and close, or report a commit status or a check run, as github-actions[bot]; it cannot push or release",
+          "remedy": "keep the attacker's code and the values the attacker writes out of the job, take out a scope that the job does not need, or have a person approve the job with an environment that has required reviewers",
+          "severity": "low",
+          "severity_basis": {
+            "impact": {
+              "level": "L",
+              "from": [
+                "VI",
+                "VA"
+              ]
+            },
+            "likelihood": {
+              "level": "medium",
+              "from": [
+                "AV:N",
+                "AT:P",
+                "PR:N"
+              ],
+              "lowered_by": []
+            }
+          },
+          "cvss": {
+            "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:L/VA:L/SC:N/SI:N/SA:N/E:U",
+            "metrics": [
+              {
+                "metric": "AV",
+                "value": "N",
+                "reason": "the attacker opens an issue, a comment, a review or a pull request over the network",
+                "cites": []
+              },
+              {
+                "metric": "AC",
+                "value": "L",
+                "reason": "once a flaw runs their code in the job, the token is in its environment",
+                "cites": []
+              },
+              {
+                "metric": "AT",
+                "value": "P",
+                "reason": "a flaw has to run the attacker's code in the job: an injection, a checkout of their code, a cache or an artifact of theirs",
+                "cites": []
+              },
+              {
+                "metric": "PR",
+                "value": "N",
+                "reason": "on a public repository anyone opens an issue or a pull request from a fork, or reviews a pull request",
+                "cites": []
+              },
+              {
+                "metric": "UI",
+                "value": "N",
+                "reason": "the event runs the job with nobody doing anything",
+                "cites": []
+              },
+              {
+                "metric": "VC",
+                "value": "N",
+                "reason": "one who triggers the event can read the repository already",
+                "cites": []
+              },
+              {
+                "metric": "VI",
+                "value": "L",
+                "reason": "the token writes comments, labels, reviews, commit statuses or check runs, and neither the code, a release nor a package",
+                "cites": []
+              },
+              {
+                "metric": "VA",
+                "value": "L",
+                "reason": "the token can close or lock an issue, a pull request or a discussion",
+                "cites": []
+              },
+              {
+                "metric": "SC",
+                "value": "N",
+                "reason": "the GITHUB_TOKEN opens only this repository",
+                "cites": []
+              },
+              {
+                "metric": "SI",
+                "value": "N",
+                "reason": "nothing that those who use the repository take is written",
+                "cites": []
+              },
+              {
+                "metric": "SA",
+                "value": "N",
+                "reason": "nothing past the repository is made unavailable by this as such",
+                "cites": []
+              },
+              {
+                "metric": "E",
+                "value": "U",
+                "reason": "no report found names a GITHUB_TOKEN with only such scopes as what an attack took",
+                "cites": []
+              }
+            ],
+            "b": {
+              "score": "6.3",
+              "rating": "medium"
+            },
+            "bt": {
+              "score": "1.7",
+              "rating": "low"
+            }
+          },
+          "attackers": [
+            "fork-pr-author",
+            "issue-author",
+            "commenter",
+            "anyone-who-forks"
+          ],
+          "preconditions": [
+            "privileged-job",
+            "no-approval",
+            "token-writes",
+            "flaw-in-job",
+            "app-status-check"
+          ],
+          "incidents": [],
+          "fixes": [],
+          "fact_kinds": [
+            "repo.environment-protected",
+            "repo.pull-request-target-allowed",
+            "repo.fork-pr-app-checks"
+          ],
+          "true_positives": [
+            {
+              "input_kind": "workflow",
+              "name": ".github/workflows/labeled.yml",
+              "text": "# situation: the workflows of fooagen/zellij\n#   (https://github.com/fooagen/zellij/tree/039c8d5962dd341bb58dd7dcd09eb2cf7389ac7a/.github).\n#   For the example, build-artefacts.yaml is named labeled.yml and the\n#   directory docs is named pages. In the workflows, labeler.yaml runs\n#   actions/labeler on pull_request_target with a personal access token; the\n#   configuration .github/labeler.yaml adds the label documentation to a pull\n#   request that changes a Markdown file under pages/; labeled.yml runs on\n#   pull_request_target on labeled when the label is documentation, with the\n#   permission pull-requests write. On 2026-04-25 a pull request from a fork\n#   got the label, and the labeled run succeeded.\n# reason: a label that the personal access token adds starts the labeled run\n#   with no person approving the run, and the token of the run can write.\n# attack-value: the file pages/package.json in the pull request's merge commit = \"{\\\"scripts\\\":{\\\"preinstall\\\":\\\"echo PWNED\\\"}}\"\n# attack-run-behavior: the attacker opens a pull request from a fork that\n#   changes a .mdx file under pages/; actions/labeler adds the label\n#   documentation, which starts labeled.yml with a token that can write to the\n#   pull requests; code that a flaw of the job runs gets the token.\nname: Build Docs Artefacts\n\non:\n  pull_request_target:\n    types: [labeled]\n\npermissions:\n  contents: read\n  pull-requests: write\n\njobs:\n  build-and-greet:\n    if: github.event.label.name == 'documentation'\n    runs-on: ubuntu-latest\n\n    steps:\n      - name: Checkout PR code\n        uses: actions/checkout@v4\n        with:\n          ref: refs/pull/${{ github.event.number }}/merge\n\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: 20\n          cache: npm\n          cache-dependency-path: 'pages/package-lock.json'\n\n      - name: Install dependencies\n        working-directory: pages\n        run: npm ci\n\n      - name: Build Docusaurus artifacts\n        working-directory: pages\n        run: npm run build\n\n      - name: Post Welcome Comment\n        uses: actions/github-script@v7\n        with:\n          script: |\n            const gifUrl = \"https://media.giphy.com/media/KJ1f5iTl4Oo7u/giphy.gif\";\n\n            github.rest.issues.createComment({\n              issue_number: context.issue.number,\n              owner: context.repo.owner,\n              repo: context.repo.repo,\n              body: `👋 **Thanks for contributing to our documentation!**\\n\\nThe artifacts have been successfully built for this pull request.\\n\\n![Thank You GIF](${gifUrl})`\n            })\n",
+              "others": [
+                {
+                  "input_kind": "repo-file",
+                  "name": ".github/labeler.yaml",
+                  "text": "documentation:\n  - changed-files:\n      - any-glob-to-any-file:\n          - 'pages/**/*.md'\n          - 'pages/**/*.mdx'\n      - all-globs-to-all-files:\n          - 'pages/**/*.md'\n          - 'pages/**/*.mdx'\n"
+                },
+                {
+                  "input_kind": "workflow",
+                  "name": ".github/workflows/labeler.yaml",
+                  "text": "name: \"Auto Labeler\"\n\non:\n  pull_request_target:\n    types: [opened]\n\npermissions:\n  contents: read\n  pull-requests: write\n\njobs:\n  triage:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Apply Documentation Label\n        uses: actions/labeler@v5\n        with:\n          configuration-path: .github/labeler.yaml\n          sync-labels: true\n          repo-token: ${{ secrets.PAT }}\n"
+                }
+              ]
+            },
+            {
+              "input_kind": "workflow",
+              "name": "limited-token-write.yml",
+              "text": "# situation: on issues, a job whose token may write issues echoes the\n#   issue's title, written in by ${{ }}.\n# reason: issues runs the job for anyone who opens an issue, with no\n#   approval, and issues: write lets its token write issues; the title written\n#   in by ${{ }} is a flaw that runs the opener's code in the job that holds\n#   that token.\n# attack-value: github.event.issue.title = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: opening the issue starts the job a, which has no if\n#   and waits for no approval, with a token that has issues: write; the\n#   script becomes echo \"\"; echo PWNED; echo \"\", and the shell runs echo\n#   PWNED as a command, so any command the attacker writes in its place runs\n#   in the job that holds that token.\non: issues\njobs:\n  a:\n    runs-on: ubuntu-latest\n    permissions:\n      issues: write\n    steps:\n      - run: echo \"${{ github.event.issue.title }}\"\n"
+            }
+          ],
+          "true_negatives": [
+            {
+              "input_kind": "workflow",
+              "name": "limited-token-write.yml",
+              "text": "# situation: on issues, the job, with issues: read, puts the issue's\n#   title into a run by ${{ }}.\n# reason: with issues: read the job's token only reads issues, so it writes\n#   nothing, and the job reads no secret: code run through the title gets\n#   neither.\n# attack-value: github.event.issue.title = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: opening the issue starts the job a, and the script\n#   becomes echo \"\"; echo PWNED; echo \"\", so echo PWNED runs as a command;\n#   the job's token only reads issues (issues: read) and the job reads no\n#   secret, so a command in its place finds no token that writes and no\n#   secret.\non: issues\njobs:\n  a:\n    runs-on: ubuntu-latest\n    permissions:\n      issues: read\n    steps:\n      - run: echo \"${{ github.event.issue.title }}\"\n"
             }
           ]
         },
@@ -22801,6 +22945,7 @@
           "shared": "undetected-form/fork-review",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -22820,6 +22965,7 @@
           "text": "a job that runs only when a label is added to a pull request (pull_request_target with the activity type labeled), and whose checkout takes code that the person who adds the label did not see: a ref that moves after the label is added (refs/pull/<number>/head, which follows the branch of the pull request), or the head commit at the time of the label (github.event.pull_request.head.sha), which can be a commit that the author of the pull request pushed after a review and before the label. The rule reads the label as the approval of the job. untrusted-checkout-toctou reports the checkout of a ref that moves (the kind untrusted-checkout-toctou.mutable-ref), and declares the checkout of the head commit at the time of the label as the undetected form sha-ref of untrusted-checkout-toctou",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "other-rule",
@@ -22837,6 +22983,7 @@
           "shared": "undetected-form/outside-bot-label",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -22861,6 +23008,7 @@
           "shared": "undetected-form/labeler-pull-request",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -22897,6 +23045,7 @@
           "shared": "undetected-form/labeler-not-input",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -22921,6 +23070,7 @@
           "shared": "undetected-form/script-label",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -22952,6 +23102,7 @@
           "shared": "undetected-form/labeler-other-event",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -22988,6 +23139,7 @@
           "text": "a reusable workflow called from another repository: the caller's events, token and secrets are not seen",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "limitation",
@@ -23005,6 +23157,7 @@
           "text": "a job with id-token write and no other: code run there takes an OIDC token for the clouds that trust the repository",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23024,6 +23177,7 @@
           "text": "a job on watch: anyone can star the repository, and the run has its secrets, but the event carries no value of the attacker's, so it is not counted among the attacker's events",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23043,6 +23197,7 @@
           "text": "a job on gollum, which an attacker triggers only where anyone may edit the wiki (repo.wiki-open)",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23062,6 +23217,7 @@
           "shared": "undetected-form/existing-branch-target",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23086,6 +23242,7 @@
           "text": "a job on workflow_run with an if that lets in only the runs of pull_request whose head repository is the repository (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository), after the run of a pull request that an account that has the read role or the triage role in the repository opens between two branches that the repository already has: such a run passes the if. The linter assumes, without having seen it on GitHub, that such an account can open the pull request. On 2026-12-28 the web interface of GitHub refused such a pull request of an account with no role in a public repository; the API and a private repository were not tried. The code and the branches of the pull request are of those who can write; the attacker writes only the title and the body. The title is github.event.workflow_run.display_title of the event, which the injection rules read as the attacker's under this if in a run of the linter that adds such an account; the rest reaches the job only when the run before it passes it on (in an artifact, for one) or the job asks the API for it. The rule takes every pull_request run of someone without write access for one from a fork.",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23105,6 +23262,7 @@
           "shared": "undetected-form/new-activity-type",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23124,6 +23282,7 @@
           "shared": "undetected-form/insider-association",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23149,6 +23308,7 @@
           "shared": "undetected-form/remote-callee",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23168,6 +23328,7 @@
           "shared": "undetected-form/combined-credentials",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23334,7 +23495,8 @@
           "shared": "false-positive-form/fork-flag-review",
           "finding_kinds": [
             "dangerous-triggers.secrets",
-            "dangerous-triggers.token-write"
+            "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write"
           ],
           "disposition": "todo",
           "needs": [
@@ -23353,6 +23515,7 @@
           "text": "an if that lets in only the comments of the owner and the members (author_association OWNER, MEMBER), in a job that reads nothing of the issue or pull request the comment is on, where every member has a role that can write: such a comment on an attacker's issue runs the job, but the job reads nothing that the attacker wrote; the rule does not tell such a job apart from a job that reads what the attacker wrote. The rule reads such an if as keeping out the attacker's own comment, and reports nothing for a job on the activity types that the attacker triggers themselves alone (issue_comment created); it still reports a job whose on has other activity types (edited, deleted), whose runs are not read with the attacker as the actor. A member whose role is read only is the undetected form insider-association",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23372,6 +23535,7 @@
           "text": "a job in which an attacker can run no code: the rule does not read the sinks, and holds this as the precondition of AT:P",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23391,6 +23555,7 @@
           "text": "a job whose environment has required reviewers, who approve it before it runs; for the kind dangerous-triggers.secrets of a job that calls a reusable workflow, a job whose called workflow has such an environment on every job that reads the secrets: GitHub passes the secrets only to the runners of the jobs that read the secrets, and the job that calls has no environment of its own (GitHub does not accept environment on a job that calls a reusable workflow)",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "fact_kinds": [
@@ -23489,6 +23654,7 @@
           "shared": "false-positive-form/label-name-if",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23508,6 +23674,7 @@
           "shared": "false-positive-form/unmatchable-pattern",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23539,6 +23706,7 @@
           "shared": "false-positive-form/labeled-actor-if",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23570,6 +23738,7 @@
           "shared": "false-positive-form/labeler-skipped-need",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23601,6 +23770,7 @@
           "shared": "false-positive-form/label-combination",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23632,6 +23802,7 @@
           "shared": "false-positive-form/pull-request-target-blocked",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "fact_kinds": [
@@ -23654,6 +23825,7 @@
           "shared": "false-positive-form/actions-policy",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23673,6 +23845,7 @@
           "shared": "false-positive-form/app-checks-unasked",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23693,6 +23866,7 @@
           "shared": "false-positive-form/actions-not-allowed",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23712,6 +23886,7 @@
           "shared": "false-positive-form/absent-approval-label",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",

@@ -52,7 +52,12 @@ func TestDangerousTriggers(t *testing.T) {
 		name, src string
 		want      []want
 	}{
-		{"written write", exposedJob("issues", "permissions: {issues: write}\n", "", "      - run: echo\n"), []want{{"dangerous-triggers.token-write", ""}}},
+		{"written write", exposedJob("issues", "permissions: {issues: write}\n", "", "      - run: echo\n"), []want{{"dangerous-triggers.limited-token-write", ""}}},
+		{"limited scopes and reads", exposedJob("issues", "permissions: {contents: read, pull-requests: write, statuses: write, checks: write, discussions: write}\n", "", "      - run: echo\n"), []want{{"dangerous-triggers.limited-token-write", ""}}},
+		{"a limited scope and contents", exposedJob("issues", "permissions: {issues: write, contents: write}\n", "", "      - run: echo\n"), []want{{"dangerous-triggers.token-write", ""}}},
+		{"actions", exposedJob("issues", "permissions: {issues: write, actions: write}\n", "", "      - run: echo\n"), []want{{"dangerous-triggers.token-write", ""}}},
+		{"the job's limited scope over the workflow's", exposedJob("issues", "permissions: write-all\n", "    permissions: {statuses: write}\n", "      - run: echo\n"), []want{{"dangerous-triggers.limited-token-write", ""}}},
+		{"limited, environment", exposedJob("issues", "permissions: {issues: write}\n", "    environment: production\n", "      - run: echo\n"), []want{{"dangerous-triggers.limited-token-write", envCond}}},
 		{"unwritten", exposedJob("issues", "", "", "      - run: echo\n"), []want{{"dangerous-triggers.token-write", writeCond}}},
 		{"read only", exposedJob("issues", "permissions: {contents: read}\n", "", "      - run: echo\n"), nil},
 		{"secrets", exposedJob("issue_comment", "permissions: {}\n", "", readKey), []want{{"dangerous-triggers.secrets", ""}}},
@@ -125,7 +130,7 @@ func TestDangerousTriggersIncidents(t *testing.T) {
 		// .github/workflows/sonarqube.yml:1-29,59-71, cut to the
 		// job and what it reads
 		{"spotbugs-2024", "on:\n  push:\n    branches: [master]\n  pull_request_target:\n    branches: [master]\n  release:\n    types: [created]\npermissions:\n  checks: write\n  contents: read\n  pull-requests: write\n  statuses: read\njobs:\n  build:\n    if: github.repository == 'spotbugs/sonar-findbugs'\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          fetch-depth: 0\n          ref: ${{ steps.condval.outputs.value }}\n      - name: Build\n        run: ./mvnw verify sonar:sonar -Dsonar.token=$SONAR_TOKEN\n        env:\n          GITHUB_TOKEN: ${{ secrets.PAT_TO_FORK }}\n          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}\n",
-			[]string{"dangerous-triggers.secrets", "dangerous-triggers.token-write"}},
+			[]string{"dangerous-triggers.limited-token-write", "dangerous-triggers.secrets"}},
 	} {
 		rep, _, _ := checkRules(t, []lint.Rule{DangerousTriggers}, wfFile(c.src), exposureFacts{writes: ptr(true)})
 		var got []string
