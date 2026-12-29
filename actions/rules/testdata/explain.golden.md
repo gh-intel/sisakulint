@@ -75617,7 +75617,7 @@ Another rule declares each of these with the same text: the text is under shared
               ref: refs/pull/${{ github.event.pull_request.number }}/head
           - run: npm ci
     ```
-- dispatch-artifact: a checkout whose ref or repository refers to an input of workflow_dispatch, in a job that has no privilege and that no job with a privilege needs, when another workflow on workflow_run takes an artifact that the job uploads and runs the artifact, or publishes the artifact, with a privilege: the rule reads the jobs that need the job of the checkout, and does not read the other workflows
+- dispatch-artifact: a checkout whose ref or repository refers to an input of workflow_dispatch, in a job that has no privilege and that no job with a privilege needs, when another workflow on workflow_run, or a release system outside the repository, takes an artifact that the job uploads and runs, signs or publishes the artifact with a privilege: the rule reads the jobs that need the job of the checkout, and does not read what else takes the artifact
   - finding kinds: untrusted-checkout.executed, untrusted-checkout.checkout
   - disposition: todo (needs: repo-file)
   - example: .github/workflows/build.yml (workflow, undetected)

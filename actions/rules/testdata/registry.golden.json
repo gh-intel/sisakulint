@@ -46617,7 +46617,7 @@
         },
         {
           "id": "dispatch-artifact",
-          "text": "a checkout whose ref or repository refers to an input of workflow_dispatch, in a job that has no privilege and that no job with a privilege needs, when another workflow on workflow_run takes an artifact that the job uploads and runs the artifact, or publishes the artifact, with a privilege: the rule reads the jobs that need the job of the checkout, and does not read the other workflows",
+          "text": "a checkout whose ref or repository refers to an input of workflow_dispatch, in a job that has no privilege and that no job with a privilege needs, when another workflow on workflow_run, or a release system outside the repository, takes an artifact that the job uploads and runs, signs or publishes the artifact with a privilege: the rule reads the jobs that need the job of the checkout, and does not read what else takes the artifact",
           "finding_kinds": [
             "untrusted-checkout.executed",
             "untrusted-checkout.checkout"
