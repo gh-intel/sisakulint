@@ -41,6 +41,37 @@ func TokenWriteOf(job, wf workflow.Field[workflow.Permissions]) analysis.TokenWr
 	return analysis.TokenWriteNo
 }
 
+// LimitedWritesOf are the scopes that the job's GITHUB_TOKEN may write, by the
+// job's permissions, else the workflow's, in the order written, when each of
+// them is a limited one (analysis.LimitedScope). It is none when one is
+// another scope, id-token among them (an OIDC token opens clouds), or has a
+// ${{ }} that is not a literal, and when the permissions are not written by
+// scope.
+func LimitedWritesOf(job, wf workflow.Field[workflow.Permissions]) []analysis.LimitedScope {
+	p := job
+	if p.Status == workflow.Absent {
+		p = wf
+	}
+	if p.Status != workflow.Present {
+		return nil
+	}
+	var out []analysis.LimitedScope
+	for _, s := range p.Value.Scopes {
+		if s.Access.HasExpr() {
+			return nil
+		}
+		if !strings.EqualFold(strings.TrimSpace(s.Access.AsString()), "write") {
+			continue
+		}
+		l, ok := analysis.ParseLimitedScope(s.Name.AsString())
+		if !ok {
+			return nil
+		}
+		out = append(out, l)
+	}
+	return out
+}
+
 // WriteAllOf is where write-all holds for the job's GITHUB_TOKEN: the job's
 // permissions, else the workflow's. The model reads write-all, also folded
 // from ${{ 'write-all' }}, which GitHub takes; it rejects another case

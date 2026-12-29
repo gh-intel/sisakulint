@@ -419,7 +419,7 @@
       "ref": "inconclusive-kind/step-output-run",
       "kind": "inconclusive-kind",
       "id": "step-output-run",
-      "text": "the output of a step that runs a script (steps.<id>.outputs), which the script writes to $GITHUB_OUTPUT, unless the script writes the output only as literal text, numbers that the shell makes ($?, $#, $(( ))), a variable that the script has checked with [[ $V =~ ^...$ ]] to hold digits alone, shell variables to which the script assigns only such values (on every path to the write, by assignments that the rule follows: not in a case, nor in a script that runs eval, source or trap), and ${{ }} of which no reference is one that an attacker controls or one that is inconclusive"
+      "text": "the output of a step that runs a script (steps.<id>.outputs), which the script writes to $GITHUB_OUTPUT, unless the script writes the output only as literal text, numbers that the shell makes ($?, $#, $(( ))), shell variables to which the script assigns only literal text and such numbers (on every path to the write, by assignments that the rule follows: not in a case, nor in a script that runs eval, source or trap), and ${{ }} of which no reference is one that an attacker controls or one that is inconclusive"
     },
     {
       "ref": "inconclusive-kind/step-output-local-action",
@@ -443,7 +443,7 @@
       "ref": "inconclusive-kind/job-output",
       "kind": "inconclusive-kind",
       "id": "job-output",
-      "text": "the output of another job of the workflow (needs.<id>.outputs), unless the value of the output in jobs.<id>.outputs is literal text and outputs of steps that run a script, and each of the scripts writes the output of the step only as literal text, numbers that the shell makes ($?, $#, $(( ))), a variable that the script has checked with [[ $V =~ ^...$ ]] to hold digits alone, shell variables to which the script assigns only such values (on every path to the write, by assignments that the rule follows: not in a case, nor in a script that runs eval, source or trap), and ${{ }} of which no reference is one that an attacker controls or one that is inconclusive"
+      "text": "the output of another job of the workflow (needs.<id>.outputs), unless the value of the output in jobs.<id>.outputs is literal text and outputs of steps that run a script, and each of the scripts writes the output of the step only as literal text, numbers that the shell makes ($?, $#, $(( ))), shell variables to which the script assigns only literal text and such numbers (on every path to the write, by assignments that the rule follows: not in a case, nor in a script that runs eval, source or trap), and ${{ }} of which no reference is one that an attacker controls or one that is inconclusive"
     },
     {
       "ref": "inconclusive-kind/job-output-local-call",
@@ -659,7 +659,7 @@
       "ref": "inconclusive-kind/writer-unknown",
       "kind": "inconclusive-kind",
       "id": "writer-unknown",
-      "text": "what a command other than echo, printf and cat writes to the environment file, with what an attacker may control in the arguments of the command or in what a pipe gives the command; and also what the echo of dash writes of a value, what printf writes of a value split into more arguments, a write inside a case statement of the shell, when a pattern or an arm of the case statement holds what an attacker may control; and a write to the environment file that the script names in a way the rule does not read"
+      "text": "what a command other than echo, printf and cat writes to the environment file, with what an attacker may control in the arguments of the command or in what a pipe gives the command; and also what the echo of dash writes of a value, what printf writes of a value split into more arguments, a write inside a case statement of the shell, when a pattern or an arm of the case statement holds what an attacker may control (a value that an echo or a printf of an arm only prints to the log does not count); and a write to the environment file that the script names in a way the rule does not read"
     },
     {
       "ref": "inconclusive-kind/subst-value",
@@ -737,7 +737,7 @@
       "ref": "false-positive-form/guard-not-read",
       "kind": "false-positive-form",
       "id": "guard-not-read",
-      "text": "a value the script tests before the write and exits on a value with a line break, in a form other than a [[ $V =~ ^...$ ]] at the top of the script that exits when the value does not match (if ! [[ ]]; then ...; exit; fi, [[ ]] || exit, or either with the ! inside the [[ ]]), or whose then holds the write (if [[ ]]; then ...; fi), and whose regular expression is written out and matches no line break: a case (case \"$T\" in *[!0-9]*) exit 1;; esac), a regular expression held in a variable ([[ $T =~ $re ]]), a test inside a function or a branch, a ! inside the [[ ]] in a script of sh, which has no [[ when sh is dash and then goes on, or a script that may set the variable again after the test (eval, source, a function, a trap): the rule reads the value as the attacker's"
+      "text": "a value the script tests before the write and exits on a value with a line break, in a form other than a [[ $V =~ ^...$ ]] at the top of the script that exits when the value does not match (if ! [[ ]]; then ...; exit; fi, [[ ]] || exit, or either with the ! inside the [[ ]]), or whose then holds the write (if [[ ]]; then ...; fi), and whose regular expression is written out and matches no line break: a case (case \"$T\" in *[!0-9]*) exit 1;; esac), a regular expression held in a variable ([[ $T =~ $re ]]), a test inside a function or a branch, a ! inside the [[ ]] in a script of sh (also of a job with a container and no shell written), which has no [[ when sh is dash and then goes on, or a script that may set the variable again after the test (eval, source, a function, a trap): the rule reads the value as the attacker's"
     },
     {
       "ref": "undetected-form/secret-input",
@@ -16214,6 +16214,11 @@
           "true_negatives": [
             {
               "input_kind": "workflow",
+              "name": "saved-checkout.dispatch-own-tag.yml",
+              "text": "# situation: on workflow_dispatch, the checkout takes the ref refs/tags/<the\n#   input version> of the repository of the run, and actions/cache/save saves\n#   node_modules after npm ci.\n# reason: the input names only a tag of the repository, which only one who can\n#   write to the repository makes, so what the job saves is made of no code of\n#   a pull request.\n# attack-value: inputs.version = \"../pull/1/head\"\n# attack-run-behavior: git refuses the refspec\n#   +refs/tags/../pull/1/head:refs/tags/../pull/1/head that the checkout makes\n#   of the value, so the checkout fails and nothing is saved.\non:\n  workflow_dispatch:\n    inputs:\n      version: {type: string}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4.2.2\n        with:\n          ref: refs/tags/${{ inputs.version }}\n      - run: npm ci\n      - uses: actions/cache/save@v4\n        with:\n          path: node_modules\n          key: modules-${{ hashFiles('package-lock.json') }}\n"
+            },
+            {
+              "input_kind": "workflow",
               "name": "saved-checkout.yml",
               "text": "# situation: on issue_comment, a job with cache-mode: read checks out the\n#   head of the pull request the comment is on, and actions/cache saves\n#   dist, a directory of the tree.\n# reason: with cache-mode read the job restores from the cache of the\n#   default branch's scope and saves nothing there: the pull request's files\n#   are not put in the cache.\n# attack-value: the file dist/index.js in the pull request's head = \"console.log('PWNED')\"\n# attack-run-behavior: the checkout fetches the pull request's head into the\n#   workspace; at the end of the job the post step of actions/cache logs\n#   that saving is denied, and nothing of the attacker's is saved.\non: issue_comment\njobs:\n  a:\n    runs-on: ubuntu-latest\n    cache-mode: read\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          ref: refs/pull/${{ github.event.issue.number }}/head\n      - uses: actions/cache@v4\n        with:\n          path: dist\n          key: dist-${{ hashFiles('package-lock.json') }}\n"
             }
@@ -17203,7 +17208,7 @@
         },
         {
           "id": "input-dispatch",
-          "text": "an input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. In the key or the path of a cache, an input of the type choice whose options are each written out of ASCII letters, digits and -_.,:/@+= alone gives no such place, and an input of the type boolean gives no such place, when workflow_call declares no input of the same name: GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), GitHub refuses a dispatch whose value of an input of the type boolean is not true or false (HTTP 422, observed on 2026-12-28 with the REST API, also for a default that is not true or false), and an input of either type is empty on a run of another event. GitHub does not check the value of an input of the type number (observed on 2026-12-28 with the REST API), so an input of the type number gives the place. In the ref or the repository of a checkout, an input of the type choice gives the place still: an option names a ref, and the rule does not read the code of the ref",
+          "text": "an input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. In the key or the path of a cache, an input of the type choice whose options are each written out of ASCII letters, digits and -_.,:/@+= alone gives no such place, and an input of the type boolean gives no such place, when workflow_call declares no input of the same name: GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), GitHub refuses a dispatch whose value of an input of the type boolean is not true or false (HTTP 422, observed on 2026-12-28 with the REST API, also for a default that is not true or false), and an input of either type is empty on a run of another event. GitHub does not check the value of an input of the type number (observed on 2026-12-28 with the REST API), so an input of the type number gives the place. In the ref or the repository of a checkout, an input of the type choice gives the place still: an option names a ref, and the rule does not read the code of the ref. A ref that starts with the literal refs/tags/, or with a format whose text starts so, in a checkout of the repository of the run, gives no such place: the input then names only a tag of the repository, which only one who can write to the repository makes",
           "disposition": "limitation",
           "decided_by": "dispatcher",
           "examples": [
@@ -18640,11 +18645,6 @@
             },
             {
               "input_kind": "workflow",
-              "name": "controlled.number-output.yml",
-              "text": "# situation: on issues, the step s writes its outputs from $?, $#, $(( ))\n#   and the title of the issue checked to be digits, and the next step\n#   puts the outputs into its script by ${{ }}.\n# reason: each value is a number that the shell makes, or digits that the\n#   check let through, whatever the title holds.\n# attack-value: github.event.issue.title = \"1; echo PWNED\"\n# attack-run-behavior: the title does not match ^[0-9]+$, so the script\n#   writes no output n, and the next step runs echo 0 0 3 with nothing of\n#   the title.\non:\n  issues:\n    types: [opened]\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - id: s\n        env:\n          T: ${{ github.event.issue.title }}\n        run: |\n          status=0\n          true || status=$?\n          echo \"status=$status\" >> \"$GITHUB_OUTPUT\"\n          echo \"args=$#\" >> \"$GITHUB_OUTPUT\"\n          echo \"sum=$((1 + 2))\" >> \"$GITHUB_OUTPUT\"\n          if [[ \"$T\" =~ ^[0-9]+$ ]]; then\n            echo \"n=$T\" >> \"$GITHUB_OUTPUT\"\n          fi\n      - run: echo ${{ steps.s.outputs.status }} ${{ steps.s.outputs.args }} ${{ steps.s.outputs.sum }} ${{ steps.s.outputs.n }}\n"
-            },
-            {
-              "input_kind": "workflow",
               "name": "controlled.object-reference.yml",
               "text": "# situation: on a push, a step writes the head commit into a run by\n#   ${{ github.event.head_commit }}, an object, with no function around the\n#   reference.\n# reason: the runner writes an object into a script as the text Object,\n#   with none of its values in it; so the message of the head commit does\n#   not reach the shell.\n# attack-value: github.event.head_commit = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: the attack value only marks where the head commit\n#   is written, as the head commit is an object and holds no such text;\n#   the runner writes Object in the place of the ${{ }}, the script becomes\n#   echo \"head Object\", and echo prints that line.\non: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"head ${{ github.event.head_commit }}\"\n"
             },
@@ -18667,6 +18667,11 @@
               "input_kind": "workflow",
               "name": "controlled.review-pull-request-times.yml",
               "text": "# situation: on a submitted review, a step writes the times the pull request\n#   was created, updated, closed and merged, and its merge commit SHA, into\n#   its run: script, in both spellings a.b and a['b'].\n# reason: GitHub sets each of them: in the schema pull-request of the REST\n#   API (@octokit/openapi-webhooks v12.2.0), created_at, updated_at,\n#   closed_at and merged_at are string (closed_at and merged_at or null)\n#   with format date-time, and merge_commit_sha is string or null, a git\n#   object ID of 40 hexadecimal digits git computes, as head.sha. A time, a\n#   hexadecimal ID or null holds nothing a shell reads as code.\n# attack-value: github.event.pull_request.created_at = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: GitHub writes a time, a git object ID or null into\n#   these fields, so the attacker cannot put this text into them; the\n#   script prints a time or a SHA on each line.\non:\n  pull_request_review:\n    types: [submitted]\npermissions: {}\njobs:\n  notice:\n    runs-on: ubuntu-latest\n    steps:\n      - run: |\n          echo \"${{ github.event.pull_request.merge_commit_sha }}\"\n          echo \"${{ github.event.pull_request.created_at }}\"\n          echo \"${{ github.event.pull_request.updated_at }}\"\n          echo \"${{ github.event.pull_request.closed_at }}\"\n          echo \"${{ github.event.pull_request.merged_at }}\"\n          echo \"${{ github.event['pull_request']['merge_commit_sha'] }}\"\n          echo \"${{ github.event['pull_request']['created_at'] }}\"\n"
+            },
+            {
+              "input_kind": "workflow",
+              "name": "controlled.shell-number.yml",
+              "text": "# situation: on pull_request_target, the step s checks the title of the\n#   pull request with grep, keeps the exit status of grep in status, and\n#   writes status to the output v and one more than the length of the title\n#   to the output n; the next step writes both outputs into its run script\n#   by ${{ }}.\n# reason: $? and $(( )) give digits, after a sign for $(( )), whatever the\n#   title is\n#   (https://www.gnu.org/software/bash/manual/bash.html#Special-Parameters),\n#   so neither output holds shell code.\n# attack-value: github.event.pull_request.title = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: grep does not find the word, the outputs are v=1 and\n#   n=22, and echo prints \"1 22\".\non: pull_request_target\npermissions: {}\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - id: s\n        env:\n          TITLE: ${{ github.event.pull_request.title }}\n        run: |\n          status=0\n          grep -q release <<< \"$TITLE\" || status=$?\n          echo \"v=$status\" >> \"$GITHUB_OUTPUT\"\n          echo \"n=$((${#TITLE} + 1))\" >> \"$GITHUB_OUTPUT\"\n      - run: echo \"${{ steps.s.outputs.v }} ${{ steps.s.outputs.n }}\"\n"
             },
             {
               "input_kind": "workflow",
@@ -22534,23 +22539,6 @@
           "true_positives": [
             {
               "input_kind": "workflow",
-              "name": ".github/workflows/labeled.yml",
-              "text": "# situation: the workflows of fooagen/zellij\n#   (https://github.com/fooagen/zellij/tree/039c8d5962dd341bb58dd7dcd09eb2cf7389ac7a/.github).\n#   For the example, build-artefacts.yaml is named labeled.yml and the\n#   directory docs is named pages. In the workflows, labeler.yaml runs\n#   actions/labeler on pull_request_target with a personal access token; the\n#   configuration .github/labeler.yaml adds the label documentation to a pull\n#   request that changes a Markdown file under pages/; labeled.yml runs on\n#   pull_request_target on labeled when the label is documentation, with the\n#   permission pull-requests write. On 2026-04-25 a pull request from a fork\n#   got the label, and the labeled run succeeded.\n# reason: a label that the personal access token adds starts the labeled run\n#   with no person approving the run, and the token of the run can write.\n# attack-value: the file pages/package.json in the pull request's merge commit = \"{\\\"scripts\\\":{\\\"preinstall\\\":\\\"echo PWNED\\\"}}\"\n# attack-run-behavior: the attacker opens a pull request from a fork that\n#   changes a .mdx file under pages/; actions/labeler adds the label\n#   documentation, which starts labeled.yml with a token that can write to the\n#   pull requests; code that a flaw of the job runs gets the token.\nname: Build Docs Artefacts\n\non:\n  pull_request_target:\n    types: [labeled]\n\npermissions:\n  contents: read\n  pull-requests: write\n\njobs:\n  build-and-greet:\n    if: github.event.label.name == 'documentation'\n    runs-on: ubuntu-latest\n\n    steps:\n      - name: Checkout PR code\n        uses: actions/checkout@v4\n        with:\n          ref: refs/pull/${{ github.event.number }}/merge\n\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: 20\n          cache: npm\n          cache-dependency-path: 'pages/package-lock.json'\n\n      - name: Install dependencies\n        working-directory: pages\n        run: npm ci\n\n      - name: Build Docusaurus artifacts\n        working-directory: pages\n        run: npm run build\n\n      - name: Post Welcome Comment\n        uses: actions/github-script@v7\n        with:\n          script: |\n            const gifUrl = \"https://media.giphy.com/media/KJ1f5iTl4Oo7u/giphy.gif\";\n\n            github.rest.issues.createComment({\n              issue_number: context.issue.number,\n              owner: context.repo.owner,\n              repo: context.repo.repo,\n              body: `👋 **Thanks for contributing to our documentation!**\\n\\nThe artifacts have been successfully built for this pull request.\\n\\n![Thank You GIF](${gifUrl})`\n            })\n",
-              "others": [
-                {
-                  "input_kind": "repo-file",
-                  "name": ".github/labeler.yaml",
-                  "text": "documentation:\n  - changed-files:\n      - any-glob-to-any-file:\n          - 'pages/**/*.md'\n          - 'pages/**/*.mdx'\n      - all-globs-to-all-files:\n          - 'pages/**/*.md'\n          - 'pages/**/*.mdx'\n"
-                },
-                {
-                  "input_kind": "workflow",
-                  "name": ".github/workflows/labeler.yaml",
-                  "text": "name: \"Auto Labeler\"\n\non:\n  pull_request_target:\n    types: [opened]\n\npermissions:\n  contents: read\n  pull-requests: write\n\njobs:\n  triage:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Apply Documentation Label\n        uses: actions/labeler@v5\n        with:\n          configuration-path: .github/labeler.yaml\n          sync-labels: true\n          repo-token: ${{ secrets.PAT }}\n"
-                }
-              ]
-            },
-            {
-              "input_kind": "workflow",
               "name": "token-write.remote-callee.yml",
               "text": "# situation: a job calls the reusable workflow .github/workflows/w.yml of\n#   the repository example-org/dangerous-triggers-remote, which the fact\n#   workflow.definition answers with the workflow of the true positive\n#   token-write (token-write.yml) of the rule, with on: workflow_call in\n#   place of the on of token-write.yml. The job passes its secrets with\n#   secrets: inherit. In the true positive, on issues, a job whose token may\n#   write contents echoes the issue's title, written in by ${{ }}.\n# reason: the jobs of a reusable workflow run on the event that started the\n#   run of the calling job, so the reason of the true positive holds: issues\n#   runs the job for anyone who opens an issue, with no approval, and\n#   contents: write gives its token write; the title written in by ${{ }} is\n#   a flaw that runs the opener's code in the job that holds that token.\n# attack-value: github.event.issue.title = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: opening the issue starts the job a, which has no if\n#   and waits for no approval, with a token that has contents: write; the\n#   script becomes echo \"\"; echo PWNED; echo \"\", and the shell runs echo\n#   PWNED as a command, so any command the attacker writes in its place runs\n#   in the job that holds that token.\non: issues\njobs:\n  c:\n    uses: example-org/dangerous-triggers-remote/.github/workflows/w.yml@v1\n    secrets: inherit\n"
             },
@@ -22580,6 +22568,167 @@
               "input_kind": "workflow",
               "name": "token-write.yml",
               "text": "# situation: on issues, the job, with permissions: {}, puts the issue's\n#   title into a run by ${{ }}.\n# reason: with permissions: {} the job's token has no scope, so it writes\n#   nothing, and the job reads no secret: code run through the title gets\n#   neither.\n# attack-value: github.event.issue.title = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: opening the issue starts the job a, and the script\n#   becomes echo \"\"; echo PWNED; echo \"\", so echo PWNED runs as a command;\n#   the job's token has no scope (permissions: {}) and the job reads no\n#   secret, so a command in its place finds no token that writes and no\n#   secret.\non: issues\njobs:\n  a:\n    runs-on: ubuntu-latest\n    permissions: {}\n    steps:\n      - run: echo \"${{ github.event.issue.title }}\"\n"
+            }
+          ]
+        },
+        {
+          "id": "dangerous-triggers.limited-token-write",
+          "detected": "the job runs on {privileged_on}, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write {write_scopes}",
+          "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that writes those scopes: it can comment, label and close, or report a commit status or a check run, as github-actions[bot]; it cannot push or release",
+          "remedy": "keep the attacker's code and the values the attacker writes out of the job, take out a scope that the job does not need, or have a person approve the job with an environment that has required reviewers",
+          "severity": "low",
+          "severity_basis": {
+            "impact": {
+              "level": "L",
+              "from": [
+                "VI",
+                "VA"
+              ]
+            },
+            "likelihood": {
+              "level": "medium",
+              "from": [
+                "AV:N",
+                "AT:P",
+                "PR:N"
+              ],
+              "lowered_by": []
+            }
+          },
+          "cvss": {
+            "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:L/VA:L/SC:N/SI:N/SA:N/E:U",
+            "metrics": [
+              {
+                "metric": "AV",
+                "value": "N",
+                "reason": "the attacker opens an issue, a comment, a review or a pull request over the network",
+                "cites": []
+              },
+              {
+                "metric": "AC",
+                "value": "L",
+                "reason": "once a flaw runs their code in the job, the token is in its environment",
+                "cites": []
+              },
+              {
+                "metric": "AT",
+                "value": "P",
+                "reason": "a flaw has to run the attacker's code in the job: an injection, a checkout of their code, a cache or an artifact of theirs",
+                "cites": []
+              },
+              {
+                "metric": "PR",
+                "value": "N",
+                "reason": "on a public repository anyone opens an issue or a pull request from a fork, or reviews a pull request",
+                "cites": []
+              },
+              {
+                "metric": "UI",
+                "value": "N",
+                "reason": "the event runs the job with nobody doing anything",
+                "cites": []
+              },
+              {
+                "metric": "VC",
+                "value": "N",
+                "reason": "one who triggers the event can read the repository already",
+                "cites": []
+              },
+              {
+                "metric": "VI",
+                "value": "L",
+                "reason": "the token writes comments, labels, reviews, commit statuses or check runs, and neither the code, a release nor a package",
+                "cites": []
+              },
+              {
+                "metric": "VA",
+                "value": "L",
+                "reason": "the token can close or lock an issue, a pull request or a discussion",
+                "cites": []
+              },
+              {
+                "metric": "SC",
+                "value": "N",
+                "reason": "the GITHUB_TOKEN opens only this repository",
+                "cites": []
+              },
+              {
+                "metric": "SI",
+                "value": "N",
+                "reason": "nothing that those who use the repository take is written",
+                "cites": []
+              },
+              {
+                "metric": "SA",
+                "value": "N",
+                "reason": "nothing past the repository is made unavailable by this as such",
+                "cites": []
+              },
+              {
+                "metric": "E",
+                "value": "U",
+                "reason": "no report found names a GITHUB_TOKEN with only such scopes as what an attack took",
+                "cites": []
+              }
+            ],
+            "b": {
+              "score": "6.3",
+              "rating": "medium"
+            },
+            "bt": {
+              "score": "1.7",
+              "rating": "low"
+            }
+          },
+          "attackers": [
+            "fork-pr-author",
+            "issue-author",
+            "commenter",
+            "anyone-who-forks"
+          ],
+          "preconditions": [
+            "privileged-job",
+            "no-approval",
+            "token-writes",
+            "flaw-in-job",
+            "app-status-check"
+          ],
+          "incidents": [],
+          "fixes": [],
+          "fact_kinds": [
+            "repo.environment-protected",
+            "repo.pull-request-target-allowed",
+            "repo.fork-pr-app-checks"
+          ],
+          "true_positives": [
+            {
+              "input_kind": "workflow",
+              "name": ".github/workflows/labeled.yml",
+              "text": "# situation: the workflows of fooagen/zellij\n#   (https://github.com/fooagen/zellij/tree/039c8d5962dd341bb58dd7dcd09eb2cf7389ac7a/.github).\n#   For the example, build-artefacts.yaml is named labeled.yml and the\n#   directory docs is named pages. In the workflows, labeler.yaml runs\n#   actions/labeler on pull_request_target with a personal access token; the\n#   configuration .github/labeler.yaml adds the label documentation to a pull\n#   request that changes a Markdown file under pages/; labeled.yml runs on\n#   pull_request_target on labeled when the label is documentation, with the\n#   permission pull-requests write. On 2026-04-25 a pull request from a fork\n#   got the label, and the labeled run succeeded.\n# reason: a label that the personal access token adds starts the labeled run\n#   with no person approving the run, and the token of the run can write.\n# attack-value: the file pages/package.json in the pull request's merge commit = \"{\\\"scripts\\\":{\\\"preinstall\\\":\\\"echo PWNED\\\"}}\"\n# attack-run-behavior: the attacker opens a pull request from a fork that\n#   changes a .mdx file under pages/; actions/labeler adds the label\n#   documentation, which starts labeled.yml with a token that can write to the\n#   pull requests; code that a flaw of the job runs gets the token.\nname: Build Docs Artefacts\n\non:\n  pull_request_target:\n    types: [labeled]\n\npermissions:\n  contents: read\n  pull-requests: write\n\njobs:\n  build-and-greet:\n    if: github.event.label.name == 'documentation'\n    runs-on: ubuntu-latest\n\n    steps:\n      - name: Checkout PR code\n        uses: actions/checkout@v4\n        with:\n          ref: refs/pull/${{ github.event.number }}/merge\n\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: 20\n          cache: npm\n          cache-dependency-path: 'pages/package-lock.json'\n\n      - name: Install dependencies\n        working-directory: pages\n        run: npm ci\n\n      - name: Build Docusaurus artifacts\n        working-directory: pages\n        run: npm run build\n\n      - name: Post Welcome Comment\n        uses: actions/github-script@v7\n        with:\n          script: |\n            const gifUrl = \"https://media.giphy.com/media/KJ1f5iTl4Oo7u/giphy.gif\";\n\n            github.rest.issues.createComment({\n              issue_number: context.issue.number,\n              owner: context.repo.owner,\n              repo: context.repo.repo,\n              body: `👋 **Thanks for contributing to our documentation!**\\n\\nThe artifacts have been successfully built for this pull request.\\n\\n![Thank You GIF](${gifUrl})`\n            })\n",
+              "others": [
+                {
+                  "input_kind": "repo-file",
+                  "name": ".github/labeler.yaml",
+                  "text": "documentation:\n  - changed-files:\n      - any-glob-to-any-file:\n          - 'pages/**/*.md'\n          - 'pages/**/*.mdx'\n      - all-globs-to-all-files:\n          - 'pages/**/*.md'\n          - 'pages/**/*.mdx'\n"
+                },
+                {
+                  "input_kind": "workflow",
+                  "name": ".github/workflows/labeler.yaml",
+                  "text": "name: \"Auto Labeler\"\n\non:\n  pull_request_target:\n    types: [opened]\n\npermissions:\n  contents: read\n  pull-requests: write\n\njobs:\n  triage:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Apply Documentation Label\n        uses: actions/labeler@v5\n        with:\n          configuration-path: .github/labeler.yaml\n          sync-labels: true\n          repo-token: ${{ secrets.PAT }}\n"
+                }
+              ]
+            },
+            {
+              "input_kind": "workflow",
+              "name": "limited-token-write.yml",
+              "text": "# situation: on issues, a job whose token may write issues echoes the\n#   issue's title, written in by ${{ }}.\n# reason: issues runs the job for anyone who opens an issue, with no\n#   approval, and issues: write lets its token write issues; the title written\n#   in by ${{ }} is a flaw that runs the opener's code in the job that holds\n#   that token.\n# attack-value: github.event.issue.title = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: opening the issue starts the job a, which has no if\n#   and waits for no approval, with a token that has issues: write; the\n#   script becomes echo \"\"; echo PWNED; echo \"\", and the shell runs echo\n#   PWNED as a command, so any command the attacker writes in its place runs\n#   in the job that holds that token.\non: issues\njobs:\n  a:\n    runs-on: ubuntu-latest\n    permissions:\n      issues: write\n    steps:\n      - run: echo \"${{ github.event.issue.title }}\"\n"
+            }
+          ],
+          "true_negatives": [
+            {
+              "input_kind": "workflow",
+              "name": "limited-token-write.yml",
+              "text": "# situation: on issues, the job, with issues: read, puts the issue's\n#   title into a run by ${{ }}.\n# reason: with issues: read the job's token only reads issues, so it writes\n#   nothing, and the job reads no secret: code run through the title gets\n#   neither.\n# attack-value: github.event.issue.title = \"\\\"; echo PWNED; echo \\\"\"\n# attack-run-behavior: opening the issue starts the job a, and the script\n#   becomes echo \"\"; echo PWNED; echo \"\", so echo PWNED runs as a command;\n#   the job's token only reads issues (issues: read) and the job reads no\n#   secret, so a command in its place finds no token that writes and no\n#   secret.\non: issues\njobs:\n  a:\n    runs-on: ubuntu-latest\n    permissions:\n      issues: read\n    steps:\n      - run: echo \"${{ github.event.issue.title }}\"\n"
             }
           ]
         },
@@ -22801,6 +22950,7 @@
           "shared": "undetected-form/fork-review",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -22820,6 +22970,7 @@
           "text": "a job that runs only when a label is added to a pull request (pull_request_target with the activity type labeled), and whose checkout takes code that the person who adds the label did not see: a ref that moves after the label is added (refs/pull/<number>/head, which follows the branch of the pull request), or the head commit at the time of the label (github.event.pull_request.head.sha), which can be a commit that the author of the pull request pushed after a review and before the label. The rule reads the label as the approval of the job. untrusted-checkout-toctou reports the checkout of a ref that moves (the kind untrusted-checkout-toctou.mutable-ref), and declares the checkout of the head commit at the time of the label as the undetected form sha-ref of untrusted-checkout-toctou",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "other-rule",
@@ -22837,6 +22988,7 @@
           "shared": "undetected-form/outside-bot-label",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -22861,6 +23013,7 @@
           "shared": "undetected-form/labeler-pull-request",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -22897,6 +23050,7 @@
           "shared": "undetected-form/labeler-not-input",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -22921,6 +23075,7 @@
           "shared": "undetected-form/script-label",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -22952,6 +23107,7 @@
           "shared": "undetected-form/labeler-other-event",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -22988,6 +23144,7 @@
           "text": "a reusable workflow called from another repository: the caller's events, token and secrets are not seen",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "limitation",
@@ -23005,6 +23162,7 @@
           "text": "a job with id-token write and no other: code run there takes an OIDC token for the clouds that trust the repository",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23024,6 +23182,7 @@
           "text": "a job on watch: anyone can star the repository, and the run has its secrets, but the event carries no value of the attacker's, so it is not counted among the attacker's events",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23043,6 +23202,7 @@
           "text": "a job on gollum, which an attacker triggers only where anyone may edit the wiki (repo.wiki-open)",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23062,6 +23222,7 @@
           "shared": "undetected-form/existing-branch-target",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23086,6 +23247,7 @@
           "text": "a job on workflow_run with an if that lets in only the runs of pull_request whose head repository is the repository (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository), after the run of a pull request that an account that has the read role or the triage role in the repository opens between two branches that the repository already has: such a run passes the if. The linter assumes, without having seen it on GitHub, that such an account can open the pull request. On 2026-12-28 the web interface of GitHub refused such a pull request of an account with no role in a public repository; the API and a private repository were not tried. The code and the branches of the pull request are of those who can write; the attacker writes only the title and the body. The title is github.event.workflow_run.display_title of the event, which the injection rules read as the attacker's under this if in a run of the linter that adds such an account; the rest reaches the job only when the run before it passes it on (in an artifact, for one) or the job asks the API for it. The rule takes every pull_request run of someone without write access for one from a fork.",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23105,6 +23267,7 @@
           "shared": "undetected-form/new-activity-type",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23124,6 +23287,7 @@
           "shared": "undetected-form/insider-association",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23149,6 +23313,7 @@
           "shared": "undetected-form/remote-callee",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23168,6 +23333,7 @@
           "shared": "undetected-form/combined-credentials",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23334,7 +23500,8 @@
           "shared": "false-positive-form/fork-flag-review",
           "finding_kinds": [
             "dangerous-triggers.secrets",
-            "dangerous-triggers.token-write"
+            "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write"
           ],
           "disposition": "todo",
           "needs": [
@@ -23353,6 +23520,7 @@
           "text": "an if that lets in only the comments of the owner and the members (author_association OWNER, MEMBER), in a job that reads nothing of the issue or pull request the comment is on, where every member has a role that can write: such a comment on an attacker's issue runs the job, but the job reads nothing that the attacker wrote; the rule does not tell such a job apart from a job that reads what the attacker wrote. The rule reads such an if as keeping out the attacker's own comment, and reports nothing for a job on the activity types that the attacker triggers themselves alone (issue_comment created); it still reports a job whose on has other activity types (edited, deleted), whose runs are not read with the attacker as the actor. A member whose role is read only is the undetected form insider-association",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23372,6 +23540,7 @@
           "text": "a job in which an attacker can run no code: the rule does not read the sinks, and holds this as the precondition of AT:P",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23391,6 +23560,7 @@
           "text": "a job whose environment has required reviewers, who approve it before it runs; for the kind dangerous-triggers.secrets of a job that calls a reusable workflow, a job whose called workflow has such an environment on every job that reads the secrets: GitHub passes the secrets only to the runners of the jobs that read the secrets, and the job that calls has no environment of its own (GitHub does not accept environment on a job that calls a reusable workflow)",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "fact_kinds": [
@@ -23489,6 +23659,7 @@
           "shared": "false-positive-form/label-name-if",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23508,6 +23679,7 @@
           "shared": "false-positive-form/unmatchable-pattern",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23539,6 +23711,7 @@
           "shared": "false-positive-form/labeled-actor-if",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23570,6 +23743,7 @@
           "shared": "false-positive-form/labeler-skipped-need",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23601,6 +23775,7 @@
           "shared": "false-positive-form/label-combination",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23632,6 +23807,7 @@
           "shared": "false-positive-form/pull-request-target-blocked",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "fact_kinds": [
@@ -23654,6 +23830,7 @@
           "shared": "false-positive-form/actions-policy",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23673,6 +23850,7 @@
           "shared": "false-positive-form/app-checks-unasked",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23693,6 +23871,7 @@
           "shared": "false-positive-form/actions-not-allowed",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -23712,6 +23891,7 @@
           "shared": "false-positive-form/absent-approval-label",
           "finding_kinds": [
             "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
             "dangerous-triggers.secrets"
           ],
           "disposition": "todo",
@@ -30113,6 +30293,11 @@
             },
             {
               "input_kind": "workflow",
+              "name": "controlled.case-log.yml",
+              "text": "# situation: on issues opened, one arm of a case writes the constant line\n#   skip=true to $GITHUB_OUTPUT, and another arm prints a message with the\n#   title of the issue.\n# reason: the echo of the title has no redirect, so the title goes to the\n#   log of the step, and the only line written to the file is constant.\n# attack-value: github.event.issue.title = \"x\\nPWNED=1\"\n# attack-run-behavior: STATUS is not set, so the case takes its second arm,\n#   and echo prints the title to the log; the step writes nothing to\n#   $GITHUB_OUTPUT, and the runner sets no output PWNED.\non:\n  issues:\n    types: [opened]\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - id: check\n        env:\n          T: ${{ github.event.issue.title }}\n        run: |\n          case \"$STATUS\" in\n            404)\n              echo \"skip=true\" >> \"$GITHUB_OUTPUT\"\n              ;;\n            *)\n              echo \"unknown status for $T\"\n              ;;\n          esac\n"
+            },
+            {
+              "input_kind": "workflow",
               "name": "controlled.closed-on-each-path.yml",
               "text": "# situation: on issues opened, the step s opens a descriptor on\n#   $GITHUB_OUTPUT with exec {fd} when QUIET is empty and on /dev/null\n#   otherwise, closes the descriptor whose number fd holds with exec\n#   {fd}>&-, writes v= and the issue's body to the descriptor whose number\n#   fd holds, and goes on when the write fails (|| true); the next step\n#   reads the output v.\n# reason: exec {fd}>&- closes the descriptor that exec {fd} in the branch of\n#   if opened, so the write fails on both paths, and the body does not go to\n#   $GITHUB_OUTPUT.\n# attack-value: github.event.issue.body = \"x\\nPWNED=1\"\n# attack-run-behavior: the write fails with a bad file descriptor, || true\n#   keeps the step going, and the runner sets no output of the step s.\non:\n  issues:\n    types: [opened]\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - id: s\n        env:\n          V: ${{ github.event.issue.body }}\n        run: |\n          if [ -z \"$QUIET\" ]; then exec {fd}>>\"$GITHUB_OUTPUT\"; else exec {fd}>/dev/null; fi\n          exec {fd}>&-\n          echo \"v=$V\" >&$fd || true\n      - env:\n          W: ${{ steps.s.outputs.v }}\n        run: echo \"$W\"\n"
             },
@@ -32158,6 +32343,25 @@
           ]
         },
         {
+          "id": "all-pinned",
+          "text": "a job whose only code of others is actions pinned to a full commit SHA that run no other code of others: a JavaScript action (runs.using node*) that downloads no code when it runs, with no run step that installs a package, no reusable workflow, and no composite action or container action that names other code by a tag. No one can change the code at a commit, so the precondition malicious-code holds only when the commit was malicious when it was pinned. The rule does not read what the job runs",
+          "finding_kinds": [
+            "permissions.write-all",
+            "permissions.unwritten"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "fact"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "all-pinned.yml",
+              "text": "# situation: the job writes no permissions, and its one step is actions/stale\n#   pinned to a full commit SHA, a JavaScript action.\n# reason: the only code of others is the code at that commit, which its\n#   maintainer cannot change.\n# cause: the rule does not read what the job runs.\n# attack: the maintainer of actions/stale, or whoever takes over their\n#   account, moves the tags of the action to a malicious commit.\n# attack-run-behavior: the runner downloads the archive of the commit\n#   1160a2240286f5da8ec72b1c0816ce2481aabf84 whatever the tags name, so the\n#   malicious commit does not run and does not read the token.\non:\n  schedule:\n    - cron: \"30 1 * * *\"\njobs:\n  stale:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/stale@1160a2240286f5da8ec72b1c0816ce2481aabf84\n"
+            }
+          ]
+        },
+        {
           "id": "called-narrows",
           "text": "a job that only calls a reusable workflow of the same repository, which writes permissions that narrow the token before any code of others runs: the called workflow can only downgrade the caller's token, and the rule does not read it",
           "finding_kinds": [
@@ -33272,7 +33476,7 @@
         },
         {
           "id": "shell-derived",
-          "text": "an attacker's value the script makes: an assignment, $( ), a function's argument ($1), standard input",
+          "text": "an attacker's value the script makes: an assignment, $( ), a function's argument ($1), standard input. So is a number that a script makes by $(( )) of an attacker's value and writes to an output, in a later step or job that puts the output at the place of the host: curl reads the number as an IPv4 address",
           "finding_kinds": [
             "request-forgery.action-input",
             "request-forgery.credential-host",
@@ -33287,6 +33491,11 @@
               "input_kind": "workflow",
               "name": "shell-derived.yml",
               "text": "# situation: on issues, a step reads the first word of the issue's title\n#   into HOST and sends a request with curl and the secret DEPLOY_TOKEN to\n#   the host HOST names.\n# reason: HOST holds the attacker's word, so the\n#   secret goes to the attacker's host.\n# cause: the rule reads an attacker's value through ${{ }} and env, not\n#   through what the script assigns.\n# attack: the attacker opens an issue titled attacker.example, the host of a\n#   server the attacker runs.\n# attack-run-behavior: curl sends the request with Authorization: Bearer and\n#   the value of DEPLOY_TOKEN to attacker.example, and the server of the\n#   attacker logs the header.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    env:\n      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}\n      TITLE: ${{ github.event.issue.title }}\n    steps:\n      - run: |\n          read -r HOST _ <<< \"$TITLE\"\n          curl -fsS -H \"Authorization: Bearer $DEPLOY_TOKEN\" \"https://$HOST/status\"\n"
+            },
+            {
+              "input_kind": "workflow",
+              "name": "shell-derived.number.yml",
+              "text": "# situation: on issues, the step s adds 0 to the issue's title by $(( )) and\n#   writes the number to the output o, and the next step sends a request with\n#   curl and the secret DEPLOY_TOKEN to the host steps.s.outputs.o names.\n# reason: curl reads a host that is one number as an IPv4 address, so the\n#   secret goes to the address the attacker writes.\n# cause: the rule reads an output that a script writes only from numbers that\n#   the shell makes as a value that no attacker controls.\n# attack: the attacker opens an issue titled 3405803786, the number of\n#   203.0.113.10, the address of a server the attacker runs.\n# attack-run-behavior: curl sends the request with Authorization: Bearer and\n#   the value of DEPLOY_TOKEN to 203.0.113.10, and the server of the\n#   attacker logs the header.\non: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    env:\n      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}\n    steps:\n      - id: s\n        env:\n          TITLE: ${{ github.event.issue.title }}\n        run: echo \"o=$((TITLE + 0))\" >> \"$GITHUB_OUTPUT\"\n      - run: |\n          curl -fsS -H \"Authorization: Bearer $DEPLOY_TOKEN\" \"http://${{ steps.s.outputs.o }}/status\"\n"
             }
           ]
         },
@@ -38780,7 +38989,7 @@
       "inconclusive_kinds": [
         {
           "id": "input-dispatch",
-          "text": "a label of runs-on with a ${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or in a string with other text: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. An input of the type choice whose options are each written out, or of the type boolean, a whole ${{ }}, gives no such place when workflow_call declares no input of the same name: the rule reads each option, or true and false, as GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), GitHub refuses a dispatch whose value of an input of the type boolean is not true or false (HTTP 422, observed on 2026-12-28 with the REST API, also for a default that is not true or false), and an input of either type is empty on a run of another event. GitHub does not check the value of an input of the type number (observed on 2026-12-28 with the REST API), so an input of the type number gives the place",
+          "text": "a label of runs-on with a ${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or in a string with other text, in a runs-on without the label self-hosted written as text beside it: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. An input of the type choice whose options are each written out, or of the type boolean, a whole ${{ }}, gives no such place when workflow_call declares no input of the same name: the rule reads each option, or true and false, as GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), GitHub refuses a dispatch whose value of an input of the type boolean is not true or false (HTTP 422, observed on 2026-12-28 with the REST API, also for a default that is not true or false), and an input of either type is empty on a run of another event. GitHub does not check the value of an input of the type number (observed on 2026-12-28 with the REST API), so an input of the type number gives the place",
           "disposition": "limitation",
           "decided_by": "dispatcher",
           "examples": [
@@ -38798,7 +39007,7 @@
         },
         {
           "id": "runs-on-expr",
-          "text": "a label of runs-on with a ${{ }} that refers to no input of workflow_dispatch and that the rule does not read as values written in the matrix, such as an input of workflow_call, a value of the matrix in a string with other text, or a value of the matrix that is itself a ${{ }}",
+          "text": "a label of runs-on with a ${{ }} that refers to no input of workflow_dispatch and that the rule does not read as values written in the matrix, such as an input of workflow_call, a value of the matrix in a string with other text, or a value of the matrix that is itself a ${{ }}, in a runs-on without the label self-hosted written as text beside it: a runner has every label of runs-on, so that label decides that the runner is self-hosted",
           "disposition": "todo",
           "needs": [
             "same-file"
@@ -40183,7 +40392,7 @@
         },
         {
           "id": "guard-not-read",
-          "text": "a value the script tests before the script prints the value, and does not print when the value may hold a command, in a form other than a [[ $V =~ ^...$ ]] at the top of the script that exits when the value does not match, or whose then prints the value, and whose regular expression is written out and matches no line break and none of :, [, ] and \\: a case, a regular expression held in a variable, a test inside a function or a branch, a ! inside the [[ ]] in a script of sh, which has no [[ when sh is dash and then goes on, a script that may set the variable again after the test, a script with a :: or a ##[ that no literal name of a command follows, or whose properties are not literal (::error file=$F::), or a regular expression that matches a : but not both ##[ and ], where the value stands after other text on the line",
+          "text": "a value the script tests before the script prints the value, and does not print when the value may hold a command, in a form other than a [[ $V =~ ^...$ ]] at the top of the script that exits when the value does not match, or whose then prints the value, and whose regular expression is written out and matches no line break and none of :, [, ] and \\: a case, a regular expression held in a variable, a test inside a function or a branch, a ! inside the [[ ]] in a script of sh (also of a job with a container and no shell written), which has no [[ when sh is dash and then goes on, a script that may set the variable again after the test, a script with a :: or a ##[ that no literal name of a command follows, or whose properties are not literal (::error file=$F::), or a regular expression that matches a : but not both ##[ and ], where the value stands after other text on the line",
           "finding_kinds": [
             "set-output-injection.controlled"
           ],
@@ -45779,6 +45988,16 @@
             },
             {
               "input_kind": "workflow",
+              "name": "executed.dispatch-own-tag.yml",
+              "text": "# situation: on workflow_dispatch, the checkout takes the ref refs/tags/<the\n#   input version> of the repository of the run, and npm ci runs.\n# reason: the input names only a tag of the repository, which only one who can\n#   write to the repository makes, so the checkout brings no code of a pull\n#   request.\n# attack-value: inputs.version = \"../pull/1/head\"\n# attack-run-behavior: git refuses the refspec\n#   +refs/tags/../pull/1/head:refs/tags/../pull/1/head that the checkout makes\n#   of the value, so the checkout fails and npm ci does not run.\non:\n  workflow_dispatch:\n    inputs:\n      version: {type: string}\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4.2.2\n        with:\n          ref: refs/tags/${{ inputs.version }}\n      - run: npm ci\n"
+            },
+            {
+              "input_kind": "workflow",
+              "name": "executed.dispatch-unprivileged.yml",
+              "text": "# situation: on workflow_dispatch, the checkout takes its ref from the input\n#   ref, and npm ci runs, in a job with contents read and no secret, which no\n#   other job needs.\n# reason: the code that the input names gets no secret and no token that may\n#   write, on a virtual machine of GitHub that ends with the job.\n# attack-value: inputs.ref = \"refs/pull/1/head\"\n# attack-run-behavior: when the pull request 1 is from a fork whose\n#   package.json has the preinstall script echo PWNED, npm ci runs the\n#   preinstall script, which prints PWNED, with a GITHUB_TOKEN that only\n#   reads the contents of the repository, as a run of pull_request of the\n#   fork would.\non:\n  workflow_dispatch:\n    inputs:\n      ref: {type: string}\npermissions:\n  contents: read\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4.2.2\n        with:\n          ref: ${{ inputs.ref }}\n          persist-credentials: false\n      - run: npm ci\n"
+            },
+            {
+              "input_kind": "workflow",
               "name": "executed.failure-never-true.yml",
               "text": "# situation: the workflow runs on pull_request_target; the if of the job\n#   whose id is a is false; the job whose id is b needs the job a and has no\n#   if; the job whose id is test needs the job b and has the if failure();\n#   the job whose id is report has no needs and has the if failure(); the\n#   job test and the job report check out the head of the pull request and\n#   run npm ci.\n# reason: GitHub skips the job a, whose if is false, and skips the job b,\n#   which needs the job a. In the if of a job, failure() is true only when a\n#   job that the job needs, directly or through other jobs, fails. No job\n#   fails in this workflow, so failure() is false in the if of the job test\n#   and in the if of the job report, and GitHub skips the job test and the\n#   job report\n#   (https://github.com/github/docs/blob/404a5f4de6cd5311e3ce2d5c076571291e0107d6/content/actions/reference/workflows-and-actions/expressions.md).\n# attack-value: the file package.json in the head of the pull request = \"{\\\"scripts\\\":{\\\"preinstall\\\":\\\"echo PWNED\\\"}}\"\n# attack-run-behavior: the attacker opens a pull request from a fork; GitHub\n#   skips every job of the workflow, so no job checks out the head of the\n#   pull request.\non: pull_request_target\npermissions: {}\njobs:\n  a:\n    if: false\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo a\n  b:\n    needs: a\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo b\n  test:\n    needs: b\n    if: failure()\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4.2.2\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n      - run: npm ci\n  report:\n    if: failure()\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4.2.2\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n      - run: npm ci\n"
             },
@@ -46664,6 +46883,32 @@
           ]
         },
         {
+          "id": "dispatch-artifact",
+          "text": "a checkout whose ref or repository refers to an input of workflow_dispatch, in a job that has no privilege and that no job with a privilege needs, when another workflow on workflow_run, or a release system outside the repository, takes an artifact that the job uploads and runs, signs or publishes the artifact with a privilege: the rule reads the jobs that need the job of the checkout, and does not read what else takes the artifact",
+          "finding_kinds": [
+            "untrusted-checkout.executed",
+            "untrusted-checkout.checkout"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "repo-file"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": ".github/workflows/build.yml",
+              "text": "# situation: build.yml runs on workflow_dispatch, checks out the ref that the\n#   input ref names, builds with npm, and uploads dist, in a job with contents\n#   read and no secret; publish.yml runs on workflow_run after build.yml,\n#   downloads dist and runs dist/publish.sh with a secret.\n# reason: the one who dispatches build.yml chooses the code that makes dist,\n#   and publish.yml runs the code of dist with the secret.\n# cause: the rule reads the privileges of the job of the checkout and of the\n#   jobs that need the job, and does not read the workflows on workflow_run.\n# attack-value: inputs.ref = \"refs/pull/1/head\"\n# attack-run-behavior: when the pull request 1 is from a fork whose\n#   package.json has a build script that writes echo PWNED to dist/publish.sh,\n#   build.yml uploads that file, and publish.yml runs the file, which prints\n#   PWNED, with the secret NPM_TOKEN in the environment.\nname: build\non:\n  workflow_dispatch:\n    inputs:\n      ref: {type: string}\npermissions:\n  contents: read\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4.2.2\n        with:\n          ref: ${{ inputs.ref }}\n      - run: npm ci && npm run build\n      - uses: actions/upload-artifact@v4\n        with:\n          name: dist\n          path: dist\n",
+              "others": [
+                {
+                  "input_kind": "workflow",
+                  "name": ".github/workflows/publish.yml",
+                  "text": "on:\n  workflow_run:\n    workflows: [build]\n    types: [completed]\npermissions:\n  actions: read\njobs:\n  publish:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: dist\n          path: dist\n          run-id: ${{ github.event.workflow_run.id }}\n          github-token: ${{ github.token }}\n      - run: bash dist/publish.sh\n        env:\n          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}\n"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "converted-issue",
           "text": "refs/pull/<the issue's number> on issue_comment pinned or unpinned, which the rule reads as naming no pull request, as GitHub pins no comment of one: an issue made a pull request after its comment was pinned (the issue of POST /repos/{owner}/{repo}/pulls) may have the attacker's head there; who may make one, and whether the pin and the unpin events then come, is not seen",
           "finding_kinds": [
@@ -46980,7 +47225,7 @@
         },
         {
           "id": "input-dispatch",
-          "text": "a checkout whose ref or repository has a ${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or with other values: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run",
+          "text": "a checkout whose ref or repository has a ${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or with other values: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. A ref that starts with the literal refs/tags/, or with a format whose text starts so, in a checkout of the repository of the run, gives no such place: the input then names only a tag of the repository, which only one who can write to the repository makes. The rule gives no such place either when the code can reach no privilege: neither the job nor a job that needs the job, directly or through other jobs, has a GITHUB_TOKEN that may write or whose permissions no one wrote, the permission id-token, a secret, or a runner that is not known to be a runner of GitHub",
           "disposition": "limitation",
           "decided_by": "dispatcher",
           "examples": [
@@ -51012,6 +51257,177 @@
         }
       ],
       "false_positive_forms": []
+    },
+    {
+      "id": "unprotected-default-branch",
+      "default_run": "facts",
+      "default_run_fact_kinds": [
+        "repo.default-branch-protection"
+      ],
+      "problem": "the default branch of a public repository has no protection (the fact repo.default-branch-protection), or less than the policy of the repository requires (the fact repo.branch-protection-policy): no branch protection rule and no active rule of a ruleset applies to the branch, or a rule that the policy requires does not, so whoever has write access changes the branch, and the workflows that GitHub runs from the branch, without the checks that protect the branch",
+      "expected": "a branch protection rule or a ruleset, of the repository or of its organization, applies to the default branch of every public repository, with the rules that the policy of the repository requires",
+      "citations": [
+        "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+        "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets",
+        "https://docs.github.com/en/rest/branches/branches#get-a-branch",
+        "https://docs.github.com/en/rest/repos/rules#get-rules-for-a-branch"
+      ],
+      "targets": [
+        "workflow"
+      ],
+      "finding_kinds": [
+        {
+          "id": "unprotected-default-branch.no-protection",
+          "detected": "the default branch of the repository has no protection: no branch protection rule and no active rule of a ruleset applies to the branch",
+          "consequence": "whoever has write access to the repository, or a token with contents: write, pushes to the default branch without a pull request or a review, also with a force push, and changes the workflows that GitHub runs from the default branch",
+          "remedy": "add a ruleset (or a branch protection rule) for the default branch that requires a pull request with an approval, and that blocks force pushes and the deletion of the branch",
+          "fact_kinds": [
+            "repo.default-branch-protection",
+            "repo.public"
+          ],
+          "true_positives": [
+            {
+              "input_kind": "workflow",
+              "name": "no-protection.yml",
+              "text": "# situation: the repository is public, and neither a branch protection rule nor\n#   a ruleset applies to its default branch, main.\n# reason: whoever has write access pushes to main without a pull request or a\n#   review, and GitHub runs the workflow as the push wrote it.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./deploy.sh\n"
+            }
+          ],
+          "true_negatives": [
+            {
+              "input_kind": "workflow",
+              "name": "no-protection.private.yml",
+              "text": "# situation: neither a branch protection rule nor a ruleset applies to the\n#   default branch, main, of a private repository.\n# reason: the rule reports a public repository only.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  build:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: make build\n"
+            },
+            {
+              "input_kind": "workflow",
+              "name": "no-protection.yml",
+              "text": "# situation: a ruleset of the organization that owns the repository requires\n#   signed commits on the default branch, main, and the repository has no\n#   policy (repo.branch-protection-policy).\n# reason: a ruleset of the organization protects main as one of the repository\n#   does, and without a policy any protection will do.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  release:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./release.sh\n"
+            }
+          ]
+        },
+        {
+          "id": "unprotected-default-branch.below-policy",
+          "detected": "the protection of the default branch of the repository lacks what the policy of the repository (repo.branch-protection-policy) requires: {missing}",
+          "consequence": "whoever has write access to the repository, or a token with contents: write, changes the default branch, and the workflows that GitHub runs from the default branch, without the checks that the policy requires",
+          "remedy": "add what is missing to a ruleset that applies to the default branch, or change the policy if the protection is enough",
+          "fact_kinds": [
+            "repo.default-branch-protection",
+            "repo.branch-protection-policy",
+            "repo.public"
+          ],
+          "true_positives": [
+            {
+              "input_kind": "workflow",
+              "name": "below-policy.yml",
+              "text": "# situation: the policy of the repository (repo.branch-protection-policy) requires\n#   a pull request with one approval, and the only rule that applies to the\n#   default branch, main, requires signed commits.\n# reason: whoever has write access pushes a signed commit to main without the\n#   review that the policy requires.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  ship:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./ship.sh\n"
+            }
+          ],
+          "true_negatives": [
+            {
+              "input_kind": "workflow",
+              "name": "below-policy.yml",
+              "text": "# situation: the policy of the repository requires a pull request with one\n#   approval, and a ruleset that applies to the default branch, main,\n#   requires both.\n# reason: the protection of main has what the policy requires.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  package:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: make package\n"
+            }
+          ]
+        }
+      ],
+      "undetected_forms": [
+        {
+          "id": "protection-unknown",
+          "text": "a run without an answer of repo.default-branch-protection: a run without --online and without the answer in a file of facts or --fact, a run with --online that does not know the name of the repository (no --repo), or a repository whose branch GitHub does not let the token read; the rule reports nothing",
+          "finding_kinds": [
+            "unprotected-default-branch.no-protection",
+            "unprotected-default-branch.below-policy"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "fact"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "protection-unknown.yml",
+              "text": "# situation: the default branch, main, has no protection, and the run has no\n#   answer of repo.default-branch-protection.\n# reason: whoever has write access pushes to main without a review, and the\n#   rule does not know that main has no protection.\n# cause: the rule reports only on an answer of the fact.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  publish:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./publish.sh\n"
+            }
+          ]
+        },
+        {
+          "id": "weak-protection",
+          "text": "a run without an answer of repo.branch-protection-policy, and a default branch whose protection requires no pull request or no approval, such as a ruleset that only requires signed commits: without a policy, the rule reads a branch with any protection as protected. To require more, write the policy in the configuration file, such as fact: ['repo.branch-protection-policy={\"required_rules\":[\"pull_request\"],\"required_approvals\":1}']",
+          "finding_kinds": [
+            "unprotected-default-branch.below-policy"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "fact"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "weak-protection.yml",
+              "text": "# situation: the only rule that applies to the default branch, main, is a rule of\n#   a ruleset that requires signed commits.\n# reason: whoever has write access still pushes a signed commit to main without\n#   a review.\n# cause: the repository has no policy (repo.branch-protection-policy), so\n#   the rule takes any protection to do.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  sync:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./sync.sh\n"
+            }
+          ]
+        },
+        {
+          "id": "classic-rule",
+          "text": "a default branch with a branch protection rule that requires less than the policy, or that administrators bypass: only a token with the Administration read permission reads what a branch protection rule requires, so the rule takes a branch protection rule to satisfy the policy, unless the policy has accept_branch_protection_rule false",
+          "finding_kinds": [
+            "unprotected-default-branch.below-policy"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "fact"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "classic-rule.yml",
+              "text": "# situation: the policy of the repository requires a pull request with one\n#   approval, and the branch protection rule of the default branch, main,\n#   requires no approval.\n# reason: whoever has write access changes main without the review that the\n#   policy requires.\n# cause: what a branch protection rule requires is not in the fact, so the\n#   rule takes the branch protection rule to satisfy the policy.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  upload:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./upload.sh\n"
+            }
+          ]
+        },
+        {
+          "id": "ruleset-bypass",
+          "text": "a ruleset that lets a role, a team or an app bypass its rules: the API does not show who may bypass a ruleset to a token without write access to the ruleset, so the rule reads the rules as rules for everyone",
+          "finding_kinds": [
+            "unprotected-default-branch.no-protection",
+            "unprotected-default-branch.below-policy"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "fact"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "ruleset-bypass.yml",
+              "text": "# situation: a ruleset requires a pull request with one approval on the default\n#   branch, main, and lets every administrator bypass the rule.\n# reason: an administrator pushes to main without a review.\n# cause: the fact does not say who may bypass a ruleset.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  rollout:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./rollout.sh\n"
+            }
+          ]
+        }
+      ],
+      "false_positive_forms": [
+        {
+          "id": "archived",
+          "text": "a repository that is archived: the repository is read-only, so nobody pushes to the default branch until the owner takes the repository out of the archive; the rule does not read whether the repository is archived",
+          "finding_kinds": [
+            "unprotected-default-branch.no-protection",
+            "unprotected-default-branch.below-policy"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "fact"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "archived.yml",
+              "text": "# situation: the repository is public and archived, and its default branch, main,\n#   has no protection.\n# reason: an archived repository is read-only: nobody pushes to main.\n# cause: the rule does not ask whether the repository is archived.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  docs:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: make docs\n"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "unset-configuration-variable",

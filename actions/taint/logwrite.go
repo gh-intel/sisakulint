@@ -289,6 +289,25 @@ func (c scope) unsecureCommands(s *Sink, f *secretFlow) {
 	}
 }
 
+// lineGuards are the lineGuards of the run, read once.
+func (f *secretFlow) lineGuards() []shell.LineGuard {
+	if f.guardsMemo == nil {
+		g := lineGuards(f.text, f.script, f.s, f.holeIn)
+		f.guardsMemo = &g
+	}
+	return *f.guardsMemo
+}
+
+// lineGuards are the shell.LineGuards of script, a script of s whose text is
+// text, with no ${{ }} in their test (holeIn): the runner writes the regular
+// expression there, which may admit anything. Only bash is known to have [[:
+// sh is dash on the Ubuntu runners and in many images.
+func lineGuards(text string, script *shell.Script, s *Sink, holeIn func(start, end int) bool) []shell.LineGuard {
+	return slices.DeleteFunc(shell.LineGuards(text, script.List), func(g shell.LineGuard) bool {
+		return holeIn(g.Test.Start, g.Test.End) || g.BashOnly && (s.Shell != ShellBash || s.ContainerDefault)
+	})
+}
+
 // commandsWritten is whether each :: and ##[ of text starts a workflow
 // command whose name and properties are written out, up to the :: or the ]
 // after them. Where one does not (echo "::$LEVEL::x", echo "::set-output

@@ -230,7 +230,7 @@ func (c scope) fileCommands(s *Sink) {
 	}
 	sc := c.readSink(s).Script
 	f.vis = c.scripts.Visibility(f.script, sc)
-	f.guards = lineGuards(f.script, sc, s.Shell, func(start, end int) bool {
+	f.guards = lineGuards(f.script, sc, s, func(start, end int) bool {
 		return slices.ContainsFunc(f.holes, func(h shell.Span) bool { return h.Start < end && start < h.End })
 	})
 	s.CallsNotRead.Join(f.vis.CallsNotRead())
@@ -242,6 +242,7 @@ func (c scope) fileCommands(s *Sink) {
 		Visibility:  f.vis,
 	})
 	cases := casesOf(sc.List)
+	logged := f.loggedInCases(sc.List)
 	for _, file := range []analysis.EnvironmentFile{analysis.EnvironmentFileEnv, analysis.EnvironmentFileOutput, analysis.EnvironmentFilePath} {
 		r := &lineReader{f: f, file: file}
 		for i := range writes {
@@ -293,13 +294,14 @@ func (c scope) fileCommands(s *Sink) {
 		for _, c := range cases {
 			// what case writes is not read: a value of the attacker in its
 			// patterns and arms may be written. One in its subject is only
-			// compared with the patterns.
+			// compared with the patterns, and one that an arm only prints to
+			// the log is not written to the file.
 			sp := c.Span()
 			rest := sp
 			if c.Subject != nil && f.onlyCompared(*c.Subject) {
 				rest.Start = c.Subject.Span.End
 			}
-			if strings.Contains(f.script[sp.Start:sp.End], file.String()) && f.taintedText(file == analysis.EnvironmentFilePath, rest) {
+			if strings.Contains(f.script[sp.Start:sp.End], file.String()) && f.taintedText(file == analysis.EnvironmentFilePath, rest, logged...) {
 				f.gap(file, analysis.InconclusiveWriteWriterUnknown, sp)
 			}
 		}
@@ -427,6 +429,118 @@ func casesOf(cs []shell.Command) []*shell.Compound {
 	return out
 }
 
+// maxCaseDepth is how deep cases in the arms of cases are read
+// (loggedInCases), each from its own text again.
+const maxCaseDepth = 8
+
+// loggedInCases are the commands in the arms of the cases of cs, the
+// commands of a script, that only print to the log: an echo or a printf
+// whose words are text and values of variables, and whose standard output is
+// the log the script inherits. A value in one goes to no file and to no
+// variable. Every other command of an arm (an assignment, a function, a
+// command of a pipeline) may give the value to a write, and is not one. There
+// are none where the script may point its output elsewhere with an exec, or
+// has a function named echo or printf: an exec or a function in an arm is
+// not in the tree.
+func (f *fileScan) loggedInCases(cs []shell.Command) []shell.Span {
+	if strings.Contains(f.script, "exec") {
+		return nil
+	}
+	var out []shell.Span
+	redefined := false
+	var read func(cs []shell.Command, depth int)
+	read = func(cs []shell.Command, depth int) {
+		redirected := 0 // how many compound commands with redirects are around
+		shell.Walk(f.script, cs, shell.Enclosing{}, shell.Visitor{
+			Descriptors: &shell.DescriptorReading{},
+			Command: func(c shell.Command, at shell.Enclosing) bool {
+				toLog := at.Stdout == shell.StdoutLog && at.Func == nil && redirected == 0
+				switch x := c.(type) {
+				case *shell.FuncDef:
+					n, ok := shell.Literal(f.script, x.Name)
+					redefined = redefined || !ok || n == "echo" || n == "printf"
+				case *shell.Simple:
+					if depth > 0 && toLog && f.onlyPrints(x) {
+						out = append(out, x.Span())
+					}
+				case *shell.Compound:
+					if len(x.Redirects) > 0 {
+						redirected++
+					}
+					if x.Kind != shell.CompoundCase || !toLog || len(x.Redirects) > 0 || depth == maxCaseDepth {
+						break
+					}
+					arms, _ := shell.CaseArms(f.script, x)
+					for _, arm := range arms {
+						read(arm, depth+1)
+					}
+				}
+				return true
+			},
+			Leave: func(c shell.Command, _ shell.Enclosing) {
+				if x, ok := c.(*shell.Compound); ok && len(x.Redirects) > 0 {
+					redirected--
+				}
+			},
+		})
+	}
+	read(cs, 0)
+	if redefined {
+		return nil
+	}
+	return out
+}
+
+// onlyPrints is whether the simple command x only writes its words to the
+// standard output or error it inherits, or to /dev/null: echo or printf (not
+// printf -v, which assigns a variable), with words that run no command and
+// assign no variable.
+func (f *fileScan) onlyPrints(x *shell.Simple) bool {
+	if len(x.Words) == 0 || len(x.Assigns) > 0 {
+		return false
+	}
+	switch n, ok := shell.Literal(f.script, x.Words[0]); {
+	case !ok || n != "echo" && n != "printf":
+		return false
+	case n == "printf" && !(len(x.Words) > 1 && f.printfFormat(x.Words[1])):
+		return false
+	}
+	for _, w := range x.Words[1:] {
+		if !f.onlyCompared(w) {
+			return false
+		}
+	}
+	for _, r := range x.Redirects {
+		t, ok := shell.Literal(f.script, r.Target)
+		switch {
+		case !ok:
+			return false
+		case r.Op == shell.RedirDupOut && (t == "1" || t == "2"):
+		case (r.Op == shell.RedirOut || r.Op == shell.RedirAppend) && (t == "/dev/null" || t == "/dev/stdout" || t == "/dev/stderr"):
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+// printfFormat is whether the first argument w of a printf is its format
+// and no option: it starts with text of the script that is not a -, nor a
+// brace expansion that may give one.
+func (f *fileScan) printfFormat(w shell.Word) bool {
+	if len(w.Parts) == 0 {
+		return false
+	}
+	p := w.Parts[0]
+	for _, h := range f.holes {
+		if h.Start == p.Span.Start {
+			return false
+		}
+	}
+	t, ok := shell.Literal(f.script, shell.Word{Span: p.Span, Parts: w.Parts[:1]})
+	return ok && t != "" && t[0] != '-' && t[0] != '{'
+}
+
 // onlyCompared is whether the subject w of a case gives its value to the
 // comparison with the patterns and to nothing else: every part is literal
 // text (a ${{ }} is, Masked), or a parameter whose expansion runs no command and assigns
@@ -460,12 +574,16 @@ func substitution(env *shell.ExecutionEnvironment) bool {
 
 // taintedText is whether a ${{ }} inside sp, or a parameter of its bytes
 // read as tokens of commands (shell.TextParams), may be what an attacker writes to
-// file: for what the tree does not read.
-func (f *fileScan) taintedText(any bool, sp shell.Span) bool {
-	if f.taintedIn(any, sp, nil) {
+// file: for what the tree does not read. What is inside a span of but does
+// not count.
+func (f *fileScan) taintedText(any bool, sp shell.Span, but ...shell.Span) bool {
+	if f.taintedIn(any, sp, nil, but...) {
 		return true
 	}
 	for _, p := range shell.TextParams(f.script, sp) {
+		if within(p.Span, but) {
+			continue
+		}
 		if r, ok := f.varRef(p.Name.String()); ok && taintedFor(any, r) {
 			return true
 		}
@@ -575,10 +693,11 @@ func (c scope) envRef(name string) (ExprRef, bool) {
 }
 
 // taintedIn is whether a ${{ }} inside sp, or a parameter of cmds, may be
-// what an attacker writes to file.
-func (f *fileScan) taintedIn(any bool, sp shell.Span, cmds []shell.Command) bool {
+// what an attacker writes to file. A ${{ }} inside a span of but does not
+// count.
+func (f *fileScan) taintedIn(any bool, sp shell.Span, cmds []shell.Command, but ...shell.Span) bool {
 	for h, hs := range f.holes {
-		if hs.Start >= sp.Start && hs.End <= sp.End {
+		if hs.Start >= sp.Start && hs.End <= sp.End && !within(hs, but) {
 			for _, ri := range f.refsOfHole(h) {
 				if taintedFor(any, f.s.Refs[ri]) {
 					return true
@@ -592,6 +711,11 @@ func (f *fileScan) taintedIn(any bool, sp shell.Span, cmds []shell.Command) bool
 		}
 	}
 	return false
+}
+
+// within is whether sp is inside one of the spans in.
+func within(sp shell.Span, in []shell.Span) bool {
+	return slices.ContainsFunc(in, func(x shell.Span) bool { return x.Start <= sp.Start && sp.End <= x.End })
 }
 
 // paramsThrough are the parameters of cmds and of the bodies of the

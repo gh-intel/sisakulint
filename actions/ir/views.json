@@ -350,6 +350,7 @@
         "job.environment",
         "job.automatic-approval",
         "job.token-write",
+        "job.limited-writes",
         "job.secrets"
       ],
       "fixes": []
@@ -666,6 +667,14 @@
       "fixes": []
     },
     {
+      "name": "UnprotectedDefaultBranch",
+      "doc": "UnprotectedDefaultBranch is what unprotected-default-branch reads.",
+      "fields": [
+        "workflow-on.written"
+      ],
+      "fixes": []
+    },
+    {
       "name": "UnsecureCommands",
       "doc": "UnsecureCommands is what unsecure-commands reads.",
       "fields": [
@@ -714,6 +723,7 @@
         "checkout-site.pr-code-on",
         "checkout-site.dispatch-on",
         "checkout-site.dispatch-input",
+        "checkout-site.dispatch-privileged",
         "checkout-site.guard",
         "checkout-site.sha",
         "checkout-site.approval",

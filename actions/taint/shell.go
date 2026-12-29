@@ -25,7 +25,7 @@ func (s Shell) String() string { return shellNames[s] }
 // setShell sets the Shell and XTrace of the run of s.
 func (s *Sink) setShell(w *workflow.Workflow) {
 	inv := ShellInvocationOf(w, s.Job, s.Step)
-	s.Shell, s.XTrace = inv.Shell, inv.XTrace
+	s.Shell, s.XTrace, s.ContainerDefault = inv.Shell, inv.XTrace, inv.ContainerDefault
 }
 
 // ShellOf is the shell the run of the step s of job runs in:
@@ -44,6 +44,11 @@ type ShellInvocation struct {
 	XTrace          bool
 	OptionWords     []string
 	PositionalWords []string
+	// ContainerDefault is whether the job has a container and no shell is
+	// written: the runner then starts sh, and does not look for bash
+	// (https://github.com/actions/runner/blob/55f52e57985ab40b2bce0e5747564787525abaae/src/Runner.Worker/Handlers/ScriptHandler.cs#L95),
+	// though Shell is the one of a job with no container.
+	ContainerDefault bool
 }
 
 // ShellInvocationOf is the ShellInvocation of the run of the step s of job:
@@ -86,7 +91,7 @@ func ShellInvocationOf(w *workflow.Workflow, job *workflow.Job, s workflow.Step)
 	case job == nil:
 		return ShellInvocation{}
 	case strings.HasPrefix(label, "ubuntu-"), strings.HasPrefix(label, "macos-"):
-		return ShellInvocation{Shell: ShellBash, OptionWords: []string{"-e"}}
+		return ShellInvocation{Shell: ShellBash, OptionWords: []string{"-e"}, ContainerDefault: job.Container.Status != workflow.Absent}
 	case strings.HasPrefix(label, "windows-"):
 		return ShellInvocation{Shell: ShellPwsh}
 	}

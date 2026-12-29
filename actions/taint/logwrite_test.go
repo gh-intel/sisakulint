@@ -294,6 +294,7 @@ func TestLogWritesCheckedSh(t *testing.T) {
 			{"default", src("", ""), c.bash},
 			{"sh", src("", "        shell: sh\n"), c.sh},
 			{"defaults sh", src("defaults: {run: {shell: sh}}\n", ""), c.sh},
+			{"container", strings.Replace(src("", ""), "    steps:", "    container: debian:12\n    steps:", 1), c.sh},
 		} {
 			if got := logRefs(t, v.src); len(got) != v.want {
 				t.Errorf("%s: %s\n%q, want %d", v.name, c.run, got, v.want)

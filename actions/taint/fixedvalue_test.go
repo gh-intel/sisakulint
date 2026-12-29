@@ -65,6 +65,23 @@ func TestStepOutputFixedVariable(t *testing.T) {
 		"F=true\ncase \"$X\" in a) G=1;; esac" + writeF,
 		"F=true\nexport G=\"$X\"" + writeF,
 		"log() { echo \"$X\"; }\nF=true\n\"$cmd\" build" + writeF,
+		"status=0\nmake test || status=$?\necho \"v=$status\" >> \"$GITHUB_OUTPUT\"",
+		"make test; echo \"v=$?\" >> \"$GITHUB_OUTPUT\"",
+		"make test; echo v=${?} >> $GITHUB_OUTPUT",
+		"echo \"v=$#\" >> \"$GITHUB_OUTPUT\"",
+		"echo \"v=${#}\" >> \"$GITHUB_OUTPUT\"",
+		"echo \"v=$((1 + 2))\" >> \"$GITHUB_OUTPUT\"",
+		"echo \"v=$((X + (1 * 2)))\" >> \"$GITHUB_OUTPUT\"",
+		"cat <<EOF >> \"$GITHUB_OUTPUT\"\nv=$?-$((X + 1))\nEOF",
+		"printf 'v=%s\\n' \"$?\" >> \"$GITHUB_OUTPUT\"",
+		"F=$((1 + 2))" + writeF,
+		"F=\"$X\"\nF=$((1 + 2))" + writeF,
+		"F=$((X + 1))" + writeF,
+		"F=$(( $(cat f) + 1 ))" + writeF,
+		"F=0\nfor i in a b; do F=$((F + 1)); done" + writeF,
+		"A=$?\nF=\"code $A\"" + writeF,
+		"F=a\nF+=$?" + writeF,
+		"F=1\necho \"v=${F:-$?}\" >> \"$GITHUB_OUTPUT\"",
 	} {
 		if got := stepOutputOf(t, "bash", run); got != "NotControlled" {
 			t.Errorf("%s\n%s", run, got)
@@ -130,6 +147,18 @@ func TestStepOutputVariableNotFixed(t *testing.T) {
 		"F=true\nset_it() { read -r F; }\n\"$c\"" + writeF,
 		"F=true\nout() { echo \"v=$F\" >> \"$GITHUB_OUTPUT\"; }\nout\nF=\"$X\"\n\"$c\"",
 		"PWD=a\ncd \"$X\"\necho \"v=$PWD\" >> \"$GITHUB_OUTPUT\"",
+		"status=0\nmake test || status=$?\nstatus=$(cat f)\necho \"v=$status\" >> \"$GITHUB_OUTPUT\"",
+		"if [ -n \"$TOKEN_A\" ]; then status=$?; fi\necho \"v=${status:-0}\" >> \"$GITHUB_OUTPUT\"",
+		"echo \"v=$?$X\" >> \"$GITHUB_OUTPUT\"",
+		"echo \"v=$1\" >> \"$GITHUB_OUTPUT\"",
+		"echo \"v=$((${{ github.event.issue.title }}))\" >> \"$GITHUB_OUTPUT\"",
+		"F=$((${{ github.event.issue.title }}))" + writeF,
+		"echo \"v=$((cat f) | (cat))\" >> \"$GITHUB_OUTPUT\"", // a $( ) of subshells
+		"F=$((cat f) | (cat))" + writeF,
+		// bash goes on after a $(( )) it cannot evaluate, and F keeps its value
+		"F=\"$X\"\nF=$((X + 1))" + writeF,
+		"F=\"$X\"\nF=\"${G:-$((X + 1))}\"" + writeF,
+		"X=$((X + 1))\necho \"v=$X\" >> \"$GITHUB_OUTPUT\"",
 	} {
 		if got := stepOutputOf(t, "bash", run); got != "Inconclusive step-output-run" {
 			t.Errorf("%s\n%s", run, got)
@@ -141,10 +170,33 @@ func TestStepOutputVariableNotFixed(t *testing.T) {
 	}
 }
 
+// A variable that a step before gives a value keeps it when bash cannot
+// evaluate the $(( )) that assigns it.
+func TestStepOutputNumberAfterEnvironmentFile(t *testing.T) {
+	for write, want := range map[string]string{
+		`echo "F=$X" >> "$GITHUB_ENV"`: "Inconclusive step-output-run",
+		`cat f >> "$GITHUB_ENV"`:       "Inconclusive step-output-run",
+		`echo "G=$X" >> "$GITHUB_ENV"`: "NotControlled",
+	} {
+		check(t, `on: issues
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: `+write+`
+      - id: s
+        run: |
+          F=$((N + 1))
+          echo "v=$F" >> "$GITHUB_OUTPUT"
+      - run: echo "${{ steps.s.outputs.v }}"
+`, false, "run steps.s.outputs.v "+want)
+	}
+}
+
 // The output of a job whose step writes it through such a variable is
 // decided too.
 func TestJobOutputFixedVariable(t *testing.T) {
-	for value, want := range map[string]string{"true": "NotControlled", "$X": "Inconclusive job-output"} {
+	for value, want := range map[string]string{"true": "NotControlled", "$?": "NotControlled", "$((X + 1))": "NotControlled", "$X": "Inconclusive job-output"} {
 		check(t, `on: issues
 jobs:
   a:
@@ -180,43 +232,5 @@ func TestStepOutputFixedVariableChain(t *testing.T) {
 	}
 	if d := time.Since(start); d > 20*time.Second {
 		t.Errorf("took %v", d)
-	}
-}
-
-// An output that is a number the shell makes, or digits that the script has
-// checked, gives nothing whatever an attacker writes.
-func TestStepOutputNumber(t *testing.T) {
-	const writeX = "\necho \"v=$X\" >> \"$GITHUB_OUTPUT\""
-	for run, want := range map[string]string{
-		"F=0\nmake test || F=$?" + writeF:                                       "NotControlled",
-		"make test\necho \"v=$?\" >> \"$GITHUB_OUTPUT\"":                        "NotControlled",
-		"make test\necho v=$? >> $GITHUB_OUTPUT":                                "NotControlled",
-		"echo \"v=$#\" >> \"$GITHUB_OUTPUT\"":                                   "NotControlled",
-		"echo \"v=$((1 + 2))\" >> \"$GITHUB_OUTPUT\"":                           "NotControlled",
-		"echo \"v=n$(( ${#X} * 2 ))\" >> \"$GITHUB_OUTPUT\"":                    "NotControlled",
-		"echo \"v=${#X}\" >> \"$GITHUB_OUTPUT\"":                                "NotControlled",
-		"F=$((1 + 2))" + writeF:                                                 "NotControlled",
-		"F=1\nF=$((F + 1))" + writeF:                                            "NotControlled",
-		"make test\nS=$?\nF=\"code $S\"" + writeF:                               "NotControlled",
-		"[[ \"$X\" =~ ^[1-9][0-9]*$ ]] || exit 1" + writeX:                      "NotControlled",
-		"if [[ \"$X\" =~ ^[0-9]+$ ]]; then" + writeX + "\nfi":                   "NotControlled",
-		"[[ ! $X =~ ^[0-9]+$ ]] && exit 1\nF=$X" + writeF:                       "NotControlled",
-		"F=0\nmake test || F=$(cat f)" + writeF:                                 "Inconclusive step-output-run",
-		"if make test; then F=$?; fi\necho \"v=${F:-0}\" >> \"$GITHUB_OUTPUT\"": "Inconclusive step-output-run",
-		"F=$?\nF+=$X" + writeF:                                                  "Inconclusive step-output-run",
-		"F=$((1 + 2))$X" + writeF:                                               "Inconclusive step-output-run",
-		"F=$(( ${{ matrix.f }} ))" + writeF:                                     "Inconclusive step-output-run",
-		"F=\"$1\"" + writeF:                                                     "Inconclusive step-output-run",
-		"F=\"$*\"" + writeF:                                                     "Inconclusive step-output-run",
-		"echo \"v=${?:+$X}\" >> \"$GITHUB_OUTPUT\"":                             "Inconclusive step-output-run",
-		"[[ $X =~ ^[0-9]+ ]] || exit 1" + writeX:                                "Inconclusive step-output-run",
-		"[[ $X =~ ^[a-z0-9]+$ ]] || exit 1" + writeX:                            "Inconclusive step-output-run",
-		"[[ $X =~ ^[0-9]+$ ]]" + writeX:                                         "Inconclusive step-output-run",
-		"[[ $X =~ ^[0-9]+$ ]] || exit 1\nX=$(cat f)" + writeX:                   "Inconclusive step-output-run",
-		"out() {" + writeX + "\n}\nout\n[[ $X =~ ^[0-9]+$ ]] || exit 1":         "Inconclusive step-output-run",
-	} {
-		if got := stepOutputOf(t, "bash", run); got != want {
-			t.Errorf("%s\n%s, want %s", run, got, want)
-		}
 	}
 }

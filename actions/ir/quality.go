@@ -40,6 +40,22 @@ func (x *IR) allJobTimeouts() []*JobTimeout {
 	return x.jobTimeouts
 }
 
+// allWorkflowOns is the on of the workflow: one, or none for an action.yml.
+func (x *IR) allWorkflowOns() []*WorkflowOn {
+	x.once(SummaryWorkflowOn, func() {
+		w := x.workflow
+		if w == nil {
+			return
+		}
+		at := w.Base
+		if w.On.Status == workflow.Present {
+			at = w.On.Value.Base
+		}
+		x.workflowOns = []*WorkflowOn{{key: keyOf(x.paths, x.input, x.tree, at), at: x.handleOf(at), written: w.On.Status == workflow.Present}}
+	})
+	return x.workflowOns
+}
+
 // allJobNeverTrueIfs are the jobs of the workflow whose own if is false on
 // every event and activity type the workflow starts a run on (job.NeverTrueIf).
 func (x *IR) allJobNeverTrueIfs() []*JobNeverTrueIf {

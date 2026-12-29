@@ -1,0 +1,17 @@
+# situation: the only rule that applies to the default branch, main, is a rule of
+#   a ruleset that requires signed commits.
+# reason: whoever has write access still pushes a signed commit to main without
+#   a review.
+# cause: the repository has no policy (repo.branch-protection-policy), so
+#   the rule takes any protection to do.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: ./sync.sh

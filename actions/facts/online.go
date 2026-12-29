@@ -30,7 +30,7 @@ func OnlineAnswerOf(k Kind) OnlineAnswer {
 	case KindGitRefCommit, KindGitCommitRef, KindGitCommitContains, KindGitCommitTags, KindPackageAdvisories,
 		KindRepoArchived, KindActionRunsUsing, KindActionDefinition, KindWorkflowDefinition, KindWorkflowEnabled:
 		return OnlineAll
-	case KindRepoPublic, KindRepoDefaultTokenWrite, KindRepoEnvironmentProtected, KindRepoAllowForking, KindRepoAllowedActions,
+	case KindRepoPublic, KindRepoDefaultBranchProtection, KindRepoDefaultTokenWrite, KindRepoEnvironmentProtected, KindRepoAllowForking, KindRepoAllowedActions,
 		KindRepoForkPRRunWorkflows, KindRepoForkPRWriteTokens, KindRepoForkPRSecrets,
 		KindRepoConfigurationVariables, KindRepoEnvironmentConfigurationVariables:
 		return OnlineNamedRepository

@@ -1110,6 +1110,11 @@
           "doc": "whether its ref or repository refers to an input of workflow_dispatch"
         },
         {
+          "name": "dispatchPrivileged",
+          "type": "bool",
+          "doc": "when dispatchInput, whether the code that it brings on workflow_dispatch may reach a privilege: its job, or a job that needs it, directly or through other jobs, has a token that may write or whose permissions no one wrote, id-token, a secret, or a runner that is not known to be GitHub's"
+        },
+        {
           "name": "guard",
           "type": "analysis.Guard",
           "doc": "whether its release refuses a fork's code"
@@ -1569,6 +1574,11 @@
           "name": "tokenWrite",
           "type": "analysis.TokenWrite",
           "doc": "whether its GITHUB_TOKEN may write"
+        },
+        {
+          "name": "limitedWrites",
+          "type": "[]analysis.LimitedScope",
+          "doc": "the scopes its GITHUB_TOKEN may write, when its permissions, else the workflow's, write only scopes that change neither the code, a release nor a package (analysis.LimitedScope); none otherwise"
         },
         {
           "name": "writeAll",
@@ -2302,6 +2312,19 @@
           "type": "UsesForm",
           "doc": "how the uses is written apart from how GitHub reads it"
         }
+      ],
+      "fixes": []
+    },
+    {
+      "name": "WorkflowOn",
+      "list": "WorkflowOns",
+      "slug": "workflow-on",
+      "doc": "WorkflowOn is the summary of the on of a workflow, for a finding about the repository, which has no element of its own in a workflow.",
+      "handles": [
+        {"name": "at", "doc": "the on, else the workflow"}
+      ],
+      "fields": [
+        {"name": "written", "type": "bool", "doc": "whether the workflow writes on: GitHub runs no workflow without one"}
       ],
       "fixes": []
     }

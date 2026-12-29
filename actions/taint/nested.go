@@ -25,7 +25,7 @@ func (c scope) nestedScripts(s *Sink) {
 	for _, n := range shell.NestedScripts(f.text, f.script) {
 		x := *s
 		x.nested = n.Text(f.text)
-		x.Shell = ShellSh
+		x.Shell, x.ContainerDefault = ShellSh, false
 		if n.Shell == "bash" {
 			x.Shell = ShellBash
 		}

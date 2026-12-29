@@ -23,8 +23,6 @@ type LineGuard struct {
 	// which a value starts no workflow command of the runner (::name::value,
 	// ##[name]value).
 	CommandFree bool
-	// Digits is whether P admits digits alone, or nothing.
-	Digits bool
 	// BashOnly is whether the script goes on with any value where the shell
 	// has no [[, as dash does: [[ is a command not found there, which is
 	// false, and the ! that makes it true stands inside the [[ ]].
@@ -236,7 +234,7 @@ func matchOf(script string, s *Simple) (g LineGuard, negated, ok bool) {
 	if !regexLineFree(re) {
 		return g, false, false
 	}
-	return LineGuard{Name: v[0].Name, Test: s.span, CommandFree: regexCommandFree(re), Digits: regexDigits(re), BashOnly: negated}, negated, true
+	return LineGuard{Name: v[0].Name, Test: s.span, CommandFree: regexCommandFree(re), BashOnly: negated}, negated, true
 }
 
 // regexCommandFree is whether no string that re matches, of which
@@ -356,53 +354,6 @@ func bracketLineFree(re string, at int) (int, bool) {
 		}
 	}
 	return 0, false
-}
-
-// regexDigits is whether every string that re matches, of which
-// regexLineFree is true, is digits alone: re is of digits, bracket
-// expressions of digits, ranges of digits and [:digit:], groups, | and
-// repetitions of them.
-func regexDigits(re string) bool {
-	digit := func(c byte) bool { return '0' <= c && c <= '9' }
-	in := re[1 : len(re)-1]
-	piece := false // a repetition may come here: at another place its byte may match itself
-	for i := 0; i < len(in); i++ {
-		switch c := in[i]; {
-		case digit(c), c == ')':
-			piece = true
-		case c == '(', c == '|':
-			piece = false
-		case c == '*', c == '+', c == '?':
-			if !piece {
-				return false
-			}
-		case c == '{':
-			n, _, closed := strings.Cut(in[i+1:], "}")
-			from, to, _ := strings.Cut(n, ",")
-			if !piece || !closed || from == "" || strings.Trim(from+to, "0123456789") != "" {
-				return false
-			}
-			i += len(n) + 1
-		case c == '[':
-			for i++; in[i] != ']'; i++ {
-				switch {
-				case strings.HasPrefix(in[i:], "[:digit:]"):
-					i += len("[:digit:]") - 1
-				case !digit(in[i]):
-					return false
-				case in[i+1] == '-':
-					if !digit(in[i+2]) {
-						return false
-					}
-					i += 2
-				}
-			}
-			piece = true
-		default:
-			return false
-		}
-	}
-	return true
 }
 
 func isPunct(c byte) bool {

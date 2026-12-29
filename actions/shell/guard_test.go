@@ -167,33 +167,3 @@ func TestRegexLineFree(t *testing.T) {
 		}
 	}
 }
-
-// TestRegexDigits reads regular expressions of which regexLineFree is true.
-func TestRegexDigits(t *testing.T) {
-	for re, want := range map[string]bool{
-		"^[1-9][0-9]*$":         true,
-		"^[[:digit:]]+$":        true,
-		"^(0|[1-9][0-9]{0,8})$": true,
-		"^[0-9]{2,}$":           true,
-		"^[0-9a]+$":             false,
-		"^[0-9-]+$":             false,
-		"^[0-9.]+$":             false,
-		"^v[0-9]+$":             false,
-		"^-?[0-9]+$":            false,
-		"^[0-9]+\\.[0-9]$":      false,
-		"^*[0-9]$":              false,
-		"^(+)$":                 false,
-		"^{1}$":                 false,
-		"^[0-9]{,$":             false,
-		"^[0-9]{a}$":            false,
-		"^[0-z]$":               false,
-		"^[[:alnum:]]$":         false,
-	} {
-		if !regexLineFree(re) {
-			t.Errorf("%q: not line free", re)
-		}
-		if got := regexDigits(re); got != want {
-			t.Errorf("%q: %v, want %v", re, got, want)
-		}
-	}
-}
