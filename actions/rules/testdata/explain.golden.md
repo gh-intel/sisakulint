@@ -111,7 +111,7 @@
 - env-whole: the whole env (toJSON(env)), or an env whose name is not known, which has what steps set at run time
 - upload-input-unknown: an upload whose with, a line of path, or include-hidden-files is a \${{ }}, or a path not of the workspace: what it takes is not analyzed
 - call-body-unknown: a call of a function after the rule has read the bodies of the functions at 4,096 calls in the script, such as a call after a chain of functions in which each function calls the next function twice (f1() { f0; f0; }; ... f13() { f12; f12; }; f13; w): the rule does not read the bodies of the functions at the calls past the 4,096 calls, so the rule does not decide the assignments, the writes, the prints and the requests in the bodies of the functions at the calls past the 4,096 calls
-- writer-unknown: what a command other than echo, printf and cat writes to the environment file, with what an attacker may control in the arguments of the command or in what a pipe gives the command; and also what the echo of dash writes of a value, what printf writes of a value split into more arguments, a write inside a case statement of the shell, when a pattern or an arm of the case statement holds what an attacker may control; and a write to the environment file that the script names in a way the rule does not read
+- writer-unknown: what a command other than echo, printf and cat writes to the environment file, with what an attacker may control in the arguments of the command or in what a pipe gives the command; and also what the echo of dash writes of a value, what printf writes of a value split into more arguments, a write inside a case statement of the shell, when a pattern or an arm of the case statement holds what an attacker may control (a value that an echo or a printf of an arm only prints to the log does not count); and a write to the environment file that the script names in a way the rule does not read
 - subst-value: a \$( ), \` \` or \$(( )), or \${ } with an operator, written to the environment file with what an attacker may control in it, whose line breaks are not known to be taken out (in envpath-injection a line break is not needed, and the unknown output may also hold a path)
 - exec-redirect: what the script writes after exec sends its output to the environment file
 - after-stop: what the script writes to the environment file after the point where the rule stops following the script
@@ -49418,6 +49418,37 @@ Another rule declares each of these with the same text: the text is under shared
                 case "$T" in
                   urgent:*) echo "urgent=1" >> "$GITHUB_OUTPUT" ;;
                   *) echo "urgent=" >> "$GITHUB_OUTPUT" ;;
+                esac
+      ```
+    - controlled.case-log.yml (workflow, true-negative)
+      ```yaml
+      # situation: on issues opened, one arm of a case writes the constant line
+      #   skip=true to $GITHUB_OUTPUT, and another arm prints a message with the
+      #   title of the issue.
+      # reason: the echo of the title has no redirect, so the title goes to the
+      #   log of the step, and the only line written to the file is constant.
+      # attack-value: github.event.issue.title = "x\nPWNED=1"
+      # attack-run-behavior: STATUS is not set, so the case takes its second arm,
+      #   and echo prints the title to the log; the step writes nothing to
+      #   $GITHUB_OUTPUT, and the runner sets no output PWNED.
+      on:
+        issues:
+          types: [opened]
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - id: check
+              env:
+                T: ${{ github.event.issue.title }}
+              run: |
+                case "$STATUS" in
+                  404)
+                    echo "skip=true" >> "$GITHUB_OUTPUT"
+                    ;;
+                  *)
+                    echo "unknown status for $T"
+                    ;;
                 esac
       ```
     - controlled.closed-on-each-path.yml (workflow, true-negative)

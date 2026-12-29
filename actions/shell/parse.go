@@ -467,6 +467,62 @@ func (p *parser) caseClause() *Compound {
 	return c
 }
 
+// CaseArms are the commands of each arm of the case c of script, with the
+// positions of script, in the order of the arms. The tree does not hold
+// them, so that Walk and the analyses of the tree do not give them: a case
+// among them is in its turn read with CaseArms. It is false for a command
+// that is not a case, and where the arms are not read to esac.
+func CaseArms(script string, c *Compound) ([][]Command, bool) {
+	if c.Kind != CompoundCase || c.Subject == nil {
+		return nil, false
+	}
+	l := &tokenizer{s: script, i: c.Subject.Span.End, end: c.span.End, stack: []lexState{inNormal}, starts: []int{c.Subject.Span.End}, depths: []int{1}}
+	l.frames = []*frame{{wordStart: true}}
+	l.run()
+	if l.poisoned || len(l.stack) != 1 || len(l.pending) > 0 {
+		return nil, false
+	}
+	p := &parser{s: script, toks: l.frames[0].toks, end: c.span.End, err: -1}
+	p.skipNewlines()
+	p.expect("in")
+	var arms [][]Command
+	for {
+		p.skipNewlines()
+		if p.done() {
+			return nil, false
+		}
+		if p.kw(p.i, "esac") {
+			return arms, true
+		}
+		if p.isOp(p.i, opLParen) {
+			p.i++
+		}
+		for {
+			if p.done() || p.tok().kind != tokWord {
+				return nil, false
+			}
+			p.i++
+			if !p.isOp(p.i, opPipe) {
+				break
+			}
+			p.i++
+		}
+		if !p.isOp(p.i, opRParen) {
+			return nil, false
+		}
+		p.i++
+		arms = append(arms, p.list())
+		switch {
+		case p.done():
+			return nil, false
+		case p.isOp(p.i, opCaseEnd):
+			p.i++
+		case !p.kw(p.i, "esac"):
+			return nil, false
+		}
+	}
+}
+
 func (p *parser) funcDef(start int, keyword bool) Command {
 	if keyword {
 		p.i++
