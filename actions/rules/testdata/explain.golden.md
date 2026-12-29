@@ -25097,6 +25097,35 @@ Another rule declares each of these with the same text: the text is under shared
                 key: dist-${{ hashFiles('package-lock.json') }}
       ```
   - true negatives:
+    - saved-checkout.dispatch-own-tag.yml (workflow, true-negative)
+      ```yaml
+      # situation: on workflow_dispatch, the checkout takes the ref refs/tags/<the
+      #   input version> of the repository of the run, and actions/cache/save saves
+      #   node_modules after npm ci.
+      # reason: the input names only a tag of the repository, which only one who can
+      #   write to the repository makes, so what the job saves is made of no code of
+      #   a pull request.
+      # attack-value: inputs.version = "../pull/1/head"
+      # attack-run-behavior: git refuses the refspec
+      #   +refs/tags/../pull/1/head:refs/tags/../pull/1/head that the checkout makes
+      #   of the value, so the checkout fails and nothing is saved.
+      on:
+        workflow_dispatch:
+          inputs:
+            version: {type: string}
+      jobs:
+        build:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4.2.2
+              with:
+                ref: refs/tags/${{ inputs.version }}
+            - run: npm ci
+            - uses: actions/cache/save@v4
+              with:
+                path: node_modules
+                key: modules-${{ hashFiles('package-lock.json') }}
+      ```
     - saved-checkout.yml (workflow, true-negative)
       ```yaml
       # situation: on issue_comment, a job with cache-mode: read checks out the
@@ -25537,7 +25566,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 ### inconclusive
 
-- input-dispatch: an input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. In the key or the path of a cache, an input of the type choice whose options are each written out of ASCII letters, digits and -\_.,:/@+= alone gives no such place, and an input of the type boolean gives no such place, when workflow_call declares no input of the same name: GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), GitHub refuses a dispatch whose value of an input of the type boolean is not true or false (HTTP 422, observed on 2026-12-28 with the REST API, also for a default that is not true or false), and an input of either type is empty on a run of another event. GitHub does not check the value of an input of the type number (observed on 2026-12-28 with the REST API), so an input of the type number gives the place. In the ref or the repository of a checkout, an input of the type choice gives the place still: an option names a ref, and the rule does not read the code of the ref
+- input-dispatch: an input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. In the key or the path of a cache, an input of the type choice whose options are each written out of ASCII letters, digits and -\_.,:/@+= alone gives no such place, and an input of the type boolean gives no such place, when workflow_call declares no input of the same name: GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), GitHub refuses a dispatch whose value of an input of the type boolean is not true or false (HTTP 422, observed on 2026-12-28 with the REST API, also for a default that is not true or false), and an input of either type is empty on a run of another event. GitHub does not check the value of an input of the type number (observed on 2026-12-28 with the REST API), so an input of the type number gives the place. In the ref or the repository of a checkout, an input of the type choice gives the place still: an option names a ref, and the rule does not read the code of the ref. A ref that starts with the literal refs/tags/, or with a format whose text starts so, in a checkout of the repository of the run, gives no such place: the input then names only a tag of the repository, which only one who can write to the repository makes
   - disposition: limitation (decided by: dispatcher)
   - example: input-dispatch.yml (workflow, inconclusive)
     ```yaml
@@ -74657,6 +74686,30 @@ Another rule declares each of these with the same text: the text is under shared
                 ref: ${{ github.event.check_suite.after }}
             - run: npm ci
       ```
+    - executed.dispatch-own-tag.yml (workflow, true-negative)
+      ```yaml
+      # situation: on workflow_dispatch, the checkout takes the ref refs/tags/<the
+      #   input version> of the repository of the run, and npm ci runs.
+      # reason: the input names only a tag of the repository, which only one who can
+      #   write to the repository makes, so the checkout brings no code of a pull
+      #   request.
+      # attack-value: inputs.version = "../pull/1/head"
+      # attack-run-behavior: git refuses the refspec
+      #   +refs/tags/../pull/1/head:refs/tags/../pull/1/head that the checkout makes
+      #   of the value, so the checkout fails and npm ci does not run.
+      on:
+        workflow_dispatch:
+          inputs:
+            version: {type: string}
+      jobs:
+        build:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4.2.2
+              with:
+                ref: refs/tags/${{ inputs.version }}
+            - run: npm ci
+      ```
     - executed.failure-never-true.yml (workflow, true-negative)
       ```yaml
       # situation: the workflow runs on pull_request_target; the if of the job
@@ -75651,7 +75704,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 ### inconclusive
 
-- input-dispatch: a checkout whose ref or repository has a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or with other values: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run
+- input-dispatch: a checkout whose ref or repository has a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or with other values: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. A ref that starts with the literal refs/tags/, or with a format whose text starts so, in a checkout of the repository of the run, gives no such place: the input then names only a tag of the repository, which only one who can write to the repository makes
   - disposition: limitation (decided by: dispatcher)
   - example: input-dispatch.yml (workflow, inconclusive)
     ```yaml
