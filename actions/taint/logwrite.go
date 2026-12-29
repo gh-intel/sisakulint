@@ -145,6 +145,17 @@ func (c scope) unsecureCommands(s *Sink, f *secretFlow) {
 			}
 		}
 	}
+	// a value that the script has checked with a regular expression that
+	// admits no character a command needs, on every path to where it is
+	// printed (shell.LineGuard), holds no command
+	var guards []shell.LineGuard
+	if commandsWritten(f.text) {
+		guards = f.lineGuards()
+	}
+	inFunc := false
+	checked := func(p *shell.Part) bool {
+		return !inFunc && wholeValue(*p) && f.funcAt(p.Span.Start) == nil && shell.LineGuardHolds(guards, p.Name, p.Span, func(g shell.LineGuard) bool { return g.CommandFree })
+	}
 	var param func(p *shell.Part)
 	param = func(p *shell.Part) {
 		if x := p.Param; x != nil {
@@ -163,7 +174,7 @@ func (c scope) unsecureCommands(s *Sink, f *secretFlow) {
 		if r, ok := c.varRef(name); ok {
 			// what the script assigns is not the value of env, but counts
 			assigned := f.assigned(name, p.Span.Start)
-			add(LogWrite{RefIndex: -1, Var: p.Name, Env: r, Span: expr.Span{Start: p.Span.Start, End: p.Span.End}, Name: "$" + name}, assigned || r.Verdict == analysis.NotControlled)
+			add(LogWrite{RefIndex: -1, Var: p.Name, Env: r, Span: expr.Span{Start: p.Span.Start, End: p.Span.End}, Name: "$" + name}, assigned || r.Verdict == analysis.NotControlled || checked(p))
 		}
 	}
 	parts := func(ps []shell.Part) {
@@ -245,6 +256,7 @@ func (c scope) unsecureCommands(s *Sink, f *secretFlow) {
 		}})
 	}
 	for _, w := range f.logWrites() {
+		inFunc = w.InFunc
 		for _, o := range w.Out {
 			switch o.Kind {
 			case shell.OutHole:
@@ -260,6 +272,7 @@ func (c scope) unsecureCommands(s *Sink, f *secretFlow) {
 			}
 		}
 	}
+	inFunc = false
 	for _, x := range f.traced() {
 		for _, w := range shell.Words(x) {
 			parts(w.Parts)
@@ -274,6 +287,37 @@ func (c scope) unsecureCommands(s *Sink, f *secretFlow) {
 			s.LogWrites = append(s.LogWrites, p.w)
 		}
 	}
+}
+
+// commandsWritten is whether each :: and ##[ of text starts a workflow
+// command whose name is written out, up to the blank, the :: or the ] after
+// it. Where one does not (echo "::$LEVEL::x"), a value with no : and no [
+// may name the command.
+func commandsWritten(text string) bool {
+	for i := 0; i < len(text); {
+		n := 0
+		switch {
+		case strings.HasPrefix(text[i:], "::"):
+			n = 2
+		case strings.HasPrefix(text[i:], "##["):
+			n = 3
+		default:
+			i++
+			continue
+		}
+		rest, _, _ := strings.Cut(text[i+n:], "\n")
+		name := strings.TrimLeft(rest, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-")
+		end := "::"
+		if n == 3 {
+			end = "]"
+		}
+		j := strings.Index(name, end)
+		if len(name) == len(rest) || j < 0 || j > 0 && name[0] != ' ' {
+			return false
+		}
+		i += n + len(rest) - len(name) + j + len(end)
+	}
+	return true
 }
 
 // copiesInput is whether x writes its standard input as it is: cat and tee

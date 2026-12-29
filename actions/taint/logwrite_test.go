@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/gh-intel/sisakulint/actions/analysis"
@@ -214,5 +215,49 @@ func TestLogWritesStepID(t *testing.T) {
 	}
 	if want := []sink{{1, true, false}}; !slices.Equal(got, want) {
 		t.Errorf("composite: got %v, want %v", got, want)
+	}
+}
+
+// TestLogWritesChecked: a value that the script has checked to hold no
+// character of a workflow command is not one, and the near misses are.
+func TestLogWritesChecked(t *testing.T) {
+	const digits = "[[ \"$TITLE\" =~ ^[1-9][0-9]*$ ]] || exit 1\n"
+	const word = "[[ $TITLE =~ ^[a-z-]+$ ]] || exit 1\n"
+	for _, c := range []struct {
+		run  string
+		want int
+	}{
+		{digits + "echo \"build $TITLE is ready\"", 0},
+		{digits + "echo \"$TITLE\"", 0},
+		{digits + "echo \"::notice::build ${TITLE} is ready\"", 0},
+		{digits + "echo \"::error file=a,line=1::$TITLE\"", 0},
+		{digits + "echo \"##[group]$TITLE\"", 0},
+		{digits + "echo \"$(echo \"$TITLE\")\"", 0},
+		{"if [[ ! $TITLE =~ ^[a-z-]+$ ]]; then exit 1; fi\necho $TITLE", 0},
+		{"if [[ $TITLE =~ ^[0-9]+$ ]]; then echo \"$TITLE\"; else exit 1; fi", 0},
+		{digits + "set -x\ngit log --grep \"$TITLE\" > f", 0},
+		{digits + "TITLE=$(cat f)$TITLE; echo \"$TITLE\"", 0}, // assigned: the undetected form script-var
+		// still written
+		{"echo \"$TITLE\"", 1},
+		{"[[ $TITLE =~ ^[0-9]+ ]] || exit 1\necho \"$TITLE\"", 1},
+		{"[[ $TITLE =~ [0-9]+$ ]] || exit 1\necho \"$TITLE\"", 1},
+		{"[[ $TITLE =~ ^[[:print:]]+$ ]] || exit 1\necho \"$TITLE\"", 1},
+		{"[[ $TITLE =~ ^[a-z:]+$ ]] || exit 1\necho \"$TITLE\"", 1},
+		{"[[ $TITLE =~ ^[[:print:]]+$ ]] || exit 1\necho \"build $TITLE\"", 1}, // ##[ is read anywhere in the line
+		{"if ! [[ $TITLE =~ ^[0-9]+$ ]]; then echo \"bad: $TITLE\"; exit 1; fi", 1},
+		{"if [[ $TITLE =~ ^[0-9]+$ ]]; then :; else echo \"$TITLE\"; fi", 1},
+		{word + "echo \"::$TITLE::/x\"", 1},
+		{word + "printf '::%s::/x' \"$TITLE\"", 1},
+		{word + "printf '%s%s%s' :: \"$TITLE\" ::/x", 1},
+		{word + "echo \"##[$TITLE]/x\"", 1},
+		{"[[ $TITLE =~ ^${{ matrix.re }}$ ]] || exit 1\necho \"$TITLE\"", 1},
+		{"set -x\n" + digits + "echo ok", 1}, // the trace of the check
+		{"p() { echo \"$TITLE\"; }\np\n" + digits + "p", 1},
+	} {
+		src := "on: issues\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - id: s\n        env:\n          TITLE: ${{ github.event.issue.title }}\n        run: |\n          " +
+			strings.ReplaceAll(c.run, "\n", "\n          ") + "\n      - run: echo next\n"
+		if got := logRefs(t, src); len(got) != c.want {
+			t.Errorf("%s\n%q, want %d", c.run, got, c.want)
+		}
 	}
 }

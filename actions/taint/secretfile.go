@@ -205,7 +205,7 @@ func (r *lineSplitter) piece(o shell.Out) {
 	case shell.OutUnknown:
 		r.secrets = append(r.secrets, r.f.writerSecrets(o)...)
 	}
-	r.other = r.other || o.Kind != shell.OutHole && !(o.Kind == shell.OutParam && r.f.fixedParam(*o.Part))
+	r.other = r.other || o.Kind != shell.OutHole && !((o.Kind == shell.OutParam || o.Kind == shell.OutOpaque && o.Part != nil) && r.f.fixedParam(*o.Part))
 	r.headEnd = true
 }
 

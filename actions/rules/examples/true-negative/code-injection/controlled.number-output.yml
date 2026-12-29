@@ -1,0 +1,30 @@
+# situation: on issues, the step s writes its outputs from $?, $#, $(( ))
+#   and the title of the issue checked to be digits, and the next step
+#   puts the outputs into its script by ${{ }}.
+# reason: each value is a number that the shell makes, or digits that the
+#   check let through, whatever the title holds.
+# attack-value: github.event.issue.title = "1; echo PWNED"
+# attack-run-behavior: the title does not match ^[0-9]+$, so the script
+#   writes no output n, and the next step runs echo 0 0 3 with nothing of
+#   the title.
+on:
+  issues:
+    types: [opened]
+permissions: {}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - id: s
+        env:
+          T: ${{ github.event.issue.title }}
+        run: |
+          status=0
+          true || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          echo "args=$#" >> "$GITHUB_OUTPUT"
+          echo "sum=$((1 + 2))" >> "$GITHUB_OUTPUT"
+          if [[ "$T" =~ ^[0-9]+$ ]]; then
+            echo "n=$T" >> "$GITHUB_OUTPUT"
+          fi
+      - run: echo ${{ steps.s.outputs.status }} ${{ steps.s.outputs.args }} ${{ steps.s.outputs.sum }} ${{ steps.s.outputs.n }}

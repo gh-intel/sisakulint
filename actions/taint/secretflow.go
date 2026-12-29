@@ -110,6 +110,7 @@ type secretFlow struct {
 	values map[any][]seg
 	// unfollowedMemo is unfollowed, once read
 	unfollowedMemo *unfollowedNames
+	guardsMemo     *[]shell.LineGuard // lineGuards, once read
 }
 
 // memoEntry is an answer read once, with the cuts its read met, which a

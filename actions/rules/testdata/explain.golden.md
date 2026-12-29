@@ -96,11 +96,11 @@
 - label-base-branch: a job on pull_request_target with the activity type labeled, where the run of the job starts when a workflow of the repository of the job adds a label to the pull request of an attacker by running actions/labeler with a token other than the GITHUB_TOKEN (a label that a step adds with a token other than the GITHUB_TOKEN starts a run with the activity type labeled), where actions/labeler adds the label only when the name of the base branch of the pull request matches the configuration of actions/labeler: the attacker chooses the base branch among the branches of the repository, and the linter does not know the branches of the repository
 - label-set: a job on pull_request_target with the activity type labeled, where the run of the job starts when a workflow of the repository of the job adds a label to the pull request of an attacker by running actions/labeler with a token other than the GITHUB_TOKEN (a label that a step adds with a token other than the GITHUB_TOKEN starts a run with the activity type labeled), where the if of the job requires both the label that starts the run and another label, and one run of actions/labeler adds both labels: GitHub's documents do not say, and the authors of the rule did not observe, whether the labels of the pull request in the payload of the labeled run include the other label
 - labeler-unknown: a job on pull_request_target with the activity type labeled, where the run of the job starts when a workflow of the repository of the job adds a label to the pull request of an attacker by running actions/labeler with a token other than the GITHUB_TOKEN (a label that a step adds with a token other than the GITHUB_TOKEN starts a run with the activity type labeled), where the linter does not know at least one of the following: the release of actions/labeler; the path or the syntax of the configuration of actions/labeler; the pull request that actions/labeler labels; the source of the token of actions/labeler; whether a step of actions/checkout before the step of actions/labeler checks out the code of the pull request of the attacker; whether the step of actions/checkout runs; whether the step of actions/checkout fails and stops the job; when the if of the step of actions/labeler is true only when a step that runs before the step of actions/labeler, in the job that runs actions/labeler, has failed or the run of the workflow that runs actions/labeler is cancelled (for example, if: failure()), in a job where a step before the step of actions/labeler whose continue-on-error is not the literal true, the container or a service of the job, or the pre step of an action of any step of the job (before or after the step of actions/labeler) can fail the job, whether the attacker can make a step that runs before the step of actions/labeler fail, or can make the run of the workflow that runs actions/labeler cancelled; when the if of the job that runs actions/labeler, or the if of a job that the job that runs actions/labeler depends on through the needs key (directly or through other jobs), is true only when a job that the job with the if depends on through the needs key has not succeeded or the run of the workflow that runs actions/labeler is cancelled (for example, if: failure()), whether the attacker can make a job that the job with the if depends on through the needs key fail, be skipped, or be cancelled, or can make the run of the workflow that runs actions/labeler cancelled; or, when the step of actions/labeler has an if that runs the step of actions/labeler only in a cancelled run, such as cancelled(), whether the attacker can make the run of the workflow that runs actions/labeler cancelled
-- step-output-run: the output of a step that runs a script (steps.&lt;id>.outputs), which the script writes to \$GITHUB_OUTPUT, unless the script writes the output only as literal text, shell variables to which the script assigns only literal text (on every path to the write, by assignments that the rule follows: not in a case, nor in a script that runs eval, source or trap), and \${{ }} of which no reference is one that an attacker controls or one that is inconclusive
+- step-output-run: the output of a step that runs a script (steps.&lt;id>.outputs), which the script writes to \$GITHUB_OUTPUT, unless the script writes the output only as literal text, numbers that the shell makes (\$?, \$#, \$(( ))), a variable that the script has checked with &#91;&#91; \$V =\~ ^...\$ ]] to hold digits alone, shell variables to which the script assigns only such values (on every path to the write, by assignments that the rule follows: not in a case, nor in a script that runs eval, source or trap), and \${{ }} of which no reference is one that an attacker controls or one that is inconclusive
 - step-output-local-action: the output of a step that uses a local action (./, in the workspace of the job, which is the repository that the job checks out; \$/, the repository of the action)
 - step-output-remote-action: the output of a step that uses an action of another repository
 - step-output-docker: the output of a step that runs a Docker image (docker://), which the image writes at run time
-- job-output: the output of another job of the workflow (needs.&lt;id>.outputs), unless the value of the output in jobs.&lt;id>.outputs is literal text and outputs of steps that run a script, and each of the scripts writes the output of the step only as literal text, shell variables to which the script assigns only literal text (on every path to the write, by assignments that the rule follows: not in a case, nor in a script that runs eval, source or trap), and \${{ }} of which no reference is one that an attacker controls or one that is inconclusive
+- job-output: the output of another job of the workflow (needs.&lt;id>.outputs), unless the value of the output in jobs.&lt;id>.outputs is literal text and outputs of steps that run a script, and each of the scripts writes the output of the step only as literal text, numbers that the shell makes (\$?, \$#, \$(( ))), a variable that the script has checked with &#91;&#91; \$V =\~ ^...\$ ]] to hold digits alone, shell variables to which the script assigns only such values (on every path to the write, by assignments that the rule follows: not in a case, nor in a script that runs eval, source or trap), and \${{ }} of which no reference is one that an attacker controls or one that is inconclusive
 - job-output-local-call: the output of a job that calls a reusable workflow of the same repository
 - job-output-remote-call: the output of a job that calls a reusable workflow of another repository
 - input-dispatch: an input of workflow_dispatch (inputs, github.event.inputs): whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. An input of the type choice whose options are each written out of ASCII letters, digits and -\_.,:/@+= alone gives no such place, and an input of the type boolean gives no such place, when workflow_call declares no input of the same name: GitHub refuses a dispatch whose value of an input of the type choice is not one of the options of the input (HTTP 422, observed on 2026-12-01 with gh workflow run and with the REST API, also for a default that is not one of the options), GitHub refuses a dispatch whose value of an input of the type boolean is not true or false (HTTP 422, observed on 2026-12-28 with the REST API, also for a default that is not true or false), and an input of either type is empty on a run of another event. GitHub does not check the value of an input of the type number (observed on 2026-12-28 with the REST API), so an input of the type number gives the place
@@ -154,7 +154,7 @@
 - branch-not-run: an assignment in a branch of if, after && or ||, in the body of a loop, or in the body of a function called there, that bash does not run (if false; then s=\$KEY; fi): the rule does not read the value of a condition, so the rule reads the assignment as one that may run, and reads the variable as one that may hold the value of the assignment
 - tr-in-substitution: a \${{ }} written in a \$( ) whose tr takes out the line breaks: the whole substitution is read as the attacker's value
 - own-random-delimiter: a heredoc delimiter the author made random, such as D=\$(uuidgen): the rule accepts as random only the delimiter of its own fix, ghadelimiter\_ and 16 random bytes in hex set in a variable before the heredoc, and still reports a random delimiter of another form
-- guard-not-read: a value the script tests before the write and exits on a value with a line break, in a form other than &#91;&#91; \$V =\~ ^...\$ ]] with exit at the top of the script (if ! &#91;&#91; ]]; then ...; exit; fi, or &#91;&#91; ]] || exit) whose regular expression is written out and matches no line break: a case (case "\$T" in \*&#91;!0-9]\*) exit 1;; esac), a regular expression held in a variable (&#91;&#91; \$T =\~ \$re ]]), a test inside a function or a branch, or a script that may set the variable again after the test (eval, source, a function, a trap): the rule reads the value as the attacker's
+- guard-not-read: a value the script tests before the write and exits on a value with a line break, in a form other than a &#91;&#91; \$V =\~ ^...\$ ]] at the top of the script that exits when the value does not match (if ! &#91;&#91; ]]; then ...; exit; fi, &#91;&#91; ]] || exit, or either with the ! inside the &#91;&#91; ]]), or whose then holds the write (if &#91;&#91; ]]; then ...; fi), and whose regular expression is written out and matches no line break: a case (case "\$T" in \*&#91;!0-9]\*) exit 1;; esac), a regular expression held in a variable (&#91;&#91; \$T =\~ \$re ]]), a test inside a function or a branch, or a script that may set the variable again after the test (eval, source, a function, a trap): the rule reads the value as the attacker's
 - stopped-commands: a value printed between ::stop-commands::TOKEN and ::TOKEN::, where TOKEN is a value the step chooses at random for each run, and the runner reads no command
 
 ## action-list
@@ -30020,6 +30020,39 @@ Another rule declares each of these with the same text: the text is under shared
           steps:
             - run: echo "${{ github.head_ref }}"
       ```
+    - controlled.number-output.yml (workflow, true-negative)
+      ```yaml
+      # situation: on issues, the step s writes its outputs from $?, $#, $(( ))
+      #   and the title of the issue checked to be digits, and the next step
+      #   puts the outputs into its script by ${{ }}.
+      # reason: each value is a number that the shell makes, or digits that the
+      #   check let through, whatever the title holds.
+      # attack-value: github.event.issue.title = "1; echo PWNED"
+      # attack-run-behavior: the title does not match ^[0-9]+$, so the script
+      #   writes no output n, and the next step runs echo 0 0 3 with nothing of
+      #   the title.
+      on:
+        issues:
+          types: [opened]
+      permissions: {}
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - id: s
+              env:
+                T: ${{ github.event.issue.title }}
+              run: |
+                status=0
+                true || status=$?
+                echo "status=$status" >> "$GITHUB_OUTPUT"
+                echo "args=$#" >> "$GITHUB_OUTPUT"
+                echo "sum=$((1 + 2))" >> "$GITHUB_OUTPUT"
+                if [[ "$T" =~ ^[0-9]+$ ]]; then
+                  echo "n=$T" >> "$GITHUB_OUTPUT"
+                fi
+            - run: echo ${{ steps.s.outputs.status }} ${{ steps.s.outputs.args }} ${{ steps.s.outputs.sum }} ${{ steps.s.outputs.n }}
+      ```
     - controlled.object-reference.yml (workflow, true-negative)
       ```yaml
       # situation: on a push, a step writes the head commit into a run by
@@ -43463,6 +43496,35 @@ Another rule declares each of these with the same text: the text is under shared
                 out=/dev/null
                 echo "V=$V" >> "$out"
       ```
+    - controlled.regex-branch.yml (workflow, true-negative)
+      ```yaml
+      # situation: on issues, the step s writes the title of the issue to
+      #   $GITHUB_ENV only inside the then of if [[ "$T" =~ ^[1-9][0-9]*$ ]].
+      # reason: bash matches ^ and $ only at the ends of the whole value
+      #   (regcomp without REG_NEWLINE), and [1-9][0-9]* matches no line break,
+      #   so a value that is written is digits only.
+      # attack-value: github.event.issue.title = "1\nPWNED=1"
+      # attack-run-behavior: [[ ]] finds no match in the title (bash 5), so the
+      #   script writes nothing to $GITHUB_ENV, and the runner sets no variable
+      #   PWNED.
+      on:
+        issues:
+          types: [opened]
+      permissions: {}
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - id: s
+              env:
+                T: ${{ github.event.issue.title }}
+              run: |
+                if [[ "$T" =~ ^[1-9][0-9]*$ ]]; then
+                  echo "n=$T" >> "$GITHUB_ENV"
+                else
+                  exit 0
+                fi
+      ```
     - controlled.regex-exit-guard.yml (workflow, true-negative)
       ```yaml
       # situation: on issues, the step s exits unless the title of the issue
@@ -43495,6 +43557,37 @@ Another rule declares each of these with the same text: the text is under shared
                 echo "NUMBER=pr.$T" >> "$GITHUB_ENV"
                 [[ $T =~ ^([0-9]+|x[a-f0-9]{2})$ ]] || { echo bad >&2; exit 0; }
                 echo "NUMBER2=$T" >> "$GITHUB_ENV"
+      ```
+    - controlled.regex-negated-inside.yml (workflow, true-negative)
+      ```yaml
+      # situation: on issues, the step s exits with [[ ! "$T" =~ ^[1-9][0-9]*$
+      #   ]], in an if and before &&, unless the title of the issue is digits,
+      #   and then writes the title to $GITHUB_ENV.
+      # reason: bash matches ^ and $ only at the ends of the whole value
+      #   (regcomp without REG_NEWLINE), and [1-9][0-9]* matches no line break,
+      #   so a value that is written is digits only.
+      # attack-value: github.event.issue.title = "1\nPWNED=1"
+      # attack-run-behavior: [[ ]] finds no match in the title (bash 5), so the
+      #   script writes nothing to $GITHUB_ENV, and the runner sets no variable
+      #   PWNED.
+      on:
+        issues:
+          types: [opened]
+      permissions: {}
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - id: s
+              env:
+                T: ${{ github.event.issue.title }}
+              run: |
+                if [[ ! "$T" =~ ^[1-9][0-9]*$ ]]; then
+                  exit 0
+                fi
+                echo "n=$T" >> "$GITHUB_ENV"
+                [[ ! "$T" =~ ^[1-9][0-9]*$ ]] && exit 0
+                echo "m=$T" >> "$GITHUB_ENV"
       ```
     - controlled.space-cut-expansion.yml (workflow, true-negative)
       ```yaml
@@ -49518,6 +49611,35 @@ Another rule declares each of these with the same text: the text is under shared
                 out=/dev/null
                 echo "v=$V" >> "$out"
       ```
+    - controlled.regex-branch.yml (workflow, true-negative)
+      ```yaml
+      # situation: on issues, the step s writes the title of the issue to
+      #   $GITHUB_OUTPUT only inside the then of if [[ "$T" =~ ^[1-9][0-9]*$ ]].
+      # reason: bash matches ^ and $ only at the ends of the whole value
+      #   (regcomp without REG_NEWLINE), and [1-9][0-9]* matches no line break,
+      #   so a value that is written is digits only.
+      # attack-value: github.event.issue.title = "1\nPWNED=1"
+      # attack-run-behavior: [[ ]] finds no match in the title (bash 5), so the
+      #   script writes nothing to $GITHUB_OUTPUT, and the runner sets no output
+      #   PWNED.
+      on:
+        issues:
+          types: [opened]
+      permissions: {}
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - id: s
+              env:
+                T: ${{ github.event.issue.title }}
+              run: |
+                if [[ "$T" =~ ^[1-9][0-9]*$ ]]; then
+                  echo "n=$T" >> "$GITHUB_OUTPUT"
+                else
+                  exit 0
+                fi
+      ```
     - controlled.regex-exit-guard.yml (workflow, true-negative)
       ```yaml
       # situation: on issues, the step s exits unless the title of the issue
@@ -49550,6 +49672,37 @@ Another rule declares each of these with the same text: the text is under shared
                 echo "number=pr.$T" >> "$GITHUB_OUTPUT"
                 [[ $T =~ ^([0-9]+|x[a-f0-9]{2})$ ]] || { echo bad >&2; exit 0; }
                 echo "number2=$T" >> "$GITHUB_OUTPUT"
+      ```
+    - controlled.regex-negated-inside.yml (workflow, true-negative)
+      ```yaml
+      # situation: on issues, the step s exits with [[ ! "$T" =~ ^[1-9][0-9]*$
+      #   ]], in an if and before &&, unless the title of the issue is digits,
+      #   and then writes the title to $GITHUB_OUTPUT.
+      # reason: bash matches ^ and $ only at the ends of the whole value
+      #   (regcomp without REG_NEWLINE), and [1-9][0-9]* matches no line break,
+      #   so a value that is written is digits only.
+      # attack-value: github.event.issue.title = "1\nPWNED=1"
+      # attack-run-behavior: [[ ]] finds no match in the title (bash 5), so the
+      #   script writes nothing to $GITHUB_OUTPUT, and the runner sets no output
+      #   PWNED.
+      on:
+        issues:
+          types: [opened]
+      permissions: {}
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - id: s
+              env:
+                T: ${{ github.event.issue.title }}
+              run: |
+                if [[ ! "$T" =~ ^[1-9][0-9]*$ ]]; then
+                  exit 0
+                fi
+                echo "n=$T" >> "$GITHUB_OUTPUT"
+                [[ ! "$T" =~ ^[1-9][0-9]*$ ]] && exit 0
+                echo "m=$T" >> "$GITHUB_OUTPUT"
       ```
     - controlled.space-cut-expansion.yml (workflow, true-negative)
       ```yaml
@@ -63238,6 +63391,34 @@ Another rule declares each of these with the same text: the text is under shared
           - run: ./release.sh "${{ steps.p.outputs.tag }}"
             shell: bash
       ```
+    - controlled.regex-admits-command.yml (workflow, true-positive)
+      ```yaml
+      # situation: on issues, the step s, which has an id, exits unless the
+      #   title of the issue is of printable characters, and then prints the
+      #   title.
+      # reason: [[:print:]] matches every character of ##[set-output name=n;],
+      #   so the check keeps no command out, and the runner reads a command
+      #   anywhere in the line.
+      # attack-value: github.event.issue.title = "x ##[set-output name=n;]$(id)"
+      # attack-run-behavior: the title matches ^[[:print:]]+$, the step prints
+      #   build x ##[set-output name=n;]$(id), and the runner sets the output n
+      #   of the step to $(id).
+      on:
+        issues:
+          types: [opened]
+      permissions: {}
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - id: s
+              env:
+                T: ${{ github.event.issue.title }}
+              run: |
+                [[ "$T" =~ ^[[:print:]]+$ ]] || exit 1
+                echo "build $T"
+            - run: echo "${{ steps.s.outputs.n }}"
+      ```
     - controlled.remote-callee.yml (workflow, true-positive)
       ```yaml
       # situation: a job calls the reusable workflow .github/workflows/w.yml of
@@ -63404,6 +63585,32 @@ Another rule declares each of these with the same text: the text is under shared
               run: echo "pushed by ${{ github.event.pusher.name }} <${{ github.event.pusher.email }}>"
             - run: ./release.sh "${{ steps.p.outputs.tag }}"
       ```
+    - controlled.regex-exit-guard.yml (workflow, true-negative)
+      ```yaml
+      # situation: on issues, the step s exits unless the title of the issue
+      #   matches ^[1-9][0-9]*$, and then prints the title to the log.
+      # reason: a title that is printed is digits only, and holds neither the ::
+      #   nor the ##[ of a workflow command.
+      # attack-value: github.event.issue.title = "x ##[set-output name=n;]$(id)"
+      # attack-run-behavior: [[ "$T" =~ ^[1-9][0-9]*$ ]] is false (bash 5), so
+      #   the script exits and prints nothing, and the runner sets no output.
+      on:
+        issues:
+          types: [opened]
+      permissions: {}
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - id: s
+              env:
+                T: ${{ github.event.issue.title }}
+              run: |
+                if ! [[ "$T" =~ ^[1-9][0-9]*$ ]]; then
+                  exit 0
+                fi
+                echo "build $T is ready"
+      ```
     - controlled.yml (workflow, true-negative)
       ```yaml
       # situation: on issues, a step with no id prints the title of the issue.
@@ -63556,6 +63763,35 @@ Another rule declares each of these with the same text: the text is under shared
 
 ### false positive forms
 
+- guard-not-read: a value the script tests before the script prints the value, and does not print when the value may hold a command, in a form other than a &#91;&#91; \$V =\~ ^...\$ ]] at the top of the script that exits when the value does not match, or whose then prints the value, and whose regular expression is written out and matches no line break and none of :, &#91;, ] and \\: a case, a regular expression held in a variable, a test inside a function or a branch, a script that may set the variable again after the test, a script with a :: or a ##&#91; that no literal name of a command follows, or a regular expression that matches a : but not both ##&#91; and ], where the value stands after other text on the line
+  - finding kinds: set-output-injection.controlled
+  - disposition: todo (needs: same-file)
+  - example: guard-not-read.yml (workflow, false-positive)
+    ```yaml
+    # situation: the step exits unless the title of an issue is digits only,
+    #   tested with case, and then prints the title.
+    # reason: the arm *[!0-9]* matches a title with any other character, so
+    #   such a title makes the script exit before the echo.
+    # cause: the rule reads a check only as [[ $V =~ ^...$ ]] at the top of
+    #   the script, not as a case.
+    # attack-value: github.event.issue.title = "x ##[set-output name=n;]$(id)"
+    # attack-run-behavior: the case runs exit 0, the step prints nothing, and
+    #   the runner sets no output.
+    on:
+      issues:
+        types: [opened]
+    permissions: {}
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - id: s
+            env:
+              T: ${{ github.event.issue.title }}
+            run: |
+              case "$T" in ''|*[!0-9]*) exit 0 ;; esac
+              echo "build $T is ready"
+    ```
 - file-output-wins: a step that is not a background step, and whose run script also writes name=value to \$GITHUB_OUTPUT for each output name that is read later, by the steps after the step, by the outputs of the job or by the outputs of the action. The run script writes each such name outside every if, case and ||, so that the write runs on every path of the script. The runner reads \$GITHUB_OUTPUT when the step is done, and the value in \$GITHUB_OUTPUT replaces the value from the log. A reference that does not name an output (toJSON(steps.&lt;id>.outputs), toJSON(steps), steps&#91;...]) reads every output name, the names that the attacker chooses among them, so a step whose outputs are read through such a reference is not of this form
   - finding kinds: set-output-injection.controlled
   - disposition: todo (needs: same-file)

@@ -43,15 +43,64 @@ const globChars = `*?[(\`
 // which the same is true; on no path does it have the value from before the
 // run (env, or a file an earlier step wrote); and the run assigns it in no
 // way NameVisibility does not follow. A value with a line break is none: it
-// ends the line of the environment file. A number that arithmetic assigns
-// ((( n = x ))) is not looked for: it has digits and a sign alone. Each
-// assignment is read once.
+// ends the line of the environment file. A number that the shell makes
+// (number) counts as literal text; one that an arithmetic command assigns
+// ((( n = x )), let) is not looked for. Each assignment is read once.
 func (f *secretFlow) fixedParam(p shell.Part) bool {
+	if f.number(p) || f.checkedDigits(p) {
+		return true
+	}
 	if fn := f.funcAt(p.Span.Start); fn != nil && (len(f.callsOf(fn)) == 0 || f.unfollowed().call) {
 		return false // a call the tree does not have may run it: what reaches it is not known
 	}
 	r := fixedReader{f: f, seen: map[shell.Span]bool{}, globbed: p.Quote == shell.QuoteNone}
 	return r.param(p) && !(r.globbed && r.pattern)
+}
+
+// numberParams are the parameters whose value is a number, or nothing: the
+// status of the last command, how many positional parameters there are, and
+// the ids of the shell and of the last job in the background.
+var numberParams = map[string]bool{"?": true, "#": true, "$": true, "!": true}
+
+// number is whether the value of p is digits, with a sign or without,
+// whatever an attacker writes: $?, $#, $$, $!, a length (${#x}) or the
+// result of $(( )). A ${{ }} inside $(( )) may close it, so that one is
+// none. What bash runs as it reads $(( )) is the finding of the step that
+// has it.
+func (f *secretFlow) number(p shell.Part) bool {
+	switch p.Kind {
+	case shell.PartArith:
+		return p.Arith != nil && !f.holeIn(p.Span.Start, p.Span.End)
+	case shell.PartParam:
+		return numberParams[p.Name.String()]
+	case shell.PartParamOp:
+		return p.Param != nil && p.Param.Prefix == shell.ParamPrefixLength
+	}
+	return false
+}
+
+// checkedDigits is whether p is the value of a variable that the script has
+// checked to be digits alone, on every path to p, with a regular
+// expression (shell.LineGuard): it carries no more than a number does.
+func (f *secretFlow) checkedDigits(p shell.Part) bool {
+	return p.Kind == shell.PartParam && f.funcAt(p.Span.Start) == nil &&
+		shell.LineGuardHolds(f.lineGuards(), p.Name, p.Span, func(g shell.LineGuard) bool { return g.Digits })
+}
+
+// lineGuards are the shell.LineGuards of the run, read once.
+func (f *secretFlow) lineGuards() []shell.LineGuard {
+	if f.guardsMemo == nil {
+		g := lineGuards(f.text, f.script, f.holeIn)
+		f.guardsMemo = &g
+	}
+	return *f.guardsMemo
+}
+
+// lineGuards are the shell.LineGuards of script, whose text is text, with no
+// ${{ }} in their test (holeIn): the runner writes the regular expression
+// there, which may admit anything.
+func lineGuards(text string, script *shell.Script, holeIn func(start, end int) bool) []shell.LineGuard {
+	return slices.DeleteFunc(shell.LineGuards(text, script.List), func(g shell.LineGuard) bool { return holeIn(g.Test.Start, g.Test.End) })
 }
 
 // fixedReader reads the assignments whose values a parameter may have.
@@ -109,7 +158,8 @@ func (r *fixedReader) assignments(as []shell.Assignment) bool {
 }
 
 // parts is whether the parts ps, from the byte from on, are literal text
-// with no line break and no ${{ }}, and parameters of which param is true.
+// with no line break and no ${{ }}, numbers (secretFlow.number,
+// secretFlow.checkedDigits), and parameters of which param is true.
 func (r *fixedReader) parts(ps []shell.Part, from int) bool {
 	for _, p := range ps {
 		if p.Span.End < from {
@@ -124,7 +174,11 @@ func (r *fixedReader) parts(ps []shell.Part, from int) bool {
 			}
 			r.pattern = r.pattern || strings.ContainsAny(text, globChars)
 		case shell.PartParam, shell.PartParamOp:
-			if !r.param(p) {
+			if !r.f.number(p) && !r.f.checkedDigits(p) && !r.param(p) {
+				return false
+			}
+		case shell.PartArith:
+			if !r.f.number(p) {
 				return false
 			}
 		default:
