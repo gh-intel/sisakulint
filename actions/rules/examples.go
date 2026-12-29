@@ -206,8 +206,9 @@ func notesOf(p, text string) lint.ExampleNotes {
 // a workflow on repository_dispatch, whose sender is another; a workflow on
 // labeled, whose labeler is another; a workflow whose step runs a composite
 // action of the repository, which is another; a workflow whose job calls a
-// reusable workflow of the repository, which is another.
-var mainExampleFiles = []string{".github/workflows/called.yml", "called/action.yml", "called/action.yaml", ".github/workflows/receiver.yml", ".github/workflows/labeled.yml", ".github/workflows/composite-caller.yml", ".github/workflows/caller.yml"}
+// reusable workflow of the repository, which is another; a workflow whose
+// run starts another on workflow_run.
+var mainExampleFiles = []string{".github/workflows/called.yml", "called/action.yml", "called/action.yaml", ".github/workflows/receiver.yml", ".github/workflows/labeled.yml", ".github/workflows/composite-caller.yml", ".github/workflows/caller.yml", ".github/workflows/build.yml"}
 
 // severalFiles is the example of several files in dir: a repository whose
 // file of mainExampleFiles is the example's file, the rest the others.

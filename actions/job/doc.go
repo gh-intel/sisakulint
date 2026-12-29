@@ -16,6 +16,8 @@
 //	             they are limited ones (LimitedWritesOf), whether it may read
 //	             actions and write pull-requests, and whether the
 //	             cache-mode saves (CacheWriteOf)
+//	privileged.go whether code that runs in a job may reach a privilege, in
+//	             the job or in a job that needs it (ReachesPrivilege)
 //	called.go    whether a workflow runs only when called, and where the
 //	             reusable workflow a job calls is
 //	dispatchinput.go whether a value refers to an input of

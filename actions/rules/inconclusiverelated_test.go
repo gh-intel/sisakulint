@@ -113,7 +113,7 @@ func TestCheckoutRefUnknownRelated(t *testing.T) {
 // checkout brings in Related.
 func TestInputDispatchRelated(t *testing.T) {
 	rep, _, _ := checkRules(t, []lint.Rule{UntrustedCheckout}, map[string]string{
-		".github/workflows/w.yml": "on:\n  workflow_dispatch:\n    inputs:\n      ref: {type: string}\n  pull_request_target:\njobs:\n  build:\n    runs-on: ubuntu-latest\n    permissions: {}\n    steps:\n      - uses: actions/checkout@v4.2.2\n        with:\n          ref: ${{ inputs.ref }}\n      - run: npm install\n",
+		".github/workflows/w.yml": "on:\n  workflow_dispatch:\n    inputs:\n      ref: {type: string}\n  pull_request_target:\njobs:\n  build:\n    runs-on: ubuntu-latest\n    permissions: {contents: write}\n    steps:\n      - uses: actions/checkout@v4.2.2\n        with:\n          ref: ${{ inputs.ref }}\n      - run: npm install\n",
 	}, &facts.Store{})
 	gs := inconclusiveOf(rep, UntrustedCheckoutID, "input-dispatch")
 	if len(gs) != 1 || !hasNote(gs[0], ".github/workflows/w.yml", "runs what the checkout brings") {

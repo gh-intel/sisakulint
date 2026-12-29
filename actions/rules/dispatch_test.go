@@ -52,6 +52,10 @@ func TestCheckoutDispatch(t *testing.T) {
 		{"environment, toctou", UntrustedCheckoutToctou, job("{workflow_dispatch: {inputs: {ref: {}}}}", "    environment: prod\n", "inputs.ref"), nil, nil},
 		{"mixed", UntrustedCheckout, job("{pull_request_target: {}, workflow_dispatch: {inputs: {ref: {}}}}", "", "inputs.ref || github.event.pull_request.head.sha"), []lint.FindingKindID{kindUntrustedCheckoutExecuted}, []string{"input-dispatch"}},
 		{"called from a pull request", UntrustedCheckout, map[string]string{".github/workflows/called.yml": called, ".github/workflows/caller.yml": caller}, nil, []string{"checkout-ref-unknown", "input-dispatch"}},
+		{"no privilege", UntrustedCheckout, job("{workflow_dispatch: {inputs: {ref: {}}}}", "    permissions: {contents: read}\n", "inputs.ref"), nil, nil},
+		{"no privilege, and a pull request", UntrustedCheckout, job("{pull_request_target: {}, workflow_dispatch: {inputs: {ref: {}}}}", "    permissions: {contents: read}\n", "inputs.ref || github.event.pull_request.head.sha"), []lint.FindingKindID{kindUntrustedCheckoutExecuted}, nil},
+		{"no privilege, cache", CachePoisoning, job("{workflow_dispatch: {inputs: {ref: {}}}}", "    permissions: {contents: read}\n", "inputs.ref"), nil, []string{"input-dispatch"}},
+		{"id-token", UntrustedCheckout, job("{workflow_dispatch: {inputs: {ref: {}}}}", "    permissions: {id-token: write}\n", "inputs.ref"), nil, []string{"input-dispatch"}},
 		// only workflow_call declares the input: empty on a dispatch
 		{"input of workflow_call alone", UntrustedCheckout, job("{pull_request: {}, workflow_dispatch: {}, workflow_call: {inputs: {ref: {type: string}}}}", "", "inputs.ref || github.sha"), nil, []string{"checkout-ref-unknown"}},
 		{"input of workflow_call alone, cache", CachePoisoning, job("{pull_request: {}, workflow_dispatch: {}, workflow_call: {inputs: {ref: {type: string}}}}", "", "inputs.ref || github.sha"), nil, nil},

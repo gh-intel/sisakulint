@@ -75137,6 +75137,35 @@ Another rule declares each of these with the same text: the text is under shared
                 ref: refs/tags/${{ inputs.version }}
             - run: npm ci
       ```
+    - executed.dispatch-unprivileged.yml (workflow, true-negative)
+      ```yaml
+      # situation: on workflow_dispatch, the checkout takes its ref from the input
+      #   ref, and npm ci runs, in a job with contents read and no secret, which no
+      #   other job needs.
+      # reason: the code that the input names gets no secret and no token that may
+      #   write, on a virtual machine of GitHub that ends with the job.
+      # attack-value: inputs.ref = "refs/pull/1/head"
+      # attack-run-behavior: when the pull request 1 is from a fork whose
+      #   package.json has the preinstall script echo PWNED, npm ci runs the
+      #   preinstall script, which prints PWNED, with a GITHUB_TOKEN that only
+      #   reads the contents of the repository, as a run of pull_request of the
+      #   fork would.
+      on:
+        workflow_dispatch:
+          inputs:
+            ref: {type: string}
+      permissions:
+        contents: read
+      jobs:
+        build:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4.2.2
+              with:
+                ref: ${{ inputs.ref }}
+                persist-credentials: false
+            - run: npm ci
+      ```
     - executed.failure-never-true.yml (workflow, true-negative)
       ```yaml
       # situation: the workflow runs on pull_request_target; the if of the job
@@ -76099,6 +76128,66 @@ Another rule declares each of these with the same text: the text is under shared
               ref: refs/pull/${{ github.event.pull_request.number }}/head
           - run: npm ci
     ```
+- dispatch-artifact: a checkout whose ref or repository refers to an input of workflow_dispatch, in a job that has no privilege and that no job with a privilege needs, when another workflow on workflow_run, or a release system outside the repository, takes an artifact that the job uploads and runs, signs or publishes the artifact with a privilege: the rule reads the jobs that need the job of the checkout, and does not read what else takes the artifact
+  - finding kinds: untrusted-checkout.executed, untrusted-checkout.checkout
+  - disposition: todo (needs: repo-file)
+  - example: .github/workflows/build.yml (workflow, undetected)
+    ```yaml
+    # situation: build.yml runs on workflow_dispatch, checks out the ref that the
+    #   input ref names, builds with npm, and uploads dist, in a job with contents
+    #   read and no secret; publish.yml runs on workflow_run after build.yml,
+    #   downloads dist and runs dist/publish.sh with a secret.
+    # reason: the one who dispatches build.yml chooses the code that makes dist,
+    #   and publish.yml runs the code of dist with the secret.
+    # cause: the rule reads the privileges of the job of the checkout and of the
+    #   jobs that need the job, and does not read the workflows on workflow_run.
+    # attack-value: inputs.ref = "refs/pull/1/head"
+    # attack-run-behavior: when the pull request 1 is from a fork whose
+    #   package.json has a build script that writes echo PWNED to dist/publish.sh,
+    #   build.yml uploads that file, and publish.yml runs the file, which prints
+    #   PWNED, with the secret NPM_TOKEN in the environment.
+    name: build
+    on:
+      workflow_dispatch:
+        inputs:
+          ref: {type: string}
+    permissions:
+      contents: read
+    jobs:
+      build:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4.2.2
+            with:
+              ref: ${{ inputs.ref }}
+          - run: npm ci && npm run build
+          - uses: actions/upload-artifact@v4
+            with:
+              name: dist
+              path: dist
+    ```
+    - .github/workflows/publish.yml (workflow)
+      ```yaml
+      on:
+        workflow_run:
+          workflows: [build]
+          types: [completed]
+      permissions:
+        actions: read
+      jobs:
+        publish:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/download-artifact@v4
+              with:
+                name: dist
+                path: dist
+                run-id: ${{ github.event.workflow_run.id }}
+                github-token: ${{ github.token }}
+            - run: bash dist/publish.sh
+              env:
+                NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      ```
 - converted-issue: refs/pull/&lt;the issue's number> on issue_comment pinned or unpinned, which the rule reads as naming no pull request, as GitHub pins no comment of one: an issue made a pull request after its comment was pinned (the issue of POST /repos/{owner}/{repo}/pulls) may have the attacker's head there; who may make one, and whether the pin and the unpin events then come, is not seen
   - finding kinds: untrusted-checkout.executed, untrusted-checkout.checkout
   - disposition: todo (needs: fact)
@@ -76131,7 +76220,7 @@ Another rule declares each of these with the same text: the text is under shared
 
 ### inconclusive
 
-- input-dispatch: a checkout whose ref or repository has a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or with other values: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. A ref that starts with the literal refs/tags/, or with a format whose text starts so, in a checkout of the repository of the run, gives no such place: the input then names only a tag of the repository, which only one who can write to the repository makes
+- input-dispatch: a checkout whose ref or repository has a \${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or with other values: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. A ref that starts with the literal refs/tags/, or with a format whose text starts so, in a checkout of the repository of the run, gives no such place: the input then names only a tag of the repository, which only one who can write to the repository makes. The rule gives no such place either when the code can reach no privilege: neither the job nor a job that needs the job, directly or through other jobs, has a GITHUB_TOKEN that may write or whose permissions no one wrote, the permission id-token, a secret, or a runner that is not known to be a runner of GitHub
   - disposition: limitation (decided by: dispatcher)
   - example: input-dispatch.yml (workflow, inconclusive)
     ```yaml

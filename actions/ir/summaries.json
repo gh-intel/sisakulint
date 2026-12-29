@@ -1110,6 +1110,11 @@
           "doc": "whether its ref or repository refers to an input of workflow_dispatch"
         },
         {
+          "name": "dispatchPrivileged",
+          "type": "bool",
+          "doc": "when dispatchInput, whether the code that it brings on workflow_dispatch may reach a privilege: its job, or a job that needs it, directly or through other jobs, has a token that may write or whose permissions no one wrote, id-token, a secret, or a runner that is not known to be GitHub's"
+        },
+        {
           "name": "guard",
           "type": "analysis.Guard",
           "doc": "whether its release refuses a fork's code"

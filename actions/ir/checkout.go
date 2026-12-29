@@ -6,6 +6,7 @@ import (
 	"github.com/gh-intel/sisakulint/actions/attacker"
 	"github.com/gh-intel/sisakulint/actions/expr"
 	"github.com/gh-intel/sisakulint/actions/facts"
+	"github.com/gh-intel/sisakulint/actions/job"
 	"github.com/gh-intel/sisakulint/actions/prcode"
 	"github.com/gh-intel/sisakulint/actions/taint"
 )
@@ -20,12 +21,20 @@ var CheckoutRepo = prcode.CheckoutRepo
 func (x *IR) allCheckoutSites() []*CheckoutSite {
 	x.once(SummaryCheckoutSite, func() {
 		var out []*CheckoutSite
+		var reaches map[string]bool // made when a site needs it
 		for _, s := range prcode.AnalyzeComposite(x.callersOf(), x.name, x.workflow, x.action, x.scripts, x.inner()) {
 			if !s.Placed {
 				continue // the checkout fails on its path: it brings no code
 			}
 			if len(s.PRCodeOn) > 0 || s.DispatchInput && len(s.DispatchOn) > 0 {
-				out = append(out, x.projectCheckoutSite(s))
+				cs := x.projectCheckoutSite(s)
+				if s.DispatchInput && len(s.DispatchOn) > 0 {
+					if reaches == nil {
+						reaches = job.ReachesPrivilege(x.workflow, job.AnalyzeIn(x.workflow, x.table(), x.callersOf().Graph(), x.name))
+					}
+					cs.dispatchPrivileged = reaches[expr.FoldName(s.Job.ID.AsString())]
+				}
+				out = append(out, cs)
 			}
 		}
 		x.checkoutSites = out
