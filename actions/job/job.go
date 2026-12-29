@@ -16,6 +16,7 @@ type Job struct {
 	Approval           analysis.Approval
 	Environment        facts.EnvironmentName // when ApprovalEnvironment
 	TokenWrite         analysis.TokenWrite
+	LimitedWrites      []analysis.LimitedScope     // the scopes its token may write, when it writes only limited ones (LimitedWritesOf)
 	WriteAll           analysis.WriteAll           // where write-all holds for its token
 	CalledOnly         bool                        // its workflow runs only when called (workflow_call alone)
 	CalledKind         analysis.CalledWorkflowKind // where the reusable workflow it calls is
@@ -55,6 +56,7 @@ func AnalyzeIn(w *workflow.Workflow, t attacker.Table, g *calls.Graph, self call
 		x.TriggeredOn = triggeredOf(w, j, t, x.PrivilegedOn)
 		x.Secrets, x.CalledContextReads = newCalledReader(g, self).job(self, w, j, false)
 		x.Approval, x.Environment = ApprovalOf(x.PrivilegedOn, &j)
+		x.LimitedWrites = LimitedWritesOf(j.Permissions, w.Permissions)
 		x.WriteAll = WriteAllOf(j.Permissions, w.Permissions)
 		x.CalledOnly = CalledOnly(w)
 		x.CalledKind, x.CalledRepo = calledOf(j)

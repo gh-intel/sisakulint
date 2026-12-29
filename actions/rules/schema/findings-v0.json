@@ -472,6 +472,7 @@
         {"$ref": "#/$defs/credentials.configuration-variable"},
         {"$ref": "#/$defs/credentials.private"},
         {"$ref": "#/$defs/credentials.public"},
+        {"$ref": "#/$defs/dangerous-triggers.limited-token-write"},
         {"$ref": "#/$defs/dangerous-triggers.secrets"},
         {"$ref": "#/$defs/dangerous-triggers.token-write"},
         {"$ref": "#/$defs/dependabot-github-actions.no-update-tool"},
@@ -888,6 +889,20 @@
       "x-detected": "the password of {container} is written in the workflow",
       "x-consequence": "anyone reads it in a public repository, and its history keeps it",
       "x-remedy": "revoke the password, and pass a new one from a secret of the repository"
+    },
+    "dangerous-triggers.limited-token-write": {
+      "description": "A job that a privileged event runs and no one approves, whose GITHUB_TOKEN may write only what people say about the code (issues, pull requests, discussions, commit statuses, check runs), and not the code, a release or a package.",
+      "type": "object",
+      "properties": {
+        "kind_id": {"const": "dangerous-triggers.limited-token-write"},
+        "privileged_on": {"description": "The privileged events that the job can run on, each event named once.", "type": "array", "items": {"$ref": "#/$defs/event"}},
+        "write_scopes": {"description": "The scopes that the token may write, in the order in which the permissions are written.", "type": "array", "items": {"type": "string", "minLength": 1}}
+      },
+      "required": ["kind_id", "privileged_on", "write_scopes"],
+      "additionalProperties": false,
+      "x-detected": "the job runs on {privileged_on}, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write {write_scopes}",
+      "x-consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that writes those scopes: it can comment, label and close, or report a commit status or a check run, as github-actions[bot]; it cannot push or release",
+      "x-remedy": "keep the attacker's code and the values the attacker writes out of the job, take out a scope that the job does not need, or have a person approve the job with an environment that has required reviewers"
     },
     "dangerous-triggers.secrets": {
       "description": "A job that a privileged event runs and no one approves, which reads secrets.",
