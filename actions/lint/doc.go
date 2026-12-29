@@ -80,7 +80,8 @@
 //	               workflow.definition answers), whose findings, inconclusive ones too, are moved
 //	               to the uses of the job of the input that calls them; RemoteCalleeForm,
 //	               RemoteCalleeUnknownKind
-//	view.go        ViewRule, WithView: a rule that reads the IR through a view; RuleContext.At
+//	view.go        ViewRule, WithView: a rule that reads the IR through a view; RuleContext.At,
+//	               and FirstWorkflow, where a finding about the repository is
 //	eventpolicy.go Meta.AttackerEvents; the condition repo.pull-request-target-allowed that
 //	               the engine adds to a finding of a workflow whose on has pull_request_target
 //	               and no other event, and the check that a kind declares the fact

@@ -2314,6 +2314,19 @@
         }
       ],
       "fixes": []
+    },
+    {
+      "name": "WorkflowOn",
+      "list": "WorkflowOns",
+      "slug": "workflow-on",
+      "doc": "WorkflowOn is the summary of the on of a workflow, for a finding about the repository, which has no element of its own in a workflow.",
+      "handles": [
+        {"name": "at", "doc": "the on, else the workflow"}
+      ],
+      "fields": [
+        {"name": "written", "type": "bool", "doc": "whether the workflow writes on: GitHub runs no workflow without one"}
+      ],
+      "fixes": []
     }
   ]
 }

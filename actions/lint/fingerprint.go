@@ -13,7 +13,8 @@ import (
 
 // fingerprint is sha256 of the canonical JSON of {rule, input, path,
 // anchor}, in hexadecimal. No line number goes in, so
-// lines added elsewhere keep it.
+// lines added elsewhere keep it. The input and the path of a finding about
+// the repository (FindingDraft.OfRepository) are empty.
 func fingerprint(f FindingDraft, p *ir.Paths) (Fingerprint, error) {
 	id, ok := identityOf(f, p)
 	if !ok {
@@ -43,6 +44,9 @@ type identity struct {
 func identityOf(f FindingDraft, p *ir.Paths) (identity, bool) {
 	if f.Location.tree == nil {
 		return identity{}, false
+	}
+	if f.OfRepository {
+		return identity{anchor: f.Anchor}, true
 	}
 	return identity{f.Location.File.Input, p.Of(f.Location.tree, f.Location.node, f.Location.vias), f.Anchor}, true
 }

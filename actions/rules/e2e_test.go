@@ -847,11 +847,11 @@ func TestEndToEnd(t *testing.T) {
 	}
 	// the repository's own list of uses (repo.action-list), which the
 	// GitHub API does not answer: it lets action-list report one action, one
-	// image of a step and the image of a service; the names of the configuration variables, and the setting
+	// image of a step and the image of a service; the names of the configuration variables, a default branch without protection, and the setting
 	// of allowed actions of GitHub (repo.allowed-actions: it blocks an
 	// action of a workflow and one of the composite action, and requires a
 	// full commit SHA), which the fake GitHub API does not answer
-	given, err := facts.LoadStore([]byte(`{"schema": "sisakulint/facts/v0", "facts": [{"query": {"kind": "repo.action-list"}, "state": "found", "value": ["*", "!lycheeverse/*", "!docker://alpine:*", "!docker://redis"]}, {"query": {"kind": "repo.configuration-variables"}, "state": "found", "value": ["BUILD_ENV", "DEPLOY_URL", "DRY_RUN", "TIMEOUT"]}, {"query": {"kind": "repo.allowed-actions"}, "state": "found", "value": {"allowed_actions": "selected", "github_owned_allowed": true, "verified_allowed": false, "patterns_allowed": ["*", "!lycheeverse/*", "!inner/*"], "sha_pinning_required": true}}]}`))
+	given, err := facts.LoadStore([]byte(`{"schema": "sisakulint/facts/v0", "facts": [{"query": {"kind": "repo.action-list"}, "state": "found", "value": ["*", "!lycheeverse/*", "!docker://alpine:*", "!docker://redis"]}, {"query": {"kind": "repo.configuration-variables"}, "state": "found", "value": ["BUILD_ENV", "DEPLOY_URL", "DRY_RUN", "TIMEOUT"]}, {"query": {"kind": "repo.default-branch-protection"}, "state": "found", "value": {"branch_protection_rule":false,"rules":[],"required_approvals":0}}, {"query": {"kind": "repo.allowed-actions"}, "state": "found", "value": {"allowed_actions": "selected", "github_owned_allowed": true, "verified_allowed": false, "patterns_allowed": ["*", "!lycheeverse/*", "!inner/*"], "sha_pinning_required": true}}]}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1069,13 +1069,18 @@ func TestMetaJSON(t *testing.T) {
 }
 
 // Every kind of findings-v0.json is reported by the end-to-end run, so
-// that a kind no rule reports, or one whose form has no test, is seen.
+// that a kind no rule reports, or one whose form has no test, is seen; but
+// unprotected-default-branch.below-policy, since a run reports the default
+// branch once, there as no-protection (TestUnprotectedDefaultBranchPolicy).
 func TestEveryKindReported(t *testing.T) {
 	b, err := os.ReadFile("testdata/e2e.golden.json")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, k := range allFindingKinds {
+		if k == kindUnprotectedDefaultBranchBelowPolicy {
+			continue
+		}
 		if !bytes.Contains(b, []byte(`"kind_id": "`+k.String()+`"`)) {
 			t.Errorf("no finding of %s in testdata/e2e.golden.json", k)
 		}

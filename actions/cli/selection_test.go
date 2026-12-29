@@ -142,11 +142,11 @@ func TestTextRules(t *testing.T) {
 		golden(t, c.golden, run(t, c.env).stdout)
 	}
 	skip := run(t, raw("--root", dir, "--facts", facts, "--color", "never", "--skip-rule", "impostor-commit"))
-	if !strings.Contains(skip.stdout, "rules  47 of 48 ran; skipped: impostor-commit\n") {
+	if !strings.Contains(skip.stdout, "rules  48 of 49 ran; skipped: impostor-commit\n") {
 		t.Errorf("no rules line in the normal text:\n%s", skip.stdout)
 	}
 	only := run(t, raw("--root", dir, "--facts", facts, "--color", "never", "--rule", "commit-sha,impostor-commit"))
-	if !strings.Contains(only.stdout, "rules  2 of 48 ran: commit-sha, impostor-commit\n") {
+	if !strings.Contains(only.stdout, "rules  2 of 49 ran: commit-sha, impostor-commit\n") {
 		t.Errorf("no rules line:\n%s", only.stdout)
 	}
 	if all := run(t, raw("--root", dir, "--facts", facts, "--color", "never")); strings.Contains(all.stdout, "\nrules  ") {
@@ -158,7 +158,7 @@ func TestTextRules(t *testing.T) {
 		t.Errorf("a rules line for a rule of DefaultRunNamed:\n%s", skipped.stdout)
 	}
 	named := run(t, raw("--root", dir, "--facts", facts, "--color", "never", "--rule", "missing-timeout-minutes"))
-	if !strings.Contains(named.stdout, "rules  1 of 49 ran: missing-timeout-minutes\n") || !strings.Contains(named.stdout, "missing-timeout-minutes.job") {
+	if !strings.Contains(named.stdout, "rules  1 of 50 ran: missing-timeout-minutes\n") || !strings.Contains(named.stdout, "missing-timeout-minutes.job") {
 		t.Errorf("a rule of DefaultRunNamed named:\n%s", named.stdout)
 	}
 }
@@ -235,7 +235,7 @@ func TestNotCheckedWhenTheFixFails(t *testing.T) {
 func TestSkipRuleStdin(t *testing.T) {
 	src := "on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\npermissions: {}\n"
 	got := run(t, Env{Args: []string{"--format=json", "--stdin-name", ".github/workflows/w.yml", "--skip-rule", "commit-sha"}, Stdin: strings.NewReader(src)})
-	if s := selection(t, got.stdout); len(s.Findings) != 0 || strings.Join(s.Skipped, ",") != "action-list,allowed-actions,archived-uses,commit-sha,deprecated-node-runtime,impostor-commit,known-vulnerable-actions,missing-timeout-minutes,private-key-in-secrets,unset-configuration-variable" || got.code != 0 {
+	if s := selection(t, got.stdout); len(s.Findings) != 0 || strings.Join(s.Skipped, ",") != "action-list,allowed-actions,archived-uses,commit-sha,deprecated-node-runtime,impostor-commit,known-vulnerable-actions,missing-timeout-minutes,private-key-in-secrets,unprotected-default-branch,unset-configuration-variable" || got.code != 0 {
 		t.Errorf("stdin, commit-sha skipped: exit %d, %+v", got.code, s)
 	}
 }

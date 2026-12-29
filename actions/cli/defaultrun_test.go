@@ -200,8 +200,8 @@ func TestOnlineWarningAfterSelect(t *testing.T) {
 	}
 }
 
-// TestDefaultRunFactsQuality: archived-uses and deprecated-node-runtime run
-// by default only with an answer of their kind of fact, and when --rule
+// TestDefaultRunFactsQuality: archived-uses, deprecated-node-runtime and
+// unprotected-default-branch run by default only with an answer of their kind of fact, and when --rule
 // names them.
 func TestDefaultRunFactsQuality(t *testing.T) {
 	dir := example(t)
@@ -210,6 +210,7 @@ func TestDefaultRunFactsQuality(t *testing.T) {
 	}{
 		{"archived-uses", "repo.archived[repo=actions/checkout]=false"},
 		{"deprecated-node-runtime", `action.runs-using[repo=actions/checkout,ref=v4]="node24"`},
+		{"unprotected-default-branch", `repo.default-branch-protection={"branch_protection_rule":true,"rules":[],"required_approvals":0}`},
 	} {
 		ran := func(args ...string) bool {
 			var rep struct {

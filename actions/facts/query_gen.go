@@ -26,7 +26,9 @@ const (
 	KindRepoAllowForking
 	KindRepoAllowedActions
 	KindRepoArchived
+	KindRepoBranchProtectionPolicy
 	KindRepoConfigurationVariables
+	KindRepoDefaultBranchProtection
 	KindRepoDefaultTokenWrite
 	KindRepoEnvironmentConfigurationVariables
 	KindRepoEnvironmentProtected
@@ -49,7 +51,7 @@ const (
 	KindWorkflowEnabled
 )
 
-var kindNames = [...]string{"", "action.definition", "action.runs-using", "checkout.executed", "dependabot.version-updates", "download.executed", "git.commit-contains", "git.commit-ref", "git.commit-tags", "git.ref-commit", "input.repository", "package.advisories", "renovate.manager-enabled", "repo.action-list", "repo.allow-forking", "repo.allowed-actions", "repo.archived", "repo.configuration-variables", "repo.default-token-write", "repo.environment-configuration-variables", "repo.environment-protected", "repo.fork-pr-app-checks", "repo.fork-pr-run-workflows", "repo.fork-pr-secrets", "repo.fork-pr-write-tokens", "repo.merge-commit-app-checks", "repo.public", "repo.pull-request-target-allowed", "repo.runner-label-trusted", "repo.wiki-open", "request.destination-trusted", "test.commit", "test.flag", "test.list", "test.repo-flag", "test.text", "workflow.definition", "workflow.enabled"}
+var kindNames = [...]string{"", "action.definition", "action.runs-using", "checkout.executed", "dependabot.version-updates", "download.executed", "git.commit-contains", "git.commit-ref", "git.commit-tags", "git.ref-commit", "input.repository", "package.advisories", "renovate.manager-enabled", "repo.action-list", "repo.allow-forking", "repo.allowed-actions", "repo.archived", "repo.branch-protection-policy", "repo.configuration-variables", "repo.default-branch-protection", "repo.default-token-write", "repo.environment-configuration-variables", "repo.environment-protected", "repo.fork-pr-app-checks", "repo.fork-pr-run-workflows", "repo.fork-pr-secrets", "repo.fork-pr-write-tokens", "repo.merge-commit-app-checks", "repo.public", "repo.pull-request-target-allowed", "repo.runner-label-trusted", "repo.wiki-open", "request.destination-trusted", "test.commit", "test.flag", "test.list", "test.repo-flag", "test.text", "workflow.definition", "workflow.enabled"}
 
 // ActionDefinition is the fact action.definition: The file that defines the action that the runner runs for uses: <repo>/<path>@<ref> (without path, the action at the root of repo), as the archive of the commit that the runner downloads has it. The ref is read as the fact kind git.ref-commit reads it, the tag when a tag and a branch have the same name. In the directory, action.yml when it is a file or a symlink to a file, else action.yaml, else a Dockerfile (or dockerfile). Absent when the archive has none of these there; unknown when the archive cannot be read.
 type ActionDefinition struct {
@@ -374,6 +376,23 @@ func (q RepoArchived) encodeJSON() ([]byte, error) {
 	return encodeFields("repo.archived", field{"repo", q.Repo})
 }
 
+// RepoBranchProtectionPolicy is the fact repo.branch-protection-policy: What the repository that the linter checks calls a protected default branch: the repository's own policy, which a user writes in a file of facts, in --fact, or in the facts or fact of a configuration file. unprotected-default-branch compares repo.default-branch-protection with the policy. Without an answer, any protection will do. --online never asks GitHub for the fact. The fact has no argument repo: the fact is always about the repository that the linter checks, so --repo does not change the fact.
+type RepoBranchProtectionPolicy struct {
+}
+
+func (RepoBranchProtectionPolicy) Kind() Kind { return KindRepoBranchProtectionPolicy }
+
+func (RepoBranchProtectionPolicy) query() {}
+
+// Ask asks r about q.
+func (q RepoBranchProtectionPolicy) Ask(ctx context.Context, r Resolver) Answer[BranchProtectionPolicy] {
+	return ask[BranchProtectionPolicy](ctx, r, q)
+}
+
+func (q RepoBranchProtectionPolicy) encodeJSON() ([]byte, error) {
+	return encodeFields("repo.branch-protection-policy")
+}
+
 // RepoConfigurationVariables is the fact repo.configuration-variables: The names of the configuration variables of the repository level and of the organization level that the workflows of a repository can read in the vars context, without the names of the environment level (repo.environment-configuration-variables). The repository is the value of the argument repo; without the argument repo, the repository is that of the files given to the linter, in a run without --repo. A workflow that reads vars.<name> of a name that no level defines gets the empty string. When a token that can read the Variables of the repository is given, --online answers the fact (GET /repos/{owner}/{repo}/actions/variables and GET /repos/{owner}/{repo}/actions/organization-variables); in a run of --online with the GITHUB_TOKEN of a workflow, the token cannot read the Variables, and the answer is unknown. A repository whose owner is a user, not an organization, has no organization level. The answer holds the names only, not the values. A repository with no configuration variable has the empty list: write the empty list, not absent; for an answer of absent, a rule reports nothing, as for no answer. An entry of a file of facts or of --fact without the argument repo answers only a query without the argument repo, and never a query with the argument repo: in a run with --repo, write the argument repo in the entry.
 type RepoConfigurationVariables struct {
 	Repo Repo
@@ -394,6 +413,28 @@ func (q RepoConfigurationVariables) encodeJSON() ([]byte, error) {
 		fs = append(fs, field{"repo", q.Repo})
 	}
 	return encodeFields("repo.configuration-variables", fs...)
+}
+
+// RepoDefaultBranchProtection is the fact repo.default-branch-protection: What protects the default branch of the repository repo (without repo, the repository of the inputs, whose name was not given: no --repo): whether a branch protection rule applies to the branch, the types of the active rules of the rulesets that apply to the branch, of the repository, of its organization and of its enterprise alike, and the highest number of approvals that a rule pull_request requires. A rule about the repository itself (a type that starts with repository_) is left out. The REST API gives it of a named repository, also to a token without access to a public repository: GET /repos/{owner}/{repo}, default_branch, then GET /repos/{owner}/{repo}/branches/{branch}, protection.enabled, and GET /repos/{owner}/{repo}/rules/branches/{branch}. What a branch protection rule requires is readable only with the Administration read permission, so the value does not say it, and neither does it say who may bypass a ruleset. A fact without repo is answered by a file of facts or --fact, and never matches a fact with repo.
+type RepoDefaultBranchProtection struct {
+	Repo Repo
+}
+
+func (RepoDefaultBranchProtection) Kind() Kind { return KindRepoDefaultBranchProtection }
+
+func (RepoDefaultBranchProtection) query() {}
+
+// Ask asks r about q.
+func (q RepoDefaultBranchProtection) Ask(ctx context.Context, r Resolver) Answer[BranchProtection] {
+	return ask[BranchProtection](ctx, r, q)
+}
+
+func (q RepoDefaultBranchProtection) encodeJSON() ([]byte, error) {
+	var fs []field
+	if !q.Repo.IsZero() {
+		fs = append(fs, field{"repo", q.Repo})
+	}
+	return encodeFields("repo.default-branch-protection", fs...)
 }
 
 // RepoDefaultTokenWrite is the fact repo.default-token-write: Whether the GITHUB_TOKEN of a job whose workflow and job write no permissions may write, in the repository repo (without repo, the repository of the inputs, whose name was not given: no --repo): the repository's default workflow permissions. The REST API gives it of a named repository to a token that may read its Actions settings (GET /repos/{owner}/{repo}/actions/permissions/workflow, default_workflow_permissions write); the GITHUB_TOKEN of a run may not. A fact without repo is answered by a file of facts or --fact, and never matches a fact with repo.
@@ -824,7 +865,9 @@ var kinds = []KindInfo{
 	{Kind: KindRepoAllowForking, Provider: ProviderRepoSetting, Permission: Permission{}, Description: "Whether the repository repo (without repo, the repository of the inputs, whose name was not given: no --repo) lets those who may read it fork it. A public repository can always be forked; a private one only when its owner allows it. The REST API gives it of a named repository: GET /repos/{owner}/{repo}, allow_forking. A fact without repo is answered by a file of facts or --fact, and never matches a fact with repo."},
 	{Kind: KindRepoAllowedActions, Provider: ProviderRepoSetting, Permission: Permission{}, Description: "The setting of allowed actions of GitHub that applies to the workflows of a repository: which actions and reusable workflows the workflows may use. The repository is the value of the argument repo; without the argument repo, the repository is that of the files given to the linter, in a run without --repo. The value is the setting that takes effect for the workflows of the repository, with the settings of the organization and of the enterprise that own the repository applied: a repository can only narrow the setting of the organization. GitHub does not start a run of a workflow that uses an action or a reusable workflow that the setting does not allow, and a job fails when a composite action that the job uses has a step whose action the setting does not allow. When a token that can read the Actions settings of the repository (the repository permission Administration, read) is given, --online answers the fact (GET /repos/{owner}/{repo}/actions/permissions and, when allowed_actions is selected, GET /repos/{owner}/{repo}/actions/permissions/selected-actions). GitHub includes the setting of an organization in the answer of the API of the repository: a repository can only narrow the setting of the organization, and the API of the repository then answers the narrowed setting. The authors of the rule did not try whether GitHub includes the setting of an enterprise in the same way. In a run of --online with the GITHUB_TOKEN of a workflow, the token cannot read the setting, and the answer is unknown. For a repository where GitHub Actions is disabled, --online gives the answer absent, and a file of facts or --fact should give the answer absent too. An entry of a file of facts or of --fact without the argument repo answers only a query without the argument repo, and never a query with the argument repo: in a run with --repo, write the argument repo in the entry."},
 	{Kind: KindRepoArchived, Provider: ProviderGitHub, Permission: Permission{}, Description: "Whether the repository repo is archived: read-only, and no longer maintained (all the repositories of an archived organization are archived). The REST API gives it: GET /repos/{owner}/{repo}, archived. Unlike the other kinds of repo., repo is required and is any repository, such as one that a uses names, and the kind comes from the API, not from a setting of the repository of the inputs. The API never answers it absent: GitHub answers 404 both for a repository that is not there and for one the token cannot see, and the answer is then unknown; a file of facts or --fact may answer absent, for a repository known not to be there."},
+	{Kind: KindRepoBranchProtectionPolicy, Provider: ProviderUserSupplied, Permission: Permission{}, Description: "What the repository that the linter checks calls a protected default branch: the repository's own policy, which a user writes in a file of facts, in --fact, or in the facts or fact of a configuration file. unprotected-default-branch compares repo.default-branch-protection with the policy. Without an answer, any protection will do. --online never asks GitHub for the fact. The fact has no argument repo: the fact is always about the repository that the linter checks, so --repo does not change the fact."},
 	{Kind: KindRepoConfigurationVariables, Provider: ProviderRepoSetting, Permission: Permission{}, Description: "The names of the configuration variables of the repository level and of the organization level that the workflows of a repository can read in the vars context, without the names of the environment level (repo.environment-configuration-variables). The repository is the value of the argument repo; without the argument repo, the repository is that of the files given to the linter, in a run without --repo. A workflow that reads vars.<name> of a name that no level defines gets the empty string. When a token that can read the Variables of the repository is given, --online answers the fact (GET /repos/{owner}/{repo}/actions/variables and GET /repos/{owner}/{repo}/actions/organization-variables); in a run of --online with the GITHUB_TOKEN of a workflow, the token cannot read the Variables, and the answer is unknown. A repository whose owner is a user, not an organization, has no organization level. The answer holds the names only, not the values. A repository with no configuration variable has the empty list: write the empty list, not absent; for an answer of absent, a rule reports nothing, as for no answer. An entry of a file of facts or of --fact without the argument repo answers only a query without the argument repo, and never a query with the argument repo: in a run with --repo, write the argument repo in the entry."},
+	{Kind: KindRepoDefaultBranchProtection, Provider: ProviderRepoSetting, Permission: Permission{}, Description: "What protects the default branch of the repository repo (without repo, the repository of the inputs, whose name was not given: no --repo): whether a branch protection rule applies to the branch, the types of the active rules of the rulesets that apply to the branch, of the repository, of its organization and of its enterprise alike, and the highest number of approvals that a rule pull_request requires. A rule about the repository itself (a type that starts with repository_) is left out. The REST API gives it of a named repository, also to a token without access to a public repository: GET /repos/{owner}/{repo}, default_branch, then GET /repos/{owner}/{repo}/branches/{branch}, protection.enabled, and GET /repos/{owner}/{repo}/rules/branches/{branch}. What a branch protection rule requires is readable only with the Administration read permission, so the value does not say it, and neither does it say who may bypass a ruleset. A fact without repo is answered by a file of facts or --fact, and never matches a fact with repo."},
 	{Kind: KindRepoDefaultTokenWrite, Provider: ProviderRepoSetting, Permission: Permission{}, Description: "Whether the GITHUB_TOKEN of a job whose workflow and job write no permissions may write, in the repository repo (without repo, the repository of the inputs, whose name was not given: no --repo): the repository's default workflow permissions. The REST API gives it of a named repository to a token that may read its Actions settings (GET /repos/{owner}/{repo}/actions/permissions/workflow, default_workflow_permissions write); the GITHUB_TOKEN of a run may not. A fact without repo is answered by a file of facts or --fact, and never matches a fact with repo.", AssumedValue: json.RawMessage("true"), AssumedReason: "write false in a file of facts where the default is read"},
 	{Kind: KindRepoEnvironmentConfigurationVariables, Provider: ProviderRepoSetting, Permission: Permission{}, Description: "The names of the configuration variables of the environment level of the deployment environment named by the argument environment, of a repository: the value of the argument repo, or without the argument repo, the repository of the files given to the linter, in a run without --repo. A job that names the environment reads them in the vars context in the keys that the runner reads after the job starts (such as env and the keys of the steps), and not in run-name of the workflow or the if and the name of the job. When a token that can read the environments of the repository is given, --online answers the fact (GET /repos/{owner}/{repo}/environments/{environment_name}/variables); for an environment that does not exist, --online answers the empty list, since GitHub makes the environment with no variables when a job names the environment. The answer holds the names only, not the values. Write the empty list, not absent, for an environment with no configuration variable; for an answer of absent, a rule reports nothing, as for no answer. An entry of a file of facts or of --fact without the argument repo answers only a query without the argument repo, and never a query with the argument repo: in a run with --repo, write the argument repo in the entry."},
 	{Kind: KindRepoEnvironmentProtected, Provider: ProviderRepoSetting, Permission: Permission{}, Description: "Whether the deployment environment named environment of the repository repo (without repo, the repository of the inputs, whose name was not given: no --repo) has required reviewers, so that a person approves a job that references it before the job runs. A wait timer or a rule of branches is not an approval. Referencing an environment that does not exist makes one with no protection rules. The REST API gives it of a named repository (GET /repos/{owner}/{repo}/environments/{environment_name}, a protection rule of the type required_reviewers). A fact without repo is answered by a file of facts or --fact, and never matches a fact with repo.", AssumedValue: json.RawMessage("false"), AssumedReason: "an environment is made with no protection rules, so write true in a file of facts for one with required reviewers"},
@@ -883,8 +926,12 @@ func kindOf(q Query) (Kind, bool) {
 		return KindRepoAllowedActions, true
 	case RepoArchived:
 		return KindRepoArchived, true
+	case RepoBranchProtectionPolicy:
+		return KindRepoBranchProtectionPolicy, true
 	case RepoConfigurationVariables:
 		return KindRepoConfigurationVariables, true
+	case RepoDefaultBranchProtection:
+		return KindRepoDefaultBranchProtection, true
 	case RepoDefaultTokenWrite:
 		return KindRepoDefaultTokenWrite, true
 	case RepoEnvironmentConfigurationVariables:
@@ -940,6 +987,9 @@ func WithRepo(q Query, r Repo) (_ Query, ok bool) {
 		q.Repo = r
 		return q, true
 	case RepoConfigurationVariables:
+		q.Repo = r
+		return q, true
+	case RepoDefaultBranchProtection:
 		q.Repo = r
 		return q, true
 	case RepoDefaultTokenWrite:
@@ -1001,7 +1051,9 @@ var normalizers = map[Kind]func([]byte) ([]byte, error){
 	KindRepoAllowForking:                      normalize[bool],
 	KindRepoAllowedActions:                    normalize[AllowedActionsSetting],
 	KindRepoArchived:                          normalize[bool],
+	KindRepoBranchProtectionPolicy:            normalize[BranchProtectionPolicy],
 	KindRepoConfigurationVariables:            normalize[[]ConfigurationVariableName],
+	KindRepoDefaultBranchProtection:           normalize[BranchProtection],
 	KindRepoDefaultTokenWrite:                 normalize[bool],
 	KindRepoEnvironmentConfigurationVariables: normalize[[]ConfigurationVariableName],
 	KindRepoEnvironmentProtected:              normalize[bool],
@@ -1181,6 +1233,14 @@ var decoders = map[Kind]func([]byte) (Query, error){
 		}
 		return RepoArchived(v), nil
 	},
+	KindRepoBranchProtectionPolicy: func(b []byte) (Query, error) {
+		var v struct {
+		}
+		if err := json.Unmarshal(b, &v); err != nil {
+			return nil, err
+		}
+		return RepoBranchProtectionPolicy(v), nil
+	},
 	KindRepoConfigurationVariables: func(b []byte) (Query, error) {
 		var v struct {
 			Repo Repo `json:"repo"`
@@ -1189,6 +1249,15 @@ var decoders = map[Kind]func([]byte) (Query, error){
 			return nil, err
 		}
 		return RepoConfigurationVariables(v), nil
+	},
+	KindRepoDefaultBranchProtection: func(b []byte) (Query, error) {
+		var v struct {
+			Repo Repo `json:"repo"`
+		}
+		if err := json.Unmarshal(b, &v); err != nil {
+			return nil, err
+		}
+		return RepoDefaultBranchProtection(v), nil
 	},
 	KindRepoDefaultTokenWrite: func(b []byte) (Query, error) {
 		var v struct {
