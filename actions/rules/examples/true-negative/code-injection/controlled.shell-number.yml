@@ -1,0 +1,27 @@
+# situation: on pull_request_target, the step s checks the title of the
+#   pull request with grep, keeps the exit status of grep in status, and
+#   writes status to the output v and one more than the length of the title
+#   to the output n; the next step writes both outputs into its run script
+#   by ${{ }}.
+# reason: $? and $(( )) give digits, after a sign for $(( )), whatever the
+#   title is
+#   (https://www.gnu.org/software/bash/manual/bash.html#Special-Parameters),
+#   so neither output holds shell code.
+# attack-value: github.event.pull_request.title = "\"; echo PWNED; echo \""
+# attack-run-behavior: grep does not find the word, the outputs are v=1 and
+#   n=22, and echo prints "1 22".
+on: pull_request_target
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - id: s
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          status=0
+          grep -q release <<< "$TITLE" || status=$?
+          echo "v=$status" >> "$GITHUB_OUTPUT"
+          echo "n=$((${#TITLE} + 1))" >> "$GITHUB_OUTPUT"
+      - run: echo "${{ steps.s.outputs.v }} ${{ steps.s.outputs.n }}"

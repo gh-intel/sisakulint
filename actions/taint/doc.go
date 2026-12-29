@@ -81,7 +81,7 @@
 //	secretflow.go   SecretRef, SecretRefs, JobTokenRef, CarriedSecret, DestinationOrigin: the secrets a reference reads, the secrets a
 //	                word of a run carries, and where the host of a request comes from
 //	secretfile.go   the secrets a run writes to $GITHUB_ENV and $GITHUB_OUTPUT, for the steps after it
-//	fixedvalue.go   the variables of a run that only literal text of the run reaches, for the outputs a step writes
+//	fixedvalue.go   the variables of a run that only literal text of the run and numbers the shell makes reach, for the outputs a step writes
 //	secretlog.go    SecretLeak, PrintedOutput, PrintedOutputs: a value made from a secret that a run prints to its log,
 //	                and an output of one that the runner prints
 //	request.go      RequestSite: a request a command of a run sends, what an attacker may decide of its destination,
@@ -116,7 +116,7 @@
 //	varcode_test.go     VariableCodes: the levels of env, the case of a key, an assignment before, sh,
 //	                    the variables the runner writes, the events of the command word and arithmetic
 //	secretflow_test.go  the secrets a word carries through env, assignments and substitutions; DestinationOrigin
-//	fixedvalue_test.go  the outputs of a step written through variables that only literal text reaches
+//	fixedvalue_test.go  the outputs of a step written through variables that only literal text and numbers the shell makes reach
 //	secretlog_test.go   SecretLeak, PrintedOutputs
 //	request_test.go     RequestSite of curl, wget and gh api
 //	requestaction_test.go RequestActionSites

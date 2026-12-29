@@ -931,10 +931,11 @@ func (c scope) decidedStepOutput(id, name string) bool {
 // decidedRunOutput is whether the step i of c.before runs a script that
 // writes the output name to $GITHUB_OUTPUT at least once, each time as a
 // decided value, and writes no line to $GITHUB_OUTPUT that is not read. A
-// decided value is of literal text, variables that only literal text of the
-// run reaches (secretFlow.fixedParam), and ${{ }} of which no reference is
-// one that an attacker controls or that is inconclusive, read in the scope
-// of the step i (writerScope) on the events of c.
+// decided value is of literal text, numbers that the shell makes ($?, $#,
+// $(( ))), variables that only these reach (secretFlow.fixedPiece), and
+// ${{ }} of which no reference is one that an attacker controls or that is
+// inconclusive, read in the scope of the step i (writerScope) on the events
+// of c.
 func (c scope) decidedRunOutput(i int, name string) bool {
 	s := c.before[i]
 	if name == "" || stepGap(s) != analysis.InconclusiveRefStepRun {

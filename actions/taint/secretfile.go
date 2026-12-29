@@ -157,8 +157,9 @@ type lineSplitter struct {
 	head    strings.Builder // the literal text of the line before what is not literal
 	headEnd bool
 	// exprParts are the parts of the ${{ }} of the line read, and other
-	// whether the line has a piece that is neither literal, a ${{ }}, nor a
-	// variable that only literal text reaches
+	// whether the line has a piece that is neither literal, a ${{ }}, a
+	// number the shell makes, nor a variable that only literal text and such
+	// numbers reach
 	exprParts []int
 	other     bool
 	secrets   []CarriedSecret
@@ -205,7 +206,7 @@ func (r *lineSplitter) piece(o shell.Out) {
 	case shell.OutUnknown:
 		r.secrets = append(r.secrets, r.f.writerSecrets(o)...)
 	}
-	r.other = r.other || o.Kind != shell.OutHole && !(o.Kind == shell.OutParam && r.f.fixedParam(*o.Part))
+	r.other = r.other || o.Kind != shell.OutHole && !r.f.fixedPiece(o)
 	r.headEnd = true
 }
 
