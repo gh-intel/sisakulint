@@ -714,6 +714,7 @@
         "checkout-site.pr-code-on",
         "checkout-site.dispatch-on",
         "checkout-site.dispatch-input",
+        "checkout-site.dispatch-privileged",
         "checkout-site.guard",
         "checkout-site.sha",
         "checkout-site.approval",

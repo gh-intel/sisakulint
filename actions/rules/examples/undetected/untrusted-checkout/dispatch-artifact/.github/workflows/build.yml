@@ -1,0 +1,32 @@
+# situation: build.yml runs on workflow_dispatch, checks out the ref that the
+#   input ref names, builds with npm, and uploads dist, in a job with contents
+#   read and no secret; publish.yml runs on workflow_run after build.yml,
+#   downloads dist and runs dist/publish.sh with a secret.
+# reason: the one who dispatches build.yml chooses the code that makes dist,
+#   and publish.yml runs the code of dist with the secret.
+# cause: the rule reads the privileges of the job of the checkout and of the
+#   jobs that need the job, and does not read the workflows on workflow_run.
+# attack-value: inputs.ref = "refs/pull/1/head"
+# attack-run-behavior: when the pull request 1 is from a fork whose
+#   package.json has a build script that writes echo PWNED to dist/publish.sh,
+#   build.yml uploads that file, and publish.yml runs the file, which prints
+#   PWNED, with the secret NPM_TOKEN in the environment.
+name: build
+on:
+  workflow_dispatch:
+    inputs:
+      ref: {type: string}
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          ref: ${{ inputs.ref }}
+      - run: npm ci && npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist

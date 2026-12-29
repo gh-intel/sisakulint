@@ -208150,6 +208150,112 @@
             },
             {
               "input_kind": "workflow",
+              "name": "executed.dispatch-unprivileged.yml",
+              "text": "# situation: on workflow_dispatch, the checkout takes its ref from the input\n#   ref, and npm ci runs, in a job with contents read and no secret, which no\n#   other job needs.\n# reason: the code that the input names gets no secret and no token that may\n#   write, on a virtual machine of GitHub that ends with the job.\n# attack-value: inputs.ref = \"refs/pull/1/head\"\n# attack-run-behavior: when the pull request 1 is from a fork whose\n#   package.json has the preinstall script echo PWNED, npm ci runs the\n#   preinstall script, which prints PWNED, with a GITHUB_TOKEN that only\n#   reads the contents of the repository, as a run of pull_request of the\n#   fork would.\non:\n  workflow_dispatch:\n    inputs:\n      ref: {type: string}\npermissions:\n  contents: read\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4.2.2\n        with:\n          ref: ${{ inputs.ref }}\n          persist-credentials: false\n      - run: npm ci\n",
+              "facts": [
+                {
+                  "query": {
+                    "kind": "action.definition",
+                    "repo": "actions/checkout",
+                    "ref": "11bd71901bbe5b1630ceea73d27597364c9af683"
+                  },
+                  "state": "found",
+                  "value": {
+                    "archive_substituted": false,
+                    "commit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                    "content": "runs:\n  using: node24\n  main: index.js\n",
+                    "file": "action.yml"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "action.definition",
+                    "repo": "actions/checkout",
+                    "ref": "v4.2.2"
+                  },
+                  "state": "found",
+                  "value": {
+                    "archive_substituted": false,
+                    "commit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                    "content": "runs:\n  using: node24\n  main: index.js\n",
+                    "file": "action.yml"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "action.runs-using",
+                    "repo": "actions/checkout",
+                    "ref": "v4.2.2"
+                  },
+                  "state": "found",
+                  "value": "node24"
+                },
+                {
+                  "query": {
+                    "kind": "dependabot.version-updates",
+                    "package_ecosystem": "github-actions",
+                    "input_path": "executed.dispatch-unprivileged.yml"
+                  },
+                  "state": "found",
+                  "value": true
+                },
+                {
+                  "query": {
+                    "kind": "git.ref-commit",
+                    "repo": "actions/checkout",
+                    "ref": "v4.2.2"
+                  },
+                  "state": "found",
+                  "value": {
+                    "ref": "refs/tags/v4.2.2",
+                    "sha": "11bd71901bbe5b1630ceea73d27597364c9af683"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "package.advisories",
+                    "package": "actions/checkout"
+                  },
+                  "state": "found",
+                  "value": []
+                },
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                },
+                {
+                  "query": {
+                    "kind": "repo.archived",
+                    "repo": "actions/checkout"
+                  },
+                  "state": "found",
+                  "value": false
+                }
+              ],
+              "notes": {
+                "situation": "on workflow_dispatch, the checkout takes its ref from the input ref, and npm ci runs, in a job with contents read and no secret, which no other job needs.",
+                "reason": "the code that the input names gets no secret and no token that may write, on a virtual machine of GitHub that ends with the job.",
+                "attack_value": {
+                  "carrier": "inputs.ref",
+                  "value": "refs/pull/1/head"
+                },
+                "attack_run_behavior": "when the pull request 1 is from a fork whose package.json has the preinstall script echo PWNED, npm ci runs the preinstall script, which prints PWNED, with a GITHUB_TOKEN that only reads the contents of the repository, as a run of pull_request of the fork would."
+              }
+            },
+            {
+              "input_kind": "workflow",
               "name": "executed.failure-never-true.yml",
               "text": "# situation: the workflow runs on pull_request_target; the if of the job\n#   whose id is a is false; the job whose id is b needs the job a and has no\n#   if; the job whose id is test needs the job b and has the if failure();\n#   the job whose id is report has no needs and has the if failure(); the\n#   job test and the job report check out the head of the pull request and\n#   run npm ci.\n# reason: GitHub skips the job a, whose if is false, and skips the job b,\n#   which needs the job a. In the if of a job, failure() is true only when a\n#   job that the job needs, directly or through other jobs, fails. No job\n#   fails in this workflow, so failure() is false in the if of the job test\n#   and in the if of the job report, and GitHub skips the job test and the\n#   job report\n#   (https://github.com/github/docs/blob/404a5f4de6cd5311e3ce2d5c076571291e0107d6/content/actions/reference/workflows-and-actions/expressions.md).\n# attack-value: the file package.json in the head of the pull request = \"{\\\"scripts\\\":{\\\"preinstall\\\":\\\"echo PWNED\\\"}}\"\n# attack-run-behavior: the attacker opens a pull request from a fork; GitHub\n#   skips every job of the workflow, so no job checks out the head of the\n#   pull request.\non: pull_request_target\npermissions: {}\njobs:\n  a:\n    if: false\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo a\n  b:\n    needs: a\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo b\n  test:\n    needs: b\n    if: failure()\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4.2.2\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n      - run: npm ci\n  report:\n    if: failure()\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4.2.2\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n      - run: npm ci\n",
               "facts": [
@@ -215950,6 +216056,289 @@
           ]
         },
         {
+          "id": "dispatch-artifact",
+          "text": "a checkout whose ref or repository refers to an input of workflow_dispatch, in a job that has no privilege and that no job with a privilege needs, when another workflow on workflow_run takes an artifact that the job uploads and runs the artifact, or publishes the artifact, with a privilege: the rule reads the jobs that need the job of the checkout, and does not read the other workflows",
+          "finding_kinds": [
+            "untrusted-checkout.executed",
+            "untrusted-checkout.checkout"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "repo-file"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": ".github/workflows/build.yml",
+              "text": "# situation: build.yml runs on workflow_dispatch, checks out the ref that the\n#   input ref names, builds with npm, and uploads dist, in a job with contents\n#   read and no secret; publish.yml runs on workflow_run after build.yml,\n#   downloads dist and runs dist/publish.sh with a secret.\n# reason: the one who dispatches build.yml chooses the code that makes dist,\n#   and publish.yml runs the code of dist with the secret.\n# cause: the rule reads the privileges of the job of the checkout and of the\n#   jobs that need the job, and does not read the workflows on workflow_run.\n# attack-value: inputs.ref = \"refs/pull/1/head\"\n# attack-run-behavior: when the pull request 1 is from a fork whose\n#   package.json has a build script that writes echo PWNED to dist/publish.sh,\n#   build.yml uploads that file, and publish.yml runs the file, which prints\n#   PWNED, with the secret NPM_TOKEN in the environment.\nname: build\non:\n  workflow_dispatch:\n    inputs:\n      ref: {type: string}\npermissions:\n  contents: read\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4.2.2\n        with:\n          ref: ${{ inputs.ref }}\n      - run: npm ci && npm run build\n      - uses: actions/upload-artifact@v4\n        with:\n          name: dist\n          path: dist\n",
+              "others": [
+                {
+                  "input_kind": "workflow",
+                  "name": ".github/workflows/publish.yml",
+                  "text": "on:\n  workflow_run:\n    workflows: [build]\n    types: [completed]\npermissions:\n  actions: read\njobs:\n  publish:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: dist\n          path: dist\n          run-id: ${{ github.event.workflow_run.id }}\n          github-token: ${{ github.token }}\n      - run: bash dist/publish.sh\n        env:\n          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}\n"
+                }
+              ],
+              "facts": [
+                {
+                  "query": {
+                    "kind": "action.definition",
+                    "repo": "actions/checkout",
+                    "ref": "11bd71901bbe5b1630ceea73d27597364c9af683"
+                  },
+                  "state": "found",
+                  "value": {
+                    "archive_substituted": false,
+                    "commit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                    "content": "runs:\n  using: node24\n  main: index.js\n",
+                    "file": "action.yml"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "action.definition",
+                    "repo": "actions/checkout",
+                    "ref": "v4.2.2"
+                  },
+                  "state": "found",
+                  "value": {
+                    "archive_substituted": false,
+                    "commit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                    "content": "runs:\n  using: node24\n  main: index.js\n",
+                    "file": "action.yml"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "action.definition",
+                    "repo": "actions/download-artifact",
+                    "ref": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
+                  },
+                  "state": "found",
+                  "value": {
+                    "archive_substituted": false,
+                    "commit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                    "content": "runs:\n  using: node24\n  main: index.js\n",
+                    "file": "action.yml"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "action.definition",
+                    "repo": "actions/download-artifact",
+                    "ref": "v4"
+                  },
+                  "state": "found",
+                  "value": {
+                    "archive_substituted": false,
+                    "commit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                    "content": "runs:\n  using: node24\n  main: index.js\n",
+                    "file": "action.yml"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "action.definition",
+                    "repo": "actions/upload-artifact",
+                    "ref": "11bd71901bbe5b1630ceea73d27597364c9af683"
+                  },
+                  "state": "found",
+                  "value": {
+                    "archive_substituted": false,
+                    "commit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                    "content": "runs:\n  using: node24\n  main: index.js\n",
+                    "file": "action.yml"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "action.definition",
+                    "repo": "actions/upload-artifact",
+                    "ref": "v4"
+                  },
+                  "state": "found",
+                  "value": {
+                    "archive_substituted": false,
+                    "commit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                    "content": "runs:\n  using: node24\n  main: index.js\n",
+                    "file": "action.yml"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "action.runs-using",
+                    "repo": "actions/checkout",
+                    "ref": "v4.2.2"
+                  },
+                  "state": "found",
+                  "value": "node24"
+                },
+                {
+                  "query": {
+                    "kind": "action.runs-using",
+                    "repo": "actions/download-artifact",
+                    "ref": "v4"
+                  },
+                  "state": "found",
+                  "value": "node24"
+                },
+                {
+                  "query": {
+                    "kind": "action.runs-using",
+                    "repo": "actions/upload-artifact",
+                    "ref": "v4"
+                  },
+                  "state": "found",
+                  "value": "node24"
+                },
+                {
+                  "query": {
+                    "kind": "dependabot.version-updates",
+                    "package_ecosystem": "github-actions",
+                    "input_path": ".github/workflows/build.yml"
+                  },
+                  "state": "found",
+                  "value": true
+                },
+                {
+                  "query": {
+                    "kind": "dependabot.version-updates",
+                    "package_ecosystem": "github-actions",
+                    "input_path": ".github/workflows/publish.yml"
+                  },
+                  "state": "found",
+                  "value": true
+                },
+                {
+                  "query": {
+                    "kind": "git.commit-tags",
+                    "repo": "actions/download-artifact",
+                    "sha": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
+                  },
+                  "state": "found",
+                  "value": []
+                },
+                {
+                  "query": {
+                    "kind": "git.ref-commit",
+                    "repo": "actions/checkout",
+                    "ref": "v4.2.2"
+                  },
+                  "state": "found",
+                  "value": {
+                    "ref": "refs/tags/v4.2.2",
+                    "sha": "11bd71901bbe5b1630ceea73d27597364c9af683"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "git.ref-commit",
+                    "repo": "actions/download-artifact",
+                    "ref": "v4"
+                  },
+                  "state": "found",
+                  "value": {
+                    "ref": "refs/tags/v4",
+                    "sha": "3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "git.ref-commit",
+                    "repo": "actions/upload-artifact",
+                    "ref": "v4"
+                  },
+                  "state": "found",
+                  "value": {
+                    "ref": "refs/tags/v4",
+                    "sha": "11bd71901bbe5b1630ceea73d27597364c9af683"
+                  }
+                },
+                {
+                  "query": {
+                    "kind": "package.advisories",
+                    "package": "actions/checkout"
+                  },
+                  "state": "found",
+                  "value": []
+                },
+                {
+                  "query": {
+                    "kind": "package.advisories",
+                    "package": "actions/download-artifact"
+                  },
+                  "state": "found",
+                  "value": [
+                    {
+                      "first_patched_version": "4.1.3",
+                      "ghsa_id": "GHSA-cxww-7g56-2vh6",
+                      "severity": "high",
+                      "vulnerable_version_range": ">= 4.0.0, < 4.1.3"
+                    }
+                  ]
+                },
+                {
+                  "query": {
+                    "kind": "package.advisories",
+                    "package": "actions/upload-artifact"
+                  },
+                  "state": "found",
+                  "value": []
+                },
+                {
+                  "query": {
+                    "kind": "repo.action-list"
+                  },
+                  "state": "found",
+                  "value": [
+                    "*",
+                    "!untrusted/*",
+                    "!suspicious/*",
+                    "!tj-actions/changed-files@v39",
+                    "!docker://aquasec/trivy:*",
+                    "!example-org/unlisted-*",
+                    "!docker://example-org/unlisted-*",
+                    "!example-org/partly-listed/hidden@*"
+                  ]
+                },
+                {
+                  "query": {
+                    "kind": "repo.archived",
+                    "repo": "actions/checkout"
+                  },
+                  "state": "found",
+                  "value": false
+                },
+                {
+                  "query": {
+                    "kind": "repo.archived",
+                    "repo": "actions/download-artifact"
+                  },
+                  "state": "found",
+                  "value": false
+                },
+                {
+                  "query": {
+                    "kind": "repo.archived",
+                    "repo": "actions/upload-artifact"
+                  },
+                  "state": "found",
+                  "value": false
+                }
+              ],
+              "notes": {
+                "situation": "build.yml runs on workflow_dispatch, checks out the ref that the input ref names, builds with npm, and uploads dist, in a job with contents read and no secret; publish.yml runs on workflow_run after build.yml, downloads dist and runs dist/publish.sh with a secret.",
+                "reason": "the one who dispatches build.yml chooses the code that makes dist, and publish.yml runs the code of dist with the secret.",
+                "cause": "the rule reads the privileges of the job of the checkout and of the jobs that need the job, and does not read the workflows on workflow_run.",
+                "attack_value": {
+                  "carrier": "inputs.ref",
+                  "value": "refs/pull/1/head"
+                },
+                "attack_run_behavior": "when the pull request 1 is from a fork whose package.json has a build script that writes echo PWNED to dist/publish.sh, build.yml uploads that file, and publish.yml runs the file, which prints PWNED, with the secret NPM_TOKEN in the environment."
+              }
+            }
+          ]
+        },
+        {
           "id": "converted-issue",
           "text": "refs/pull/<the issue's number> on issue_comment pinned or unpinned, which the rule reads as naming no pull request, as GitHub pins no comment of one: an issue made a pull request after its comment was pinned (the issue of POST /repos/{owner}/{repo}/pulls) may have the attacker's head there; who may make one, and whether the pin and the unpin events then come, is not seen",
           "finding_kinds": [
@@ -219276,7 +219665,7 @@
         },
         {
           "id": "input-dispatch",
-          "text": "a checkout whose ref or repository has a ${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or with other values: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run",
+          "text": "a checkout whose ref or repository has a ${{ }} that refers to an input of workflow_dispatch (inputs, github.event.inputs), alone or with other values: whoever dispatches the workflow chooses the value of the input. A credential whose only write access is to the permission Actions can dispatch the workflow, and the credential premise keeps the holder of such a credential as a possible attacker; the linter does not know whether such a credential exists or who holds it. The rule reports the value in a job with an environment that has required reviewers too, where a required reviewer of the environment can stop the run. The rule gives no such place when the code can reach no privilege: neither the job nor a job that needs the job, directly or through other jobs, has a GITHUB_TOKEN that may write or whose permissions no one wrote, the permission id-token, a secret, or a runner that is not known to be a runner of GitHub",
           "disposition": "limitation",
           "decided_by": "dispatcher",
           "examples": [
