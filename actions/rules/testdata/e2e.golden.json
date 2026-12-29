@@ -12744,6 +12744,7 @@
     "missing-timeout-minutes",
     "never-true-job-if",
     "private-key-in-secrets",
+    "unprotected-default-branch",
     "unset-configuration-variable",
     "uses-path"
   ],
@@ -12987,6 +12988,50 @@
       "related": [],
       "evidence": [],
       "fingerprint": "021efc3519c9dafcc5b4bd560f29a98f8991e002fa31eb98f58cc614cb7d9cda"
+    },
+    {
+      "rule": "unprotected-default-branch",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 6,
+        "end": 46,
+        "line": 2,
+        "column": 3,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "unprotected-default-branch.no-protection"
+      },
+      "detected": "the default branch of the repository has no protection: no branch protection rule and no active rule of a ruleset applies to the branch",
+      "consequence": "whoever has write access to the repository, or a token with contents: write, pushes to the default branch without a pull request or a review, also with a force push, and changes the workflows that GitHub runs from the default branch",
+      "remedy": "add a ruleset (or a branch protection rule) for the default branch that requires a pull request with an approval, and that blocks force pushes and the deletion of the branch",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "all": [
+          {
+            "query": {
+              "kind": "repo.default-branch-protection"
+            },
+            "eq": {
+              "branch_protection_rule": false,
+              "required_approvals": 0,
+              "rules": []
+            }
+          },
+          {
+            "query": {
+              "kind": "repo.public"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "fingerprint": "31aeba08850799fd37fb32cf57e521941e980e5d0238007c5f9caae4993c5bf4"
     },
     {
       "rule": "missing-timeout-minutes",
@@ -23170,7 +23215,7 @@
         "step": "jobs.bench.steps[0]"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23179,7 +23224,7 @@
         "step": "jobs.diff.steps[0]"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23188,7 +23233,7 @@
         "input_path": ".github/actions/build/action.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23197,7 +23242,7 @@
         "input_path": ".github/workflows/agent-pinned.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23206,7 +23251,7 @@
         "input_path": ".github/workflows/agent.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23215,7 +23260,7 @@
         "input_path": ".github/workflows/artifact.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23224,7 +23269,7 @@
         "input_path": ".github/workflows/cache.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23233,7 +23278,7 @@
         "input_path": ".github/workflows/ci.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23242,7 +23287,7 @@
         "input_path": ".github/workflows/download.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23251,7 +23296,7 @@
         "input_path": ".github/workflows/labeled-agent.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23260,7 +23305,7 @@
         "input_path": ".github/workflows/labeled.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23269,7 +23314,7 @@
         "input_path": ".github/workflows/labeler.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23278,7 +23323,7 @@
         "input_path": ".github/workflows/least-privilege.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23287,7 +23332,7 @@
         "input_path": ".github/workflows/pwn.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23296,7 +23341,7 @@
         "input_path": ".github/workflows/quality.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23305,7 +23350,7 @@
         "input_path": ".github/workflows/request.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23314,7 +23359,7 @@
         "input_path": ".github/workflows/vulnerable.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23323,7 +23368,7 @@
         "step": "jobs.approved.steps[0]"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -23332,7 +23377,7 @@
         "step": "jobs.data.steps[0]"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24352,7 +24397,7 @@
         "input_path": ".github/actions/build/action.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24361,7 +24406,7 @@
         "input_path": ".github/workflows/agent-pinned.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24370,7 +24415,7 @@
         "input_path": ".github/workflows/agent.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24379,7 +24424,7 @@
         "input_path": ".github/workflows/artifact.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24388,7 +24433,7 @@
         "input_path": ".github/workflows/cache.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24397,7 +24442,7 @@
         "input_path": ".github/workflows/ci.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24406,7 +24451,7 @@
         "input_path": ".github/workflows/download.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24415,7 +24460,7 @@
         "input_path": ".github/workflows/labeled-agent.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24424,7 +24469,7 @@
         "input_path": ".github/workflows/labeled.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24433,7 +24478,7 @@
         "input_path": ".github/workflows/labeler.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24442,7 +24487,7 @@
         "input_path": ".github/workflows/least-privilege.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24451,7 +24496,7 @@
         "input_path": ".github/workflows/pwn.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24460,7 +24505,7 @@
         "input_path": ".github/workflows/quality.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24469,7 +24514,7 @@
         "input_path": ".github/workflows/request.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24478,7 +24523,7 @@
         "input_path": ".github/workflows/vulnerable.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24749,6 +24794,18 @@
     },
     {
       "query": {
+        "kind": "repo.default-branch-protection"
+      },
+      "state": "found",
+      "value": {
+        "branch_protection_rule": false,
+        "required_approvals": 0,
+        "rules": []
+      },
+      "source": "file"
+    },
+    {
+      "query": {
         "kind": "repo.default-token-write"
       },
       "state": "unknown",
@@ -24791,7 +24848,7 @@
         "kind": "repo.fork-pr-app-checks"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24812,7 +24869,7 @@
         "kind": "repo.merge-commit-app-checks"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24827,7 +24884,7 @@
         "input_path": ".github/workflows/agent-pinned.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24835,7 +24892,7 @@
         "input_path": ".github/workflows/bot.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24843,7 +24900,7 @@
         "input_path": ".github/workflows/cache.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24851,7 +24908,7 @@
         "input_path": ".github/workflows/labeled-agent.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24859,7 +24916,7 @@
         "input_path": ".github/workflows/labeled.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24867,7 +24924,7 @@
         "input_path": ".github/workflows/labeler.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24875,7 +24932,7 @@
         "input_path": ".github/workflows/pwn.yml"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24883,7 +24940,7 @@
         "runner_label": "linux"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {
@@ -24899,7 +24956,7 @@
         "destination": "deploy.example.com"
       },
       "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
+      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
     },
     {
       "query": {

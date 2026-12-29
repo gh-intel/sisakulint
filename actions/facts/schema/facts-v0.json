@@ -149,6 +149,35 @@
       "pattern": "^!?[^\\s,!][^\\s,]*$",
       "x-go-type": "AllowedActionsPattern"
     },
+    "branch-rule-type": {
+      "description": "The type of a rule of a ruleset that applies to a branch, as the REST API names it, such as pull_request, required_status_checks, required_signatures, non_fast_forward (blocks force pushes) or deletion.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "x-go-type": "BranchRuleType"
+    },
+    "branch-protection": {
+      "description": "What protects a branch.",
+      "type": "object",
+      "properties": {
+        "branch_protection_rule": {"type": "boolean", "description": "Whether a branch protection rule applies to the branch, whatever the rule requires."},
+        "rules": {"type": "array", "items": {"$ref": "#/$defs/branch-rule-type"}, "description": "The types of the active rules of the rulesets that apply to the branch."},
+        "required_approvals": {"type": "integer", "description": "The highest number of approvals that a rule pull_request of a ruleset requires; 0 without one."}
+      },
+      "required": ["branch_protection_rule", "rules", "required_approvals"],
+      "additionalProperties": false,
+      "x-go-type": "BranchProtection"
+    },
+    "branch-protection-policy": {
+      "description": "What a repository calls a protected branch: every key that the policy writes must hold.",
+      "type": "object",
+      "properties": {
+        "required_rules": {"type": "array", "items": {"$ref": "#/$defs/branch-rule-type"}, "description": "The types of the rules of rulesets that must all apply to the branch. Without required_rules, a rule of any type will do."},
+        "required_approvals": {"type": "integer", "description": "The number of approvals that a rule pull_request of a ruleset must at least require."},
+        "accept_branch_protection_rule": {"type": "boolean", "description": "Whether a branch protection rule will do in place of the rules above, though what it requires is not known: true when not written."}
+      },
+      "additionalProperties": false,
+      "x-go-type": "BranchProtectionPolicy"
+    },
     "request-destination": {
       "description": "Where a request goes, as a workflow writes it: a host without its port; or, in ${{ }}, the path of a context whose value is the URL (${{ secrets.UPLOAD_API }}, ${{ vars.HOOK }}, ${{ inputs.url }}). sisakulint reads either in lower case.",
       "type": "string",
@@ -515,6 +544,29 @@
       "x-provider": "repo-setting",
       "x-assume": {"value": true, "reason": "write false in a file of facts where the default is read"}
     },
+    "repo.default-branch-protection": {
+      "description": "What protects the default branch of the repository repo (without repo, the repository of the inputs, whose name was not given: no --repo): whether a branch protection rule applies to the branch, the types of the active rules of the rulesets that apply to the branch, of the repository, of its organization and of its enterprise alike, and the highest number of approvals that a rule pull_request requires. A rule about the repository itself (a type that starts with repository_) is left out. The REST API gives it of a named repository, also to a token without access to a public repository: GET /repos/{owner}/{repo}, default_branch, then GET /repos/{owner}/{repo}/branches/{branch}, protection.enabled, and GET /repos/{owner}/{repo}/rules/branches/{branch}. What a branch protection rule requires is readable only with the Administration read permission, so the value does not say it, and neither does it say who may bypass a ruleset. A fact without repo is answered by a file of facts or --fact, and never matches a fact with repo.",
+      "type": "object",
+      "properties": {
+        "kind": {"const": "repo.default-branch-protection"},
+        "repo": {"$ref": "#/$defs/repo"}
+      },
+      "required": ["kind"],
+      "additionalProperties": false,
+      "x-value": {"$ref": "#/$defs/branch-protection"},
+      "x-provider": "repo-setting"
+    },
+    "repo.branch-protection-policy": {
+      "description": "What the repository that the linter checks calls a protected default branch: the repository's own policy, which a user writes in a file of facts, in --fact, or in the facts or fact of a configuration file. unprotected-default-branch compares repo.default-branch-protection with the policy. Without an answer, any protection will do. --online never asks GitHub for the fact. The fact has no argument repo: the fact is always about the repository that the linter checks, so --repo does not change the fact.",
+      "type": "object",
+      "properties": {
+        "kind": {"const": "repo.branch-protection-policy"}
+      },
+      "required": ["kind"],
+      "additionalProperties": false,
+      "x-value": {"$ref": "#/$defs/branch-protection-policy"},
+      "x-provider": "user-supplied"
+    },
     "repo.environment-protected": {
       "description": "Whether the deployment environment named environment of the repository repo (without repo, the repository of the inputs, whose name was not given: no --repo) has required reviewers, so that a person approves a job that references it before the job runs. A wait timer or a rule of branches is not an approval. Referencing an environment that does not exist makes one with no protection rules. The REST API gives it of a named repository (GET /repos/{owner}/{repo}/environments/{environment_name}, a protection rule of the type required_reviewers). A fact without repo is answered by a file of facts or --fact, and never matches a fact with repo.",
       "type": "object",
@@ -712,6 +764,8 @@
         {"$ref": "#/$defs/repo.allow-forking"},
         {"$ref": "#/$defs/repo.archived"},
         {"$ref": "#/$defs/repo.configuration-variables"},
+        {"$ref": "#/$defs/repo.branch-protection-policy"},
+        {"$ref": "#/$defs/repo.default-branch-protection"},
         {"$ref": "#/$defs/repo.default-token-write"},
         {"$ref": "#/$defs/repo.environment-configuration-variables"},
         {"$ref": "#/$defs/repo.environment-protected"},

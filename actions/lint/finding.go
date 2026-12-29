@@ -253,6 +253,11 @@ type FindingDraft struct {
 	Fix       *Fix        // a finding of a kind that fixes gives Fix or NoFix, not both
 	NoFix     *NoFix
 	Anchor    string // tells apart findings of one rule at one place
+	// OfRepository is whether the finding is about the repository, not
+	// about what is at Location, which is only where a run shows it
+	// (RuleContext.FirstWorkflow): its fingerprint has no input and no
+	// path, so that a workflow added before that one keeps it
+	OfRepository bool
 }
 
 // FindingArgs are what a finding is about: its kind, and the values of the

@@ -10372,6 +10372,48 @@
       }
     },
     {
+      "rule": "unprotected-default-branch",
+      "certainty": "conditional",
+      "kind_id": "unprotected-default-branch.no-protection",
+      "detected": "the default branch of the repository has no protection: no branch protection rule and no active rule of a ruleset applies to the branch",
+      "consequence": "whoever has write access to the repository, or a token with contents: write, pushes to the default branch without a pull request or a review, also with a force push, and changes the workflows that GitHub runs from the default branch",
+      "remedy": "add a ruleset (or a branch protection rule) for the default branch that requires a pull request with an approval, and that blocks force pushes and the deletion of the branch",
+      "fingerprint": "31aeba08850799fd37fb32cf57e521941e980e5d0238007c5f9caae4993c5bf4",
+      "args": {
+        "kind_id": "unprotected-default-branch.no-protection"
+      },
+      "path": [
+        {
+          "role": "finding",
+          "input": ".github/workflows/agent.yml",
+          "line": 2,
+          "column": 3,
+          "key_path": "on",
+          "source": "  issues:"
+        }
+      ],
+      "related": [],
+      "condition": {
+        "id": 0,
+        "op": "all",
+        "parts": [
+          {
+            "id": 1,
+            "op": "leaf",
+            "text": "{\"query\":{\"kind\":\"repo.default-branch-protection\"},\"eq\":{\"branch_protection_rule\":false,\"required_approvals\":0,\"rules\":[]}}",
+            "truth": "true"
+          },
+          {
+            "id": 2,
+            "op": "leaf",
+            "text": "{\"query\":{\"kind\":\"repo.public\"},\"eq\":true}",
+            "truth": "unknown"
+          }
+        ],
+        "truth": "unknown"
+      }
+    },
+    {
       "rule": "dependabot-github-actions",
       "certainty": "confirmed",
       "kind_id": "dependabot-github-actions.no-update-tool",
