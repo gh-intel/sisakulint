@@ -42,7 +42,7 @@ func TestAllRulesExample(t *testing.T) {
 		t.Fatal(err)
 	}
 	var got []string
-	for i, r := range []facts.Resolver{store, privateRepo{store}} {
+	for i, r := range []facts.Resolver{store, privateRepo{store}, belowPolicy{store}} {
 		rep := lint.Run(context.Background(), in, reg, r)
 		if len(rep.Errors) != 0 {
 			t.Fatalf("errors %+v", rep.Errors)
@@ -73,6 +73,21 @@ func TestAllRulesExample(t *testing.T) {
 			t.Errorf("the example gives no finding of %s", k)
 		}
 	}
+}
+
+// belowPolicy answers a default branch with one rule of a ruleset, and a
+// policy that requires another: a run reports the default branch once, as
+// unprotected or as below the policy.
+type belowPolicy struct{ facts.Resolver }
+
+func (r belowPolicy) Resolve(ctx context.Context, q facts.Query) facts.RawAnswer {
+	switch q.(type) {
+	case facts.RepoDefaultBranchProtection:
+		return facts.RawAnswer{State: facts.StateFound, Value: []byte(`{"branch_protection_rule":false,"rules":["required_signatures"],"required_approvals":0}`)}
+	case facts.RepoBranchProtectionPolicy:
+		return facts.RawAnswer{State: facts.StateFound, Value: []byte(`{"required_rules":["pull_request"]}`)}
+	}
+	return r.Resolver.Resolve(ctx, q)
 }
 
 // privateRepo answers a private repository that its readers fork and that

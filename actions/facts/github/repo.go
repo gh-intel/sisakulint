@@ -17,7 +17,8 @@ import (
 const noName = "github: the fact names no repository (no --repo)"
 
 // repoInfo is what GET /repos/{owner}/{repo} said of a repository, asked
-// once a run: repo.public, repo.wiki-open and repo.archived read it, and so
+// once a run: repo.public, repo.wiki-open, repo.archived and
+// repo.default-branch-protection read it, and so
 // does repo.environment-protected when an environment is not there.
 type repoInfo struct {
 	done         chan struct{}
@@ -25,6 +26,7 @@ type repoInfo struct {
 	hasWiki      bool
 	allowForking *bool  // allow_forking; nil when the answer has none
 	archived     *bool  // archived; nil when the answer has none
+	branch       string // default_branch; "" when the answer has none
 	ownerUser    bool   // the owner is a user, not an organization: no organization level of configuration variables
 	why          string // why there is no answer
 	canceled     bool   // failed for its asker's ctx, or for the budget of its asker's kind: not kept
@@ -77,6 +79,7 @@ func (r *resolver) fetchRepo(ctx context.Context, u string, k facts.Kind, i *rep
 			HasWiki      *bool  `json:"has_wiki"`
 			AllowForking *bool  `json:"allow_forking"`
 			Archived     *bool  `json:"archived"`
+			Branch       string `json:"default_branch"`
 			Owner        struct {
 				Type string `json:"type"`
 			} `json:"owner"`
@@ -87,6 +90,7 @@ func (r *resolver) fetchRepo(ctx context.Context, u string, k facts.Kind, i *rep
 		}
 		i.public, i.hasWiki = v.Visibility == "public", *v.HasWiki
 		i.allowForking, i.archived = v.AllowForking, v.Archived
+		i.branch = v.Branch
 		i.ownerUser = v.Owner.Type == "User"
 	case resp.status == http.StatusNotFound:
 		i.why = "github: the repository is not there, or the token cannot see it"
@@ -159,6 +163,84 @@ func (r *resolver) defaultTokenWrite(ctx context.Context, q facts.RepoDefaultTok
 		return unknown("github: the token cannot read the repository's Actions settings (HTTP " + strconv.Itoa(resp.status) + ")")
 	}
 	return unknown("github: HTTP " + strconv.Itoa(resp.status))
+}
+
+// defaultBranchProtection answers repo.default-branch-protection: whether a
+// branch protection rule applies (protection.enabled of the branch), and the
+// active rules of the rulesets that apply, those of the organization too
+// (seen on github.com: ruleset_source_type Organization). protected of the
+// branch does not decide it, since it does not say what applies: only a
+// branch that is protected by nothing that the answers name is unknown.
+func (r *resolver) defaultBranchProtection(ctx context.Context, q facts.RepoDefaultBranchProtection) facts.RawAnswer {
+	const kind = facts.KindRepoDefaultBranchProtection
+	path, why := r.repoPath(q.Repo)
+	if why != "" {
+		return unknown(why)
+	}
+	i, why := r.repo(ctx, q.Repo, kind)
+	switch {
+	case why != "":
+		return unknown(why)
+	case i.branch == "":
+		return unknown("github: the answer does not say the default branch")
+	}
+	// a branch name may have a /, which the path takes escaped
+	branch := url.PathEscape(i.branch)
+	resp, why := r.get(ctx, kind, path+"branches/"+branch, "application/vnd.github+json", 1<<20)
+	switch {
+	case why != "":
+		return unknown(why)
+	case resp.status != http.StatusOK:
+		return unknown("github: the default branch could not be read, or the repository has no commit: HTTP " + strconv.Itoa(resp.status))
+	}
+	var b struct {
+		Protected  *bool `json:"protected"`
+		Protection struct {
+			Enabled *bool `json:"enabled"`
+		} `json:"protection"`
+	}
+	if json.Unmarshal(resp.body, &b) != nil || b.Protected == nil || b.Protection.Enabled == nil {
+		return unknown("github: the answer does not say whether the default branch is protected")
+	}
+	resp, why = r.get(ctx, kind, path+"rules/branches/"+branch+"?per_page=100", "application/vnd.github+json", 1<<20)
+	switch {
+	case why != "":
+		return unknown(why)
+	case resp.status != http.StatusOK:
+		return unknown("github: the rules of the default branch could not be read: HTTP " + strconv.Itoa(resp.status))
+	}
+	var rules []struct {
+		Type       facts.BranchRuleType `json:"type"`
+		Parameters struct {
+			Approvals int `json:"required_approving_review_count"`
+		} `json:"parameters"`
+	}
+	if err := json.Unmarshal(resp.body, &rules); err != nil || rules == nil {
+		return unknown("github: the answer is not the rules of a branch")
+	}
+	switch {
+	case len(rules) == 100:
+		return unknown("github: the default branch has more rules than one answer gives")
+	case *b.Protected && !*b.Protection.Enabled && len(rules) == 0:
+		return unknown("github: the default branch is protected, but no answer gives a rule")
+	}
+	var types []facts.BranchRuleType
+	approvals := 0
+	for _, rule := range rules {
+		types = append(types, rule.Type)
+		if rule.Type == facts.BranchRulePullRequest {
+			approvals = max(approvals, rule.Parameters.Approvals)
+		}
+	}
+	p, err := facts.NewBranchProtection(*b.Protection.Enabled, types, approvals)
+	if err != nil {
+		return unknown("github: the answer is not the rules of a branch: " + err.Error())
+	}
+	v, err := json.Marshal(p)
+	if err != nil {
+		return unknown("github: " + err.Error())
+	}
+	return facts.RawAnswer{State: facts.StateFound, Value: v}
 }
 
 // protectionRule is a protection rule of an environment.

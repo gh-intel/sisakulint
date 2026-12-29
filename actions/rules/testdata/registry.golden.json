@@ -50961,6 +50961,177 @@
       "false_positive_forms": []
     },
     {
+      "id": "unprotected-default-branch",
+      "default_run": "facts",
+      "default_run_fact_kinds": [
+        "repo.default-branch-protection"
+      ],
+      "problem": "the default branch of a public repository has no protection (the fact repo.default-branch-protection), or less than the policy of the repository requires (the fact repo.branch-protection-policy): no branch protection rule and no active rule of a ruleset applies to the branch, or a rule that the policy requires does not, so whoever has write access changes the branch, and the workflows that GitHub runs from the branch, without the checks that protect the branch",
+      "expected": "a branch protection rule or a ruleset, of the repository or of its organization, applies to the default branch of every public repository, with the rules that the policy of the repository requires",
+      "citations": [
+        "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+        "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets",
+        "https://docs.github.com/en/rest/branches/branches#get-a-branch",
+        "https://docs.github.com/en/rest/repos/rules#get-rules-for-a-branch"
+      ],
+      "targets": [
+        "workflow"
+      ],
+      "finding_kinds": [
+        {
+          "id": "unprotected-default-branch.no-protection",
+          "detected": "the default branch of the repository has no protection: no branch protection rule and no active rule of a ruleset applies to the branch",
+          "consequence": "whoever has write access to the repository, or a token with contents: write, pushes to the default branch without a pull request or a review, also with a force push, and changes the workflows that GitHub runs from the default branch",
+          "remedy": "add a ruleset (or a branch protection rule) for the default branch that requires a pull request with an approval, and that blocks force pushes and the deletion of the branch",
+          "fact_kinds": [
+            "repo.default-branch-protection",
+            "repo.public"
+          ],
+          "true_positives": [
+            {
+              "input_kind": "workflow",
+              "name": "no-protection.yml",
+              "text": "# situation: the repository is public, and neither a branch protection rule nor\n#   a ruleset applies to its default branch, main.\n# reason: whoever has write access pushes to main without a pull request or a\n#   review, and GitHub runs the workflow as the push wrote it.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./deploy.sh\n"
+            }
+          ],
+          "true_negatives": [
+            {
+              "input_kind": "workflow",
+              "name": "no-protection.private.yml",
+              "text": "# situation: neither a branch protection rule nor a ruleset applies to the\n#   default branch, main, of a private repository.\n# reason: the rule reports a public repository only.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  build:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: make build\n"
+            },
+            {
+              "input_kind": "workflow",
+              "name": "no-protection.yml",
+              "text": "# situation: a ruleset of the organization that owns the repository requires\n#   signed commits on the default branch, main, and the repository has no\n#   policy (repo.branch-protection-policy).\n# reason: a ruleset of the organization protects main as one of the repository\n#   does, and without a policy any protection will do.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  release:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./release.sh\n"
+            }
+          ]
+        },
+        {
+          "id": "unprotected-default-branch.below-policy",
+          "detected": "the protection of the default branch of the repository lacks what the policy of the repository (repo.branch-protection-policy) requires: {missing}",
+          "consequence": "whoever has write access to the repository, or a token with contents: write, changes the default branch, and the workflows that GitHub runs from the default branch, without the checks that the policy requires",
+          "remedy": "add what is missing to a ruleset that applies to the default branch, or change the policy if the protection is enough",
+          "fact_kinds": [
+            "repo.default-branch-protection",
+            "repo.branch-protection-policy",
+            "repo.public"
+          ],
+          "true_positives": [
+            {
+              "input_kind": "workflow",
+              "name": "below-policy.yml",
+              "text": "# situation: the policy of the repository (repo.branch-protection-policy) requires\n#   a pull request with one approval, and the only rule that applies to the\n#   default branch, main, requires signed commits.\n# reason: whoever has write access pushes a signed commit to main without the\n#   review that the policy requires.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  ship:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./ship.sh\n"
+            }
+          ],
+          "true_negatives": [
+            {
+              "input_kind": "workflow",
+              "name": "below-policy.yml",
+              "text": "# situation: the policy of the repository requires a pull request with one\n#   approval, and a ruleset that applies to the default branch, main,\n#   requires both.\n# reason: the protection of main has what the policy requires.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  package:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: make package\n"
+            }
+          ]
+        }
+      ],
+      "undetected_forms": [
+        {
+          "id": "protection-unknown",
+          "text": "a run without an answer of repo.default-branch-protection: a run without --online and without the answer in a file of facts or --fact, a run with --online that does not know the name of the repository (no --repo), or a repository whose branch GitHub does not let the token read; the rule reports nothing",
+          "finding_kinds": [
+            "unprotected-default-branch.no-protection",
+            "unprotected-default-branch.below-policy"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "fact"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "protection-unknown.yml",
+              "text": "# situation: the default branch, main, has no protection, and the run has no\n#   answer of repo.default-branch-protection.\n# reason: whoever has write access pushes to main without a review, and the\n#   rule does not know that main has no protection.\n# cause: the rule reports only on an answer of the fact.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  publish:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./publish.sh\n"
+            }
+          ]
+        },
+        {
+          "id": "weak-protection",
+          "text": "a run without an answer of repo.branch-protection-policy, and a default branch whose protection requires no pull request or no approval, such as a ruleset that only requires signed commits: without a policy, the rule reads a branch with any protection as protected. To require more, write the policy in the configuration file, such as fact: ['repo.branch-protection-policy={\"required_rules\":[\"pull_request\"],\"required_approvals\":1}']",
+          "finding_kinds": [
+            "unprotected-default-branch.below-policy"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "fact"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "weak-protection.yml",
+              "text": "# situation: the only rule that applies to the default branch, main, is a rule of\n#   a ruleset that requires signed commits.\n# reason: whoever has write access still pushes a signed commit to main without\n#   a review.\n# cause: the repository has no policy (repo.branch-protection-policy), so\n#   the rule takes any protection to do.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  sync:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./sync.sh\n"
+            }
+          ]
+        },
+        {
+          "id": "classic-rule",
+          "text": "a default branch with a branch protection rule that requires less than the policy, or that administrators bypass: only a token with the Administration read permission reads what a branch protection rule requires, so the rule takes a branch protection rule to satisfy the policy, unless the policy has accept_branch_protection_rule false",
+          "finding_kinds": [
+            "unprotected-default-branch.below-policy"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "fact"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "classic-rule.yml",
+              "text": "# situation: the policy of the repository requires a pull request with one\n#   approval, and the branch protection rule of the default branch, main,\n#   requires no approval.\n# reason: whoever has write access changes main without the review that the\n#   policy requires.\n# cause: what a branch protection rule requires is not in the fact, so the\n#   rule takes the branch protection rule to satisfy the policy.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  upload:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./upload.sh\n"
+            }
+          ]
+        },
+        {
+          "id": "ruleset-bypass",
+          "text": "a ruleset that lets a role, a team or an app bypass its rules: the API does not show who may bypass a ruleset to a token without write access to the ruleset, so the rule reads the rules as rules for everyone",
+          "finding_kinds": [
+            "unprotected-default-branch.no-protection",
+            "unprotected-default-branch.below-policy"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "fact"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "ruleset-bypass.yml",
+              "text": "# situation: a ruleset requires a pull request with one approval on the default\n#   branch, main, and lets every administrator bypass the rule.\n# reason: an administrator pushes to main without a review.\n# cause: the fact does not say who may bypass a ruleset.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  rollout:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: ./rollout.sh\n"
+            }
+          ]
+        }
+      ],
+      "false_positive_forms": [
+        {
+          "id": "archived",
+          "text": "a repository that is archived: the repository is read-only, so nobody pushes to the default branch until the owner takes the repository out of the archive; the rule does not read whether the repository is archived",
+          "finding_kinds": [
+            "unprotected-default-branch.no-protection",
+            "unprotected-default-branch.below-policy"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "fact"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "archived.yml",
+              "text": "# situation: the repository is public and archived, and its default branch, main,\n#   has no protection.\n# reason: an archived repository is read-only: nobody pushes to main.\n# cause: the rule does not ask whether the repository is archived.\non:\n  push:\n    branches: [main]\npermissions:\n  contents: read\njobs:\n  docs:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - run: make docs\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "unset-configuration-variable",
       "default_run": "given-facts",
       "default_run_fact_kinds": [

@@ -1,0 +1,18 @@
+# situation: the policy of the repository requires a pull request with one
+#   approval, and the branch protection rule of the default branch, main,
+#   requires no approval.
+# reason: whoever has write access changes main without the review that the
+#   policy requires.
+# cause: what a branch protection rule requires is not in the fact, so the
+#   rule takes the branch protection rule to satisfy the policy.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: ./upload.sh

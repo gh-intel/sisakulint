@@ -532,6 +532,8 @@
         {"$ref": "#/$defs/unmasked-secret-exposure.public"},
         {"$ref": "#/$defs/unpinned-images.mutable"},
         {"$ref": "#/$defs/unpinned-images.service"},
+        {"$ref": "#/$defs/unprotected-default-branch.below-policy"},
+        {"$ref": "#/$defs/unprotected-default-branch.no-protection"},
         {"$ref": "#/$defs/unsecure-commands.controlled"},
         {"$ref": "#/$defs/unsecure-commands.wiki"},
         {"$ref": "#/$defs/unset-configuration-variable.empty-value"},
@@ -1887,6 +1889,29 @@
       "x-detected": "{image} of the service {service} is not pinned by a digest",
       "x-consequence": "whoever can push the image's tag decides what runs beside the job: it reads the service's env and what the job sends it, and answers the job; no tag or latest, and a tag of a version series, also move on normal releases, unreviewed",
       "x-remedy": "pin the image by its digest, as name@sha256:…"
+    },
+    "unprotected-default-branch.below-policy": {
+      "description": "A public repository whose default branch has a protection that lacks what the policy of the repository (repo.branch-protection-policy) requires.",
+      "type": "object",
+      "properties": {
+        "kind_id": {"const": "unprotected-default-branch.below-policy"},
+        "missing": {"description": "What the policy requires and the default branch lacks.", "type": "string", "minLength": 1}
+      },
+      "required": ["kind_id", "missing"],
+      "additionalProperties": false,
+      "x-detected": "the protection of the default branch of the repository lacks what the policy of the repository (repo.branch-protection-policy) requires: {missing}",
+      "x-consequence": "whoever has write access to the repository, or a token with contents: write, changes the default branch, and the workflows that GitHub runs from the default branch, without the checks that the policy requires",
+      "x-remedy": "add what is missing to a ruleset that applies to the default branch, or change the policy if the protection is enough"
+    },
+    "unprotected-default-branch.no-protection": {
+      "description": "A public repository whose default branch has no protection: no branch protection rule and no rule of a ruleset applies to the branch.",
+      "type": "object",
+      "properties": {"kind_id": {"const": "unprotected-default-branch.no-protection"}},
+      "required": ["kind_id"],
+      "additionalProperties": false,
+      "x-detected": "the default branch of the repository has no protection: no branch protection rule and no active rule of a ruleset applies to the branch",
+      "x-consequence": "whoever has write access to the repository, or a token with contents: write, pushes to the default branch without a pull request or a review, also with a force push, and changes the workflows that GitHub runs from the default branch",
+      "x-remedy": "add a ruleset (or a branch protection rule) for the default branch that requires a pull request with an approval, and that blocks force pushes and the deletion of the branch"
     },
     "unsecure-commands.controlled": {
       "description": "A value an attacker controls, printed to the log of a step where ACTIONS_ALLOW_UNSECURE_COMMANDS is true.",

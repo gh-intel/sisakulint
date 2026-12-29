@@ -666,6 +666,14 @@
       "fixes": []
     },
     {
+      "name": "UnprotectedDefaultBranch",
+      "doc": "UnprotectedDefaultBranch is what unprotected-default-branch reads.",
+      "fields": [
+        "workflow-on.written"
+      ],
+      "fixes": []
+    },
+    {
       "name": "UnsecureCommands",
       "doc": "UnsecureCommands is what unsecure-commands reads.",
       "fields": [

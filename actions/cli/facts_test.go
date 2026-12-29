@@ -58,7 +58,9 @@ func withToken(token string) func(string) string {
 func TestFactsReplay(t *testing.T) {
 	dir, gh := repo(t), fakeGitHub(t)
 	file := filepath.Join(t.TempDir(), "facts.json")
-	online := run(t, args("--root", dir, "--online", "--github-api", gh.URL, "--write-facts", file))
+	// without an answer of its fact in the file, unprotected-default-branch
+	// (DefaultRunFacts) would not run in the replay
+	online := run(t, args("--root", dir, "--online", "--github-api", gh.URL, "--write-facts", file, "--fact", `repo.default-branch-protection={"branch_protection_rule":true,"rules":[],"required_approvals":0}`))
 	if online.code > 7 || !strings.Contains(online.stdout, shaCheckout) {
 		t.Fatalf("online: exit %d, stderr %s\n%s", online.code, online.stderr, online.stdout)
 	}

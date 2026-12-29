@@ -19,7 +19,7 @@ func queriesOfEveryKind(t *testing.T, repo facts.Repo) []facts.Query {
 	for _, q := range []facts.Query{
 		facts.ActionDefinition{}, facts.ActionRunsUsing{}, facts.CheckoutExecuted{}, facts.DependabotVersionUpdates{}, facts.DownloadExecuted{},
 		facts.GitCommitContains{}, facts.GitCommitRef{}, facts.GitCommitTags{}, facts.GitRefCommit{}, facts.InputRepository{}, facts.PackageAdvisories{},
-		facts.RenovateManagerEnabled{}, facts.RepoAllowForking{}, facts.RepoArchived{}, facts.RepoDefaultTokenWrite{},
+		facts.RenovateManagerEnabled{}, facts.RepoAllowForking{}, facts.RepoArchived{}, facts.RepoBranchProtectionPolicy{}, facts.RepoDefaultBranchProtection{}, facts.RepoDefaultTokenWrite{},
 		facts.RepoEnvironmentProtected{}, facts.RepoForkPRRunWorkflows{}, facts.RepoForkPRSecrets{}, facts.RepoForkPRWriteTokens{},
 		facts.RepoConfigurationVariables{}, facts.RepoEnvironmentConfigurationVariables{},
 		facts.RepoActionList{}, facts.RepoAllowedActions{}, facts.RepoPublic{}, facts.RepoPullRequestTargetAllowed{}, facts.RepoRunnerLabelTrusted{}, facts.RepoForkPRAppChecks{}, facts.RepoMergeCommitAppChecks{}, facts.RepoWikiOpen{}, facts.RequestDestinationTrusted{}, facts.WorkflowDefinition{}, facts.WorkflowEnabled{},

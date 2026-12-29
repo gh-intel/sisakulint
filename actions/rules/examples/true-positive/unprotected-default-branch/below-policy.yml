@@ -1,0 +1,16 @@
+# situation: the policy of the repository (repo.branch-protection-policy) requires
+#   a pull request with one approval, and the only rule that applies to the
+#   default branch, main, requires signed commits.
+# reason: whoever has write access pushes a signed commit to main without the
+#   review that the policy requires.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: ./ship.sh

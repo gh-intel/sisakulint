@@ -143,6 +143,15 @@ var exampleRepoFacts = map[string]map[facts.Kind]string{
 	"true-negative/secret-exfiltration/untrusted-destination.fork-only":       {facts.KindRepoForkPRSecrets: "false"},
 	"true-positive/allowed-actions/unstarted-run.same-owner":                  {facts.KindInputRepository: `"example-org/app"`},
 	"true-negative/allowed-actions/unstarted-run.same-owner":                  {facts.KindInputRepository: `"example-org/app"`},
+	"true-positive/unprotected-default-branch/no-protection":                  {facts.KindRepoDefaultBranchProtection: `{"branch_protection_rule":false,"rules":[],"required_approvals":0}`},
+	"true-positive/unprotected-default-branch/below-policy":                   {facts.KindRepoDefaultBranchProtection: `{"branch_protection_rule":false,"rules":["required_signatures"],"required_approvals":0}`, facts.KindRepoBranchProtectionPolicy: `{"required_rules":["pull_request"],"required_approvals":1}`},
+	"true-negative/unprotected-default-branch/no-protection":                  {facts.KindRepoDefaultBranchProtection: `{"branch_protection_rule":false,"rules":["required_signatures"],"required_approvals":0}`},
+	"true-negative/unprotected-default-branch/no-protection.private":          {facts.KindRepoDefaultBranchProtection: `{"branch_protection_rule":false,"rules":[],"required_approvals":0}`, facts.KindRepoPublic: "false"},
+	"true-negative/unprotected-default-branch/below-policy":                   {facts.KindRepoDefaultBranchProtection: `{"branch_protection_rule":false,"rules":["non_fast_forward","pull_request"],"required_approvals":1}`, facts.KindRepoBranchProtectionPolicy: `{"required_rules":["pull_request"],"required_approvals":1}`},
+	"undetected/unprotected-default-branch/weak-protection":                   {facts.KindRepoDefaultBranchProtection: `{"branch_protection_rule":false,"rules":["required_signatures"],"required_approvals":0}`},
+	"undetected/unprotected-default-branch/classic-rule":                      {facts.KindRepoDefaultBranchProtection: `{"branch_protection_rule":true,"rules":[],"required_approvals":0}`, facts.KindRepoBranchProtectionPolicy: `{"required_rules":["pull_request"],"required_approvals":1}`},
+	"undetected/unprotected-default-branch/ruleset-bypass":                    {facts.KindRepoDefaultBranchProtection: `{"branch_protection_rule":false,"rules":["non_fast_forward","pull_request"],"required_approvals":1}`},
+	"false-positive/unprotected-default-branch/archived":                      {facts.KindRepoDefaultBranchProtection: `{"branch_protection_rule":false,"rules":[],"required_approvals":0}`},
 }
 
 // exampleAllowedActions are the settings of allowed actions of GitHub
@@ -376,6 +385,7 @@ type flipped struct {
 	kinds   []facts.Kind
 	vars    map[string]string
 	allowed string
+	repo    map[facts.Kind]string
 }
 
 func (f flipped) Resolve(ctx context.Context, q facts.Query) facts.RawAnswer {
@@ -390,12 +400,12 @@ func (f flipped) Resolve(ctx context.Context, q facts.Query) facts.RawAnswer {
 			}
 		}
 	}
-	return variableFacts{f.vars, f.allowed}.Resolve(ctx, q)
+	return variableFacts{f.vars, f.allowed, f.repo}.Resolve(ctx, q)
 }
 
 // isBooleanKind is whether the value of the facts of k is a boolean.
 func isBooleanKind(k facts.Kind) bool {
-	return k != facts.KindRepoActionList && k != facts.KindRepoConfigurationVariables && k != facts.KindRepoEnvironmentConfigurationVariables && k != facts.KindRepoAllowedActions
+	return k != facts.KindRepoActionList && k != facts.KindRepoConfigurationVariables && k != facts.KindRepoEnvironmentConfigurationVariables && k != facts.KindRepoAllowedActions && k != facts.KindRepoDefaultBranchProtection && k != facts.KindRepoBranchProtectionPolicy
 }
 
 // variableFacts answers repo.configuration-variables and
@@ -408,9 +418,16 @@ func isBooleanKind(k facts.Kind) bool {
 type variableFacts struct {
 	vars    map[string]string
 	allowed string
+	repo    map[facts.Kind]string // the example's exampleRepoFacts
 }
 
 func (v variableFacts) Resolve(ctx context.Context, q facts.Query) facts.RawAnswer {
+	if k := q.Kind(); k == facts.KindRepoDefaultBranchProtection || k == facts.KindRepoBranchProtectionPolicy {
+		if a, ok := v.repo[k]; ok {
+			return facts.RawAnswer{State: facts.StateFound, Value: []byte(a)}
+		}
+		return facts.RawAnswer{State: facts.StateUnknown}
+	}
 	key, ok := "", false
 	switch q := q.(type) {
 	case facts.RepoAllowedActions:
@@ -871,11 +888,15 @@ func generatedFacts(t *testing.T, e lint.Example, flip []facts.Kind, actionList 
 					continue // no one asked it (workflowDefinitionAnswer)
 				}
 			}
-			a := variableFacts{vars, allowed}.Resolve(context.Background(), x.Query)
+			a := variableFacts{vars, allowed, repo}.Resolve(context.Background(), x.Query)
 			switch x.Query.(type) {
 			case facts.RepoConfigurationVariables, facts.RepoEnvironmentConfigurationVariables:
 				if a.State == facts.StateUnknown {
 					continue // the example has no names (exampleVariables)
+				}
+			case facts.RepoDefaultBranchProtection, facts.RepoBranchProtectionPolicy:
+				if a.State == facts.StateUnknown {
+					continue // the example does not say it (exampleRepoFacts)
 				}
 			case facts.RepoAllowedActions:
 				if a.State == facts.StateUnknown {
@@ -898,15 +919,15 @@ func generatedFacts(t *testing.T, e lint.Example, flip []facts.Kind, actionList 
 		}
 	}
 	for _, rule := range All() {
-		add(runWith(t, rule, in, variableFacts{vars, allowed}))
+		add(runWith(t, rule, in, variableFacts{vars, allowed, repo}))
 		if len(flip) != 0 {
-			add(runWith(t, rule, in, flipped{flip, vars, allowed}))
+			add(runWith(t, rule, in, flipped{flip, vars, allowed, repo}))
 		}
 	}
 	for _, q := range Quality() {
-		add(runQualityWith(t, q, in, variableFacts{vars, allowed}))
+		add(runQualityWith(t, q, in, variableFacts{vars, allowed, repo}))
 		if len(flip) != 0 {
-			add(runQualityWith(t, q, in, flipped{flip, vars, allowed}))
+			add(runQualityWith(t, q, in, flipped{flip, vars, allowed, repo}))
 		}
 	}
 	// the rules ask input.repository whatever the example is; a report

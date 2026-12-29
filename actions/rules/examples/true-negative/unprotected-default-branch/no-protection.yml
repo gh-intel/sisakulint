@@ -1,0 +1,16 @@
+# situation: a ruleset of the organization that owns the repository requires
+#   signed commits on the default branch, main, and the repository has no
+#   policy (repo.branch-protection-policy).
+# reason: a ruleset of the organization protects main as one of the repository
+#   does, and without a policy any protection will do.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: ./release.sh

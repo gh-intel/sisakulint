@@ -34,6 +34,9 @@
 //	allowedactions.go  AllowedActionsSetting, the value of repo.allowed-actions (GitHub's
 //	              setting of allowed actions), its AllowedActionsPolicy and AllowedActionsPattern,
 //	              and Allows, how GitHub reads the setting for a uses
+//	branchprotection.go  BranchRuleType, BranchProtection (the value of
+//	              repo.default-branch-protection) and BranchProtectionPolicy (of
+//	              repo.branch-protection-policy), and Missing, what a branch lacks of a policy
 //	kind.go       Kind, Provider, Permission: what a kind is (the constants are in query_gen.go)
 //	store.go      Store, LoadStore, Entry, EncodeFile: the file of facts
 //	resolve.go    First, Recorder (Recorder.Asked: the answer kept of a fact, if it was asked)
@@ -47,7 +50,7 @@
 //	enum_gen.go   the values of State, Source, Provider, AdvisorySeverity, RunsUsing, PackageEcosystem, RenovateManager and AllowedActionsPolicy, made from schema/facts-v0.json by go
 //	              generate (actions/internal/enumgen)
 //	internal/factsgen  the program that makes query_gen.go
-//	github/       the Resolver of the GitHub REST API (git.*, package.advisories, repo.* except repo.pull-request-target-allowed, repo.fork-pr-app-checks, repo.merge-commit-app-checks and repo.action-list, action.runs-using,
+//	github/       the Resolver of the GitHub REST API (git.*, package.advisories, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks, repo.merge-commit-app-checks and repo.action-list, action.runs-using,
 //	              action.definition, workflow.definition, workflow.enabled), where a token is
 //
 // The kinds of the provider repo-file (dependabot.version-updates,
@@ -63,6 +66,7 @@
 //	actionpattern_test.go  ActionPattern, ActionListAllows, and repo.action-list in a file of facts
 //	allowedactions_test.go  AllowedActionsPattern, AllowedActionsSetting and its JSON, Allows,
 //	                 and repo.allowed-actions in a file of facts
+//	branchprotection_test.go  the JSON of BranchProtection and BranchProtectionPolicy, and Missing
 //	steppath_parallel_test.go  StepPath of a step of a parallel group
 //	kind_test.go     Kind, Provider, Permission
 //	store_test.go    what a file of facts may hold, and how EncodeFile writes one

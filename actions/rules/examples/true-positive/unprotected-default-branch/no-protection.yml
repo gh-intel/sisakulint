@@ -1,0 +1,15 @@
+# situation: the repository is public, and neither a branch protection rule nor
+#   a ruleset applies to its default branch, main.
+# reason: whoever has write access pushes to main without a pull request or a
+#   review, and GitHub runs the workflow as the push wrote it.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: ./deploy.sh

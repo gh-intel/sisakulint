@@ -68,6 +68,7 @@ type IR struct {
 	imageSites                []*ImageSite
 	registryCredentials       []*RegistryCredentials
 	jobTimeouts               []*JobTimeout
+	workflowOns               []*WorkflowOn
 	jobNeverTrueIfs           []*JobNeverTrueIf
 	stepNeverTrueIfs          []*StepNeverTrueIf
 	appKeySecrets             []*AppKeySecret

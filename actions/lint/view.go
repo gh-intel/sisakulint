@@ -2,9 +2,11 @@ package lint
 
 import (
 	"context"
-	"github.com/gh-intel/sisakulint/actions/facts"
+	"slices"
 
+	"github.com/gh-intel/sisakulint/actions/facts"
 	"github.com/gh-intel/sisakulint/actions/ir"
+	"github.com/gh-intel/sisakulint/actions/workflow"
 )
 
 // newIR makes the IR of an input; the tests replace it to see the IRs a
@@ -26,6 +28,25 @@ func (c *RuleContext) ActionMetadata() bool { return c.action != nil }
 // workflow (a reusable workflow of another repository, read for a job of
 // the input), not the input.
 func (c *RuleContext) RemoteCalled() bool { return c.remoteQuery != nil }
+
+// FirstWorkflow is whether the input the rule checks is the first, by
+// name, of the workflows among the inputs that write on: where a rule
+// reports a finding about the repository (FindingDraft.OfRepository), so
+// that a run reports it once. It is false in a remote called workflow.
+func (c *RuleContext) FirstWorkflow() bool {
+	in, ok := c.inputs.(Inputs)
+	if !ok || c.RemoteCalled() || !writesOn(c.input) {
+		return false
+	}
+	return !slices.ContainsFunc(in.List, func(x Input) bool {
+		return writesOn(x) && facts.CompareInputPaths(x.Name, c.input.Name) < 0
+	})
+}
+
+// writesOn is whether x is a workflow that writes on.
+func writesOn(x Input) bool {
+	return x.Workflow != nil && x.Workflow.On.Status == workflow.Present
+}
 
 // InFile is whether the handle s is in the file the rule checks: the
 // input, or the remote called workflow (RemoteCalled).
