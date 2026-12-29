@@ -56,8 +56,9 @@ type CheckoutSite struct {
 	PRCodeOn []analysis.EventActivity // the privileged events the step can run on
 	// DispatchOn is the runs of workflow_dispatch the step can run on, and
 	// DispatchInput whether its ref or repository refers to an input of
-	// workflow_dispatch; CallFromPR is whether the input is also the
-	// caller's on a call from an event of PRCodeOn.
+	// workflow_dispatch that may name more than a tag of the repository
+	// (ownTag); CallFromPR is whether the input is also the caller's on a
+	// call from an event of PRCodeOn.
 	DispatchOn    []analysis.EventActivity
 	DispatchInput bool
 	CallFromPR    bool
@@ -150,6 +151,9 @@ func AnalyzeComposite(c *taint.Callers, name calls.Node, w *workflow.Workflow, a
 				}
 				site.CallFromPR = callFromPR(w, site.DispatchInput, site.PRCodeOn)
 				site.read()
+				if ownTag(s.With) {
+					site.DispatchInput = false // the dispatcher chooses only a tag of the repository
+				}
 				site.approval()
 				site.evidence(w, steps, order, caches, m)
 				out = append(out, site)
