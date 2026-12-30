@@ -1,14 +1,12 @@
-# situation: on issues opened, the step p, which has an id, exits when the
-#   title of the issue holds a character other than a lowercase letter or a
-#   digit, tested with a case, and prints the title in another arm of the
-#   case.
-# reason: a title with ##[set-output name=NAME;] holds # and [, so the arm
-#   *[!a-z0-9]* matches the title and the script exits before echo runs.
-# cause: the rule does not read the patterns of a case as a test of the
-#   value.
-# attack-value: github.event.issue.title = "x ##[set-output name=tag;]$(id)"
-# attack-run-behavior: the case runs exit 1, the step prints nothing, and
-#   the runner sets no output tag.
+# situation: the step exits unless the title of an issue is digits only,
+#   tested with case, and then prints the title.
+# reason: the arm *[!0-9]* matches a title with any other character, so
+#   such a title makes the script exit before the echo.
+# cause: the rule reads a check only as [[ $V =~ ^...$ ]] at the top of
+#   the script, not as a case.
+# attack-value: github.event.issue.title = "x ##[set-output name=n;]$(id)"
+# attack-run-behavior: the case runs exit 0, the step prints nothing, and
+#   the runner sets no output.
 on:
   issues:
     types: [opened]
@@ -17,12 +15,9 @@ jobs:
   a:
     runs-on: ubuntu-latest
     steps:
-      - id: p
+      - id: s
         env:
-          TITLE: ${{ github.event.issue.title }}
+          T: ${{ github.event.issue.title }}
         run: |
-          case "$TITLE" in
-            *[!a-z0-9]*) exit 1 ;;
-            *) echo "issue: $TITLE" ;;
-          esac
-      - run: ./release.sh "${{ steps.p.outputs.tag }}"
+          case "$T" in ''|*[!0-9]*) exit 0 ;; esac
+          echo "build $T is ready"
