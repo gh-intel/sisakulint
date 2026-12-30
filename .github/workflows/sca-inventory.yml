@@ -1,8 +1,9 @@
 name: sca inventory
 
-# Sends this repository's CycloneDX inventory to sca (gh-intel/gh-intel.com sca/README.md), which matches it
-# against GHSA, OSV and upstream advisories. sca accepts only an OIDC token of this organization's default
-# branch; no secret is stored anywhere. The daily run resends what a failed push could not.
+# Sends this repository's CycloneDX inventory to sca, which matches it against GHSA, OSV and
+# upstream advisories. sca accepts only an OIDC token of this organization's default
+# branch; no secret is stored anywhere. cdxgen is the newest of nixpkgs, so it runs in a job that cannot get
+# the token. The daily run resends what a failed push could not.
 on:
   push:
     branches: [main]
@@ -24,7 +25,6 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
-      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,6 +39,25 @@ jobs:
           nix run nixpkgs#cdxgen -- -r -o "$out/lang.cdx.json" .
           jq -s '{boms: .}' "$out/lang.cdx.json" >"$out/inventory.json"
           echo "components: $(jq '[.boms[].components // [] | length] | add' "$out/inventory.json")"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sca-inventory
+          path: ${{ runner.temp }}/sca/inventory.json
+          if-no-files-found: error
+          retention-days: 1
+
+  send:
+    needs: inventory
+    if: github.ref == 'refs/heads/main'
+    runs-on: gh-intel-4vcpu-ubuntu-2404-arm-public
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sca-inventory
+          path: ${{ runner.temp }}/sca
       - name: Send
         run: |
           set -euo pipefail
