@@ -291,16 +291,28 @@ func (c scope) fileCommands(s *Sink) {
 			}
 		}
 		for _, c := range cases {
-			// what case writes is not read: a value of the attacker in its
-			// patterns and arms may be written. One in its subject is only
-			// compared with the patterns, and one that an arm only prints to
-			// the log is not written to the file.
+			// what case writes is not read, but for the echo and printf of
+			// its arms where the case is written as a whole: another value
+			// of the attacker in its patterns and arms may be written. One
+			// in its subject is only compared with the patterns, and one
+			// that an arm only prints to the log is not written to the file.
 			sp := c.Span()
 			rest := sp
 			if c.Subject != nil && f.onlyCompared(*c.Subject) {
 				rest.Start = c.Subject.Span.End
 			}
-			if strings.Contains(f.script[sp.Start:sp.End], file.String()) && f.taintedText(file == analysis.EnvironmentFilePath, rest, logged...) {
+			but := slices.Clone(logged)
+			for i := range writes {
+				if f.fileOf(writes[i].Target) != file {
+					continue
+				}
+				for _, o := range writes[i].Out {
+					if o.By != nil && within(o.By.Span(), []shell.Span{sp}) {
+						but = append(but, o.By.Span()) // what it writes is read
+					}
+				}
+			}
+			if strings.Contains(f.script[sp.Start:sp.End], file.String()) && f.taintedText(file == analysis.EnvironmentFilePath, rest, but...) {
 				f.gap(file, analysis.InconclusiveWriteWriterUnknown, sp)
 			}
 		}

@@ -244,7 +244,7 @@ func (c scope) unsecureCommands(s *Sink, f *secretFlow) {
 			return true
 		}})
 	}
-	for _, w := range f.logWrites() {
+	for _, w := range slices.Concat(f.logWrites(), f.caseLogWrites()) {
 		for _, o := range w.Out {
 			switch o.Kind {
 			case shell.OutHole:

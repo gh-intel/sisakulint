@@ -1,0 +1,24 @@
+# situation: on issues opened, an arm of a case prints body= and the
+#   issue's body, and a pipe after the case gives what the arms print to
+#   tee, which adds it to $GITHUB_OUTPUT.
+# reason: the runner reads $GITHUB_OUTPUT one line at a time: each later
+#   line of the body such as x=y is read as an output of its own beside
+#   body.
+# attack-value: github.event.issue.body = "x\nPWNED=1"
+# attack-run-behavior: the value is not empty, so the case takes its second
+#   arm, echo prints the lines body=x and PWNED=1, tee writes them to
+#   $GITHUB_OUTPUT, and the runner sets the outputs body (x) and PWNED (1).
+on:
+  issues:
+    types: [opened]
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          case "$BODY" in
+            "") ;;
+            *) echo "body=$BODY" ;;
+          esac | tee -a "$GITHUB_OUTPUT"

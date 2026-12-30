@@ -91,6 +91,8 @@ type secretFlow struct {
 	byAt     map[int]*assignment // the assignments by where they start
 	regs     *[]maskRegistration
 	logs     *[]shell.Write
+	// caseLogs are the writes to the log in the arms of a case (caseLogWrites)
+	caseLogs []shell.Write
 	out      *shell.OutputReading // the readings of outputs, which nest at the $( ) of words
 	// carried keeps the secrets of what is read once (memoized): a variable
 	// at an assignment (an *assignment) or in env (an envLevel), a

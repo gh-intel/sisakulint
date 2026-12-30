@@ -223,8 +223,8 @@ func TestWrittenConstructs(t *testing.T) {
 		{"exec in braces", `'{ exec >> "$GITHUB_OUTPUT"; echo "t=$T"; }'`, `gap GITHUB_OUTPUT exec-redirect exec >> "$GITHUB_OUTPUT"`},
 		// a print before the exec in a loop runs after it in the next round
 		{"exec in a loop", `'for i in 1 2; do echo "t=$T"; exec >> "$GITHUB_OUTPUT"; done'`, `gap GITHUB_OUTPUT exec-redirect exec >> "$GITHUB_OUTPUT"`},
-		// case is not read
-		{"case", `'case x in a) echo "t=$T" ;; esac >> "$GITHUB_OUTPUT"'`, `gap GITHUB_OUTPUT writer-unknown case x in a) echo "t=$T" ;; esac >> "$GITHUB_OUTPUT"`},
+		// a case written as a whole, and a write in an arm, which is not read
+		{"case", `'case x in a) echo "t=$T" ;; esac >> "$GITHUB_OUTPUT"'`, `GITHUB_OUTPUT SideValue $T`},
 		{"write in case", `'case x in a) echo "t=$T" >> "$GITHUB_OUTPUT" ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case x in a) echo "t=$T" >> "$GITHUB_OUTPUT" ;; esac`},
 		// only the subject of case has the value, which is compared with the
 		// patterns: what the arms write is constant
@@ -267,14 +267,14 @@ func TestWrittenConstructs(t *testing.T) {
 		{"printed in a function in an arm", `'case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) f() { echo "t=$T"; }; f >> "$GITHUB_OUTPUT" ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) f() { echo "t=$T"; }; f >> "$GITHUB_OUTPUT" ;; esac`},
 		{"another command in an arm", `'case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) echoes "$T" ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) echoes "$T" ;; esac`},
 		{"exec in an arm", `'case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) exec >> "$GITHUB_OUTPUT"; echo "t=$T" ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) exec >> "$GITHUB_OUTPUT"; echo "t=$T" ;; esac`},
-		{"a redirect of case, printed in an arm", `'case "$N" in *) echo "t=$T" ;; esac >> "$GITHUB_OUTPUT"'`, `gap GITHUB_OUTPUT writer-unknown case "$N" in *) echo "t=$T" ;; esac >> "$GITHUB_OUTPUT"`},
+		{"a redirect of case, printed in an arm", `'case "$N" in *) echo "t=$T" ;; esac >> "$GITHUB_OUTPUT"'`, `GITHUB_OUTPUT SideValue $T`},
 		{"a redirect of a case in an arm", `'case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) case x in x) echo "t=$T" ;; esac >> "$GITHUB_OUTPUT" ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) case x in x) echo "t=$T" ;; esac >> "$GITHUB_OUTPUT" ;; esac`},
 		{"a function named echo", `'echo() { printf "t=%s\n" "$1" >> "$GITHUB_OUTPUT"; }; case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) echo "$T" ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) echo "$T" ;; esac`},
 		{"the standard error of braces around case", `'{ case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) echo "t=$T" >&2 ;; esac; } 2>> "$GITHUB_OUTPUT"'`, `gap GITHUB_OUTPUT writer-unknown case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) echo "t=$T" >&2 ;; esac`},
 		// an array's list in case
 		{"array in case", `'case x in a) arr=( $T ); echo "k=${arr[0]}" >> "$GITHUB_OUTPUT" ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case x in a) arr=( $T ); echo "k=${arr[0]}" >> "$GITHUB_OUTPUT" ;; esac`},
 		// a ' in a comment of case begins no quote
-		{"comment in case", `"case x in a) # it's\n echo \"t=$T\" ;; esac >> \"$GITHUB_OUTPUT\""`, "gap GITHUB_OUTPUT writer-unknown case x in a) # it's\n echo \"t=$T\" ;; esac >> \"$GITHUB_OUTPUT\""},
+		{"comment in case", `"case x in a) # it's\n echo \"t=$T\" ;; esac >> \"$GITHUB_OUTPUT\""`, `GITHUB_OUTPUT SideValue $T`},
 		// a length is a number
 		{"length", `echo "n=${#T}" >> "$GITHUB_OUTPUT"`, ``},
 	} {

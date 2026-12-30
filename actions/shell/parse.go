@@ -473,6 +473,25 @@ func (p *parser) caseClause() *Compound {
 // among them is in its turn read with CaseArms. It is false for a command
 // that is not a case, and where the arms are not read to esac.
 func CaseArms(script string, c *Compound) ([][]Command, bool) {
+	arms, ok := caseArms(script, c)
+	if !ok {
+		return nil, false
+	}
+	var out [][]Command
+	for _, a := range arms {
+		out = append(out, a.list)
+	}
+	return out, true
+}
+
+// caseArm is an arm of a case: the words of its patterns, and its commands.
+type caseArm struct {
+	patterns []Word
+	list     []Command
+}
+
+// caseArms is CaseArms, with the patterns of each arm.
+func caseArms(script string, c *Compound) ([]caseArm, bool) {
 	if c.Kind != CompoundCase || c.Subject == nil {
 		return nil, false
 	}
@@ -485,7 +504,7 @@ func CaseArms(script string, c *Compound) ([][]Command, bool) {
 	p := &parser{s: script, toks: l.frames[0].toks, end: c.span.End, err: -1}
 	p.skipNewlines()
 	p.expect("in")
-	var arms [][]Command
+	var arms []caseArm
 	for {
 		p.skipNewlines()
 		if p.done() {
@@ -497,10 +516,12 @@ func CaseArms(script string, c *Compound) ([][]Command, bool) {
 		if p.isOp(p.i, opLParen) {
 			p.i++
 		}
+		var arm caseArm
 		for {
 			if p.done() || p.tok().kind != tokWord {
 				return nil, false
 			}
+			arm.patterns = append(arm.patterns, p.word(p.tok().w))
 			p.i++
 			if !p.isOp(p.i, opPipe) {
 				break
@@ -511,7 +532,8 @@ func CaseArms(script string, c *Compound) ([][]Command, bool) {
 			return nil, false
 		}
 		p.i++
-		arms = append(arms, p.list())
+		arm.list = p.list()
+		arms = append(arms, arm)
 		switch {
 		case p.done():
 			return nil, false
