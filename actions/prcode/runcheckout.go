@@ -22,8 +22,10 @@ import (
 // of FETCH_HEAD, whose <n> is one whole ${{ }} of the number of a pull
 // request (prNumbers), the number an attacker chooses, or a literal
 // positive number, a pull request whose author may be an attacker who
-// pushes to it before any privileged event (prCodeEvents) runs the job. A
-// shell variable is not one.
+// pushes to it before any privileged event (prCodeEvents) runs the job.
+// The <n> of gh pr checkout may also be a shell variable to which env
+// gives such a value; with a variable whose value is not known the site is
+// Unknown.
 type RunCheckoutSite struct {
 	Step       workflow.Step
 	Text       string     // the command as written: gh pr checkout, or git fetch
@@ -34,12 +36,13 @@ type RunCheckoutSite struct {
 	Events     []workflow.EventName // the events on which the number names a pull request
 
 	// Unknown is whether the ref the git checkout switches to is one a git
-	// fetch fetched by a refspec that is not known when the script is read
-	// (a shell variable the script sets or no env gives, a command
-	// substitution, the output of an earlier step): whether it is the ref
-	// of a pull request is not determined, so it is read on every event
-	// that has a pull request (prCodeEvents). NumberText is then the
-	// refspec as written.
+	// fetch fetched by a refspec that is not known when the script is read,
+	// or the pull request that gh pr checkout names is not known (a shell
+	// variable the script sets or no env gives, a command substitution, the
+	// output of an earlier step): whether it is the pull request of an
+	// attacker is not determined, so it is read on every event that has a
+	// pull request (prCodeEvents). NumberText is then the refspec or the
+	// word of gh pr checkout as written.
 	Unknown bool
 
 	// Mutable is whether what the checkout switches to is a ref the author
@@ -173,19 +176,27 @@ func RunCheckouts(w *workflow.Workflow, job *workflow.Job, x workflow.Step, m *s
 			out = append(out, RunCheckoutSite{Step: x, Text: text[sp.Start:sp.End], Span: sp, NumberText: n.Text, MovingRef: "refs/pull/" + n.Text + "/head", Events: prCodeEvents, Mutable: true})
 			return
 		}
-		p, ok := wholeExpr(v, c.Words[i])
-		if !ok || p.Tree == nil {
+		s := RunCheckoutSite{Step: x, Text: text[sp.Start:sp.End], Span: sp}
+		if p, ok := wholeExpr(v, c.Words[i]); ok {
+			row, ok := exprNumber(p)
+			if !ok {
+				return
+			}
+			s.Number, s.NumberText, s.Events = p, text[p.Span.Start:p.Span.End], row.events
+		} else if words[i].Known {
+			return // a branch or a URL written out, or text around a ${{ }}
+		} else if n, evs, ok := g.numberValue(c.Words[i]); ok {
+			s.NumberText, s.Events = n, evs
+		} else if g.baseValue(c.Words[i]) {
+			return // a branch or a URL that env writes out, or a ref of the base
+		} else {
+			w := c.Words[i].Span
+			s.NumberText, s.Events, s.Unknown = text[w.Start:w.End], prCodeEvents, true
+			out = append(out, s)
 			return
 		}
-		pth, ok := expr.AccessPath(p.Tree)
-		if !ok {
-			return
-		}
-		row, ok := numberRow(pth)
-		if !ok {
-			return
-		}
-		out = append(out, RunCheckoutSite{Step: x, Text: text[sp.Start:sp.End], Span: sp, Number: p, NumberText: v.Text()[p.Span.Start:p.Span.End], MovingRef: "refs/pull/" + v.Text()[p.Span.Start:p.Span.End] + "/head", Events: row.events, Mutable: true})
+		s.MovingRef, s.Mutable = "refs/pull/"+s.NumberText+"/head", true
+		out = append(out, s)
 	})
 	return oneUnknown(out)
 }
@@ -208,6 +219,19 @@ func oneUnknown(out []RunCheckoutSite) []RunCheckoutSite {
 		kept = append(kept, s)
 	}
 	return kept
+}
+
+// exprNumber is the row of prNumbers of the number of a pull request that
+// the ${{ }} p is.
+func exprNumber(p workflow.Part) (treeRef, bool) {
+	if p.Tree == nil {
+		return treeRef{}, false
+	}
+	pth, ok := expr.AccessPath(p.Tree)
+	if !ok {
+		return treeRef{}, false
+	}
+	return numberRow(pth)
 }
 
 // literalNumber is whether s is the decimal digits of a positive number
@@ -416,14 +440,7 @@ func (g *gitCheckouts) refspec(sw shell.Word, cw shell.CommandWord) (f *fetchedR
 		return &fetchedRef{numberText: n, movingRef: "refs/pull/" + n + "/" + kind, events: prCodeEvents, mutable: true}, dst, known
 	case n == exprMark: // the first ${{ }} of the word, as src starts it
 		p := exprs[0]
-		if p.Tree == nil {
-			return nil, dst, known
-		}
-		pth, ok := expr.AccessPath(p.Tree)
-		if !ok {
-			return nil, dst, known
-		}
-		row, ok := numberRow(pth)
+		row, ok := exprNumber(p)
 		if !ok {
 			return nil, dst, known
 		}
@@ -553,6 +570,26 @@ func (g *gitCheckouts) headValue(sw shell.Word) (key string, f fetchedRef, ok bo
 		return "", fetchedRef{}, false
 	}
 	return headExpr(x.Parts[0], x.Text())
+}
+
+// numberValue is the number of a pull request that the word sw of a run is
+// when sw is a variable of env (envValue) whose whole value is one ${{ }}
+// of the number, or the number written out: its text as env writes it, and
+// the events on which it names a pull request.
+func (g *gitCheckouts) numberValue(sw shell.Word) (string, []workflow.EventName, bool) {
+	x, ok := g.envValue(sw)
+	if !ok {
+		return "", nil, false
+	}
+	if literalNumber(x.Text()) {
+		return x.Text(), prCodeEvents, true
+	}
+	if len(x.Parts) != 1 || !x.Parts[0].Expr {
+		return "", nil, false
+	}
+	p := x.Parts[0]
+	row, ok := exprNumber(p)
+	return x.Text()[p.Span.Start:p.Span.End], row.events, ok
 }
 
 // envValue is the value of env that the word sw of a run is: one whole

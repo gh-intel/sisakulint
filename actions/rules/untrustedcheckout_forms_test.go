@@ -64,13 +64,14 @@ func TestCheckoutFormGuardedUnknown(t *testing.T) {
 // TestCheckoutFormGhPRCheckout: gh pr checkout of one whole ${{ }} of the
 // number of a pull request, or of a number written out, is found, executed
 // when a later command of the same script or a later step runs the tree; a
-// command of the script before it does not; a shell variable and git in a
-// run stay the undetected form git-in-run, and push has no pull request to
-// choose.
+// command of the script before it does not; a variable of env is read by its
+// value, one not known gives an Inconclusive; another ${{ }} stays the
+// undetected form git-in-run, and push has no pull request to choose.
 func TestCheckoutFormGhPRCheckout(t *testing.T) {
+	const inconclusive = "inconclusive"
 	for _, c := range []struct {
 		on, run, after string
-		want           string // the kind; "" for none
+		want           string // the kind, or inconclusive; "" for none
 	}{
 		{"{issue_comment: {types: [created]}}", `gh pr checkout "${{ github.event.issue.number }}"`, "      - run: npm ci\n", "untrusted-checkout.executed"},
 		{"{issue_comment: {types: [created]}}", `gh pr checkout ${{ github.event.issue.number }}`, "", "untrusted-checkout.checkout"},
@@ -91,11 +92,24 @@ func TestCheckoutFormGhPRCheckout(t *testing.T) {
 		// git fetch of the head's sha written as one whole ${{ }}
 		{"pull_request_target", `git fetch origin "${{ github.event.pull_request.head.sha }}" && git checkout FETCH_HEAD`, "      - run: npm ci\n", "untrusted-checkout.executed"},
 		// git-in-run: not read
-		{"{issue_comment: {types: [created]}}", `gh pr checkout "$PR"`, "      - run: npm ci\n", ""},
+		{"{issue_comment: {types: [created]}}", `gh pr checkout ${{ steps.pr.outputs.number }}`, "      - run: npm ci\n", ""},
+		// a variable
+		{"{issue_comment: {types: [created]}}", `gh pr checkout "$N"`, "        env: {N: '${{ github.event.issue.number }}'}\n      - run: npm ci\n", "untrusted-checkout.executed"},
+		{"{issue_comment: {types: [created]}}", `gh pr checkout "$N"`, "        env: {N: '${{ github.event.issue.number }}'}\n", "untrusted-checkout.checkout"},
+		{"push", `gh pr checkout "$N"`, "        env: {N: '${{ github.event.issue.number }}'}\n      - run: npm ci\n", ""},
+		{"{issue_comment: {types: [created]}}", `gh pr checkout "$PR"`, "      - run: npm ci\n", inconclusive},
+		{"push", `gh pr checkout "$PR"`, "      - run: npm ci\n", ""},
 	} {
 		src := "on: " + c.on + "\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4.2.2\n      - run: |\n          " + c.run + "\n" + c.after
 		rep, _, _ := checkRules(t, []lint.Rule{UntrustedCheckout}, wfFile(src), checkoutFacts{})
 		got := rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)
+		inc := rep.FindingsWith(lint.CertaintyInconclusive)
+		if (c.want == inconclusive) != (len(inc) == 1) || len(inc) > 1 {
+			t.Errorf("%s: inconclusives %+v; want %s", c.run, inc, c.want)
+		}
+		if c.want == inconclusive {
+			c.want = ""
+		}
 		switch {
 		case c.want == "" && len(got) != 0:
 			t.Errorf("%s: %+v; want none", c.run, got)
@@ -256,7 +270,8 @@ func TestCheckoutFormRunToctou(t *testing.T) {
 		{`git fetch origin "${{ github.event.pull_request.head.ref }}" && git checkout FETCH_HEAD`, "finding"},
 		{`git fetch origin "${{ github.event.pull_request.head.sha }}" && git checkout FETCH_HEAD`, ""},
 		{"REF=\"$(./pick.sh)\"\n          git fetch origin \"$REF\"\n          git checkout FETCH_HEAD", "inconclusive"},
-		{`gh pr checkout "$PR"`, ""}, // git-in-run
+		{`gh pr checkout "$PR"`, "inconclusive"},
+		{`gh pr checkout ${{ steps.pr.outputs.number }}`, ""}, // git-in-run
 	} {
 		src := "on: " + on + "\njobs:\n  a:\n    runs-on: ubuntu-latest\n" + label + "    steps:\n      - uses: actions/checkout@v4.2.2\n      - run: |\n          " + c.run + "\n          npm ci\n"
 		rep, _, _ := checkRules(t, []lint.Rule{UntrustedCheckoutToctou}, wfFile(src), checkoutFacts{})
