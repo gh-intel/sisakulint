@@ -12,6 +12,8 @@ on:
 
 permissions: {}
 
+cache-mode: none
+
 concurrency:
   group: public-text-${{ github.event.pull_request.number }}
 
@@ -20,10 +22,11 @@ jobs:
     runs-on: ubuntu-24.04-arm # hosted-ok: free for a public repository, and starts before the pull request can be merged
     timeout-minutes: 5
     permissions:
-      contents: write # converts the pull request to a draft, and reverts one that was merged first
+      contents: write # converts the pull request to a draft
+      issues: write # lists the text of a pull request that was merged first
       pull-requests: write
     steps:
-      - uses: gh-intel/lint/.github/actions/public-text@d07832fe5b964386b73c933503e6b810b7c49107
+      - uses: gh-intel/lint/.github/actions/public-text@0cb204742ff06f5c7dbb2d21170e228d5a7c3534
         with:
           files: |
             README.md
