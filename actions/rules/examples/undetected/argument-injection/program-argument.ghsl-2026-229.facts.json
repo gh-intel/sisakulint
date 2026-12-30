@@ -6,6 +6,5 @@
 {"query":{"kind":"git.ref-commit","repo":"actions/checkout","ref":"v5"},"state":"found","value":{"ref":"refs/tags/v5","sha":"11d5960a326750d5838078e36cf38b85af677262"}},
 {"query":{"kind":"package.advisories","package":"actions/checkout"},"state":"found","value":[]},
 {"query":{"kind":"repo.action-list"},"state":"found","value":["*","!untrusted/*","!suspicious/*","!tj-actions/changed-files@v39","!docker://aquasec/trivy:*","!example-org/unlisted-*","!docker://example-org/unlisted-*","!example-org/partly-listed/hidden@*"]},
-{"query":{"kind":"repo.archived","repo":"actions/checkout"},"state":"found","value":false},
-{"query":{"kind":"repo.pull-request-target-allowed","input_path":"program-argument.ghsl-2026-229.yml"},"state":"unknown","reason":"the example does not answer it"}
+{"query":{"kind":"repo.archived","repo":"actions/checkout"},"state":"found","value":false}
 ]}

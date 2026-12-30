@@ -123,7 +123,7 @@ Rewrite the rule names that you wrote in `-ignore` of 0.x to the IDs of the v1 l
 | `envpath-injection-critical`, `envpath-injection-medium` | `envpath-injection` |
 | `artifact-poisoning-critical`, `artifact-poisoning-medium` | `artifact-poisoning` |
 | `artipacked` | `artipacked` |
-| `dangerous-triggers-critical`, `dangerous-triggers-medium` | `dangerous-triggers` |
+| `dangerous-triggers-critical`, `dangerous-triggers-medium` | `dangerous-triggers` (a quality rule: no severity, and no bit of the exit code unless `--fail-on-quality dangerous-triggers`) |
 | `reusable-workflow-taint` | `code-injection`, `envvar-injection`, `output-clobbering`, `envpath-injection` |
 | `secrets-inherit` | `secrets-inherit` |
 | `secret-exposure` | `secret-exposure` |

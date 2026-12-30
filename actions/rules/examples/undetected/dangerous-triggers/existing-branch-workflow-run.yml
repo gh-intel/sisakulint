@@ -10,11 +10,6 @@
 #   wrote.
 # cause: the rule takes every pull_request run of someone without write access
 #   for one from a fork, which the if keeps out.
-# attack: the attacker opens a pull request between two branches of the
-#   repository, with the title $(echo PWNED).
-# attack-run-behavior: the build run of the pull request starts the job a,
-#   whose if is true; eval runs the command in the title, in the job that
-#   holds the token.
 on:
   workflow_run:
     workflows: [build]

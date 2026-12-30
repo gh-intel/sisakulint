@@ -8,6 +8,5 @@
 {"query":{"kind":"package.advisories","package":"tj-actions/branch-names"},"state":"found","value":[{"first_patched_version":"9.0.0","ghsa_id":"GHSA-gq52-6phf-x2r6","severity":"critical","vulnerable_version_range":"<= 8.2.1"},{"first_patched_version":"7.0.7","ghsa_id":"GHSA-8v8w-v8xg-79rf","severity":"critical","vulnerable_version_range":"< 7.0.7"}]},
 {"query":{"kind":"repo.action-list"},"state":"found","value":["*","!untrusted/*","!suspicious/*","!tj-actions/changed-files@v39","!docker://aquasec/trivy:*","!example-org/unlisted-*","!docker://example-org/unlisted-*","!example-org/partly-listed/hidden@*"]},
 {"query":{"kind":"repo.archived","repo":"tj-actions/branch-names"},"state":"found","value":false},
-{"query":{"kind":"repo.default-token-write"},"state":"found","value":true},
-{"query":{"kind":"repo.pull-request-target-allowed","input_path":"advisory-critical.yml"},"state":"unknown","reason":"the example does not answer it"}
+{"query":{"kind":"repo.default-token-write"},"state":"found","value":true}
 ]}

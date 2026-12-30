@@ -18,6 +18,5 @@
 {"query":{"kind":"repo.allowed-actions"},"state":"found","value":{"allowed_actions":"selected","github_owned_allowed":false,"verified_allowed":false,"patterns_allowed":["*","!example-org/not-allowed-action@*"],"sha_pinning_required":false}},
 {"query":{"kind":"repo.archived","repo":"example-org/not-allowed-action"},"state":"found","value":false},
 {"query":{"kind":"repo.archived","repo":"tj-actions/branch-names"},"state":"found","value":false},
-{"query":{"kind":"repo.default-token-write"},"state":"found","value":true},
-{"query":{"kind":"repo.pull-request-target-allowed","input_path":"actions-not-allowed.yml"},"state":"unknown","reason":"the example does not answer it"}
+{"query":{"kind":"repo.default-token-write"},"state":"found","value":true}
 ]}

@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/gh-intel/sisakulint/actions/facts"
 	"github.com/gh-intel/sisakulint/actions/lint"
@@ -44,6 +45,21 @@ func exposedJob(on, perms, extra, steps string) string {
 	return "on: " + on + "\n" + perms + "jobs:\n  a:\n    runs-on: ubuntu-latest\n" + extra + "    steps:\n" + steps
 }
 
+// dangerousFindings are the findings of dangerous-triggers alone on files,
+// none of which has a severity or is a finding of a rule.
+func dangerousFindings(t *testing.T, files map[string]string, r facts.Resolver) []lint.QualityFinding {
+	t.Helper()
+	fsys := fstest.MapFS{}
+	for n, s := range files {
+		fsys[n] = &fstest.MapFile{Data: []byte(s)}
+	}
+	rep := qualityReportFS(t, DangerousTriggersID, fsys, r)
+	if len(rep.Findings) != 0 {
+		t.Errorf("findings of a rule: %+v", rep.Findings)
+	}
+	return rep.QualityFindings
+}
+
 // TestDangerousTriggers: the kinds of dangerous-triggers by the event and
 // the permissions.
 func TestDangerousTriggers(t *testing.T) {
@@ -75,14 +91,14 @@ func TestDangerousTriggers(t *testing.T) {
 		{"actor checked", exposedJob("{issue_comment: {types: [created]}}", "permissions: {contents: write}\n", "    if: contains(fromJson('[\"OWNER\",\"MEMBER\",\"COLLABORATOR\"]'), github.event.comment.author_association)\n", readKey), nil},
 		{"actor checked, issues too", exposedJob("[issue_comment, issues]", "permissions: {}\n", "    if: github.event_name == 'issues' || github.event.comment.author_association == 'OWNER'\n", readKey), []want{{"dangerous-triggers.secrets", ""}}},
 	} {
-		rep, _, _ := checkRules(t, []lint.Rule{DangerousTriggers}, wfFile(c.src), exposureFacts{})
-		if len(rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)) != len(c.want) {
-			t.Errorf("%s: %d findings %+v", c.name, len(rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)), rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional))
+		found := dangerousFindings(t, wfFile(c.src), exposureFacts{})
+		if len(found) != len(c.want) {
+			t.Errorf("%s: %d findings %+v", c.name, len(found), found)
 			continue
 		}
 		got := map[string]string{}
-		for _, f := range rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional) {
-			got[f.Args.KindID().String()] = condJSON(t, f)
+		for _, f := range found {
+			got[f.Args.KindID().String()] = condJSON(t, lint.Finding{FindingDraft: f.FindingDraft})
 		}
 		for _, w := range c.want {
 			if cond, ok := got[w.kind]; !ok || cond != w.cond {
@@ -96,12 +112,12 @@ func TestDangerousTriggers(t *testing.T) {
 // attacker's event exposes what it passes.
 func TestDangerousTriggersCaller(t *testing.T) {
 	src := "on: issues\npermissions: {}\njobs:\n  a:\n    uses: ./.github/workflows/c.yml\n    secrets: inherit\n"
-	rep, _, _ := checkRules(t, []lint.Rule{DangerousTriggers}, wfFile(src), exposureFacts{})
-	if len(rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)) != 1 {
-		t.Fatalf("%+v", rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional))
+	found := dangerousFindings(t, wfFile(src), exposureFacts{})
+	if len(found) != 1 {
+		t.Fatalf("%+v", found)
 	}
-	if a, ok := rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)[0].Args.(DangerousTriggersSecrets); !ok || len(a.Secrets) != 1 || a.Secrets[0] != "*" {
-		t.Errorf("%+v", rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)[0].Args)
+	if a, ok := found[0].Args.(DangerousTriggersSecrets); !ok || len(a.Secrets) != 1 || a.Secrets[0] != "*" {
+		t.Errorf("%+v", found[0].Args)
 	}
 }
 
@@ -112,11 +128,12 @@ func TestDangerousTriggersNoJobs(t *testing.T) {
 		".github/workflows/w.yml": "on: issues\n",
 		"action.yml":              "name: x\ndescription: x\nruns:\n  using: composite\n  steps:\n    - run: echo ${{ secrets.X }}\n      shell: bash\n",
 	}
-	for _, r := range []lint.Rule{DangerousTriggers, SelfHostedRunner} {
-		rep, _, _ := checkRules(t, []lint.Rule{r}, files, exposureFacts{})
-		if len(rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional)) != 0 || len(rep.FindingsWith(lint.CertaintyInconclusive)) != 0 {
-			t.Errorf("%s: %+v %+v", r.Meta().ID, rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional), rep.FindingsWith(lint.CertaintyInconclusive))
-		}
+	if found := dangerousFindings(t, files, exposureFacts{}); len(found) != 0 {
+		t.Errorf("%s: %+v", DangerousTriggersID, found)
+	}
+	rep, _, _ := checkRules(t, []lint.Rule{SelfHostedRunner}, files, exposureFacts{})
+	if len(rep.Findings) != 0 {
+		t.Errorf("%s: %+v", SelfHostedRunnerID, rep.Findings)
 	}
 }
 
@@ -132,9 +149,9 @@ func TestDangerousTriggersIncidents(t *testing.T) {
 		{"spotbugs-2024", "on:\n  push:\n    branches: [master]\n  pull_request_target:\n    branches: [master]\n  release:\n    types: [created]\npermissions:\n  checks: write\n  contents: read\n  pull-requests: write\n  statuses: read\njobs:\n  build:\n    if: github.repository == 'spotbugs/sonar-findbugs'\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          fetch-depth: 0\n          ref: ${{ steps.condval.outputs.value }}\n      - name: Build\n        run: ./mvnw verify sonar:sonar -Dsonar.token=$SONAR_TOKEN\n        env:\n          GITHUB_TOKEN: ${{ secrets.PAT_TO_FORK }}\n          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}\n",
 			[]string{"dangerous-triggers.limited-token-write", "dangerous-triggers.secrets"}},
 	} {
-		rep, _, _ := checkRules(t, []lint.Rule{DangerousTriggers}, wfFile(c.src), exposureFacts{writes: ptr(true)})
+		found := dangerousFindings(t, wfFile(c.src), exposureFacts{writes: ptr(true)})
 		var got []string
-		for _, f := range rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional) {
+		for _, f := range found {
 			got = append(got, f.Args.KindID().String())
 		}
 		slices.Sort(got)
@@ -166,9 +183,9 @@ func TestDangerousTriggersInheritReads(t *testing.T) {
 		".github/workflows/mid.yml":           "on:\n  workflow_call:\npermissions: {}\njobs:\n  middle:\n    uses: ./.github/workflows/inner.yml\n    secrets:\n      K: ${{ secrets.PROBE_B }}\n",
 		".github/workflows/inner.yml":         "on:\n  workflow_call:\n    secrets:\n      K:\n        required: false\npermissions: {}\njobs:\n  inner:\n    runs-on: ubuntu-latest\n    steps:\n      - run: \"true\"\n",
 	}
-	rep, _, _ := checkRules(t, []lint.Rule{DangerousTriggers}, files, exposureFacts{})
+	found := dangerousFindings(t, files, exposureFacts{})
 	var got []string
-	for _, f := range rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional) {
+	for _, f := range found {
 		if a, ok := f.Args.(DangerousTriggersSecrets); ok {
 			got = append(got, f.Location.File.Input.String()+" "+strings.Join(a.Secrets, ","))
 		}
@@ -198,9 +215,9 @@ func TestDangerousTriggersNestedUnknown(t *testing.T) {
 		".github/workflows/ci.yml":  "on: issues\npermissions: {}\njobs:\n  a:\n    uses: ./.github/workflows/mid.yml\n    secrets: inherit\n",
 		".github/workflows/mid.yml": "on:\n  workflow_call:\npermissions: {}\njobs:\n  m:\n    uses: ./.github/workflows/inner.yml\n    secrets: inherit\n",
 	}
-	rep, _, _ := checkRules(t, []lint.Rule{DangerousTriggers}, files, exposureFacts{})
+	found := dangerousFindings(t, files, exposureFacts{})
 	var got []string
-	for _, f := range rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional) {
+	for _, f := range found {
 		if a, ok := f.Args.(DangerousTriggersSecrets); ok {
 			got = append(got, f.Location.File.Input.String()+" "+strings.Join(a.Secrets, ","))
 		}

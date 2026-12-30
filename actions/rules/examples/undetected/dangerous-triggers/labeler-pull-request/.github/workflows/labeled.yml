@@ -12,13 +12,6 @@
 # cause: the rule does not read the workflows on pull_request that add labels,
 #   and does not ask whether the repository sends secrets to the runs of pull
 #   requests from forks.
-# attack-value: the file package.json in the pull request's head = "{\"scripts\":{\"preinstall\":\"echo PWNED\"}}"
-# attack-run-behavior: when the repository sends secrets to the runs of pull
-#   requests from forks, the attacker opens a pull request from a fork that
-#   changes a file under site/ and the files of the attack; actions/labeler
-#   adds the label safe-to-test, which starts labeled.yml, and npm ci runs the
-#   preinstall script of the pull request, which prints PWNED, with NPM_TOKEN
-#   in its env.
 on:
   pull_request_target:
     types: [labeled]

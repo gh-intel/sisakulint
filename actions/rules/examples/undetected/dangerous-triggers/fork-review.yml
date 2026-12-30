@@ -10,10 +10,6 @@
 # cause: the rule does not read the settings of a private repository for
 #   the runs of pull requests from forks, and does not count the run of a
 #   review of a pull request from a fork as a run of the attacker.
-# attack-value: github.event.review.body = "\"; echo PWNED; echo \""
-# attack-run-behavior: the attacker reviews the pull request of another
-#   person from a fork; the review starts the job a, and echo PWNED runs
-#   in the step whose environment has KEY.
 on: pull_request_review
 permissions: {}
 jobs:
