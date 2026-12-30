@@ -1,6 +1,9 @@
 package shell
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // TestLineGuard reads whether $T holds no line break at the last command of
 // each script, which writes it.
@@ -15,6 +18,19 @@ func TestLineGuard(t *testing.T) {
 		{"[[ \"${T}\" =~ ^([0-9]+|x[a-f0-9]{2})$ ]] || exit 1" + w, true},
 		{"[[ $T =~ ^[[:alnum:]_\\-]+$ ]] || { echo bad; exit 2; }" + w, true},
 		{"[[ $T =~ ^v[0-9]+\\.[0-9]+$ ]] || exit 1\necho \"$T\"; echo \"${T}\"" + w, true},
+		// ! inside [[ ]], and && exit
+		{"if [[ ! \"$T\" =~ ^[1-9][0-9]*$ ]]; then\n  exit 1\nfi" + w, true},
+		{"[[ ! $T =~ ^[0-9]+$ ]] && exit 1" + w, true},
+		{"[[ ! $T =~ ^[0-9]+$ ]] && { echo bad; exit 1; }" + w, true},
+		{"[[ ! ! $T =~ ^[0-9]+$ ]] || exit 1" + w, true},
+		{"if ! [[ ! $T =~ ^[0-9]+$ ]]; then exit 1; fi" + w, false},
+		{"[[ ! $T =~ ^[0-9]+$ ]] || exit 1" + w, false},
+		{"if [[ ! $T =~ ^[0-9]+$ && -n $X ]]; then exit 1; fi" + w, false},
+		{"if [[ ! $T =~ ^[0-9]+ ]]; then exit 1; fi" + w, false},
+		{"if [[ ! $T =~ [0-9]+$ ]]; then exit 1; fi" + w, false},
+		{"if [[ ! $T =~ ^[0-9]+$ ]]; then echo bad; fi" + w, false},
+		{"if [[ ! $T =~ ^[0-9]+$ ]]; then exit 1; fi\nT=$X" + w, false},
+		{"[[ ! $T =~ ^[0-9]+$ ]] && exit 1 &" + w, false},
 		// near misses
 		{"if [[ \"$T\" =~ ^[1-9][0-9]*$ ]]; then exit 1; fi" + w, false},     // not negated
 		{"if ! ! [[ \"$T\" =~ ^[1-9][0-9]*$ ]]; then exit 1; fi" + w, false}, // negated twice
@@ -49,8 +65,79 @@ func TestLineGuard(t *testing.T) {
 		s := Parse(tc.script)
 		gs := LineGuards(tc.script, s.List)
 		name, _ := NameOf("T")
-		if got := LineGuardHolds(gs, s.List, name, s.List[len(s.List)-1]); got != tc.want {
+		if got := LineGuardHolds(gs, name, s.List[len(s.List)-1].Span(), nil); got != tc.want {
 			t.Errorf("%q: %v, want %v", tc.script, got, tc.want)
+		}
+	}
+}
+
+// TestLineGuardBranch reads whether $T holds no line break at the command W
+// of each script, in a branch or after one.
+func TestLineGuardBranch(t *testing.T) {
+	const m = "if [[ \"$T\" =~ ^[1-9][0-9]*$ ]]; then "
+	for _, tc := range []struct {
+		script string
+		want   bool
+	}{
+		{m + "W; fi", true},
+		{m + "echo; W; else exit 1; fi", true},
+		{m + "W; elif [[ $T == x ]]; then exit 1; fi", true},
+		{m + "if true; then W; fi; fi", true},
+		{"if ! [[ ! $T =~ ^[0-9]+$ ]]; then W; fi", true},
+		{m + "W; fi\nT=$X", true},
+		{"if ! [[ $T =~ ^[0-9]+$ ]]; then W; fi", false},
+		{"if [[ ! $T =~ ^[0-9]+$ ]]; then W; fi", false},
+		{m + ":; else W; fi", false},
+		{m + ":; elif true; then W; fi", false},
+		{m + ":; fi\nW", false},
+		{m + "exit 1; fi\nW", false},
+		{m + "T=$X; W; fi", false},
+		{m + "read -r T; W; fi", false},
+		{m + "while :; do W; T=$X; done; fi", false},
+		{m + "eval \"$C\"; W; fi", false},
+		{"f() { T=$X; }\n" + m + "f; W; fi", false},
+		{"if [[ $T =~ ^[0-9]+$ || -n $X ]]; then W; fi", false},
+		{"if [[ $T =~ ^[0-9]+ ]]; then W; fi", false},
+		{"if [[ $T =~ ^[0-9]+$ ]] || true; then W; fi", false},
+		{"if true; [[ $T =~ ^[0-9]+$ ]]; then W; fi", false},
+		{"if [[ $U =~ ^[0-9]+$ ]]; then W; fi", false},
+		{"while [[ $T =~ ^[0-9]+$ ]]; do W; done", false},
+	} {
+		s := Parse(tc.script)
+		name, _ := NameOf("T")
+		at := strings.Index(tc.script, "W")
+		if got := LineGuardHolds(LineGuards(tc.script, s.List), name, Span{at, at + 1}, nil); got != tc.want {
+			t.Errorf("%q: %v, want %v", tc.script, got, tc.want)
+		}
+	}
+}
+
+// TestRegexCommandFree reads regular expressions of which regexLineFree is
+// true.
+func TestRegexCommandFree(t *testing.T) {
+	for re, want := range map[string]bool{
+		"^[1-9][0-9]*$":          true,
+		"^v[0-9]+\\.[a-z_-]{2}$": true,
+		"^([[:alnum:]_.-]+|x)$":  true,
+		"^[a-zA-Z0-9#-]+$":       true,
+		"^[a-z:]+$":              false,
+		"^a:b$":                  false,
+		"^a\\:b$":                false,
+		"^\\[a\\]$":              false,
+		"^a\\\\b$":               false,
+		"^[a\\]+$":               false,
+		"^[[:print:]]+$":         false,
+		"^[[:punct:]a]+$":        false,
+		"^[[:graph:]]+$":         false,
+		"^[!-~]+$":               false,
+		"^[A-z]+$":               false,
+		"^[0-z]+$":               false,
+	} {
+		if !regexLineFree(re) {
+			t.Errorf("%q: not line free", re)
+		}
+		if got := regexCommandFree(re); got != want {
+			t.Errorf("%q: %v, want %v", re, got, want)
 		}
 	}
 }

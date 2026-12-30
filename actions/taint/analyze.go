@@ -40,6 +40,7 @@ type Sink struct {
 	// examined (filecmd.go).
 	Shell                 Shell
 	XTrace                bool
+	ContainerDefault      bool // ShellInvocation.ContainerDefault
 	EnvironmentFileWrites []EnvironmentFileWrite
 	InconclusiveWrites    []InconclusiveWrite
 	// UncountedWrites are, for a run of bash or sh, the references written

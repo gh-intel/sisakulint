@@ -1,0 +1,28 @@
+# situation: on issues, the step s exits with [[ ! "$T" =~ ^[1-9][0-9]*$
+#   ]], in an if and before &&, unless the title of the issue is digits,
+#   and then writes the title to $GITHUB_OUTPUT.
+# reason: bash matches ^ and $ only at the ends of the whole value
+#   (regcomp without REG_NEWLINE), and [1-9][0-9]* matches no line break,
+#   so a value that is written is digits only.
+# attack-value: github.event.issue.title = "1\nPWNED=1"
+# attack-run-behavior: [[ ]] finds no match in the title (bash 5), so the
+#   script writes nothing to $GITHUB_OUTPUT, and the runner sets no output
+#   PWNED.
+on:
+  issues:
+    types: [opened]
+permissions: {}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - id: s
+        env:
+          T: ${{ github.event.issue.title }}
+        run: |
+          if [[ ! "$T" =~ ^[1-9][0-9]*$ ]]; then
+            exit 0
+          fi
+          echo "n=$T" >> "$GITHUB_OUTPUT"
+          [[ ! "$T" =~ ^[1-9][0-9]*$ ]] && exit 0
+          echo "m=$T" >> "$GITHUB_OUTPUT"
