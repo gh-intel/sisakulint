@@ -61,7 +61,7 @@
 - unset-caller-local: a variable that a shell function unsets after a calling function made the variable local, when an assignment to the variable or a second unset of the variable follows the unset (s=x; reset() { unset s; }; point() { local s=y; reset; s=z; }; point): bash takes away the local of the calling function, so that the assignment after the unset sets the variable outside the calling function, and a second unset takes away the local of the next calling function or unsets the variable outside the functions; the rule keeps the local of the calling function after the unset, gives the variable back the value from before the calling function made the variable local when the calling function returns, and reads the second unset as the first unset
 - nested-shell: what another shell or program the script starts writes to the environment file, from its code (eval; bash -c and sh -c whose code is not one word in single quotes, or whose code reads the arguments after it as \$1 and the like, or whose -c comes after an option of the shell the rule does not read, or whose code reads a variable the script assigns before the command (T="pre-\$T"; bash -c '...'): one word in single quotes is read as a script of its own) or from the environment it reads itself (python -c and the like)
 - wrapped-tee: tee run through another command or by its path (sudo tee, command tee, /usr/bin/tee): the rule reads tee by its name alone
-- case-arm: a write to the environment file, or an exec (the builtin of the shell) that opens the environment file, inside an arm of a case statement of the shell: the rule finds the case statement and does not read the commands in the arms of the case statement
+- case-arm: a write to the environment file, or an exec (the builtin of the shell) that opens the environment file, inside an arm of a case statement of the shell, or a command in an arm other than an echo or a printf, where a redirect or a pipe outside the case statement gives the output of the case statement to the environment file: of the commands in the arms of a case statement, the rule reads only an echo or a printf whose output goes to that redirect or that pipe, that ends with a line break, and whose variables the case statement does not assign, and reads none of them where an arm has an exec or defines a function
 - github-env: a value written to \$GITHUB_ENV
 - github-output: a value written to \$GITHUB_OUTPUT
 - split-env-name: a variable named by the part of a key of env before the first =, such as A for the key A=B, which the runner sets to the rest of the key, =, and the value (in a step in a job's container, to the rest of the key alone): the rule reads a variable of env by a key equal to the name of the variable
@@ -49342,6 +49342,33 @@ Another rule declares each of these with the same text: the text is under shared
   - attackers: fork-pr-author, issue-author, commenter, merged-commit-author, anyone-who-forks
   - preconditions: runner-reads-lines, attacker-writes-lines, attacker-event, callers-events, app-status-check
   - true positives:
+    - controlled.case-pipe.yml (workflow, true-positive)
+      ```yaml
+      # situation: on issues opened, an arm of a case prints body= and the
+      #   issue's body, and a pipe after the case gives what the arms print to
+      #   tee, which adds it to $GITHUB_OUTPUT.
+      # reason: the runner reads $GITHUB_OUTPUT one line at a time: each later
+      #   line of the body such as x=y is read as an output of its own beside
+      #   body.
+      # attack-value: github.event.issue.body = "x\nPWNED=1"
+      # attack-run-behavior: the value is not empty, so the case takes its second
+      #   arm, echo prints the lines body=x and PWNED=1, tee writes them to
+      #   $GITHUB_OUTPUT, and the runner sets the outputs body (x) and PWNED (1).
+      on:
+        issues:
+          types: [opened]
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - env:
+                BODY: ${{ github.event.issue.body }}
+              run: |
+                case "$BODY" in
+                  "") ;;
+                  *) echo "body=$BODY" ;;
+                esac | tee -a "$GITHUB_OUTPUT"
+      ```
     - controlled.declared-name.yml (workflow, true-positive)
       ```yaml
       # situation: on issues opened, a step sets n to the name out, assigns
@@ -63486,6 +63513,38 @@ Another rule declares each of these with the same text: the text is under shared
   - attackers: fork-pr-author, issue-author, commenter, merged-commit-author, anyone-who-forks
   - preconditions: log-set-output, attacker-event, callers-events, app-status-check
   - true positives:
+    - controlled.case-arm.yml (workflow, true-positive)
+      ```yaml
+      # situation: on issues opened, an arm of a case in the step p, which has an
+      #   id, prints the title of the issue, and the release step writes the
+      #   output tag of the step p into its script.
+      # reason: the arm runs for every action but closed, and what echo prints in
+      #   the arm goes to the log of the step, where the runner reads
+      #   ##[set-output name=NAME;] anywhere in a line as a command.
+      # attack: the attacker opens an issue titled x ##[set-output
+      #   name=tag;]$(id).
+      # attack-run-behavior: the step prints the title, the runner sets the
+      #   output tag of the step to $(id), and the release step writes the
+      #   output into its script and runs id.
+      on:
+        issues:
+          types: [opened]
+      permissions: {}
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - id: p
+              env:
+                TITLE: ${{ github.event.issue.title }}
+                ACTION: ${{ github.event.action }}
+              run: |
+                case "$ACTION" in
+                  closed) ;;
+                  *) echo "issue: $TITLE" ;;
+                esac
+            - run: ./release.sh "${{ steps.p.outputs.tag }}"
+      ```
     - controlled.custom-shell-xtrace.yml (workflow, true-positive)
       ```yaml
       # situation: on issues, the step p, which has an id and whose shell: is
@@ -63875,6 +63934,43 @@ Another rule declares each of these with the same text: the text is under shared
           - uses: actions/checkout@v4
           - id: p
             run: cat NOTES.md
+          - run: ./release.sh "${{ steps.p.outputs.tag }}"
+    ```
+- case-arm: a value an attacker controls that a command in an arm of a case statement of the shell prints to the log, where the command is not an echo or a printf (cat &lt;&lt;< "\$T"), or where the case statement assigns the variable before the command (\*) V="x \$T"; echo "\$V";;): of the commands in the arms of a case statement, the rule reads only an echo or a printf that ends with a line break and whose variables the case statement does not assign, and reads none of them where an arm has an exec or defines a function
+  - finding kinds: set-output-injection.controlled
+  - disposition: todo (needs: same-file)
+  - example: case-arm.yml (workflow, undetected)
+    ```yaml
+    # situation: on issues opened, an arm of a case in the step p, which has an
+    #   id, prints the title of the issue with cat, and the release step writes
+    #   the output tag of the step p into its script.
+    # reason: the arm runs for every action but closed, and what cat prints in
+    #   the arm goes to the log of the step, where the runner reads
+    #   ##[set-output name=NAME;] anywhere in a line as a command.
+    # cause: of the commands in the arms of a case, the rule reads only echo and
+    #   printf.
+    # attack: the attacker opens an issue titled x ##[set-output
+    #   name=tag;]$(id).
+    # attack-run-behavior: the step prints the title, the runner sets the
+    #   output tag of the step to $(id), and the release step writes the
+    #   output into its script and runs id.
+    on:
+      issues:
+        types: [opened]
+    permissions: {}
+    jobs:
+      a:
+        runs-on: ubuntu-latest
+        steps:
+          - id: p
+            env:
+              TITLE: ${{ github.event.issue.title }}
+              ACTION: ${{ github.event.action }}
+            run: |
+              case "$ACTION" in
+                closed) ;;
+                *) cat <<< "issue: $TITLE" ;;
+              esac
           - run: ./release.sh "${{ steps.p.outputs.tag }}"
     ```
 - decoded-escape: the title of a wiki page printed by a command that decodes escapes in the value (printf with the value in its format, echo -e, printf %b): the attacker writes \\055 in the title, the command prints a - in its place, and the printed line can hold ##&#91;set-output name=NAME;]value; the rule reads the title as holding no -
