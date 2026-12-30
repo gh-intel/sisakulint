@@ -120,17 +120,14 @@ func TestAppChecksKindsOfRules(t *testing.T) {
 	fork := []facts.Kind{facts.KindRepoForkPRAppChecks}
 	both := []facts.Kind{facts.KindRepoForkPRAppChecks, facts.KindRepoMergeCommitAppChecks}
 	want := map[lint.FindingKindID][]facts.Kind{
-		kindCachePoisoningAttackerKey:          both,
-		kindCachePoisoningAttackerPath:         both,
-		kindAIActionUnsafeSandboxCommands:      both,
-		kindAIActionUnsafeSandboxPrivileges:    both,
-		kindCachePoisoningWritableJob:          fork,
-		kindCachePoisoningSavedCheckout:        fork,
-		kindDangerousTriggersSecrets:           fork,
-		kindDangerousTriggersTokenWrite:        fork,
-		kindDangerousTriggersLimitedTokenWrite: fork,
-		kindUntrustedCheckoutExecuted:          fork,
-		kindUntrustedCheckoutCheckout:          fork,
+		kindCachePoisoningAttackerKey:       both,
+		kindCachePoisoningAttackerPath:      both,
+		kindAIActionUnsafeSandboxCommands:   both,
+		kindAIActionUnsafeSandboxPrivileges: both,
+		kindCachePoisoningWritableJob:       fork,
+		kindCachePoisoningSavedCheckout:     fork,
+		kindUntrustedCheckoutExecuted:       fork,
+		kindUntrustedCheckoutCheckout:       fork,
 	}
 	seen := 0
 	for _, r := range All() {

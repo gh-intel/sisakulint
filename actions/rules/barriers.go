@@ -53,7 +53,6 @@ var addedForms = map[lint.RuleID]map[lint.UndetectedFormID][]lint.AddedAttacker{
 	AIActionUnsafeSandboxID:   {existingBranchAgentLimit.ID: accountAttackers},
 	CachePoisoningID:          withForm(labelForms(scriptLabelLimit, outsideBotLabelLimit, labelerPullRequestLimit, labelerOtherEventLimit, labelerNotInputLimit), existingBranchTargetLimit.ID, accountAttackers),
 	CodeInjectionID:           {insiderAssociationLimit.ID: associationAttackers, notAttackerLimit.ID: valueAttackers, existingBranchValueLimit.ID: accountAttackers},
-	DangerousTriggersID:       withForm(withForm(labelForms(scriptLabelLimit, outsideBotLabelLimit, labelerPullRequestLimit, labelerOtherEventLimit, labelerNotInputLimit), insiderAssociationLimit.ID, associationAttackers), existingBranchTargetLimit.ID, accountAttackers),
 	EnvpathInjectionID:        {insiderAssociationLimit.ID: associationAttackers, notAttackerLimit.ID: valueAttackers, existingBranchValueLimit.ID: accountAttackers},
 	EnvvarInjectionID:         {insiderAssociationLimit.ID: associationAttackers, notAttackerLimit.ID: valueAttackers, existingBranchValueLimit.ID: accountAttackers},
 	OutputClobberingID:        {insiderAssociationLimit.ID: associationAttackers, notAttackerLimit.ID: valueAttackers, existingBranchValueLimit.ID: accountAttackers},
@@ -87,7 +86,7 @@ func withForm(m map[lint.UndetectedFormID][]lint.AddedAttacker, id lint.Undetect
 // adds a label (analysis.BarrierLabelApproval): those that report on the
 // job of such an approval, and so report it falsely when the repository
 // has no such label.
-var absentLabelRules = []lint.RuleID{UntrustedCheckoutID, DangerousTriggersID, CachePoisoningID}
+var absentLabelRules = []lint.RuleID{UntrustedCheckoutID, CachePoisoningID}
 
 // absentApprovalLabel is the false positive form of absentLabelRules, of
 // the kinds of the rule.

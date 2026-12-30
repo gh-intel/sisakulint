@@ -10,11 +10,6 @@
 #   got the label, and the labeled run succeeded.
 # reason: a label that the personal access token adds starts the labeled run
 #   with no person approving the run, and the token of the run can write.
-# attack-value: the file pages/package.json in the pull request's merge commit = "{\"scripts\":{\"preinstall\":\"echo PWNED\"}}"
-# attack-run-behavior: the attacker opens a pull request from a fork that
-#   changes a .mdx file under pages/; actions/labeler adds the label
-#   documentation, which starts labeled.yml with a token that can write to the
-#   pull requests; code that a flaw of the job runs gets the token.
 name: Build Docs Artefacts
 
 on:

@@ -35,17 +35,16 @@ func TestLabelerTokenOwnerBesideOpenGate(t *testing.T) {
 // TestAutomaticLabelInconclusiveOnlyWhereReported: a labeled job whose label
 // actions/labeler adds only on paths is inconclusive only where a free
 // label would give a finding: not for a checkout of the base, a checkout
-// that the guard refuses, a download of no run of the attacker, or a job
-// with no token that writes and no secret.
+// that the guard refuses or a download of no run of the attacker.
 func TestAutomaticLabelInconclusiveOnlyWhereReported(t *testing.T) {
 	in := repoOf(t, map[string]string{
 		".github/workflows/labeler.yml": labelerPAT,
 		".github/labeler.yml":           pathsSafe,
 		".github/workflows/labeled.yml": "on:\n  pull_request_target:\n    types: [labeled]\npermissions: {}\njobs:\n  base:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n  guarded:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v6\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n  download:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/download-artifact@v4\n        with:\n          name: x\n",
 	})
-	for _, r := range []lint.Rule{UntrustedCheckout, ArtifactPoisoning, DangerousTriggers} {
+	for _, r := range []lint.Rule{UntrustedCheckout, ArtifactPoisoning} {
 		rep := runAlone(t, r, in)
-		var labeled []lint.Finding // the job of labeler.yml reads its token, which dangerous-triggers reports
+		var labeled []lint.Finding
 		for _, f := range rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional) {
 			if f.Location.File.Input.String() == ".github/workflows/labeled.yml" {
 				labeled = append(labeled, f)

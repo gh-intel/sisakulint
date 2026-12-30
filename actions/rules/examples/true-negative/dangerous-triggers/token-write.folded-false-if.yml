@@ -5,10 +5,6 @@
 #   expression of the if, so the if of the job is the expression false, and
 #   the job never runs: no one who opens an issue starts the job that holds
 #   the token.
-# attack-value: github.event.issue.title = "\"; echo PWNED; echo \""
-# attack-run-behavior: opening the issue starts the workflow, and GitHub
-#   reads the if of the job a as false, so the job a is skipped and no
-#   script runs.
 on: issues
 jobs:
   a:

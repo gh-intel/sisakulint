@@ -12,12 +12,6 @@
 # cause: the rule reads actions/labeler on the events of a pull request only,
 #   and does not read the step that finds the number of the pull request for
 #   pr-number.
-# attack-value: the file package.json in the pull request's head = "{\"scripts\":{\"preinstall\":\"echo PWNED\"}}"
-# attack-run-behavior: the attacker opens a pull request from a fork that
-#   changes a file under site/; when labeler.yml runs on schedule,
-#   actions/labeler adds the label safe-to-test, which starts labeled.yml, and
-#   npm ci runs the preinstall script of the pull request, which prints PWNED,
-#   with NPM_TOKEN in its env.
 on:
   pull_request_target:
     types: [labeled]

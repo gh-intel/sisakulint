@@ -9,10 +9,6 @@
 #   pull request of the attacker has the label blocked, and the job does not
 #   run for it.
 # cause: the rule evaluates the if with the label safe-to-test alone.
-# attack-value: the file package.json in the pull request's head = "{\"scripts\":{\"preinstall\":\"echo PWNED\"}}"
-# attack-run-behavior: the attacker opens a pull request from a fork that
-#   changes a file under site/; actions/labeler adds safe-to-test and blocked,
-#   and the if of labeled.yml is false.
 on:
   pull_request_target:
     types: [labeled]

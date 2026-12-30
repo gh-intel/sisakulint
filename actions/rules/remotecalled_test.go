@@ -143,9 +143,14 @@ func TestRemoteInvalidWorkflow(t *testing.T) {
 // pull_request_target and workflow_call, and its caller runs on push).
 func TestRemoteOwnOnLeftOut(t *testing.T) {
 	called := "on:\n  pull_request_target:\n  workflow_call:\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          T: ${{ secrets.TOKEN }}\n        run: echo \"${{ github.event.pull_request.head.ref }}\"\n"
-	rep, _, _ := checkRules(t, []lint.Rule{DangerousTriggers, CodeInjection}, map[string]string{
+	files := map[string]string{
 		".github/workflows/ci.yml": "on: push\npermissions: {}\njobs:\n  c:\n    uses: o/wf/.github/workflows/w.yml@v1\n    secrets: inherit\n",
-	}, remoteDefs{"o/wf": called})
+	}
+	defs := remoteDefs{"o/wf": called}
+	if found := dangerousFindings(t, files, defs); len(found) != 0 {
+		t.Errorf("dangerous-triggers %+v: want none, the call runs on push", found)
+	}
+	rep, _, _ := checkRules(t, []lint.Rule{CodeInjection}, files, defs)
 	for _, f := range rep.FindingsWith(lint.CertaintyConfirmed, lint.CertaintyConditional) {
 		t.Errorf("finding %s at %v: want none, the call runs on push", f.Args.KindID(), f.Location.File)
 	}

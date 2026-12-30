@@ -8,11 +8,6 @@
 #   the run before the label starts the run.
 # cause: the rule reads the steps of actions/labeler, and does not read the
 #   scripts that add labels.
-# attack-value: the title of the pull request = "[site] fix"
-# attack-run-behavior: the attacker opens a pull request from a fork whose
-#   title has [site]; gh adds the label safe-to-test, which starts
-#   labeled.yml, and npm ci runs the preinstall script of the pull request,
-#   which prints PWNED, with NPM_TOKEN in its env.
 on:
   pull_request_target:
     types: [labeled]

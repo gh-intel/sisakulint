@@ -8,12 +8,6 @@
 #   attacker no secret and no token that writes.
 # cause: the linter does not have the contents of called.yml, and the rule
 #   assumes that the jobs of called.yml read every secret.
-# attack: the attacker opens an issue, and a flaw in a job of called.yml (an
-#   injection of the issue's title, for example) runs the attacker's code in
-#   the job of the flaw.
-# attack-run-behavior: the issue starts this workflow, which runs the jobs
-#   of called.yml with no secret in the runners of those jobs; the
-#   attacker's code finds no secret in the runner.
 on: issues
 permissions: {}
 jobs:

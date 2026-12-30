@@ -8,9 +8,6 @@
 # cause: the rule does not read github.event.label.name as an empty string
 #   on the other activity type, and reads the job as a job that runs on
 #   opened without an approval.
-# attack-value: the file package.json in the pull request's head = "{\"scripts\":{\"preinstall\":\"echo PWNED\"}}"
-# attack-run-behavior: the run on opened skips the job; npm ci runs only
-#   after a maintainer adds the label safe to test to the pull request.
 on:
   pull_request_target:
     types: [labeled, opened]

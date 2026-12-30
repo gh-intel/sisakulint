@@ -9,11 +9,6 @@
 # cause: in a run that adds no attacker, the attacker has no role in the
 #   repository and is not taken to open such a pull request, so the rule reads
 #   the if as an if that keeps the attacker out.
-# attack: the attacker opens a pull request between two branches of the
-#   repository, with the title $(echo PWNED).
-# attack-run-behavior: for a pull request from a fork, the if is false and the
-#   runner skips the job. For the pull request of the attacker, eval runs the
-#   command in the title, in the job that holds the token.
 on:
   pull_request_target:
     types: [opened]

@@ -12,6 +12,5 @@
 {"query":{"kind":"repo.action-list"},"state":"found","value":["*","!untrusted/*","!suspicious/*","!tj-actions/changed-files@v39","!docker://aquasec/trivy:*","!example-org/unlisted-*","!docker://example-org/unlisted-*","!example-org/partly-listed/hidden@*"]},
 {"query":{"kind":"repo.archived","repo":"tj-actions/changed-files"},"state":"found","value":false},
 {"query":{"kind":"repo.archived","repo":"tj-actions/verify-changed-files"},"state":"found","value":false},
-{"query":{"kind":"repo.default-token-write"},"state":"found","value":true},
-{"query":{"kind":"repo.pull-request-target-allowed","input_path":"step-output-remote-action.ghsa-mcph-m25j-8j63.yml"},"state":"unknown","reason":"the example does not answer it"}
+{"query":{"kind":"repo.default-token-write"},"state":"found","value":true}
 ]}

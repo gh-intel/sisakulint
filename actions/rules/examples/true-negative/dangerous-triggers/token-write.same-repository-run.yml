@@ -5,12 +5,6 @@
 #   request is the fork, so the if skips it, and a run of issue_comment,
 #   which has this repository as its head repository, is not of
 #   pull_request.
-# attack: the attacker opens a pull request from a fork, which starts the
-#   workflow build.
-# attack-run-behavior: for the build run of the fork's pull request,
-#   workflow_run.head_repository.full_name is the fork, not
-#   github.repository, so the if is false and the job retry is skipped: no
-#   step gets the token.
 on:
   workflow_run:
     workflows: [build]
