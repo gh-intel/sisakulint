@@ -1,0 +1,23 @@
+# situation: on issues, the step s exits unless the title of the issue
+#   matches ^[1-9][0-9]*$, and then prints the title to the log.
+# reason: a title that is printed is digits only, and holds neither the ::
+#   nor the ##[ of a workflow command.
+# attack-value: github.event.issue.title = "x ##[set-output name=n;]$(id)"
+# attack-run-behavior: [[ "$T" =~ ^[1-9][0-9]*$ ]] is false (bash 5), so
+#   the script exits and prints nothing, and the runner sets no output.
+on:
+  issues:
+    types: [opened]
+permissions: {}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - id: s
+        env:
+          T: ${{ github.event.issue.title }}
+        run: |
+          if ! [[ "$T" =~ ^[1-9][0-9]*$ ]]; then
+            exit 0
+          fi
+          echo "build $T is ready"

@@ -196,6 +196,29 @@ func TestShell(t *testing.T) {
 	}
 }
 
+// TestContainerDefault: a job with a container and no shell written.
+func TestContainerDefault(t *testing.T) {
+	for _, c := range []struct {
+		top, job, step string
+		want           bool
+	}{
+		{"", "", "", false},
+		{"", "    container: debian:12\n", "", true},
+		{"", "    container: {image: debian:12}\n", "", true},
+		{"", "    container: ${{ matrix.image }}\n", "", true},
+		{"", "    services: {db: {image: postgres}}\n", "", false},
+		{"", "    container: debian:12\n", "        shell: bash\n", false},
+		{"", "    container: debian:12\n    defaults: {run: {shell: bash}}\n", "", false},
+		{"defaults: {run: {shell: bash}}\n", "    container: debian:12\n", "", false},
+	} {
+		src := "on: issues\n" + c.top + "jobs:\n  j:\n    runs-on: ubuntu-latest\n" + c.job + "    steps:\n      - run: x\n" + c.step
+		w, _ := workflow.Parse(cst.ParseMode([]byte(src), cst.ModeGitHub))
+		if got := Analyze(w, nil).Sinks[0].ContainerDefault; got != c.want {
+			t.Errorf("%q: %v, want %v", src, got, c.want)
+		}
+	}
+}
+
 // TestHomepageLines: the homepage of the repository a discussion moves to holds a
 // line break, though the schema says uri.
 func TestHomepageLines(t *testing.T) {
