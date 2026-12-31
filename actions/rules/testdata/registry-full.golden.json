@@ -212865,14 +212865,6 @@
                   },
                   "state": "found",
                   "value": true
-                },
-                {
-                  "query": {
-                    "kind": "repo.pull-request-target-allowed",
-                    "input_path": "run-fetch-ref-unknown.gh-pr-checkout.yml"
-                  },
-                  "state": "unknown",
-                  "reason": "the example does not answer it"
                 }
               ],
               "notes": {

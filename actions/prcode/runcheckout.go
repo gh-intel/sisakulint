@@ -154,6 +154,10 @@ func RunCheckouts(w *workflow.Workflow, job *workflow.Job, x workflow.Step, m *s
 		i := 3
 		for i < len(words) {
 			w := words[i]
+			if attachedOption(masked, c.Words[i]) {
+				i++
+				continue
+			}
 			if !w.Known || !strings.HasPrefix(w.Text, "-") || w.Text == "-" {
 				break
 			}
@@ -199,6 +203,26 @@ func RunCheckouts(w *workflow.Workflow, job *workflow.Job, x workflow.Step, m *s
 		out = append(out, s)
 	})
 	return oneUnknown(out)
+}
+
+// attachedOption is whether the word sw of masked is an option of gh pr
+// checkout with its value in the same word (--repo="$R", -R"$R"): the word
+// after it is not its value, whether or not the value is known.
+func attachedOption(masked string, sw shell.Word) bool {
+	if len(sw.Parts) == 0 {
+		return false
+	}
+	p := sw.Parts[0]
+	lit, ok := shell.Literal(masked, shell.Word{Span: p.Span, Parts: []shell.Part{p}})
+	if !ok {
+		return false
+	}
+	if name, _, eq := strings.Cut(lit, "="); eq && strings.HasPrefix(name, "--") {
+		return true
+	}
+	return slices.ContainsFunc(checkoutValueOptions, func(o string) bool {
+		return len(o) == 2 && strings.HasPrefix(lit, o) && (len(lit) > 2 || len(sw.Parts) > 1)
+	})
 }
 
 // oneUnknown is out with its Unknown sites taken out when it has a site
