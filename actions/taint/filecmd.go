@@ -234,12 +234,14 @@ func (c scope) fileCommands(s *Sink) {
 		return slices.ContainsFunc(f.holes, func(h shell.Span) bool { return h.Start < end && start < h.End })
 	})
 	s.CallsNotRead.Join(f.vis.CallsNotRead())
+	casesRead := map[*shell.Compound]bool{}
 	writes := shell.Writes(f.script, sc, shell.WriteOptions{
 		Target:      func(w shell.Word) bool { return f.fileOf(w) != analysis.EnvironmentFileUnset },
 		Holes:       f.holes,
 		EchoEscapes: s.Shell == ShellSh,
 		NotRead:     &s.CallsNotRead,
 		Visibility:  f.vis,
+		CasesRead:   casesRead,
 	})
 	cases := casesOf(sc.List)
 	logged := f.loggedInCases(sc.List)
@@ -292,10 +294,14 @@ func (c scope) fileCommands(s *Sink) {
 			}
 		}
 		for _, c := range cases {
-			// what case writes is not read: a value of the attacker in its
-			// patterns and arms may be written. One in its subject is only
+			// what a case whose arms shell.Writes did not read writes is not
+			// known: a value of the attacker in its patterns and arms may be
+			// written. One in its subject is only
 			// compared with the patterns, and one that an arm only prints to
 			// the log is not written to the file.
+			if casesRead[c] {
+				continue // its arms only print, and the writes have what they print (shell.WriteOptions.CasesRead)
+			}
 			sp := c.Span()
 			rest := sp
 			if c.Subject != nil && f.onlyCompared(*c.Subject) {

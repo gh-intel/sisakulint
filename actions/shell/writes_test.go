@@ -121,7 +121,7 @@ func TestWrites(t *testing.T) {
 		{`echo "a=$A" | tee -a "$OUT" "${OUT}"`, `"a=" $A "\n" | "a=" $A "\n"`},
 		{`echo "a=$A" | tee "$OUT" >/dev/null`, `"a=" $A "\n"`},
 		{`if true; then echo "a=$A"; fi >> "$OUT"`, `T !true "a=" $A "\n"`},
-		{`case $x in a) echo "a=$A";; esac >> "$OUT"`, `T !case`},
+		{`case $x in a) echo "a=$A";; esac >> "$OUT"`, `T "a=" $A "\n"`},
 		{`echo "a=$(echo "$A" | tr -d '\n')" >> "$OUT"`, `T "a=" $() "\n"`},
 		{"echo \"a=`id`\" >> \"$OUT\"", `T "a=" $() "\n"`}, // ` ` is a substitution as $( ) is
 		{`exec >> "$OUT"`, `T EXEC`},
@@ -942,7 +942,7 @@ func TestWritesGather(t *testing.T) {
 		{`f() { echo "t=$T"; }; f >> "$OUT"`, `T "t=" $T "\n"`},
 		{`f() { echo "t=$1"; }; f "$T" >> "$OUT"`, `T !f`},
 		{`f() { echo "t=$T"; f; }; f >> "$OUT"`, `T "t=" $T "\n" !f`},
-		{`{ case "$x" in a) echo "t=$T";; esac; } >> "$OUT"`, `T !case`},
+		{`{ case "$x" in a) echo "t=$T";; esac; } >> "$OUT"`, `T "t=" $T "\n"`},
 		{`f() { exec {fd}>&1; echo "t=$T" >&$fd; }; f >> "$OUT"; f >/dev/null`, `T | "t=" $T "\n"`},
 		{`{ { echo "t=$T"; } >> "$OTHER"; } >> "$OUT"`, `T`},
 		{`{ exec >/dev/null; echo "t=$T"; } | tee -a "$OUT"`, ``},

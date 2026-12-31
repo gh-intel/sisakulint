@@ -84,13 +84,20 @@ type WriteOptions struct {
 	// NotRead, when not nil, gets the first call whose body Writes did not
 	// read past maxCalls.
 	NotRead *CallsNotRead
+	// CasesRead, when not nil, gets the cases of the tree whose arms Writes
+	// read (the arms hold only an echo or a printf with no redirect, and
+	// cases of such arms): what such a case writes is in the writes, and
+	// nothing in its arms writes elsewhere.
+	CasesRead map[*Compound]bool
 }
 
 // Writes is what the commands of sc, the tree of script, write to the
 // files o.Target names, in the order of the script, substitutions too. What
 // a command writes is known for echo (with -n or -E), printf of a literal
 // format of %s, and cat of a heredoc or a here-string; another command's is
-// OutUnknown.
+// OutUnknown. What a case writes is what the echo and the printf of its
+// arms write, one arm after another, where its arms hold nothing else
+// (caseOut); another case's is OutUnknown.
 func Writes(script string, sc *Script, o WriteOptions) []Write {
 	w := &writer{fdReading: newFdReading(script), o: o, pipes: map[*ExecutionEnvironment]pipeState{}}
 	w.target = func(t Word, _ fdLook) bool { return w.o.Target(t) || w.procWrites(t) }
@@ -102,6 +109,7 @@ func Writes(script string, sc *Script, o WriteOptions) []Write {
 	w.ints = intVariables(script, sc)
 	w.findNames(sc.List)
 	w.findChanges(sc.List)
+	w.printsRedefined = printsRedefined(script, sc.List)
 	w.walk(sc.List, nil, true)
 	if o.Log {
 		// a function's body writes to the log only where a call of it does
@@ -139,6 +147,9 @@ type writer struct {
 	// muted are, for a call given arguments or input, the gathers that take
 	// it as a whole while its bodies run
 	muted map[*Simple][]*gather
+	// printsRedefined is whether the script may define a function named
+	// echo or printf: the arms of a case are then not read (caseOut)
+	printsRedefined bool
 }
 
 // gather is a place whose writes take what the simple commands that point
@@ -269,7 +280,7 @@ func (w *writer) procWrites(x Word) bool {
 		r := newFdReading(w.s)
 		r.fds, r.inFunc, r.vis, r.ints, r.varFds, r.fd, r.named, r.changing, r.ahead, r.calling, r.callingDefs, r.calls = maps.Clone(w.fds), w.inFunc, w.vis, w.ints, w.varFds, w.fd, w.named, w.changing, w.ahead, w.calling, w.callingDefs, w.calls // the same guard of calls; a subshell's descriptors
 		r.list, r.copies = w.list, w.copies                                                                                                                                                                                                           // copies of a name anywhere in the script
-		sub := &writer{fdReading: r, o: so, pipes: map[*ExecutionEnvironment]pipeState{}}
+		sub := &writer{fdReading: r, o: so, pipes: map[*ExecutionEnvironment]pipeState{}, printsRedefined: w.printsRedefined}
 		sub.target = func(t Word, _ fdLook) bool { return sub.o.Target(t) || sub.procWrites(t) }
 		if slices.ContainsFunc(p.Sub.List, func(c Command) bool { return len(sub.tee(c)) > 0 }) {
 			return true
@@ -927,16 +938,7 @@ func (w *writer) walk(cs []Command, top Command, tops bool) {
 					w.gathers = append(w.gathers, f.g)
 				}
 				if x.Kind == CompoundCase {
-					// what a case writes is not read: the tree has no bounds of
-					// its arms
-					ds := w.at(w.fds, 1)
-					for _, g := range w.gathers {
-						if g.takes(ds) {
-							g.out = append(g.out, Out{Kind: OutUnknown, Span: x.Span(), Word: -1, Cmd: x})
-							g.mute++
-							f.muted = append(f.muted, g)
-						}
-					}
+					w.caseCommand(x, topOf(at), &f.muted)
 				}
 			}
 			stack = append(stack, f)
@@ -1173,4 +1175,128 @@ func (w *writer) pipeReaders(c Command) ([]*Simple, bool) {
 	}
 	w.readers[c] = pipeRead{readers, unread}
 	return readers, unread
+}
+
+// maxCaseDepth is how deep cases in the arms of cases are read (caseOut),
+// each from its own text again; a case deeper is not read.
+const maxCaseDepth = 8
+
+// casePrint is an echo or a printf of an arm of a case, and what it
+// writes.
+type casePrint struct {
+	by  *Simple
+	out []Out
+}
+
+// printsRedefined is whether the commands cs may define a function named
+// echo or printf: one of that name, or one whose name is not literal.
+func printsRedefined(script string, cs []Command) bool {
+	found := false
+	Walk(script, cs, Enclosing{}, Visitor{Command: func(c Command, _ Enclosing) bool {
+		if x, ok := c.(*FuncDef); ok {
+			n, ok := literalOf(script, x.Name)
+			found = found || !ok || n == "echo" || n == "printf"
+		}
+		return !found
+	}})
+	return found
+}
+
+// caseOut is what the case x writes to its standard output: what the
+// commands of its arms write, one arm after another (bash runs one arm, or
+// with ;& and ;;& more than one, in this order), as the branches of an if
+// are read. The tree does not hold the arms (CaseArms reads them from the
+// text), so the walk reads no descriptor, no function and no substitution
+// in them; they are read only where none of that is in them: every command
+// of every arm is an echo or a printf that Writes reads, with no redirect
+// and no assignment, or a case with no redirect whose arms are so, down to
+// maxCaseDepth, and the text after the subject holds no substitution and
+// no function named echo or printf may be defined. It is false for every
+// other case, which the caller takes as one command not known.
+func (w *writer) caseOut(x *Compound, depth int) ([]casePrint, bool) {
+	if depth >= maxCaseDepth || x.Subject == nil || w.printsRedefined {
+		return nil, false
+	}
+	if depth == 0 {
+		// a substitution's commands may write anywhere, and the walk does
+		// not give them
+		if text := w.s[x.Subject.Span.End:x.span.End]; strings.ContainsAny(text, "`") || strings.Contains(text, "$(") || strings.Contains(text, "<(") || strings.Contains(text, ">(") {
+			return nil, false
+		}
+	}
+	arms, ok := CaseArms(w.s, x)
+	if !ok {
+		return nil, false
+	}
+	var out []casePrint
+	for _, arm := range arms {
+		for _, c := range arm {
+			switch c := c.(type) {
+			case *Simple:
+				if len(c.Words) == 0 || len(c.Assigns) > 0 || len(c.Redirects) > 0 {
+					return nil, false
+				}
+				if n, ok := w.literal(c.Words[0]); !ok || n != "echo" && n != "printf" {
+					return nil, false
+				}
+				o := w.simple(c)
+				for _, p := range o {
+					if p.Kind != OutLit && p.Kind != OutHole && p.Kind != OutParam {
+						return nil, false
+					}
+				}
+				out = append(out, casePrint{c, o})
+			case *Compound:
+				if c.Kind != CompoundCase || len(c.Redirects) > 0 {
+					return nil, false
+				}
+				in, ok := w.caseOut(c, depth+1)
+				if !ok {
+					return nil, false
+				}
+				out = append(out, in...)
+			default:
+				return nil, false
+			}
+		}
+	}
+	return out, true
+}
+
+// caseCommand reads the case x where the walk enters it, its redirects
+// applied: the places that gather its standard output take what its arms
+// write (caseOut), or the case as one command not known where its arms are
+// not read, and are muted to its end (muted gets them); where the arms are
+// read and the standard output is the log, each command of them writes to
+// the log.
+func (w *writer) caseCommand(x *Compound, top Command, muted *[]*gather) {
+	prints, read := w.caseOut(x, 0)
+	if w.failsAlways(x.Redirects) {
+		prints = nil // bash does not run it
+	}
+	if read && w.o.CasesRead != nil {
+		w.o.CasesRead[x] = true
+	}
+	ds := w.at(w.fds, 1)
+	for _, g := range w.gathers {
+		if !g.takes(ds) {
+			continue
+		}
+		if read {
+			for _, p := range prints {
+				g.out = append(g.out, p.out...)
+			}
+		} else {
+			g.out = append(g.out, Out{Kind: OutUnknown, Span: x.Span(), Word: -1, Cmd: x})
+		}
+		g.mute++
+		*muted = append(*muted, g)
+	}
+	if read && w.o.Log && ds.log() {
+		for _, p := range prints {
+			if len(p.out) > 0 {
+				w.write(Write{At: p.by, Top: top, Log: true, Out: p.out})
+			}
+		}
+	}
 }

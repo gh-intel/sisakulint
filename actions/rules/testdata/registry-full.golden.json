@@ -653,7 +653,7 @@
       "ref": "inconclusive-kind/writer-unknown",
       "kind": "inconclusive-kind",
       "id": "writer-unknown",
-      "text": "what a command other than echo, printf and cat writes to the environment file, with what an attacker may control in the arguments of the command or in what a pipe gives the command; and also what the echo of dash writes of a value, what printf writes of a value split into more arguments, a write inside a case statement of the shell, when a pattern or an arm of the case statement holds what an attacker may control (a value that an echo or a printf of an arm only prints to the log does not count); and a write to the environment file that the script names in a way the rule does not read"
+      "text": "what a command other than echo, printf and cat writes to the environment file, with what an attacker may control in the arguments of the command or in what a pipe gives the command; and also what the echo of dash writes of a value, what printf writes of a value split into more arguments, a write inside a case statement of the shell, when a pattern or an arm of the case statement holds what an attacker may control (a value that an echo or a printf of an arm only prints to the log does not count, and a case statement in which every command of every arm is an echo or a printf with no redirect, no assignment and no command substitution does not count: the rule reads what the arms of such a case statement write to the environment file through a redirect or a pipe outside the case statement); and a write to the environment file that the script names in a way the rule does not read"
     },
     {
       "ref": "inconclusive-kind/subst-value",
@@ -166266,7 +166266,7 @@
         },
         {
           "id": "case-arm",
-          "text": "a value made from a secret that an assignment in an arm of a case statement of the shell makes, or that a command in an arm of a case statement prints (case \"$GITHUB_EVENT_NAME\" in push) X=\"${KEY:1}\";; esac; echo \"$X\"): the rule finds the case statement and does not read the commands in the arms of the case statement",
+          "text": "a value made from a secret that an assignment in an arm of a case statement of the shell makes, or that a command in an arm of a case statement prints (case \"$GITHUB_EVENT_NAME\" in push) X=\"${KEY:1}\";; esac; echo \"$X\"): the rule finds the case statement and does not read the commands in the arms of the case statement, except a case statement in which every command of every arm is an echo or a printf with no redirect, no assignment and no command substitution, or a case statement of the same form: the rule reads what the arms of such a case statement print",
           "finding_kinds": [
             "secret-in-log.private",
             "secret-in-log.public"

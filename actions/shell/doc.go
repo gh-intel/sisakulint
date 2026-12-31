@@ -76,7 +76,10 @@
 //
 // The tree does not read the inside of the ( ) of an array's assignment
 // and of case (TextParams gives the parameters of their bytes, and CaseArms
-// the commands of the arms of a case). It reads
+// the commands of the arms of a case); Writes reads with CaseArms what
+// the arms of a case write where they hold only an echo or a printf with no
+// redirect, and cases of such arms down to maxCaseDepth (writer.caseOut),
+// and takes another case as one command not known. It reads
 // the operator of a ${ } and the words after it (ParamExpansion), the
 // expressions of $(( )), (( )) and for (( ; ; )) (Arithmetic), the name
 // and the words after in of for and select (Compound.Var, Compound.In),
