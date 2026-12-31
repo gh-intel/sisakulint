@@ -34,7 +34,7 @@ func TestRunCheckouts(t *testing.T) {
 		{"gh pr checkout 42x", ""},
 		{"gh pr checkout x42", ""},
 		{"gh pr checkout -b 42", ""},
-		{"gh pr checkout \"$PR\"", ""},
+		{"gh pr checkout \"$PR\"", "\"$PR\""}, // not known
 		{"gh pr checkout x${{ github.event.pull_request.number }}", ""},
 		{"gh pr checkout -b ${{ github.event.pull_request.number }}", ""},
 	} {

@@ -13,8 +13,8 @@
 #   steps after the step Build are left out.
 # reason: the rule does not read the action.yml of another repository, and
 #   inside the action, the checkout of the pull request is gh pr checkout in
-#   a run step, which the rule does not read either (the undetected form
-#   git-in-run); reading both would find the checkout of the pull request.
+#   a run step; reading the action would find the checkout of the pull
+#   request or a gap.
 # cause: the rule does not read the action.yml of another repository.
 # attack-value: the file .github/actions/build-dist/action.yml in the pull request's head = "runs:\n  using: composite\n  steps:\n    - run: echo PWNED\n      shell: bash\n"
 # attack-run-behavior: after an OWNER, a COLLABORATOR or a MEMBER comments

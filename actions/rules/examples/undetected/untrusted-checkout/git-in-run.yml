@@ -1,11 +1,9 @@
-# situation: on pull_request_target, a run sets the shell variable PR to
-#   ${{ github.event.pull_request.number }}, checks out the pull request
-#   with gh pr checkout "$PR", and runs npm ci.
-# reason: following a shell variable to the ${{ }}
-#   the script assigns it would find it.
-# cause: the rule reads gh pr checkout only of one whole ${{ }} of the
-#   number of a pull request or of a number written out, not of a variable
-#   the script sets.
+# situation: on pull_request_target, a run checks out the pull request with
+#   gh pr checkout of the URL of the pull request, and runs npm ci.
+# reason: the URL names the pull request as its number does, so reading
+#   gh pr checkout of the URL would find the checkout.
+# cause: the rule reads a ${{ }} of gh pr checkout only when it is the
+#   number of a pull request.
 # attack-value: the file package.json in the pull request's head = "{\"scripts\":{\"preinstall\":\"echo PWNED\"}}"
 # attack-run-behavior: gh pr checkout switches the workspace to the head of
 #   the pull request, and npm ci runs its preinstall, which prints PWNED,
@@ -18,6 +16,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          PR="${{ github.event.pull_request.number }}"
-          gh pr checkout "$PR"
+          gh pr checkout "${{ github.event.pull_request.html_url }}"
           npm ci

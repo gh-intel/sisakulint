@@ -1,10 +1,10 @@
 # situation: on pull_request_target labeled, with an if on the label, a run
-#   checks out the pull request with gh pr checkout of a shell variable set
-#   from the event, and runs npm ci.
-# reason: reading the value of a shell variable
-#   the script sets would find it.
-# cause: the rule reads gh pr checkout only of one whole ${{ }} of the
-#   number of a pull request or of a number written out.
+#   checks out the pull request with gh pr checkout of the URL of the pull
+#   request, and runs npm ci.
+# reason: the URL names the pull request as its number does, so reading
+#   gh pr checkout of the URL would find the checkout.
+# cause: the rule reads a ${{ }} of gh pr checkout only when it is the
+#   number of a pull request.
 # attack-value: the file package.json in the pull request's head = "{\"scripts\":{\"preinstall\":\"echo PWNED\"}}"
 # attack-run-behavior: gh pr checkout fetches refs/pull/<n>/head, which a
 #   push after the label moves, and npm ci runs its preinstall, which prints
@@ -19,8 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          PR="$(jq -r .pull_request.number "$GITHUB_EVENT_PATH")"
-          gh pr checkout "$PR"
+          gh pr checkout "${{ github.event.pull_request.html_url }}"
           npm ci
         env:
           GH_TOKEN: ${{ github.token }}

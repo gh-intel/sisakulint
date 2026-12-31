@@ -111,6 +111,7 @@ func (x *IR) allRunCheckoutSites() []*RunCheckoutSite {
 				numberText:  s.NumberText,
 				movingRef:   s.MovingRef,
 				unknown:     s.Unknown,
+				gh:          s.GH,
 				mutable:     s.Mutable,
 				prCodeOn:    s.PRCodeOn,
 				approval:    s.Approval,

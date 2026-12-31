@@ -22,8 +22,9 @@ import (
 // of FETCH_HEAD, whose <n> is one whole ${{ }} of the number of a pull
 // request (prNumbers), the number an attacker chooses, or a literal
 // positive number, a pull request whose author may be an attacker who
-// pushes to it before any privileged event (prCodeEvents) runs the job. A
-// shell variable is not one.
+// pushes to it before any privileged event (prCodeEvents) runs the job. The
+// <n> of gh pr checkout may also be a variable of env that the script does
+// not set, whose value is such a ${{ }} or number (ghCheckout).
 type RunCheckoutSite struct {
 	Step       workflow.Step
 	Text       string     // the command as written: gh pr checkout, or git fetch
@@ -33,14 +34,18 @@ type RunCheckoutSite struct {
 	MovingRef  string               // the ref its author can move, as written: refs/pull/<n>/head or /merge, or the name of the branch of the pull request; empty when Unknown
 	Events     []workflow.EventName // the events on which the number names a pull request
 
-	// Unknown is whether the ref the git checkout switches to is one a git
-	// fetch fetched by a refspec that is not known when the script is read
-	// (a shell variable the script sets or no env gives, a command
-	// substitution, the output of an earlier step): whether it is the ref
-	// of a pull request is not determined, so it is read on every event
-	// that has a pull request (prCodeEvents). NumberText is then the
-	// refspec as written.
+	// Unknown is whether the ref the checkout switches to is not known when
+	// the script is read: a git checkout of what a git fetch fetched by such
+	// a refspec, or a gh pr checkout of such a word (a shell variable the
+	// script sets or no env gives, a command substitution, the output of an
+	// earlier step). Whether it is the ref of a pull request is not
+	// determined, so it is read on every event that has a pull request
+	// (prCodeEvents). NumberText is then the refspec, or the word of gh pr
+	// checkout, as written.
 	Unknown bool
+
+	// GH is whether the command is gh pr checkout, not a git checkout.
+	GH bool
 
 	// Mutable is whether what the checkout switches to is a ref the author
 	// of the pull request can move after the event: gh pr checkout <n>,
@@ -134,7 +139,6 @@ func RunCheckouts(w *workflow.Workflow, job *workflow.Job, x workflow.Step, m *s
 		return nil
 	}
 	v := x.Run.Value
-	text := v.Text()
 	masked := taint.Masked(v)
 	var out []RunCheckoutSite
 	sc := taint.ReadScript(m, v).Script
@@ -151,6 +155,10 @@ func RunCheckouts(w *workflow.Workflow, job *workflow.Job, x workflow.Step, m *s
 		i := 3
 		for i < len(words) {
 			w := words[i]
+			if attachedValue(masked, c.Words[i], w) {
+				i++
+				continue
+			}
 			if !w.Known || !strings.HasPrefix(w.Text, "-") || w.Text == "-" {
 				break
 			}
@@ -168,26 +176,85 @@ func RunCheckouts(w *workflow.Workflow, job *workflow.Job, x workflow.Step, m *s
 		if i >= len(words) {
 			return
 		}
-		sp := shell.Span{Start: c.Words[0].Span.Start, End: c.Words[len(c.Words)-1].Span.End}
-		if n := words[i]; n.Known && literalNumber(n.Text) {
-			out = append(out, RunCheckoutSite{Step: x, Text: text[sp.Start:sp.End], Span: sp, NumberText: n.Text, MovingRef: "refs/pull/" + n.Text + "/head", Events: prCodeEvents, Mutable: true})
-			return
+		if s, ok := g.ghCheckout(c, words, i); ok {
+			out = append(out, s)
 		}
-		p, ok := wholeExpr(v, c.Words[i])
-		if !ok || p.Tree == nil {
-			return
+	})
+	return oneUnknown(out)
+}
+
+// attachedValue is whether the word sw, whose text in masked is w, is an
+// option with its value in the same word that has an expansion
+// (--repo="$REPO", -R$REPO): it starts with a literal -.
+func attachedValue(masked string, sw shell.Word, w shell.CommandWord) bool {
+	if w.Known || len(sw.Parts) == 0 || sw.Parts[0].Kind != shell.PartLiteral {
+		return false
+	}
+	p := sw.Parts[0]
+	lit, ok := shell.Literal(masked, shell.Word{Span: p.Span, Parts: []shell.Part{p}})
+	return ok && strings.HasPrefix(lit, "-")
+}
+
+// ghCheckout is the site of the gh pr checkout c whose pull request the
+// word at i of words names: a literal number or one whole ${{ }} of the
+// number of a pull request, written there or given by a variable of env
+// (envValue). A word with a shell expansion whose value is none of these,
+// and is not known to be other than the code of a pull request (baseValue),
+// is an Unknown site.
+func (g *gitCheckouts) ghCheckout(c *shell.Simple, words []shell.CommandWord, i int) (RunCheckoutSite, bool) {
+	text := g.v.Text()
+	sp := shell.Span{Start: c.Words[0].Span.Start, End: c.Words[len(c.Words)-1].Span.End}
+	s := RunCheckoutSite{Step: g.step, Text: text[sp.Start:sp.End], Span: sp, GH: true}
+	literal := func(n string) (RunCheckoutSite, bool) {
+		if !literalNumber(n) {
+			return RunCheckoutSite{}, false
+		}
+		s.NumberText, s.MovingRef, s.Events, s.Mutable = n, "refs/pull/"+n+"/head", prCodeEvents, true
+		return s, true
+	}
+	number := func(p workflow.Part, in string) (RunCheckoutSite, bool) {
+		if p.Tree == nil {
+			return RunCheckoutSite{}, false
 		}
 		pth, ok := expr.AccessPath(p.Tree)
 		if !ok {
-			return
+			return RunCheckoutSite{}, false
 		}
 		row, ok := numberRow(pth)
 		if !ok {
-			return
+			return RunCheckoutSite{}, false
 		}
-		out = append(out, RunCheckoutSite{Step: x, Text: text[sp.Start:sp.End], Span: sp, Number: p, NumberText: v.Text()[p.Span.Start:p.Span.End], MovingRef: "refs/pull/" + v.Text()[p.Span.Start:p.Span.End] + "/head", Events: row.events, Mutable: true})
-	})
-	return oneUnknown(out)
+		n := in[p.Span.Start:p.Span.End]
+		s.NumberText, s.MovingRef, s.Events, s.Mutable = n, "refs/pull/"+n+"/head", row.events, true
+		return s, true
+	}
+	sw := c.Words[i]
+	if words[i].Known {
+		if out, ok := literal(words[i].Text); ok {
+			return out, true
+		}
+		p, ok := wholeExpr(g.v, sw)
+		if !ok {
+			return RunCheckoutSite{}, false
+		}
+		s.Number = p
+		return number(p, text)
+	}
+	if x, ok := g.envValue(sw); ok {
+		if out, ok := literal(x.Text()); ok {
+			return out, true
+		}
+		if len(x.Parts) == 1 && x.Parts[0].Expr {
+			if out, ok := number(x.Parts[0], x.Text()); ok {
+				return out, true
+			}
+		}
+	}
+	if g.baseValue(sw) {
+		return RunCheckoutSite{}, false
+	}
+	s.NumberText, s.Events, s.Unknown = text[sw.Span.Start:sw.Span.End], prCodeEvents, true
+	return s, true
 }
 
 // oneUnknown is out with its Unknown sites taken out when it has a site

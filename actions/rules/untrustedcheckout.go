@@ -120,7 +120,7 @@ func reportRunCheckout(c *lint.RuleContext, s ir.UntrustedCheckoutOfRunCheckoutS
 	}
 	if s.Unknown() {
 		c.Inconclusive(lint.InconclusiveDraft{KindID: runFetchRefUnknown, Location: c.At(s.At()), Related: runEvidence(c, s.CodeRunSteps()),
-			Note: "the git checkout switches to what " + s.Text() + " fetched by the refspec " + s.NumberText() + ", whose value is not known when the script is read; whether it is the ref of a pull request is not determined"})
+			Note: unknownRefNote(s.Gh(), s.Text(), s.NumberText()) + "; whether it is the ref of a pull request is not determined"})
 		return
 	}
 	var approval *lint.Condition
@@ -150,6 +150,16 @@ func reportRunCheckout(c *lint.RuleContext, s ir.UntrustedCheckoutOfRunCheckoutS
 	c.Report(f)
 }
 
+// unknownRefNote says what an Unknown run checkout switches to: text is
+// the gh pr checkout or the git fetch, and ref the word or the refspec
+// whose value is not known.
+func unknownRefNote(gh bool, text, ref string) string {
+	if gh {
+		return text + " switches to what " + ref + " names, whose value is not known when the script is read"
+	}
+	return "the git checkout switches to what " + text + " fetched by the refspec " + ref + ", whose value is not known when the script is read"
+}
+
 // checkoutBase is the CVSS of untrusted-checkout: the attacker's code runs
 // in the job, as code-injection's does.
 var checkoutBase = lint.CVSS{
@@ -170,7 +180,7 @@ var (
 	noApproval         = lint.MustPreconditionID("no-approval")
 	runFetchRefUnknown = lint.MustInconclusiveKindID("run-fetch-ref-unknown")
 
-	runFetchRefUnknownKind = lint.InconclusiveKind{ID: runFetchRefUnknown, Text: "a git fetch in a run whose refspec is not known when the script is read (a shell variable that the script sets or that no env gives as one whole ${{ }}, a command substitution, the output of an earlier step), followed by a git checkout of FETCH_HEAD or of a ref not known: whether it brings the code of a pull request is not determined", Disposition: lint.Todo(lint.NeedSameFile)}
+	runFetchRefUnknownKind = lint.InconclusiveKind{ID: runFetchRefUnknown, Text: "a git fetch in a run whose refspec is not known when the script is read (a shell variable that the script sets or that no env gives as one whole ${{ }}, a command substitution, the output of an earlier step), followed by a git checkout of FETCH_HEAD or of a ref not known, or a gh pr checkout of such a shell expansion: whether it brings the code of a pull request is not determined", Disposition: lint.Todo(lint.NeedSameFile)}
 	runsTree               = lint.MustPreconditionID("runs-tree")
 )
 

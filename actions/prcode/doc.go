@@ -51,7 +51,9 @@
 //	commit.go    MissingCommit
 //	runcheckout.go  RunCheckoutSite, RunCheckouts: a gh pr checkout of a run whose number is one whole ${{ }} of a
 //	             pull request's number (prNumbers) or a literal positive number (literalNumber), past the options
-//	             -b, --branch, -R and --repo and their values; AnalyzeRunCheckouts: those of the jobs, with the
+//	             -b, --branch, -R and --repo and their values (attachedValue for a value in the same word); the
+//	             number also as a variable of env the script does not set, and a shell expansion whose value is
+//	             not known as an Unknown site (ghCheckout); AnalyzeRunCheckouts: those of the jobs, with the
 //	             privileged events whose payload has the number (each of prCodeEvents for a literal one), the
 //	             approval of the job, and the commands of the same script after it (sameRunAfter) and the steps
 //	             after it that run the workspace's tree; gitCheckouts: a git fetch of pull/<n>/head,

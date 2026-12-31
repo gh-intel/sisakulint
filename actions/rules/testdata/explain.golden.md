@@ -77,7 +77,7 @@
 - config-file: a credential from a file curl reads: -K, the default .curlrc, --netrc
 - unwalked-place: a command in a place the rule does not walk: the commands of an arm of case, \$( ) in the words of case
 - script-var: a shell variable the script sets (from a file, an API, the value of env through an assignment) or a positional parameter of a function, printed to the log
-- git-in-run: the code of a pull request fetched in a run, not by actions/checkout, that the rule reads neither as a checkout nor as a gap: gh pr checkout of a number that is not one whole \${{ }} of the number of a pull request or a number written out (a shell variable such as \$PR_NUMBER), git fetch from a remote that is not known or that is the fork's URL, a refspec that is a \${{ }} other than the number or the head of a pull request (such as an input), and a git checkout of a ref not known with no git fetch of a refspec not known before it; untrusted-checkout reads gh pr checkout of one whole \${{ }} or a number written out, git fetch of pull/&lt;n>/head, refs/pull/&lt;n>/head or the /merge of either followed by git checkout of the branch it wrote or of FETCH_HEAD, git fetch of the head's sha or branch written as one whole \${{ }} or as a variable of the env of the step, the job or the workflow followed by git checkout of the same value or of FETCH_HEAD, and gives an Inconclusive (run-fetch-ref-unknown) for a git fetch of a refspec not known (a shell variable, a command substitution) followed by git checkout of FETCH_HEAD or of a ref not known, and untrusted-checkout-toctou reads the same forms in a job a person approves: a finding for gh pr checkout, pull/&lt;n>/head or merge, or the head's branch, none for the head's sha the approved event names, and an Inconclusive (run-fetch-ref-unknown) for a refspec not known
+- git-in-run: the code of a pull request fetched in a run, not by actions/checkout, that the rule reads neither as a checkout nor as a gap: gh pr checkout of what is neither read as below nor a shell expansion (a \${{ }} other than the number of a pull request, such as an input or the head's branch, text other than a number written out, such as the URL of the pull request, or a variable of env whose value is text other than a number or one whole \${{ }} of a ref of the base), git fetch from a remote that is not known or that is the fork's URL, a refspec that is a \${{ }} other than the number or the head of a pull request (such as an input), and a git checkout of a ref not known with no git fetch of a refspec not known before it; untrusted-checkout reads gh pr checkout of one whole \${{ }} of the number of a pull request or a number written out, written there or given by a variable of the env of the step, the job or the workflow that the script does not set, gives an Inconclusive (run-fetch-ref-unknown) for a gh pr checkout of a shell expansion whose value is not known (a variable that the script sets or that no env gives so, a command substitution), reads git fetch of pull/&lt;n>/head, refs/pull/&lt;n>/head or the /merge of either followed by git checkout of the branch it wrote or of FETCH_HEAD, git fetch of the head's sha or branch written as one whole \${{ }} or as a variable of the env of the step, the job or the workflow followed by git checkout of the same value or of FETCH_HEAD, and gives an Inconclusive (run-fetch-ref-unknown) for a git fetch of a refspec not known (a shell variable, a command substitution) followed by git checkout of FETCH_HEAD or of a ref not known, and untrusted-checkout-toctou reads the same forms in a job a person approves: a finding for gh pr checkout, pull/&lt;n>/head or merge, or the head's branch, none for the head's sha the approved event names, and an Inconclusive (run-fetch-ref-unknown) for a refspec not known
 - artifact: the code of a pull request brought by the artifact of a run it drives: artifact-poisoning reports it when actions/download-artifact fetches it; a command of a run that fetches it (gh run download) stays undetected, as artifact-poisoning declares under run-command
 - cache: the code of a pull request brought by a cache that another run or job wrote
 - remote-action: a checkout in an action of another repository: the rule does not read the action
@@ -117,7 +117,7 @@
 - after-stop: what the script writes to the environment file after the point where the rule stops following the script
 - checkout-with-dynamic: a checkout whose with is a whole \${{ }}: its ref and repository are not known
 - checkout-ref-unknown: a checkout whose ref or repository has what a step or a job computes, an input other than one of workflow_dispatch (or an input of workflow_dispatch in a workflow that also has workflow_call, when a workflow on an event of a pull request calls the workflow), an env, a matrix or a variable: whether it names a pull request's code is not analyzed
-- run-fetch-ref-unknown: a git fetch in a run whose refspec is not known when the script is read (a shell variable that the script sets or that no env gives as one whole \${{ }}, a command substitution, the output of an earlier step), followed by a git checkout of FETCH_HEAD or of a ref not known: whether it brings the code of a pull request is not determined
+- run-fetch-ref-unknown: a git fetch in a run whose refspec is not known when the script is read (a shell variable that the script sets or that no env gives as one whole \${{ }}, a command substitution, the output of an earlier step), followed by a git checkout of FETCH_HEAD or of a ref not known, or a gh pr checkout of such a shell expansion: whether it brings the code of a pull request is not determined
 
 ### false positive forms
 
@@ -73063,6 +73063,36 @@ Another rule declares each of these with the same text: the text is under shared
                   sync-labels: true
                   repo-token: ${{ secrets.PAT }}
         ```
+    - executed.gh-pr-checkout-env.yml (workflow, true-positive)
+      ```yaml
+      # situation: on issue_comment, a run checks out the pull request with
+      #   gh pr checkout of a variable of the env of the step whose value is the
+      #   number of the issue written by ${{ }}, and runs make.
+      # reason: anyone who can comment on the pull request starts the run, and gh
+      #   pr checkout switches the workspace to the head of the pull request, which
+      #   its author, from a fork too, writes; make then runs its Makefile with a
+      #   token that writes contents.
+      # attack-value: the file Makefile in the pull request's head = "all:\n\techo PWNED\n"
+      # attack-run-behavior: gh pr checkout switches the workspace to the head of
+      #   the pull request, and make runs its Makefile, which prints PWNED, with
+      #   the GITHUB_TOKEN actions/checkout left in .git/config.
+      on:
+        issue_comment:
+          types: [created]
+      permissions:
+        contents: write
+      jobs:
+        a:
+          runs-on: ubuntu-latest
+          steps:
+            - uses: actions/checkout@v4.2.2
+            - env:
+                N: ${{ github.event.issue.number }}
+                GH_TOKEN: ${{ github.token }}
+              run: |
+                gh pr checkout "$N"
+                make
+      ```
     - executed.gh-pr-checkout-literal.yml (workflow, true-positive)
       ```yaml
       # situation: on pull_request_target, a run checks out the pull request
@@ -75684,14 +75714,12 @@ Another rule declares each of these with the same text: the text is under shared
     - disposition: todo (needs: same-file)
     - example: git-in-run.yml (workflow, undetected)
       ```yaml
-      # situation: on pull_request_target, a run sets the shell variable PR to
-      #   ${{ github.event.pull_request.number }}, checks out the pull request
-      #   with gh pr checkout "$PR", and runs npm ci.
-      # reason: following a shell variable to the ${{ }}
-      #   the script assigns it would find it.
-      # cause: the rule reads gh pr checkout only of one whole ${{ }} of the
-      #   number of a pull request or of a number written out, not of a variable
-      #   the script sets.
+      # situation: on pull_request_target, a run checks out the pull request with
+      #   gh pr checkout of the URL of the pull request, and runs npm ci.
+      # reason: the URL names the pull request as its number does, so reading
+      #   gh pr checkout of the URL would find the checkout.
+      # cause: the rule reads a ${{ }} of gh pr checkout only when it is the
+      #   number of a pull request.
       # attack-value: the file package.json in the pull request's head = "{\"scripts\":{\"preinstall\":\"echo PWNED\"}}"
       # attack-run-behavior: gh pr checkout switches the workspace to the head of
       #   the pull request, and npm ci runs its preinstall, which prints PWNED,
@@ -75704,87 +75732,8 @@ Another rule declares each of these with the same text: the text is under shared
           steps:
             - uses: actions/checkout@v4
             - run: |
-                PR="${{ github.event.pull_request.number }}"
-                gh pr checkout "$PR"
+                gh pr checkout "${{ github.event.pull_request.html_url }}"
                 npm ci
-      ```
-    - example: git-in-run.ghsl-2025-080.yml (workflow, undetected)
-      ```yaml
-      # situation: on issue_comment, when the comment is on a pull request and
-      #   starts with @nf-core-bot changelog, and on pull_request_target opened, a
-      #   run step sets PR_NUMBER to the number of the pull request and checks out
-      #   the pull request with gh pr checkout $PR_NUMBER; a later step runs a
-      #   python script of the checked-out tree, with a secret token. This is
-      #   changelog.yml of nf-core/tools (commit
-      #   75e643ad2c62cdc8ecd39aa56c0c314efd4b13e4, lines 1-37 and 50-55). The step
-      #   that sets up Python, the step that installs packages, the variables of
-      #   the python step other than the token, and the steps after the python
-      #   step are left out. update-textual-snapshots.yml of the same commit
-      #   (GHSL-2025-078, lines 1-13, 28-32 and 45-49) runs only on issue_comment,
-      #   checks out the pull request with gh pr checkout and the number of the
-      #   issue written by ${{ }}, and then runs pytest on the checked-out tree.
-      #   galata-update.yml of jupyterlab/jupyterlab (commit
-      #   362818faf8472179a3d0a87a58c3279efe003912, GHSL-2024-144, whose issue is
-      #   GHSL-2024-138) runs gh pr checkout ${{ github.event.issue.number }} on
-      #   issue_comment and then bash ./scripts/ci_install.sh of the pull request.
-      #   scala3doc.yaml of lampepfl/dotty (commit
-      #   3f4b10156da96e6ccea58e4955587c94a95294ac, GHSL-2020-272) runs git fetch
-      #   and git checkout of refs/pull/$PR_NUMBER/merge on pull_request_target
-      #   (lines 25-26), and pr.yml of gpuweb/cts (commit
-      #   d516cfa8fe73f31b7c788e6b182360b843d52587, GHSL-2020-317) runs git fetch
-      #   and git checkout of github.event.pull_request.head.sha (lines 17-18);
-      #   later steps run sbt and npm over the checkout.
-      # reason: the rule reads gh pr checkout only of one whole ${{ }} of the
-      #   number of a pull request, not of a shell variable such as $PR_NUMBER;
-      #   reading the value the script gives the variable would find the checkout
-      #   of the pull request.
-      # cause: the rule does not follow a shell variable of a run to the ${{ }}
-      #   its script assigns.
-      # attack-value: the file .github/workflows/changelog.py in the pull request's head = "print(\"PWNED\")\n"
-      # attack-run-behavior: when the author of a pull request from a fork opens
-      #   the pull request, or comments @nf-core-bot changelog on the pull request,
-      #   gh pr checkout switches the workspace to the head of the pull request,
-      #   and python runs the changelog.py of the author, which prints PWNED, with
-      #   the secret NF_CORE_BOT_AUTH_TOKEN in the environment.
-      # advisory: https://securitylab.github.com/advisories/GHSL-2025-080_nf-core_tools/
-      # advisory: https://securitylab.github.com/advisories/GHSL-2025-078_nf-core_tools/
-      # advisory: https://securitylab.github.com/advisories/GHSL-2024-144_JupyterLab/
-      # advisory: https://securitylab.github.com/advisories/GHSL-2020-272-lampepfl-dotty-workflow/
-      # advisory: https://securitylab.github.com/advisories/GHSL-2020-317-gpuweb-cts-workflow/
-      on:
-        issue_comment:
-          types: [created]
-        pull_request_target:
-          types: [opened]
-          branches:
-            - dev
-      jobs:
-        update_changelog:
-          runs-on: ubuntu-latest
-          if: |
-            github.repository_owner == 'nf-core' && (
-              github.event_name == 'pull_request_target' ||
-              github.event.issue.pull_request && startsWith(github.event.comment.body, '@nf-core-bot changelog')
-            )
-          steps:
-            - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
-              with:
-                token: ${{ secrets.NF_CORE_BOT_AUTH_TOKEN }}
-            - name: Checkout Pull Request
-              env:
-                GH_TOKEN: ${{ secrets.NF_CORE_BOT_AUTH_TOKEN }}
-              run: |
-                if [[ "${{ github.event_name }}" == "issue_comment" ]]; then
-                  PR_NUMBER="${{ github.event.issue.number }}"
-                elif [[ "${{ github.event_name }}" == "pull_request_target" ]]; then
-                  PR_NUMBER="${{ github.event.pull_request.number }}"
-                fi
-                gh pr checkout $PR_NUMBER
-            - name: Update CHANGELOG.md from the PR title
-              env:
-                GH_TOKEN: ${{ secrets.NF_CORE_BOT_AUTH_TOKEN }}
-              run: |
-                python ${GITHUB_WORKSPACE}/.github/workflows/changelog.py
       ```
   - artifact
     - finding kinds: untrusted-checkout.executed, untrusted-checkout.checkout
@@ -75907,8 +75856,8 @@ Another rule declares each of these with the same text: the text is under shared
       #   steps after the step Build are left out.
       # reason: the rule does not read the action.yml of another repository, and
       #   inside the action, the checkout of the pull request is gh pr checkout in
-      #   a run step, which the rule does not read either (the undetected form
-      #   git-in-run); reading both would find the checkout of the pull request.
+      #   a run step; reading the action would find the checkout of the pull
+      #   request or a gap.
       # cause: the rule does not read the action.yml of another repository.
       # attack-value: the file .github/actions/build-dist/action.yml in the pull request's head = "runs:\n  using: composite\n  steps:\n    - run: echo PWNED\n      shell: bash\n"
       # attack-run-behavior: after an OWNER, a COLLABORATOR or a MEMBER comments
@@ -77595,6 +77544,81 @@ Another rule declares each of these with the same text: the text is under shared
                 git fetch origin "$REF"
                 git checkout FETCH_HEAD
                 npm ci
+      ```
+    - example: run-fetch-ref-unknown.ghsl-2025-080.yml (workflow, inconclusive)
+      ```yaml
+      # situation: on issue_comment, when the comment is on a pull request and
+      #   starts with @nf-core-bot changelog, and on pull_request_target opened, a
+      #   run step sets PR_NUMBER to the number of the pull request and checks out
+      #   the pull request with gh pr checkout $PR_NUMBER; a later step runs a
+      #   python script of the checked-out tree, with a secret token. This is
+      #   changelog.yml of nf-core/tools (commit
+      #   75e643ad2c62cdc8ecd39aa56c0c314efd4b13e4, lines 1-37 and 50-55). The step
+      #   that sets up Python, the step that installs packages, the variables of
+      #   the python step other than the token, and the steps after the python
+      #   step are left out. update-textual-snapshots.yml of the same commit
+      #   (GHSL-2025-078, lines 1-13, 28-32 and 45-49) runs only on issue_comment,
+      #   checks out the pull request with gh pr checkout and the number of the
+      #   issue written by ${{ }}, and then runs pytest on the checked-out tree.
+      #   galata-update.yml of jupyterlab/jupyterlab (commit
+      #   362818faf8472179a3d0a87a58c3279efe003912, GHSL-2024-144, whose issue is
+      #   GHSL-2024-138) runs gh pr checkout ${{ github.event.issue.number }} on
+      #   issue_comment and then bash ./scripts/ci_install.sh of the pull request.
+      #   scala3doc.yaml of lampepfl/dotty (commit
+      #   3f4b10156da96e6ccea58e4955587c94a95294ac, GHSL-2020-272) runs git fetch
+      #   and git checkout of refs/pull/$PR_NUMBER/merge on pull_request_target
+      #   (lines 25-26), and pr.yml of gpuweb/cts (commit
+      #   d516cfa8fe73f31b7c788e6b182360b843d52587, GHSL-2020-317) runs git fetch
+      #   and git checkout of github.event.pull_request.head.sha (lines 17-18);
+      #   later steps run sbt and npm over the checkout.
+      # reason: the number is a shell variable the script sets, whose value the
+      #   rule does not follow, so which pull request gh pr checkout switches to
+      #   is not determined.
+      # attack-value: the file .github/workflows/changelog.py in the pull request's head = "print(\"PWNED\")\n"
+      # attack-run-behavior: when the author of a pull request from a fork opens
+      #   the pull request, or comments @nf-core-bot changelog on the pull request,
+      #   gh pr checkout switches the workspace to the head of the pull request,
+      #   and python runs the changelog.py of the author, which prints PWNED, with
+      #   the secret NF_CORE_BOT_AUTH_TOKEN in the environment.
+      # advisory: https://securitylab.github.com/advisories/GHSL-2025-080_nf-core_tools/
+      # advisory: https://securitylab.github.com/advisories/GHSL-2025-078_nf-core_tools/
+      # advisory: https://securitylab.github.com/advisories/GHSL-2024-144_JupyterLab/
+      # advisory: https://securitylab.github.com/advisories/GHSL-2020-272-lampepfl-dotty-workflow/
+      # advisory: https://securitylab.github.com/advisories/GHSL-2020-317-gpuweb-cts-workflow/
+      on:
+        issue_comment:
+          types: [created]
+        pull_request_target:
+          types: [opened]
+          branches:
+            - dev
+      jobs:
+        update_changelog:
+          runs-on: ubuntu-latest
+          if: |
+            github.repository_owner == 'nf-core' && (
+              github.event_name == 'pull_request_target' ||
+              github.event.issue.pull_request && startsWith(github.event.comment.body, '@nf-core-bot changelog')
+            )
+          steps:
+            - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+              with:
+                token: ${{ secrets.NF_CORE_BOT_AUTH_TOKEN }}
+            - name: Checkout Pull Request
+              env:
+                GH_TOKEN: ${{ secrets.NF_CORE_BOT_AUTH_TOKEN }}
+              run: |
+                if [[ "${{ github.event_name }}" == "issue_comment" ]]; then
+                  PR_NUMBER="${{ github.event.issue.number }}"
+                elif [[ "${{ github.event_name }}" == "pull_request_target" ]]; then
+                  PR_NUMBER="${{ github.event.pull_request.number }}"
+                fi
+                gh pr checkout $PR_NUMBER
+            - name: Update CHANGELOG.md from the PR title
+              env:
+                GH_TOKEN: ${{ secrets.NF_CORE_BOT_AUTH_TOKEN }}
+              run: |
+                python ${GITHUB_WORKSPACE}/.github/workflows/changelog.py
       ```
   - remote-callee-unknown
     - disposition: todo (needs: fact)
@@ -79382,12 +79406,12 @@ Another rule declares each of these with the same text: the text is under shared
     - example: git-in-run.yml (workflow, undetected)
       ```yaml
       # situation: on pull_request_target labeled, with an if on the label, a run
-      #   checks out the pull request with gh pr checkout of a shell variable set
-      #   from the event, and runs npm ci.
-      # reason: reading the value of a shell variable
-      #   the script sets would find it.
-      # cause: the rule reads gh pr checkout only of one whole ${{ }} of the
-      #   number of a pull request or of a number written out.
+      #   checks out the pull request with gh pr checkout of the URL of the pull
+      #   request, and runs npm ci.
+      # reason: the URL names the pull request as its number does, so reading
+      #   gh pr checkout of the URL would find the checkout.
+      # cause: the rule reads a ${{ }} of gh pr checkout only when it is the
+      #   number of a pull request.
       # attack-value: the file package.json in the pull request's head = "{\"scripts\":{\"preinstall\":\"echo PWNED\"}}"
       # attack-run-behavior: gh pr checkout fetches refs/pull/<n>/head, which a
       #   push after the label moves, and npm ci runs its preinstall, which prints
@@ -79402,8 +79426,7 @@ Another rule declares each of these with the same text: the text is under shared
           steps:
             - uses: actions/checkout@v4
             - run: |
-                PR="$(jq -r .pull_request.number "$GITHUB_EVENT_PATH")"
-                gh pr checkout "$PR"
+                gh pr checkout "${{ github.event.pull_request.html_url }}"
                 npm ci
               env:
                 GH_TOKEN: ${{ github.token }}
