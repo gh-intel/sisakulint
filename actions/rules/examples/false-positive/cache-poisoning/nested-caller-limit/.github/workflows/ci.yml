@@ -1,5 +1,0 @@
-on: pull_request_target
-jobs:
-  c:
-    cache-mode: read
-    uses: ./.github/workflows/mid.yml

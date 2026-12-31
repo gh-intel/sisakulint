@@ -1,9 +1,0 @@
-on: pull_request
-permissions: {}
-jobs:
-  label:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/labeler@v5
-        with:
-          repo-token: ${{ secrets.LABELER_PAT }}

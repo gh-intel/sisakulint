@@ -1,4 +1,0 @@
-on: push
-jobs:
-  call:
-    uses: ./.github/workflows/notcallable.yml

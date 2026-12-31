@@ -1,4 +1,0 @@
-on: push
-jobs:
-  a:
-    uses: o/r/.github/workflows/b.yml@main

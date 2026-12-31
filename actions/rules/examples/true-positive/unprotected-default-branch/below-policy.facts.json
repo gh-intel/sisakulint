@@ -1,6 +1,0 @@
-{"schema":"sisakulint/facts/v0","facts":[
-{"query":{"kind":"repo.action-list"},"state":"found","value":["*","!untrusted/*","!suspicious/*","!tj-actions/changed-files@v39","!docker://aquasec/trivy:*","!example-org/unlisted-*","!docker://example-org/unlisted-*","!example-org/partly-listed/hidden@*"]},
-{"query":{"kind":"repo.branch-protection-policy"},"state":"found","value":{"required_rules":["pull_request"],"required_approvals":1}},
-{"query":{"kind":"repo.default-branch-protection"},"state":"found","value":{"branch_protection_rule":false,"rules":["required_signatures"],"required_approvals":0}},
-{"query":{"kind":"repo.public"},"state":"found","value":true}
-]}

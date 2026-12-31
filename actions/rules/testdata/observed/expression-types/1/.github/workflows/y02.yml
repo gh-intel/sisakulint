@@ -1,7 +1,0 @@
-name: y02
-on: push
-jobs:
-  j:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "v=${{ github.event.commits.*.id }}"

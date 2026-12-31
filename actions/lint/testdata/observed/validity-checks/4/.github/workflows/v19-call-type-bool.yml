@@ -1,9 +1,0 @@
-on: push
-jobs:
-  call:
-    uses: ./.github/workflows/callee.yml
-    with:
-      req: r
-      flag: not-a-boolean
-    secrets:
-      shh: x

@@ -1,113 +1,369 @@
 # CLAUDE.md
 
-sisakulint is a static analysis tool for GitHub Actions workflow files and action.yml files. README.md describes the rules, the flags, and the output. MIGRATION.md describes the differences from the 0.x versions.
+This file provides guidance to Claude Code when working with this repository.
 
-## Commands
+## What is sisakulint?
+
+sisakulint is a static analysis tool for GitHub Actions workflow files. It analyzes `.github/workflows/*.yml` files for security issues and best practices, implementing OWASP Top 10 CI/CD Security Risks checks.
+
+**Key Features:**
+- Detects injection vulnerabilities, credential exposure, and supply chain attacks
+- Validates permissions, timeouts, and workflow configurations
+- Supports auto-fixing for many security issues (26 rules with auto-fix as of Jan 2026)
+- SARIF output format for CI/CD integration (e.g., reviewdog)
+- Fast parallel analysis with Go concurrency
+- Specialized detection for privileged workflow contexts (pull_request_target, issue_comment, workflow_run)
+- Artifact and cache poisoning detection
+
+## Quick Start
 
 ```bash
+# Build and run
 go build ./cmd/sisakulint
-go test ./...                           # the default tests; CI runs go test -timeout 30m ./...
-gofmt -l .                              # CI fails when gofmt lists a file
-go run ./cmd/sisakulint --help          # the flags
-go run ./cmd/sisakulint --explain all   # every rule, as Markdown
+sisakulint
+
+# Run with debug output
+sisakulint -debug
+
+# Run tests
+go test ./...
+
+# Auto-fix issues (dry-run shows changes without modifying files)
+sisakulint -fix dry-run
+sisakulint -fix on
+
+# SARIF output for CI/CD
+sisakulint -format "{{sarif .}}"
+
+# Analyze specific files
+sisakulint .github/workflows/ci.yml
+
+# Generate config file
+sisakulint -init
 ```
 
-CI also runs `GOOS=linux GOARCH=arm go vet ./...` (the release builds linux/arm, where int has 32 bits) and govulncheck v1.6.0. Keep gofmt, the tests, the 32-bit vet, and govulncheck green locally before committing.
+## Code Architecture
 
-## Package layout
+### Key Components
 
-| Path | Contents |
-|---|---|
-| `yaml/cst/v1` | A lossless syntax tree of YAML 1.2.2. `scalar` (values and tags), `anchor` (alias resolution), `edit` (byte rewrites) |
-| `actions/workflow` | Reads workflows and action.yml files into typed elements (including job `container` and `services` and image strings) |
-| `actions/analysis` | Shared analysis, and the enumerations and `Event` that rules read |
-| `actions/expr`, `actions/shell` | Parsers of `${{ }}` expressions and of bash and sh scripts |
-| `actions/taint` | Analysis shared by the injection rules: attacker-controlled contexts, the places where those contexts are written into code or into the words of a `run` command, and the requests that a `run` script sends |
-| `actions/prcode` | Analysis shared by the checkout rules and the artifact-poisoning rules |
-| `actions/artifact` | Analysis shared by the artifact rules |
-| `actions/agent` | Analysis shared by the rules for AI agent actions |
-| `actions/job` | Analysis shared by the job rules (privileged events, approvals, token writes, secrets, `runs-on` labels) |
-| `actions/attacker` | Reads an `if` as it is in a run that an attacker triggers: the table of runs for each event and activity type |
-| `actions/calls` | The graph of which job or step calls which reusable workflow or composite action among the inputs |
-| `actions/composite` | Reads the actions that a step runs, and the steps of composite actions, to a depth of four |
-| `actions/labeler` | Reads the `actions/labeler` steps that let an attacker get a label with a token other than the `GITHUB_TOKEN` |
-| `actions/ir` | The intermediate representation (IR) that rules read, and the per-group `View` readers generated from `views.json`. Rules read only the IR |
-| `actions/cvss4` | CVSS v4.0 scoring, a port of the FIRST reference implementation |
-| `actions/facts`, `actions/facts/github` | The external facts that rules ask about, and the answers from the GitHub API |
-| `actions/repofile` | Answers facts from repository files that are not inputs (`.github/dependabot.yml`, Renovate configuration) |
-| `actions/remote` | `--remote` runs: reads the tree of a commit of a GitHub repository as an `fs.FS` |
-| `actions/internal/githubapi` | The GitHub API client (token, base URL, redirects, rate limit) |
-| `actions/boundary` | Permission boundaries, with the evidence (quotes of GitHub documentation and observations) for each table row |
-| `actions/lint` | Runs the rules, builds the Report, and applies fixes |
-| `actions/rules` | The rules, one rule per file |
-| `actions/reportview` | The HTML report view and the example catalog |
-| `actions/internal/releasetable` | The drift check of the release tables of `actions/prcode` and `actions/artifact` |
-| `actions/internal/upstreampins` | The drift check of the schemas, runner files, releases, tags and feeds that sisakulint follows (`pins.json`), and how to follow or skip a drift |
-| `actions/cli`, `cmd/sisakulint` | The command |
-| `yaml/1.2.2`, `yaml/yaml-test-suite` | The YAML specification and the yaml-test-suite (third-party files that tests read) |
-| `internal/regexpcalls` | Counts the regular-expression calls per file and compares the counts with `allowed.tsv` |
-| `internal/copytest` | Counts and hashes the copies of third-party files that tests read |
-| `internal/corpus` | Where tests look for a corpus of workflow files (`CORPUS_DIR`). This repository has no corpus, so the corpus tests skip |
+- **Command Structure**: `cmd/sisakulint/main.go`, `pkg/core/command.go`
+- **Linting Engine**: `pkg/core/linter.go`, `pkg/core/validate.go`
+- **Rules System**: Each rule in `pkg/core/*rule.go` implements `Rule` interface
+- **AST Processing**: `pkg/ast/`, `pkg/core/visitor.go`, `pkg/core/parse_*.go`
+- **Expression Handling**: `pkg/expressions/` (parser, tokenizer, semantic analysis)
+- **Output Handling**: `pkg/core/errorformatter.go`, `pkg/core/sarif.go`
+- **Auto-fixing**: `pkg/core/autofixer.go` (StepFixer, JobFixer interfaces)
+- **Remote Analysis**: `pkg/remote/` (GitHub API integration)
 
-## Regenerating generated files
+### Data Flow
 
-Run the steps in this order after changing a schema, a table, or a rule:
+- Scan directory for workflow files → Parse into AST → Apply rules → Report issues → Auto-fix if requested
+
+## Configuration
+
+The tool can be configured using a `.github/action.yaml` file (created using `sisakulint -init`).
+
+
+### The Rule Interface
+
+All rules embed `BaseRule` and implement the `TreeVisitor` interface:
+
+```go
+type Rule interface {
+    TreeVisitor                      // Visit AST nodes
+    Errors() []*LintingError        // Return collected errors
+    RuleNames() string              // Return rule identifier
+    AddAutoFixer(AutoFixer)         // Add auto-fixer (optional)
+    // ... other methods
+}
+```
+
+### The Visitor Pattern
+
+Rules implement visitor methods for depth-first AST traversal:
+
+- `VisitWorkflowPre/Post(*Workflow)` - Visit workflow node
+- `VisitJobPre/Post(*Job)` - Visit job node (Pre/Post for setup/validation)
+- `VisitStep(*Step)` - Visit step node
+
+The `SyntaxTreeVisitor` (`pkg/core/visitor.go`) orchestrates traversal and calls each rule's visitor methods.
+
+## Adding a New Rule
+
+- Create `pkg/core/myrule.go`:
+```go
+type MyRule struct {
+    BaseRule
+}
+
+func (rule *MyRule) VisitJobPre(node *ast.Job) error {
+    if /* condition */ {
+        rule.Errorf(node.Pos, "error message")
+    }
+    return nil
+}
+```
+
+- Register rule in `pkg/core/linter.go`
+- Add tests in `pkg/core/myrule_test.go`
+- Optional: Implement `StepFixer` or `JobFixer` for auto-fix
+
+See `docs/RULES_GUIDE.md` for detailed guide.
+
+### Rule Implementation Guidelines
+
+Use AST/Tokenizer instead of string-based parsing:
+- **Expressions**: `pkg/expressions` (`AnalyzeExpressionSyntax`, `NewTokenizer`)
+- **Shell**: `pkg/shell` with `mvdan.cc/sh/v3/syntax` (`NewShellParser`, `FindVarUsageAsCommandArg`)
+- **Taint analysis** (#446): `pkg/shell/taint.go` provides shared, state-less primitives reused by `TaintTracker` (code-injection chain) and `SecretInLogRule`:
+  - `shell.Entry` — taint origin (`Sources`) plus byte `Offset` for order-aware FP suppression
+  - `shell.PropagateTaint(file, initial)` — single forward pass; derived vars get `shellvar:X` chain markers
+  - `shell.WalkAssignments(file)` / `shell.WordReferencesEntry(word, tainted)` — AST-aware lookups (treats heredoc bodies and comments correctly)
+  - `shell.WalkRedirectWrites(file, target)` — collects `>> $TARGET` writes (echo / printf format / heredoc, including `printf 'name=%s\n' "$VAR"` form)
+  - GitHub Actions `${{ ... }}` substitutions are not valid bash syntax. `pkg/core/taint.go` sanitizes them via `sanitizeForShellParse` (length-non-preserving placeholder + `exprMap`) before parsing. `secretinlog.go` does not need this because its taint sources come from the YAML `env:` section, not script literals.
+- **Scope-aware propagation (#447)**: `shell.PropagateTaint` は scope frame stack ベースで walk し、`*syntax.Subshell` / `*syntax.CmdSubst` は entry 時に親 visible を snapshot copy して隔離、`*syntax.FuncDecl` 本体は parent への lookup chain で bash dynamic scoping を近似 (`local` / 装飾なし `declare` は本体ローカル、その他は簡略案 A により親に漏らさない)。戻り値は `*shell.ScopedTaint` で、`Final` (script 末尾の親スコープ) と `At(stmt)` (per-stmt visible) を持つ。`taint.go` は per-stmt 展開で `recordRedirWrite` に渡す。`secretinlog.go` は `shellvar:X` マーカーを autofix のため raw 保持する (展開しない)
+  - **Function argument taint propagation (#448)**: `pkg/shell/taint.go::PropagateTaint` は **lazy walk** で関数本体内の `$1` / `$2` / `$@` / `$*` を解決する。FuncDecl 出現時には body を walk せず関数テーブルに登録のみ、CallExpr 検出時に call-site の args の taint state (`shellvar:UPSTREAM` 形式) を `tainted["1"]/.../["@"]` として inject した上で body を walk する。複数 call-site は visibleAt[stmt] を保守的 union (FP 寄り)、再帰呼び出しは visited[name] で depth=1 制限、forward reference (定義前 call) は bash 一致で untracked。`$@` / `$*` は引数のいずれかが tainted なら tainted。`secretinlog.go` の autofix は positional ($1) のリークに対し `resolveMaskTarget` で origin (`shellvar:TOKEN`) から upstream 変数名 (TOKEN) を抽出してマスク対象にする (検出抑制側も対称的に upstream の mask を見る)。`$@` / `$*` のリークは best-effort 不能で autofix off (lint 警告は出る)。
+  - **Function side-effect**: 関数本体内の non-local 代入 (`X="$T"`) は #447 / #448 とも簡略案 A により親フレームには漏らさない。完全対応は別 issue。
+  - **Known limitation**: `seedTaintFromExpressions` (in `pkg/core/taint.go`) is NOT scope-aware — direct `${{ untrusted }}` assignment inside a subshell will still seed `t.taintedVars`/`Final` regardless of scope. Scope-awareness applies fully to shell-variable derivation paths (`X="$Y"`) but seed leaks via the direct expression path remain. Tracked as follow-up.
+
+## Implemented Rules
+
+sisakulint includes the following security rules (as of pkg/core/linter.go:500-542):
+
+- **CredentialsRule** - Detects hardcoded credentials and tokens (auto-fix supported)
+- **JobNeedsRule** - Validates job dependencies
+- **EnvironmentVariableRule** - Checks environment variable usage
+- **IDRule** - Validates workflow/job/step IDs
+- **PermissionsRule** - Enforces least privilege permissions
+- **WorkflowCall** - Validates reusable workflow calls
+- **ExpressionRule** - Parses and validates `${{ }}` expressions
+- **DeprecatedCommandsRule** - Detects deprecated GitHub Actions commands
+- **ConditionalRule** - Validates conditional expressions
+- **TimeoutMinuteRule** - Enforces timeout configurations (auto-fix supported, **opt-in: requires `-enable-rule missing-timeout-minutes`**)
+- **CodeInjectionCriticalRule** - Detects code injection in privileged triggers (auto-fix supported)
+- **CodeInjectionMediumRule** - Detects code injection in normal triggers (auto-fix supported)
+- **EnvVarInjectionCriticalRule** - Detects environment variable injection in privileged triggers (auto-fix supported)
+- **EnvVarInjectionMediumRule** - Detects environment variable injection in normal triggers (auto-fix supported)
+- **EnvPathInjectionCriticalRule** - Detects PATH injection in privileged triggers (auto-fix supported)
+- **EnvPathInjectionMediumRule** - Detects PATH injection in normal triggers (auto-fix supported)
+- **OutputClobberingCriticalRule** - Detects output clobbering in privileged triggers (auto-fix supported)
+- **OutputClobberingMediumRule** - Detects output clobbering in normal triggers (auto-fix supported)
+- **CommitShaRule** - Validates action version pinning (auto-fix supported)
+- **ArtifactPoisoningRule** - Detects artifact poisoning risks (auto-fix supported)
+- **ActionListRule** - Validates allowed/blocked actions
+- **CachePoisoningRule** - Detects cache poisoning vulnerabilities
+- **UntrustedCheckoutRule** - Detects checkout of untrusted PR code in privileged contexts (auto-fix supported)
+- **ImproperAccessControlRule** - Detects improper access control with label-based approval and synchronize events (auto-fix supported)
+- **SecretsInArtifactsRule** - Detects sensitive information in artifact uploads (CWE-312, auto-fix supported)
+- **UnmaskedSecretExposureRule** - Detects unmasked secret exposure when secrets are derived using fromJson() (auto-fix supported)
+- **UntrustedCheckoutTOCTOUCriticalRule** - Detects TOCTOU vulnerabilities with labeled event type and mutable refs (auto-fix supported)
+- **UntrustedCheckoutTOCTOUHighRule** - Detects TOCTOU vulnerabilities with deployment environment and mutable refs (auto-fix supported)
+- **BotConditionsRule** - Detects spoofable bot detection conditions using github.actor or similar contexts (auto-fix supported)
+- **ArtifactPoisoningMediumRule** - Detects third-party artifact download actions in untrusted triggers (auto-fix supported)
+- **CachePoisoningPoisonableStepRule** - Detects cache poisoning via execution of untrusted code after unsafe checkout (auto-fix supported)
+- **SecretExposureRule** - Detects excessive secrets exposure via toJSON(secrets) or secrets[dynamic-access] (auto-fix supported)
+- **ArtipackedRule** - Detects credential leakage when checkout credentials are persisted and workspace is uploaded (auto-fix supported)
+- **UnsoundContainsRule** - Detects bypassable contains() function usage in conditions (auto-fix supported)
+- **ImpostorCommitRule** - Detects impostor commits from fork network that could be supply chain attacks (auto-fix supported)
+- **RefConfusionRule** - Detects ref confusion attacks where both branch and tag have same name (auto-fix supported)
+- **ObfuscationRule** - Detects obfuscated workflow patterns that may evade security scanners (auto-fix supported)
+- **KnownVulnerableActionsRule** - Detects actions with known security vulnerabilities via GitHub Security Advisories (auto-fix supported)
+- **SelfHostedRunnersRule** - Detects self-hosted runner usage which poses security risks in public repos
+- **ArchivedUsesRule** - Detects usage of archived actions/reusable workflows that are no longer maintained
+- **UnpinnedImagesRule** - Detects container images not pinned by SHA256 digest
+- **SecretExfiltrationRule** - Detects secret exfiltration via network commands (curl, wget, nc, etc.)
+- **ReusableWorkflowTaintRule** - Detects untrusted inputs flowing through reusable workflow boundaries via cross-file taint correlation (#392). Records caller-side `with:` taint and callee-side `inputs.*` sinks (run / github-script / env), then joins them in a post-validate phase. Reports chain warnings at caller's `with:` line (Critical for privileged triggers, Medium otherwise). When no caller in the same project passes untrusted data, falls back to a Medium standalone warning at the callee sink. Auto-fix lifts callee `${{ inputs.X }}` into a step-level `env:` (auto-fix supported for SinkRun and SinkGitHubScript; SinkEnv is warning-only in Phase 1)
+- **SecretsInheritRule** - Detects excessive secret inheritance using 'secrets: inherit' in reusable workflow calls (auto-fix supported)
+- **DependabotGitHubActionsRule** - Checks if dependabot.yaml has github-actions ecosystem configured when unpinned actions are detected (auto-fix supported)
+- **ArgumentInjectionCriticalRule** - Detects argument injection in command-line args with privileged triggers (auto-fix supported)
+- **ArgumentInjectionMediumRule** - Detects argument injection in command-line args with normal triggers (auto-fix supported)
+- **RequestForgeryCriticalRule** - Detects SSRF vulnerabilities when untrusted input is used in network requests with privileged triggers (auto-fix supported)
+- **RequestForgeryMediumRule** - Detects SSRF vulnerabilities when untrusted input is used in network requests with normal triggers (auto-fix supported)
+- **SecretInLogRule** - Detects secret values printed to build logs via `echo`/`printf` of shell variables derived from secret-sourced environment variables (e.g., `jq`-derived values); taint is also propagated across steps within the same job through `$GITHUB_ENV` (auto-fix supported)
+- **CacheBloatRule** - Detects cache bloat risk with actions/cache/restore and actions/cache/save without proper conditions (auto-fix supported)
+- **AIActionUnrestrictedTriggerRule** - Detects AI agent actions (claude-code-action, etc.) configured with `allowed_non_write_users: "*"` allowing any GitHub user to trigger AI execution (Clinejection attack pattern)
+- **AIActionExcessiveToolsRule** - Detects AI agent actions with dangerous tools (Bash/Write/Edit) enabled in workflows triggered by untrusted users (issues, issue_comment, discussion) (Clinejection attack pattern)
+- **AIActionPromptInjectionRule** - Detects untrusted user input (github.event.issue.title, github.event.comment.body, etc.) directly interpolated into AI agent prompt parameters, enabling prompt injection attacks (Clinejection attack pattern)
+- **AIActionUnsafeSandboxRule** - Detects unsafe sandbox or safety-strategy settings (e.g., `safety-strategy: unsafe`, `--dangerouslySkipPermissions`) in AI agent actions that disable sandbox protections
+- **AIActionExecutionOrderRule** - Detects AI agent actions that are not the last step in a job, risking subsequent steps inheriting compromised state
+
+## Key Files
+
+- `pkg/core/rule.go` - Rule interface and BaseRule
+- `pkg/core/visitor.go` - SyntaxTreeVisitor orchestration
+- `pkg/core/linter.go` - Main linting engine (rule registration at line ~500)
+- `pkg/core/command.go` - CLI handling
+- `pkg/ast/ast_type.go` - AST node definitions
+- `pkg/expressions/` - GitHub Actions expression parser (`${{ }}` syntax)
+- `script/actions/` - Example vulnerable/safe workflow files for testing
+
+## Common Commands
 
 ```bash
-go generate ./...
-go test -update ./actions/cli ./actions/internal/jsonschema ./actions/ir/internal/irgen ./actions/lint ./actions/rules ./internal/regexpcalls
+# Build
+go build ./cmd/sisakulint
+
+# Test
 go test ./...
+go test -v ./pkg/core -run TestSpecificFunction
+go test -coverprofile=coverage.out ./...
+
+# Test with example workflows
+sisakulint script/actions/
+sisakulint script/actions/codeinjection-critical.yaml
+sisakulint script/actions/codeinjection-medium.yaml
+
+# Debug
+sisakulint -debug
+sisakulint -fix dry-run -debug
+
+# Generate config
+sisakulint -init
+
+# Ignore specific errors
+sisakulint -ignore "SC2086" -ignore "permissions"
+
+# Generate boilerplate workflow
+sisakulint -boilerplate
+
+# Enable an opt-in rule (currently available: missing-timeout-minutes)
+sisakulint -enable-rule missing-timeout-minutes
 ```
 
-`go test -update` rewrites the golden files of those packages. Review the golden file diff before committing.
+## Exit Codes
 
-## Checks in the tests
+- **0** - Success, no problems found
+- **1** - Success, problems found
+- **2** - Invalid command-line options
+- **3** - Fatal error
 
-- `internal/regexpcalls`: `allowed.tsv` may only shrink. Read `${{ }}` expressions with `actions/expr` and scripts with `actions/shell`. A regular expression only checks the form of one token that the parser took out. `TestNoGrowth` compares `allowed.tsv` with the `allowed.tsv` of the merge base with `main`, and skips when git has no `main` branch, as in the pull request checkout of CI. Reviewers look at any growth of `allowed.tsv` in a pull request.
-- `TestThirdPartyCopies` (in `actions/workflow`, `actions/taint`, and `yaml/cst/v1/internal/suitetest`): the copies of third-party files must stay as the copies were made. The README.md at the top of each copy gives the origin, the license, the number of files, and the hash.
-- `TestContractHasNoRepoPaths` (`actions/lint`), and `TestRegistry` and the e2e test in `actions/rules`: the JSON schemas, the comments in the Go files of `actions/lint`, `actions/facts`, and `actions/facts/github`, the registry JSON, and the Report JSON must not point to `docs/` paths. Point to public `https://` URLs instead.
-- Drift check: `ACTIONS_UPSTREAM=1` (with `GH_TOKEN`) runs the tests that compare the data taken from other projects with those projects. `.github/workflows/upstream-drift.yaml` runs the same tests every week.
+## Project Structure
 
-## Conventions in the code
+```
+.
+├── cmd/sisakulint/        # CLI entry point
+├── pkg/
+│   ├── ast/               # AST definitions (workflow, job, step nodes)
+│   ├── core/              # Linting engine + rules implementation
+│   ├── expressions/       # ${{ }} expression parser
+│   └── remote/            # Remote repository analysis
+├── script/
+│   ├── actions/           # Example vulnerable/safe workflows for testing
+├── docs/                  # Rule-specific documentation
+└── .github/workflows/     # CI/CD workflows
+```
 
-- Give strings a real type. Rule IDs, fact kinds, and input names are not plain `string` values or `type X string` values. A closed set is an enumeration type. An open set is a struct with unexported fields and one constructor that checks the value.
-- Read `${{ }}` expressions and shell scripts with their parsers (`actions/expr`, `actions/shell`), not with string comparison. String comparison misses other spellings of the same meaning, such as `always ()`.
-- When a change adds, removes, or renames a type, a file, a layer, or a step that the `doc.go` of a package names, update that `doc.go` in the same commit.
-- Releases fire only on a `v*.*.*` tag push. `go build` takes the version that `--version` prints from the VCS tag.
+## Development Workflow
 
-## Before opening a pull request
+### Testing a New Rule
 
-Reviews of earlier pull requests found the same kinds of defect many times. Ask each question below of your own diff before you open a pull request. Fix what does not hold, or say in the pull request body why the question does not apply.
+- Create example workflows in `script/actions/`
+   - `myrule.yaml` - Demonstrates the vulnerability
+   - `myrule-safe.yaml` - Shows the correct pattern
 
-The input:
+- Implement the rule in `pkg/core/myrule.go`
 
-- Equivalent spellings: does the rule find every spelling that has the same meaning (a wrapper such as `env`, `sudo` or `timeout`; quoting; `a['b']` for `a.b`; a here-document; `|&`; a command substitution inside double quotes), by walking the syntax tree, with a test for each spelling?
-- Near misses: does every decision about trust or membership compare whole normalized tokens, and is there a test with a near miss that must not match, such as `openai/codex-action-malicious`, `${{ runner.temp }}/../x`, or a bucket host under `storage.googleapis.com`?
-- Effective values: does the rule read the value that GitHub uses, such as the default activity types when `types` is absent, the `if` of the job, or the event of the caller, and not only the value that the file writes?
-- Closed lists: is each list of known things (events, actions, hosts, git configuration keys that run code) complete, the same list for the rules that need the same list, and no shorter than the list that the change replaces?
+- Add tests in `pkg/core/myrule_test.go`
 
-The analysis:
+- Register the rule in `pkg/core/linter.go` (around line 500)
 
-- Order and scope: does the analysis follow the order of statements and steps, the scope of shells and functions, and the case rules of the runner (environment variable names differ only in case on Linux and macOS), and does the analysis read two variables that one branch sets together as one pair of values, not as any combination of the values of each variable?
-- Calls across files: for a reusable workflow or a composite action, does the change tell a value of the caller from a value of the callee that has the same name, and handle a callee whose caller is not among the inputs, a middle workflow that also runs on its own event, a workflow of another repository with the same path as a local file, and each caller of one callee?
-- Unknown input: when the rule cannot read an input, a pattern or a fact (the rule does not parse the input or the pattern, the API gives no answer, or no source answers the fact), does the rule give an `Inconclusive` or a declared `UndetectedForm`, and not a Finding or nothing?
-- Bounded work: can the work grow exponentially or quadratically with the shape of the input (the number of jobs to the power of the levels of calls, a chain of merges, a chain of assignments) when the depth is the only bound? Then bound the total, give an `Inconclusive` past the bound, and add a test with the worst shape.
-- Stable identity: can one defect give two Findings (two matrix combinations, two jobs that use one composite action), and does an anchor or a fingerprint (the values that identify a Finding from one run to the next) depend on what the rule computed for other elements, so that the anchor or the fingerprint moves when an unrelated element changes?
-- Shared state: is state that lives across files, jobs or runs (a package variable, a shared slice) reset or copied before the next file, job or run reads the state?
+- Test with: `sisakulint script/actions/myrule.yaml`
 
-Fixes:
+### Debugging Tips
 
-- Fix output: at the place where a `Fix` writes text (inside `bash -c '...'`, inside a quoted string literal, with several fixes on one step), does the script still parse after the `Fix`, and does the script still mean the same? Run the script before the `Fix` and the script after the `Fix`, each with harmless values and with an attack value, and compare the results.
-- New names: does a name that a `Fix` adds avoid every name that the step, the job, the workflow or the script already binds, in any letter case?
+- Use `-debug` flag to see AST traversal
+- Check `pkg/core/visitor.go` to understand visitor pattern execution
+- Use `script/actions/` examples to test edge cases
+- Run specific tests: `go test -v ./pkg/core -run TestYourRule`
 
-Claims and declarations:
+## Auto-Fix System
 
-- Primary source: is each claim about GitHub, a runner, an action or a command-line tool backed by the primary text (the GitHub documentation, or the source code of the action or the tool) or by a run on a runner, and does the test or the comment say which?
-- Meta: when a change narrows or removes a declared `UndetectedForm` or `FalsePositiveForm`, is every form that the rule still misses, or still reports wrongly, still declared with an example?
-- Text: do the text of the Finding, `--help`, `--explain` and README.md still match the code after the last change?
-- Tests: does each new test fail when the change is reverted, and does the test cover every path that the change touches (each severity, the composite and reusable forms)? Does a new detection also add an example under `actions/rules/examples/`?
+Rules can implement auto-fix by:
 
-The pull request:
+- Implementing `StepFixer` or `JobFixer` interface
+- Registering the fixer: `rule.AddAutoFixer(fixer)`
+- Testing with: `sisakulint -fix dry-run`
 
-- Other open pull requests: does the pull request still build and pass the tests when it is merged together with the other open pull requests, and does the pull request avoid adding a function that computes the same value as a function that another open pull request adds?
-- Closing keywords: does the body say `Refs #N`, not `Closes #N`, when the pull request finishes only part of the issue?
+See `pkg/core/permissionrule.go` for auto-fix example.
+
+### Current Auto-Fix Implementations
+
+- **TimeoutMinutesRule** (`timeout_minutes.go`) - Adds default timeout-minutes: 5 (only runs when the rule is enabled via `-enable-rule missing-timeout-minutes`)
+- **CommitSHARule** (`commitsha.go`) - Converts action tags to commit SHAs with comment preservation
+- **CredentialRule** (`credential.go`) - Removes hardcoded passwords from container configs
+- **CodeInjectionRule** (`codeinjection.go`) - Moves untrusted expressions to environment variables
+- **EnvVarInjectionRule** (`envvarinjection.go`) - Sanitizes untrusted input with `tr -d '\n'` before writing to $GITHUB_ENV
+- **EnvPathInjectionRule** (`envpathinjection.go`) - Validates untrusted paths with `realpath` before writing to $GITHUB_PATH
+- **UntrustedCheckoutRule** (`untrustedcheckout.go`) - Adds explicit ref to checkout in privileged contexts
+- **ArtifactPoisoningRule** (`artifactpoisoningcritical.go`) - Adds validation steps for artifact downloads
+- **UnmaskedSecretExposureRule** (`unmasked_secret_exposure.go`) - Adds `::add-mask::` command for derived secrets from fromJson()
+- **ImproperAccessControlRule** (`improper_access_control.go`) - Adds safe conditions for label-based and synchronize events
+- **UntrustedCheckoutTOCTOUCriticalRule** (`untrustedcheckouttoctoucritical.go`) - Fixes TOCTOU vulnerabilities with labeled event type
+- **UntrustedCheckoutTOCTOUHighRule** (`untrustedcheckouttoctouhigh.go`) - Fixes TOCTOU vulnerabilities with deployment environment
+- **BotConditionsRule** (`botconditionsrule.go`) - Replaces spoofable bot conditions with safe alternatives
+- **ArtifactPoisoningMediumRule** (`artifactpoisoningmedium.go`) - Adds safe extraction path to `${{ runner.temp }}/artifacts`
+- **CachePoisoningPoisonableStepRule** (`cachepoisoningpoisonablestep.go`) - Removes unsafe ref from checkout step
+- **SecretExposureRule** (`secretexposure.go`) - Replaces bracket notation secrets['NAME'] with dot notation secrets.NAME
+- **ArtipackedRule** (`artipacked.go`) - Adds `persist-credentials: false` to checkout steps
+- **UnsoundContainsRule** (`unsoundcontainsrule.go`) - Converts string literal to fromJSON() array format
+- **CachePoisoningRule** (`cachepoisoningrule.go`) - Removes unsafe ref from checkout step
+- **ConditionalRule** (`conditionalrule.go`) - Fixes conditional expression formatting
+- **RefConfusionRule** (`refconfusion.go`) - Pins action to commit SHA when ref confusion is detected
+- **ObfuscationRule** (`obfuscation.go`) - Normalizes obfuscated paths and shell commands
+- **KnownVulnerableActionsRule** (`known_vulnerable_actions.go`) - Updates vulnerable actions to patched versions
+- **SecretsInArtifactsRule** (`secretsinartifacts.go`) - Fixes unsafe artifact uploads by adding include-hidden-files: false for v3, or updating unsafe paths
+- **ArgumentInjectionRule** (`argumentinjection.go`) - Moves untrusted input to environment variables and adds `--` end-of-options marker
+- **RequestForgeryRule** (`requestforgery.go`) - Moves untrusted input to environment variables for network commands
+- **CacheBloatRule** (`cachebloatrule.go`) - Adds `if: github.event_name != 'push'` to restore and `if: github.event_name == 'push'` to save steps
+- **SecretInLogRule** (`secretinlog.go`) - Inserts `echo "::add-mask::$VAR"` before any usage of tainted shell variables
+- **ChainFixer** (`cross_file_taint.go`) - Lifts callee `${{ inputs.X }}` into step-level `env:` and rewrites `run:` references to `$INPUT_X` (or `process.env.INPUT_X` in github-script). Activated by `ResolvePendingChains` after cross-file chain confirmation; SinkEnv is warning-only in Phase 1
+
+## Recent Security Enhancements
+
+### Privileged Workflow Context Detection
+The tool now has specialized detection for dangerous patterns in privileged workflow contexts:
+- **pull_request_target** - Has write access and secrets, but triggered by untrusted PRs
+- **issue_comment** - Triggered by untrusted issue/PR comments
+- **workflow_run** - Executes with elevated privileges
+
+These contexts are risky because they combine elevated privileges with untrusted input.
+
+### Untrusted Checkout Rule
+Detects when `actions/checkout` in privileged contexts doesn't specify an explicit `ref`, which could lead to checking out untrusted PR code with elevated privileges. The auto-fix adds appropriate ref specifications.
+
+### Poisoning Attack Detection
+Two rules detect supply chain attacks:
+
+- **Artifact Poisoning** - Detects unsafe artifact download patterns and path traversal risks
+   - Checks for validation of downloaded artifacts
+   - Detects use of artifacts in privileged operations
+   - Auto-fix adds validation steps
+
+- **Cache Poisoning** - Detects unsafe cache patterns with untrusted inputs
+   - Validates cache key construction
+   - Identifies untrusted inputs in cache keys (e.g., `github.event.pull_request.head.ref`)
+   - Prevents attackers from poisoning build caches
+
+### Cross-File Taint Tracking for Reusable Workflows (#392)
+
+Phase 1 of cross-file correlation between caller and callee reusable workflows. Eliminates duplicate per-file warnings, suppresses false positives where caller passes constants (callee silent) or callee never reaches a sink (caller silent), and surfaces a chain narrative naming the source, the `with:` boundary, and the callee sink. Implementation lives in `pkg/core/cross_file_taint.go` and extends `LocalReusableWorkflowCache` with bidirectional indexes (`callerTaints`, `calleeSinks`). The post-Wait `ResolvePendingChains` phase runs single-threaded after `errgroup.Wait()` to safely mutate per-workspace results.
+
+Phase 1 sinks: `run:`, `actions/github-script` `script:`, and `env:` direct interpolation. Severity follows caller trigger context (Critical for privileged, Medium otherwise). Auto-fix lifts callee `${{ inputs.X }}` into a step-level `env:` for SinkRun and SinkGitHubScript; SinkEnv is warning-only (auto-fix deferred to Phase 2).
+
+Out of scope (tracked as future issues): transitive chains (callee_A → callee_B), `with:` passthrough sinks, step-output taint sources at caller, SinkEnv auto-fix, and remote reusable workflows.
+
+## Additional Documentation
+
+- **Rule-specific docs**: `docs/*.md` (cachepoisoningrule.md, credentialrules.md, etc.)
+- **Example workflows**: `script/actions/` (see script/README.md)
+- **Main website**: https://sisaku-security.github.io/lint/
+- **GitHub Actions docs**: https://docs.github.com/en/actions
+- **OWASP CI/CD Top 10**: https://owasp.org/www-project-top-10-ci-cd-security-risks/
+
+## Important Notes for Claude Code
+
+- When adding/modifying rules, ALWAYS update the rule list in this file
+- When adding example workflows to `script/actions/`, document them in `script/README.md`
+- Rule registration happens in `pkg/core/linter.go` around line 500-542
+- The visitor pattern is depth-first: WorkflowPre → JobPre → Step → JobPost → WorkflowPost
+- Auto-fix is optional but highly recommended for actionable rules

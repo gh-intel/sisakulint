@@ -1,7 +1,0 @@
-on: issues
-permissions: {}
-jobs:
-  call:
-    uses: ./.github/workflows/reusable.yml
-    with:
-      title: ${{ github.event.issue.title }}

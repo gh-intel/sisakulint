@@ -1,7 +1,0 @@
-name: v06
-on: push
-jobs:
-  call:
-    uses: ./.github/workflows/cin.yml
-    with:
-      s: ${{ github.ref_protected }}

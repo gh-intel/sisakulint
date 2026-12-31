@@ -1,5 +1,0 @@
-on: push
-permissions: {contents: read}
-jobs:
-  deploy:
-    uses: ./.github/workflows/called.yml

@@ -1,7 +1,0 @@
-name: x19
-on: push
-jobs:
-  j:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "m=${{ matrix.x }}"

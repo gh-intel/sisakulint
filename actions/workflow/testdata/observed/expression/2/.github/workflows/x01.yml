@@ -1,8 +1,0 @@
-name: x01
-on: push
-jobs:
-  j:
-    runs-on: ubuntu-latest
-    concurrency: ${{ secrets.FOO }}
-    steps:
-      - run: echo ok

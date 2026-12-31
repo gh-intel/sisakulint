@@ -1,6 +1,0 @@
-on: push
-jobs:
-  .inf:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo inf
