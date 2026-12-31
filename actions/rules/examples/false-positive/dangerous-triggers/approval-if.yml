@@ -4,12 +4,6 @@
 #   with nothing of the attacker's.
 # cause: the rule does not tell apart a job that reads nothing of the issue
 #   the comment is on.
-# attack-value: github.event.comment.body = "\"; echo PWNED; echo \""
-# attack-run-behavior: the attacker's comment has author_association NONE,
-#   FIRST_TIMER, FIRST_TIME_CONTRIBUTOR or CONTRIBUTOR, so the if is false
-#   and the job a is skipped; a comment of the owner, on the attacker's
-#   issue too, runs it, and the script echoes the owner's body, nothing of
-#   the attacker's.
 on: issue_comment
 jobs:
   a:

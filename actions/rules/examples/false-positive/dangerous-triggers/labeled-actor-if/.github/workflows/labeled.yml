@@ -10,11 +10,6 @@
 #   release-bot, and the job does not run for the label of actions/labeler.
 # cause: the rule does not know the name of the account of the token, and
 #   reads the if as one that the labeled run passes.
-# attack-value: the file package.json in the pull request's head = "{\"scripts\":{\"preinstall\":\"echo PWNED\"}}"
-# attack-run-behavior: the attacker opens a pull request from a fork that
-#   changes a file under site/; actions/labeler adds the label safe-to-test,
-#   which starts labeled.yml, and the if is false, as the sender of the run is
-#   the account of the token and not release-bot.
 on:
   pull_request_target:
     types: [labeled]

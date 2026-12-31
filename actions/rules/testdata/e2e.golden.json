@@ -302,10 +302,6 @@
       "severity": "critical"
     },
     {
-      "id": "dangerous-triggers",
-      "severity": "high"
-    },
-    {
       "id": "envpath-injection",
       "severity": "high"
     },
@@ -1225,48 +1221,6 @@
       "fingerprint": "7ed6b0e03bc95dd3a23edb820cb26b98e60d6ff2e276c6e0361125127448b434"
     },
     {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/agent-pinned.yml"
-        },
-        "start": 876,
-        "end": 1238,
-        "line": 26,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.secrets",
-        "privileged_on": [
-          "pull_request_target"
-        ],
-        "secrets": [
-          "NPM_TOKEN"
-        ]
-      },
-      "detected": "the job runs on pull_request_target, which an attacker triggers, with no approval, and reads the secrets NPM_TOKEN",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them the secrets and what they open past the repository",
-      "remedy": "move the secrets to a job that the attacker's events do not run, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.pull-request-target-allowed",
-          "input_path": ".github/workflows/agent-pinned.yml"
-        },
-        "eq": true
-      },
-      "key_path": "jobs.later",
-      "span_text": "runs-on: [self-hosted, linux]\nsteps:\n  - uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67\n    with:\n      allowed_bots: \"*\"\n      prompt: \"Review #${{ github.event.pull_request.number }}\"\n      claude_args: --allowedTools Bash\n  - run: npm publish\n    env:\n      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}",
-      "span_lines": "runs-on: [self-hosted, linux]\nsteps:\n  - uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67\n    with:\n      allowed_bots: \"*\"\n      prompt: \"Review #${{ github.event.pull_request.number }}\"\n      claude_args: --allowedTools Bash\n  - run: npm publish\n    env:\n      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}",
-      "fingerprint": "d1974397e4cea810750cda415054b29e9a8a655ab38f62abd4887e31348473e3"
-    },
-    {
       "rule": "self-hosted-runner",
       "severity": "high",
       "certainty": "conditional",
@@ -1952,45 +1906,6 @@
       "fingerprint": "52d52b2d935d221ecc1b09a53da763a9803d7f5adc5e7585db963a3b5d698283"
     },
     {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/agent.yml"
-        },
-        "start": 92,
-        "end": 420,
-        "line": 8,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "issue_comment",
-          "issues"
-        ]
-      },
-      "detected": "the job runs on issue_comment, issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.default-token-write"
-        },
-        "eq": true
-      },
-      "key_path": "jobs.claude",
-      "span_text": "runs-on: ubuntu-latest\nsteps:\n  - uses: anthropics/claude-code-action@v1\n    env:\n      CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: \"0\"\n    with:\n      github_token: ${{ secrets.GITHUB_TOKEN }}\n      allowed_non_write_users: \"*\"\n      allowed_bots: \"*\"\n      claude_args: --dangerously-skip-permissions",
-      "span_lines": "runs-on: ubuntu-latest\nsteps:\n  - uses: anthropics/claude-code-action@v1\n    env:\n      CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: \"0\"\n    with:\n      github_token: ${{ secrets.GITHUB_TOKEN }}\n      allowed_non_write_users: \"*\"\n      allowed_bots: \"*\"\n      claude_args: --dangerously-skip-permissions",
-      "fingerprint": "b39832aa2db2d13d174da522f19910bbfbc81de3168bf150a309f7331ecfab35"
-    },
-    {
       "rule": "permissions",
       "severity": "high",
       "certainty": "conditional",
@@ -2195,45 +2110,6 @@
       "fingerprint": "9408ef5f1d54fb60391cb016f3cb16ba53b946cf1af92a6f6b2d3e362c6cf796"
     },
     {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/agent.yml"
-        },
-        "start": 434,
-        "end": 552,
-        "line": 19,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "issue_comment",
-          "issues"
-        ]
-      },
-      "detected": "the job runs on issue_comment, issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.default-token-write"
-        },
-        "eq": true
-      },
-      "key_path": "jobs.codex",
-      "span_text": "runs-on: ubuntu-latest\nsteps:\n  - uses: openai/codex-action@v1\n    with:\n      safety-strategy: unsafe",
-      "span_lines": "runs-on: ubuntu-latest\nsteps:\n  - uses: openai/codex-action@v1\n    with:\n      safety-strategy: unsafe",
-      "fingerprint": "826511a4fae231ffbb458df6323919dd3af666f41efbe7f08d89785fee34c2d8"
-    },
-    {
       "rule": "permissions",
       "severity": "high",
       "certainty": "conditional",
@@ -2336,45 +2212,6 @@
       "span_text": "unsafe",
       "span_lines": "safety-strategy: unsafe",
       "fingerprint": "eb362c3fb4335bd706da5be8a9251914fb26db87e42c92da04f5d9e265bc8ccb"
-    },
-    {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/agent.yml"
-        },
-        "start": 567,
-        "end": 794,
-        "line": 25,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "issue_comment",
-          "issues"
-        ]
-      },
-      "detected": "the job runs on issue_comment, issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.default-token-write"
-        },
-        "eq": true
-      },
-      "key_path": "jobs.gemini",
-      "span_text": "runs-on: ubuntu-latest\nsteps:\n  - uses: google-github-actions/run-gemini-cli@v0\n    env:\n      ISSUE_TITLE: ${{ github.event.issue.title }}\n    with:\n      prompt: \"Label: ${{ github.event.issue.body }}\"",
-      "span_lines": "runs-on: ubuntu-latest\nsteps:\n  - uses: google-github-actions/run-gemini-cli@v0\n    env:\n      ISSUE_TITLE: ${{ github.event.issue.title }}\n    with:\n      prompt: \"Label: ${{ github.event.issue.body }}\"",
-      "fingerprint": "218053007041c1a53c8c8b7820592ba6810503b1778a0a61d88c257fcbf32805"
     },
     {
       "rule": "permissions",
@@ -2605,45 +2442,6 @@
       "fingerprint": "42fd2b4d03263ddb57aaa15df10dede447d0ccdd177f61699e5f0682d3e5df26"
     },
     {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/agent.yml"
-        },
-        "start": 806,
-        "end": 1054,
-        "line": 33,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "issue_comment",
-          "issues"
-        ]
-      },
-      "detected": "the job runs on issue_comment, issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.default-token-write"
-        },
-        "eq": true
-      },
-      "key_path": "jobs.bot",
-      "span_text": "runs-on: ubuntu-latest\nsteps:\n  - uses: anthropics/claude-code-action@v1\n    env:\n      COMMENT: ${{ github.event.comment.body }}\n    with:\n      allowed_bots: \"*\"\n      prompt: \"Answer: ${{ github.event.comment.body }}\"",
-      "span_lines": "runs-on: ubuntu-latest\nsteps:\n  - uses: anthropics/claude-code-action@v1\n    env:\n      COMMENT: ${{ github.event.comment.body }}\n    with:\n      allowed_bots: \"*\"\n      prompt: \"Answer: ${{ github.event.comment.body }}\"",
-      "fingerprint": "7b53d0cf13ef4dc9d2a74d6961ed8072cd8f1111bc44e35c6ab16900dd48b186"
-    },
-    {
       "rule": "permissions",
       "severity": "high",
       "certainty": "conditional",
@@ -2827,44 +2625,6 @@
       "span_text": "github.event.comment.body",
       "span_lines": "prompt: \"Answer: ${{ github.event.comment.body }}\"",
       "fingerprint": "9481b10e5ccb1f86cec7623eb811a533a42f64a954fba72296157f126b227016"
-    },
-    {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/agent.yml"
-        },
-        "start": 1068,
-        "end": 1422,
-        "line": 42,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "issues"
-        ]
-      },
-      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.default-token-write"
-        },
-        "eq": true
-      },
-      "key_path": "jobs.tools",
-      "span_text": "if: github.event_name == 'issues'\nruns-on: ubuntu-latest\nsteps:\n  - uses: anthropics/claude-code-action@v1\n    with:\n      allowed_bots: \"*\"\n      prompt: \"Triage #${{ github.event.issue.number }}\"\n      claude_args: --allowedTools \"Bash,WebFetch,Bash(gh issue edit:*)\" --append-system-prompt \"${{ github.event.issue.title }}\"",
-      "span_lines": "if: github.event_name == 'issues'\nruns-on: ubuntu-latest\nsteps:\n  - uses: anthropics/claude-code-action@v1\n    with:\n      allowed_bots: \"*\"\n      prompt: \"Triage #${{ github.event.issue.number }}\"\n      claude_args: --allowedTools \"Bash,WebFetch,Bash(gh issue edit:*)\" --append-system-prompt \"${{ github.event.issue.title }}\"",
-      "fingerprint": "f95771dd0612e313844d893c509157ecb022c06851955c8d9d3afc2f2686ff3a"
     },
     {
       "rule": "permissions",
@@ -3152,79 +2912,6 @@
       "span_text": "github.event.issue.title",
       "span_lines": "claude_args: --allowedTools \"Bash,WebFetch,Bash(gh issue edit:*)\" --append-system-prompt \"${{ github.event.issue.title }}\"",
       "fingerprint": "2712fda29b67e5358820430f58aecfbfa429794f3965c1637ab8a03af8323eab"
-    },
-    {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "confirmed",
-      "location": {
-        "file": {
-          "input": ".github/workflows/agent.yml"
-        },
-        "start": 1436,
-        "end": 1788,
-        "line": 51,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.secrets",
-        "privileged_on": [
-          "issues"
-        ],
-        "secrets": [
-          "NPM_TOKEN"
-        ]
-      },
-      "detected": "the job runs on issues, which an attacker triggers, with no approval, and reads the secrets NPM_TOKEN",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them the secrets and what they open past the repository",
-      "remedy": "move the secrets to a job that the attacker's events do not run, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "key_path": "jobs.later",
-      "span_text": "if: github.event_name == 'issues'\nruns-on: [self-hosted, linux]\nsteps:\n  - uses: anthropics/claude-code-action@v1\n    with:\n      allowed_bots: \"*\"\n      prompt: \"Fix #${{ github.event.issue.number }}\"\n      claude_args: --allowedTools Bash\n  - run: npm publish\n    env:\n      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}",
-      "span_lines": "if: github.event_name == 'issues'\nruns-on: [self-hosted, linux]\nsteps:\n  - uses: anthropics/claude-code-action@v1\n    with:\n      allowed_bots: \"*\"\n      prompt: \"Fix #${{ github.event.issue.number }}\"\n      claude_args: --allowedTools Bash\n  - run: npm publish\n    env:\n      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}",
-      "fingerprint": "244293de60070d33d7067eef0becb418ea04e8f1c43ed5301accb7f9cab95b82"
-    },
-    {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/agent.yml"
-        },
-        "start": 1436,
-        "end": 1788,
-        "line": 51,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "issues"
-        ]
-      },
-      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.default-token-write"
-        },
-        "eq": true
-      },
-      "key_path": "jobs.later",
-      "span_text": "if: github.event_name == 'issues'\nruns-on: [self-hosted, linux]\nsteps:\n  - uses: anthropics/claude-code-action@v1\n    with:\n      allowed_bots: \"*\"\n      prompt: \"Fix #${{ github.event.issue.number }}\"\n      claude_args: --allowedTools Bash\n  - run: npm publish\n    env:\n      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}",
-      "span_lines": "if: github.event_name == 'issues'\nruns-on: [self-hosted, linux]\nsteps:\n  - uses: anthropics/claude-code-action@v1\n    with:\n      allowed_bots: \"*\"\n      prompt: \"Fix #${{ github.event.issue.number }}\"\n      claude_args: --allowedTools Bash\n  - run: npm publish\n    env:\n      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}",
-      "fingerprint": "ddaa8f9184fda7bac9a44588cbd1370f07ae197bcdfb60101a71f8064a8a8315"
     },
     {
       "rule": "permissions",
@@ -3534,44 +3221,6 @@
       "fingerprint": "3597bb847a42458c1976822951a7d368d76ae0ab0a246e9b9230d1e4e172be33"
     },
     {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/agent.yml"
-        },
-        "start": 1801,
-        "end": 2094,
-        "line": 63,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "issues"
-        ]
-      },
-      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.default-token-write"
-        },
-        "eq": true
-      },
-      "key_path": "jobs.edit",
-      "span_text": "if: github.event_name == 'issues'\nruns-on: ubuntu-latest\nsteps:\n  - uses: anthropics/claude-code-action@v1\n    with:\n      allowed_bots: \"*\"\n      prompt: \"Fix #${{ github.event.issue.number }}\"\n      claude_args: --permission-mode acceptEdits\n  - run: npm test",
-      "span_lines": "if: github.event_name == 'issues'\nruns-on: ubuntu-latest\nsteps:\n  - uses: anthropics/claude-code-action@v1\n    with:\n      allowed_bots: \"*\"\n      prompt: \"Fix #${{ github.event.issue.number }}\"\n      claude_args: --permission-mode acceptEdits\n  - run: npm test",
-      "fingerprint": "8dcec58e3d5d6dc8aae538b2b9042c2c771fc795e2a12644decf7790722ddff2"
-    },
-    {
       "rule": "permissions",
       "severity": "high",
       "certainty": "conditional",
@@ -3730,44 +3379,6 @@
       "span_text": "\"*\"",
       "span_lines": "allowed_bots: \"*\"",
       "fingerprint": "4b7430d25d84052db9c33cc4a2ccf47d45ae2cfef21a94fa53c43bbadaa9ee9a"
-    },
-    {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/agent.yml"
-        },
-        "start": 2107,
-        "end": 2394,
-        "line": 73,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "issues"
-        ]
-      },
-      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.default-token-write"
-        },
-        "eq": true
-      },
-      "key_path": "jobs.auto",
-      "span_text": "if: github.event_name == 'issues'\nruns-on: ubuntu-latest\nsteps:\n  - uses: anthropics/claude-code-action@v1\n    with:\n      allowed_bots: \"*\"\n      prompt: \"Triage #${{ github.event.issue.number }}\"\n      claude_args: --permission-mode auto --allowedTools Read",
-      "span_lines": "if: github.event_name == 'issues'\nruns-on: ubuntu-latest\nsteps:\n  - uses: anthropics/claude-code-action@v1\n    with:\n      allowed_bots: \"*\"\n      prompt: \"Triage #${{ github.event.issue.number }}\"\n      claude_args: --permission-mode auto --allowedTools Read",
-      "fingerprint": "d157dd2b195360a45c15c88d686e4e03a27aadb807df8249d0261d8df8266490"
     },
     {
       "rule": "permissions",
@@ -4753,66 +4364,6 @@
       "span_text": "write",
       "span_lines": "cache-mode: write",
       "fingerprint": "93a12846d4a3bec54e27115739c9790d24a0fb31d99d887429b48e1e302974c1"
-    },
-    {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/cache.yml"
-        },
-        "start": 61,
-        "end": 516,
-        "line": 5,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "pull_request_target"
-        ]
-      },
-      "detected": "the job runs on pull_request_target, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "all": [
-          {
-            "all": [
-              {
-                "query": {
-                  "kind": "repo.environment-protected",
-                  "environment": "bench"
-                },
-                "eq": false
-              },
-              {
-                "query": {
-                  "kind": "repo.default-token-write"
-                },
-                "eq": true
-              }
-            ]
-          },
-          {
-            "query": {
-              "kind": "repo.pull-request-target-allowed",
-              "input_path": ".github/workflows/cache.yml"
-            },
-            "eq": true
-          }
-        ]
-      },
-      "key_path": "jobs.bench",
-      "span_text": "runs-on: ubuntu-latest\nenvironment: bench\nsteps:\n  - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n    with:\n      ref: ${{ github.event.pull_request.head.sha }}\n  - uses: actions/cache@v4\n    with:\n      path: dist\n      key: dist-${{ github.head_ref }}\n  - uses: actions/cache/save@v4\n    with:\n      path: ${{ github.event.pull_request.title }}\n      key: saved-${{ github.run_id }}",
-      "span_lines": "runs-on: ubuntu-latest\nenvironment: bench\nsteps:\n  - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n    with:\n      ref: ${{ github.event.pull_request.head.sha }}\n  - uses: actions/cache@v4\n    with:\n      path: dist\n      key: dist-${{ github.head_ref }}\n  - uses: actions/cache/save@v4\n    with:\n      path: ${{ github.event.pull_request.title }}\n      key: saved-${{ github.run_id }}",
-      "fingerprint": "568e6418166d1e1c6a12dcaf475da3e545917ded88a43e4fe78ad9ecad9517a7"
     },
     {
       "rule": "permissions",
@@ -6238,35 +5789,6 @@
       "fingerprint": "d2ff3a99c9aefb9001970a0158c9015be9a17594dcb1003c2d0e50a5a582c58d"
     },
     {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "inconclusive",
-      "location": {
-        "file": {
-          "input": ".github/workflows/ci.yml"
-        },
-        "start": 495,
-        "end": 540,
-        "line": 17,
-        "column": 11,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.remote-callee-unknown"
-      },
-      "detected": "the rule does not read the jobs and the steps of the reusable workflow owner/repo/.github/workflows/release.yml@main, as the linter asked the fact workflow.definition for the reusable workflow and got no answer (github: .github/workflows/release.yml of owner/repo@019216bb322ee2a2b2259739ceacae26020c46bb could not be read: HTTP 422)",
-      "consequence": "a job that an attacker's event runs, which no one approves, holds a GITHUB_TOKEN that may write or the repository's secrets: a flaw that runs the attacker's code there gives them all of it",
-      "remedy": "the rule dangerous-triggers examined the place and could not decide whether the place has the problem that the rule looks for. A person decides: look at the place and at where the value at the place comes from. When the place does not have the problem, an entry for the place in a file of acceptances (--accept; the form of the file is schema/acceptances-v0.json) makes the place no longer add 8 to the exit code",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "key_path": "jobs.call.uses",
-      "span_text": "owner/repo/.github/workflows/release.yml@main",
-      "span_lines": "uses: owner/repo/.github/workflows/release.yml@main",
-      "fingerprint": "75f41aa89d788f98f86aeefff155260fc0fc875ec41a3221576a48dc510e03df"
-    },
-    {
       "rule": "envpath-injection",
       "severity": "high",
       "certainty": "inconclusive",
@@ -6900,55 +6422,6 @@
       "fingerprint": "39a994346d918b55f003490feab379f936f8dd4a5d7bc875bc5dbcff83cf3acd"
     },
     {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/download.yml"
-        },
-        "start": 80,
-        "end": 393,
-        "line": 7,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "workflow_run"
-        ]
-      },
-      "detected": "the job runs on workflow_run, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "all": [
-          {
-            "query": {
-              "kind": "repo.environment-protected",
-              "environment": "prod"
-            },
-            "eq": false
-          },
-          {
-            "query": {
-              "kind": "repo.default-token-write"
-            },
-            "eq": true
-          }
-        ]
-      },
-      "key_path": "jobs.run",
-      "span_text": "runs-on: ubuntu-latest\nenvironment: prod\nsteps:\n  - uses: actions/download-artifact@0123456789abcdef0123456789abcdef01234567\n    with:\n      run-id: ${{ github.event.workflow_run.id }}\n      github-token: ${{ github.token }}\n      path: ${{ runner.temp }}/artifacts\n  - run: npm ci",
-      "span_lines": "runs-on: ubuntu-latest\nenvironment: prod\nsteps:\n  - uses: actions/download-artifact@0123456789abcdef0123456789abcdef01234567\n    with:\n      run-id: ${{ github.event.workflow_run.id }}\n      github-token: ${{ github.token }}\n      path: ${{ runner.temp }}/artifacts\n  - run: npm ci",
-      "fingerprint": "174823ea43d871e81a1b095c001f88d9720e79235e47fa5f6719dcdf23e7cb9e"
-    },
-    {
       "rule": "permissions",
       "severity": "high",
       "certainty": "conditional",
@@ -7136,44 +6609,6 @@
       "fingerprint": "68e8b776c43b6af08542a68867fa1363377409249a4d1f9f981f0bc1db60c952"
     },
     {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/download.yml"
-        },
-        "start": 405,
-        "end": 613,
-        "line": 17,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "workflow_run"
-        ]
-      },
-      "detected": "the job runs on workflow_run, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.default-token-write"
-        },
-        "eq": true
-      },
-      "key_path": "jobs.fix",
-      "span_text": "runs-on: ubuntu-latest\nsteps:\n  - uses: actions/download-artifact@v4\n    with:\n      run-id: ${{ github.event.workflow_run.id }}\n      github-token: ${{ github.token }}\n  - run: npm ci",
-      "span_lines": "runs-on: ubuntu-latest\nsteps:\n  - uses: actions/download-artifact@v4\n    with:\n      run-id: ${{ github.event.workflow_run.id }}\n      github-token: ${{ github.token }}\n  - run: npm ci",
-      "fingerprint": "f8fe5c8be00d7e2b13666ab4dedfd590ae38d22de66056fdf58e8494ba246820"
-    },
-    {
       "rule": "permissions",
       "severity": "high",
       "certainty": "conditional",
@@ -7317,55 +6752,6 @@
       "span_text": "github.event.workflow_run.id",
       "span_lines": "run-id: ${{ github.event.workflow_run.id }}",
       "fingerprint": "7bc35600a08c08ccf38e18006611f3da43c8db0306ccbd9eb31d338e59a51e04"
-    },
-    {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/download.yml"
-        },
-        "start": 630,
-        "end": 863,
-        "line": 25,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "workflow_run"
-        ]
-      },
-      "detected": "the job runs on workflow_run, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "all": [
-          {
-            "query": {
-              "kind": "repo.environment-protected",
-              "environment": "prod"
-            },
-            "eq": false
-          },
-          {
-            "query": {
-              "kind": "repo.default-token-write"
-            },
-            "eq": true
-          }
-        ]
-      },
-      "key_path": "jobs.approved",
-      "span_text": "runs-on: ubuntu-latest\nenvironment: prod\nsteps:\n  - uses: actions/download-artifact@v4\n    with:\n      run-id: ${{ github.event.workflow_run.id }}\n      github-token: ${{ github.token }}\n  - run: echo done",
-      "span_lines": "runs-on: ubuntu-latest\nenvironment: prod\nsteps:\n  - uses: actions/download-artifact@v4\n    with:\n      run-id: ${{ github.event.workflow_run.id }}\n      github-token: ${{ github.token }}\n  - run: echo done",
-      "fingerprint": "5310a33fca257b24616ef54625e5c7bb91fda5f187af159b8fe5a92e7e7ccc95"
     },
     {
       "rule": "permissions",
@@ -7512,55 +6898,6 @@
       "span_text": "github.event.workflow_run.id",
       "span_lines": "run-id: ${{ github.event.workflow_run.id }}",
       "fingerprint": "d44f96f291c26a2da3b399abd4a8c518ff924bdcfe3b80512ed2f6feb27ab547"
-    },
-    {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/download.yml"
-        },
-        "start": 876,
-        "end": 1187,
-        "line": 34,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "workflow_run"
-        ]
-      },
-      "detected": "the job runs on workflow_run, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "all": [
-          {
-            "query": {
-              "kind": "repo.environment-protected",
-              "environment": "prod"
-            },
-            "eq": false
-          },
-          {
-            "query": {
-              "kind": "repo.default-token-write"
-            },
-            "eq": true
-          }
-        ]
-      },
-      "key_path": "jobs.data",
-      "span_text": "runs-on: ubuntu-latest\nenvironment: prod\nsteps:\n  - uses: actions/download-artifact@0123456789abcdef0123456789abcdef01234567\n    with:\n      run-id: ${{ github.event.workflow_run.id }}\n      github-token: ${{ github.token }}\n      path: ${{ runner.temp }}/data\n  - run: echo done",
-      "span_lines": "runs-on: ubuntu-latest\nenvironment: prod\nsteps:\n  - uses: actions/download-artifact@0123456789abcdef0123456789abcdef01234567\n    with:\n      run-id: ${{ github.event.workflow_run.id }}\n      github-token: ${{ github.token }}\n      path: ${{ runner.temp }}/data\n  - run: echo done",
-      "fingerprint": "1e79f59ef742b98cb59ed9e128537950249edbb1fad3394a496c3143dbe3b089"
     },
     {
       "rule": "permissions",
@@ -7843,97 +7180,6 @@
       "fingerprint": "9c9be0243feef490a44e27e51bd15c6578c2594c6b77df06bd6e4125850c6aa5"
     },
     {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/exposed.yml"
-        },
-        "start": 31,
-        "end": 173,
-        "line": 4,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.secrets",
-        "privileged_on": [
-          "issues"
-        ],
-        "secrets": [
-          "DEPLOY_KEY"
-        ]
-      },
-      "detected": "the job runs on issues, which an attacker triggers, with no approval, and reads the secrets DEPLOY_KEY",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them the secrets and what they open past the repository",
-      "remedy": "move the secrets to a job that the attacker's events do not run, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.environment-protected",
-          "environment": "production"
-        },
-        "eq": false
-      },
-      "key_path": "jobs.deploy",
-      "span_text": "runs-on: [self-hosted, linux]\nenvironment: production\nsteps:\n  - run: ./deploy\n    env:\n      K: ${{ secrets.DEPLOY_KEY }}",
-      "span_lines": "runs-on: [self-hosted, linux]\nenvironment: production\nsteps:\n  - run: ./deploy\n    env:\n      K: ${{ secrets.DEPLOY_KEY }}",
-      "fingerprint": "831d03ba2f8e44f8bc48d0bba6537b8bb654f7849c4ddb773ef7da14462656ac"
-    },
-    {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/exposed.yml"
-        },
-        "start": 31,
-        "end": 173,
-        "line": 4,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "issues"
-        ]
-      },
-      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "all": [
-          {
-            "query": {
-              "kind": "repo.environment-protected",
-              "environment": "production"
-            },
-            "eq": false
-          },
-          {
-            "query": {
-              "kind": "repo.default-token-write"
-            },
-            "eq": true
-          }
-        ]
-      },
-      "key_path": "jobs.deploy",
-      "span_text": "runs-on: [self-hosted, linux]\nenvironment: production\nsteps:\n  - run: ./deploy\n    env:\n      K: ${{ secrets.DEPLOY_KEY }}",
-      "span_lines": "runs-on: [self-hosted, linux]\nenvironment: production\nsteps:\n  - run: ./deploy\n    env:\n      K: ${{ secrets.DEPLOY_KEY }}",
-      "fingerprint": "a24bb03d62a59d4fffb638dfdea7fcab647d1e29462268b557fabf916bb1e56c"
-    },
-    {
       "rule": "permissions",
       "severity": "high",
       "certainty": "conditional",
@@ -8142,41 +7388,6 @@
       "span_text": "$DEPLOY_TOKEN",
       "span_lines": "curl -fsS -H \"Authorization: Bearer $DEPLOY_TOKEN\" https://deploy.example.com/status",
       "fingerprint": "b5a3bf73edbebfb77bf5eb16c4996fbceca4a158f648f2df89df95e29dad1a40"
-    },
-    {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "confirmed",
-      "location": {
-        "file": {
-          "input": ".github/workflows/fork-review.yml"
-        },
-        "start": 60,
-        "end": 309,
-        "line": 5,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.secrets",
-        "privileged_on": [
-          "pull_request_review"
-        ],
-        "secrets": [
-          "DEPLOY_TOKEN"
-        ]
-      },
-      "detected": "the job runs on pull_request_review, which an attacker triggers, with no approval, and reads the secrets DEPLOY_TOKEN",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them the secrets and what they open past the repository",
-      "remedy": "move the secrets to a job that the attacker's events do not run, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "key_path": "jobs.notify",
-      "span_text": "if: github.event.pull_request.head.repo.fork\nruns-on: ubuntu-latest\nenv:\n  DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}\nsteps:\n  - run: |\n      curl -fsS -H \"Authorization: Bearer $DEPLOY_TOKEN\" https://deploy.example.com/review",
-      "span_lines": "if: github.event.pull_request.head.repo.fork\nruns-on: ubuntu-latest\nenv:\n  DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}\nsteps:\n  - run: |\n      curl -fsS -H \"Authorization: Bearer $DEPLOY_TOKEN\" https://deploy.example.com/review",
-      "fingerprint": "1249ba3c1b5f0ac6cbfe78cf19ea86e41c2c0cce05d93e3a1cbef2af88b84a95"
     },
     {
       "rule": "secret-exfiltration",
@@ -8963,48 +8174,6 @@
       "fingerprint": "394c491177c7ade01a0f21dce0930091240fa9247226a04c4968eb16929ef6fc"
     },
     {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/labeler.yml"
-        },
-        "start": 59,
-        "end": 235,
-        "line": 5,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.secrets",
-        "privileged_on": [
-          "pull_request_target"
-        ],
-        "secrets": [
-          "LABELER_PAT"
-        ]
-      },
-      "detected": "the job runs on pull_request_target, which an attacker triggers, with no approval, and reads the secrets LABELER_PAT",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them the secrets and what they open past the repository",
-      "remedy": "move the secrets to a job that the attacker's events do not run, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.pull-request-target-allowed",
-          "input_path": ".github/workflows/labeler.yml"
-        },
-        "eq": true
-      },
-      "key_path": "jobs.label",
-      "span_text": "runs-on: ubuntu-latest\nsteps:\n  - uses: actions/labeler@8558fd74291d67161a8a78ce36a881fa63b766a9 # v5.0.0\n    with:\n      repo-token: ${{ secrets.LABELER_PAT }}",
-      "span_lines": "runs-on: ubuntu-latest\nsteps:\n  - uses: actions/labeler@8558fd74291d67161a8a78ce36a881fa63b766a9 # v5.0.0\n    with:\n      repo-token: ${{ secrets.LABELER_PAT }}",
-      "fingerprint": "132405b6e964b94d6b8f94ecce470b428249e4a8edec5a21094d75aaf4cab308"
-    },
-    {
       "rule": "impostor-commit",
       "severity": "high",
       "certainty": "conditional",
@@ -9148,86 +8317,6 @@
       "span_text": "inherit",
       "span_lines": "secrets: inherit",
       "fingerprint": "7101d6ad7ce91a1f2f966c3ad527702d3b4f3bdb344779724fa4030b1f952367"
-    },
-    {
-      "rule": "dangerous-triggers",
-      "severity": "low",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/limited-write.yml"
-        },
-        "start": 60,
-        "end": 143,
-        "line": 5,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.limited-token-write",
-        "privileged_on": [
-          "issues"
-        ],
-        "write_scopes": [
-          "issues"
-        ]
-      },
-      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write issues",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that writes those scopes: it can comment, label and close, or report a commit status or a check run, as github-actions[bot]; it cannot push or release",
-      "remedy": "keep the attacker's code and the values the attacker writes out of the job, take out a scope that the job does not need, or have a person approve the job with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.environment-protected",
-          "environment": "production"
-        },
-        "eq": false
-      },
-      "key_path": "jobs.triage",
-      "span_text": "runs-on: ubuntu-latest\nenvironment: production\nsteps:\n  - run: ./triage",
-      "span_lines": "runs-on: ubuntu-latest\nenvironment: production\nsteps:\n  - run: ./triage",
-      "fingerprint": "520b00ab372117851b2e1f6e1280a884e06e9f874db5c7a01106e20e6ce83594"
-    },
-    {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/outputs.yml"
-        },
-        "start": 36,
-        "end": 572,
-        "line": 4,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "issues"
-        ]
-      },
-      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.default-token-write"
-        },
-        "eq": true
-      },
-      "key_path": "jobs.o",
-      "span_text": "runs-on: ubuntu-latest\nsteps:\n  - env:\n      BODY: ${{ github.event.issue.body }}\n    run: |\n      echo \"body=$BODY\" >> \"$GITHUB_OUTPUT\"\n      echo \"title=${{ github.event.issue.title }}\" >> \"$GITHUB_ENV\"\n      jq -r . <<< \"$BODY\" >> \"$GITHUB_OUTPUT\"\n      echo \"$BODY/bin\" >> \"$GITHUB_PATH\"\n  - env:\n      PAGE: ${{ github.event.pages[0].title }}\n    run: |\n      echo \"page=$PAGE\" >> \"$GITHUB_OUTPUT\"\n      echo \"page=$PAGE\" >> \"$GITHUB_ENV\"\n      echo \"$PAGE\" >> \"$GITHUB_PATH\"",
-      "span_lines": "runs-on: ubuntu-latest\nsteps:\n  - env:\n      BODY: ${{ github.event.issue.body }}\n    run: |\n      echo \"body=$BODY\" >> \"$GITHUB_OUTPUT\"\n      echo \"title=${{ github.event.issue.title }}\" >> \"$GITHUB_ENV\"\n      jq -r . <<< \"$BODY\" >> \"$GITHUB_OUTPUT\"\n      echo \"$BODY/bin\" >> \"$GITHUB_PATH\"\n  - env:\n      PAGE: ${{ github.event.pages[0].title }}\n    run: |\n      echo \"page=$PAGE\" >> \"$GITHUB_OUTPUT\"\n      echo \"page=$PAGE\" >> \"$GITHUB_ENV\"\n      echo \"$PAGE\" >> \"$GITHUB_PATH\"",
-      "fingerprint": "c44a5800e7bce233e05cbadfdf1fc8e5f537cd63b937c47fa6605cfcfa0e37bb"
     },
     {
       "rule": "permissions",
@@ -9736,66 +8825,6 @@
       "fingerprint": "5e4faaa9c1a67dd61a224940924198703cad7beb6bf06ae93e1b7de9533eb2c4"
     },
     {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/pwn.yml"
-        },
-        "start": 42,
-        "end": 272,
-        "line": 4,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "pull_request_target"
-        ]
-      },
-      "detected": "the job runs on pull_request_target, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "all": [
-          {
-            "all": [
-              {
-                "query": {
-                  "kind": "repo.environment-protected",
-                  "environment": "preview"
-                },
-                "eq": false
-              },
-              {
-                "query": {
-                  "kind": "repo.default-token-write"
-                },
-                "eq": true
-              }
-            ]
-          },
-          {
-            "query": {
-              "kind": "repo.pull-request-target-allowed",
-              "input_path": ".github/workflows/pwn.yml"
-            },
-            "eq": true
-          }
-        ]
-      },
-      "key_path": "jobs.test",
-      "span_text": "runs-on: ubuntu-latest\nenvironment: preview\nsteps:\n  - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n    with:\n      ref: ${{ github.event.pull_request.head.sha }}\n  - run: npm ci",
-      "span_lines": "runs-on: ubuntu-latest\nenvironment: preview\nsteps:\n  - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n    with:\n      ref: ${{ github.event.pull_request.head.sha }}\n  - run: npm ci",
-      "fingerprint": "525edf9e72f8c5d5c4a19e0c04c6df41ce5ee7775d1dfdeae548b7f30966d154"
-    },
-    {
       "rule": "permissions",
       "severity": "high",
       "certainty": "conditional",
@@ -9976,66 +9005,6 @@
       "span_text": "github.event.pull_request.head.sha",
       "span_lines": "ref: ${{ github.event.pull_request.head.sha }}",
       "fingerprint": "9209f5ce1a8ca94f997b4e51efa03a08db86fe1694ddadc77c41180c96884f56"
-    },
-    {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/pwn.yml"
-        },
-        "start": 285,
-        "end": 593,
-        "line": 12,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "pull_request_target"
-        ]
-      },
-      "detected": "the job runs on pull_request_target, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "all": [
-          {
-            "all": [
-              {
-                "query": {
-                  "kind": "repo.environment-protected",
-                  "environment": "preview"
-                },
-                "eq": false
-              },
-              {
-                "query": {
-                  "kind": "repo.default-token-write"
-                },
-                "eq": true
-              }
-            ]
-          },
-          {
-            "query": {
-              "kind": "repo.pull-request-target-allowed",
-              "input_path": ".github/workflows/pwn.yml"
-            },
-            "eq": true
-          }
-        ]
-      },
-      "key_path": "jobs.diff",
-      "span_text": "runs-on: ubuntu-latest\nenvironment: preview\nsteps:\n  - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n    with:\n      ref: ${{ github.event.pull_request.head.sha }}\n      path: pr\n  - uses: actions/upload-artifact@v4\n    with:\n      path: pr/dist",
-      "span_lines": "runs-on: ubuntu-latest\nenvironment: preview\nsteps:\n  - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n    with:\n      ref: ${{ github.event.pull_request.head.sha }}\n      path: pr\n  - uses: actions/upload-artifact@v4\n    with:\n      path: pr/dist",
-      "fingerprint": "4a1d2d75394d323fd2feed2408b0c6edb0f2283feee7f5ae531e61a5556a4e99"
     },
     {
       "rule": "permissions",
@@ -10245,66 +9214,6 @@
       "span_text": "v4",
       "span_lines": "- uses: actions/upload-artifact@v4",
       "fingerprint": "f6412650d490427200bbbe23b22a0b8e15f745c7def72159fc657d4aff46122c"
-    },
-    {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/pwn.yml"
-        },
-        "start": 608,
-        "end": 913,
-        "line": 23,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "pull_request_target"
-        ]
-      },
-      "detected": "the job runs on pull_request_target, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "all": [
-          {
-            "all": [
-              {
-                "query": {
-                  "kind": "repo.environment-protected",
-                  "environment": "preview"
-                },
-                "eq": false
-              },
-              {
-                "query": {
-                  "kind": "repo.default-token-write"
-                },
-                "eq": true
-              }
-            ]
-          },
-          {
-            "query": {
-              "kind": "repo.pull-request-target-allowed",
-              "input_path": ".github/workflows/pwn.yml"
-            },
-            "eq": true
-          }
-        ]
-      },
-      "key_path": "jobs.deploy",
-      "span_text": "runs-on: ubuntu-latest\nenvironment: preview\nsteps:\n  - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n    with:\n      repository: ${{ github.event.pull_request.head.repo.full_name }}\n      ref: ${{ github.event.pull_request.head.ref }}\n  - run: npm ci",
-      "span_lines": "runs-on: ubuntu-latest\nenvironment: preview\nsteps:\n  - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n    with:\n      repository: ${{ github.event.pull_request.head.repo.full_name }}\n      ref: ${{ github.event.pull_request.head.ref }}\n  - run: npm ci",
-      "fingerprint": "4e0108e94a731200c21c928b7b2eb919d79f24b85b1cc445cc6929096f290a84"
     },
     {
       "rule": "permissions",
@@ -10873,41 +9782,6 @@
         "APP_PRIVATE_KEY",
         "SSH_PRIVATE_KEY"
       ]
-    },
-    {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "confirmed",
-      "location": {
-        "file": {
-          "input": ".github/workflows/request.yml"
-        },
-        "start": 64,
-        "end": 802,
-        "line": 5,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.secrets",
-        "privileged_on": [
-          "issue_comment"
-        ],
-        "secrets": [
-          "DEPLOY_TOKEN"
-        ]
-      },
-      "detected": "the job runs on issue_comment, which an attacker triggers, with no approval, and reads the secrets DEPLOY_TOKEN",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them the secrets and what they open past the repository",
-      "remedy": "move the secrets to a job that the attacker's events do not run, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "key_path": "jobs.status",
-      "span_text": "runs-on: ubuntu-latest\nenv:\n  DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}\nsteps:\n  - env:\n      BODY: ${{ github.event.comment.body }}\n      PAGE: ${{ github.event.pages[0].title }}\n    run: |\n      curl -fsS -H \"Authorization: Bearer $DEPLOY_TOKEN\" \"https://$BODY/status\"\n      curl -fsS -H \"Authorization: Bearer $DEPLOY_TOKEN\" \"https://$PAGE/status\"\n      curl -fsS -H \"Authorization: Bearer $DEPLOY_TOKEN\" https://deploy.example.com/status\n  - uses: octokit/request-action@dad4362715b7fb2ddedf9772c8670824af564f0d\n    env:\n      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n    with:\n      route: ${{ github.event.comment.body }}\n      url: ${{ github.event.pages[0].title }}",
-      "span_lines": "runs-on: ubuntu-latest\nenv:\n  DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}\nsteps:\n  - env:\n      BODY: ${{ github.event.comment.body }}\n      PAGE: ${{ github.event.pages[0].title }}\n    run: |\n      curl -fsS -H \"Authorization: Bearer $DEPLOY_TOKEN\" \"https://$BODY/status\"\n      curl -fsS -H \"Authorization: Bearer $DEPLOY_TOKEN\" \"https://$PAGE/status\"\n      curl -fsS -H \"Authorization: Bearer $DEPLOY_TOKEN\" https://deploy.example.com/status\n  - uses: octokit/request-action@dad4362715b7fb2ddedf9772c8670824af564f0d\n    env:\n      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n    with:\n      route: ${{ github.event.comment.body }}\n      url: ${{ github.event.pages[0].title }}",
-      "fingerprint": "9a97cf9dd96dc68caa91b1f8f183d441c0e976eabcdea1314c0acf86bcbd87c9"
     },
     {
       "rule": "request-forgery",
@@ -11696,44 +10570,6 @@
       "fingerprint": "b1c1049b54c6b900b9332d71cbe46f33e2ddcb4770dc89944467837447c038cf"
     },
     {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/triage.yml"
-        },
-        "start": 31,
-        "end": 225,
-        "line": 4,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "issues"
-        ]
-      },
-      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.default-token-write"
-        },
-        "eq": true
-      },
-      "key_path": "jobs.triage",
-      "span_text": "runs-on: ubuntu-latest\nsteps:\n  - id: label\n    run: echo \"title=${{ github.event.issue.title }}\"\n  - run: echo '${{ github.event.issue.body }}' \"${{ steps.label.outputs.name }}\"",
-      "span_lines": "runs-on: ubuntu-latest\nsteps:\n  - id: label\n    run: echo \"title=${{ github.event.issue.title }}\"\n  - run: echo '${{ github.event.issue.body }}' \"${{ steps.label.outputs.name }}\"",
-      "fingerprint": "b201c7526386357159cb2336443bef6b43ccb6b5c1876b4fe189c2c52933b324"
-    },
-    {
       "rule": "permissions",
       "severity": "high",
       "certainty": "conditional",
@@ -11923,44 +10759,6 @@
       "span_text": "steps.label.outputs.name",
       "span_lines": "- run: echo '${{ github.event.issue.body }}' \"${{ steps.label.outputs.name }}\"",
       "fingerprint": "12efdf453846f8ce71e9149464b796487f7eff3aa5ac038592a502e6f5958ecf"
-    },
-    {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/unsecure.yml"
-        },
-        "start": 41,
-        "end": 390,
-        "line": 4,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "issues"
-        ]
-      },
-      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.default-token-write"
-        },
-        "eq": true
-      },
-      "key_path": "jobs.notify",
-      "span_text": "runs-on: ubuntu-latest\nenv:\n  ACTIONS_ALLOW_UNSECURE_COMMANDS: true\nsteps:\n  - run: echo \"$TITLE\"\n    env:\n      TITLE: ${{ github.event.issue.title }}\n  - run: echo \"${{ github.event.pages[0].title }}\"\n  - run: echo \"$NAME\"\n    env:\n      NAME: ${{ github.event.pages[0].page_name }}\n  - run: ./notify.sh",
-      "span_lines": "runs-on: ubuntu-latest\nenv:\n  ACTIONS_ALLOW_UNSECURE_COMMANDS: true\nsteps:\n  - run: echo \"$TITLE\"\n    env:\n      TITLE: ${{ github.event.issue.title }}\n  - run: echo \"${{ github.event.pages[0].title }}\"\n  - run: echo \"$NAME\"\n    env:\n      NAME: ${{ github.event.pages[0].page_name }}\n  - run: ./notify.sh",
-      "fingerprint": "7e15ebcb38c5ff785f7eaf00905fb03f5d225eadcd5c217970165987d7886d7e"
     },
     {
       "rule": "permissions",
@@ -12473,44 +11271,6 @@
       "fingerprint": "2c0aa4b55aeda08df7a4403b3f7670b33a6132d6c349640b288314e3c235cdd5"
     },
     {
-      "rule": "dangerous-triggers",
-      "severity": "high",
-      "certainty": "conditional",
-      "location": {
-        "file": {
-          "input": ".github/workflows/wiki.yml"
-        },
-        "start": 36,
-        "end": 233,
-        "line": 4,
-        "column": 5,
-        "exact": true,
-        "via": []
-      },
-      "args": {
-        "kind_id": "dangerous-triggers.token-write",
-        "privileged_on": [
-          "issues"
-        ]
-      },
-      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
-      "related": [],
-      "evidence": [],
-      "call_paths": [],
-      "condition": {
-        "query": {
-          "kind": "repo.default-token-write"
-        },
-        "eq": true
-      },
-      "key_path": "jobs.w",
-      "span_text": "runs-on: ubuntu-latest\nsteps:\n  - run: echo \"${{ github.event.pages[0].title }}\" \"${{ github.event.issue.title }}\"\n  - shell: pwsh\n    run: echo \"${{ github.event.pages[0].title }}\"",
-      "span_lines": "runs-on: ubuntu-latest\nsteps:\n  - run: echo \"${{ github.event.pages[0].title }}\" \"${{ github.event.issue.title }}\"\n  - shell: pwsh\n    run: echo \"${{ github.event.pages[0].title }}\"",
-      "fingerprint": "ef9c240f2b205f204fa38162036508b10da01bd322453c83d38d49850bce2ea5"
-    },
-    {
       "rule": "permissions",
       "severity": "high",
       "certainty": "conditional",
@@ -12735,6 +11495,7 @@
     "archived-uses",
     "cache-bloat",
     "cond",
+    "dangerous-triggers",
     "dependabot-github-actions",
     "dependency-review-settings",
     "deprecated-commands",
@@ -13489,6 +12250,36 @@
       "fingerprint": "00555ccca4ecd845c69ab36028bef45209a3a48df7a18b9a2d99160b27ee24d4"
     },
     {
+      "rule": "dangerous-triggers",
+      "certainty": "confirmed",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent-pinned.yml"
+        },
+        "start": 876,
+        "end": 1238,
+        "line": 26,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.secrets",
+        "privileged_on": [
+          "pull_request_target"
+        ],
+        "secrets": [
+          "NPM_TOKEN"
+        ]
+      },
+      "detected": "the job runs on pull_request_target, which an attacker triggers, with no approval, and reads the secrets NPM_TOKEN",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them the secrets and what they open past the repository",
+      "remedy": "move the secrets to a job that the attacker's events do not run, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "fingerprint": "d1974397e4cea810750cda415054b29e9a8a655ab38f62abd4887e31348473e3"
+    },
+    {
       "rule": "archived-uses",
       "certainty": "conditional",
       "location": {
@@ -13825,6 +12616,40 @@
       "fingerprint": "623b7280c5a9745751c86b18f8eb71034739ee39eafa920354147f749ceb97fd"
     },
     {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent.yml"
+        },
+        "start": 92,
+        "end": 420,
+        "line": 8,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "issue_comment",
+          "issues"
+        ]
+      },
+      "detected": "the job runs on issue_comment, issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.default-token-write"
+        },
+        "eq": true
+      },
+      "fingerprint": "b39832aa2db2d13d174da522f19910bbfbc81de3168bf150a309f7331ecfab35"
+    },
+    {
       "rule": "allowed-actions",
       "certainty": "confirmed",
       "location": {
@@ -14123,6 +12948,40 @@
       "fingerprint": "396f0fe5e47d431d26f5ee09e56a7f800bfd04048d6213f2997c73a03657419d"
     },
     {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent.yml"
+        },
+        "start": 434,
+        "end": 552,
+        "line": 19,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "issue_comment",
+          "issues"
+        ]
+      },
+      "detected": "the job runs on issue_comment, issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.default-token-write"
+        },
+        "eq": true
+      },
+      "fingerprint": "826511a4fae231ffbb458df6323919dd3af666f41efbe7f08d89785fee34c2d8"
+    },
+    {
       "rule": "allowed-actions",
       "certainty": "confirmed",
       "location": {
@@ -14274,6 +13133,40 @@
       "related": [],
       "evidence": [],
       "fingerprint": "64b770361d656737c96de1afe2935bcd4e88f2d247921301456955c8b4d0ef74"
+    },
+    {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent.yml"
+        },
+        "start": 567,
+        "end": 794,
+        "line": 25,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "issue_comment",
+          "issues"
+        ]
+      },
+      "detected": "the job runs on issue_comment, issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.default-token-write"
+        },
+        "eq": true
+      },
+      "fingerprint": "218053007041c1a53c8c8b7820592ba6810503b1778a0a61d88c257fcbf32805"
     },
     {
       "rule": "allowed-actions",
@@ -14429,6 +13322,40 @@
       "fingerprint": "a28b1bfa049bfdb40820240f020da618272e506262a9fc85ebabbadaa54af0ee"
     },
     {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent.yml"
+        },
+        "start": 806,
+        "end": 1054,
+        "line": 33,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "issue_comment",
+          "issues"
+        ]
+      },
+      "detected": "the job runs on issue_comment, issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.default-token-write"
+        },
+        "eq": true
+      },
+      "fingerprint": "7b53d0cf13ef4dc9d2a74d6961ed8072cd8f1111bc44e35c6ab16900dd48b186"
+    },
+    {
       "rule": "allowed-actions",
       "certainty": "confirmed",
       "location": {
@@ -14580,6 +13507,39 @@
       "related": [],
       "evidence": [],
       "fingerprint": "9b97639591cdeaa57e23e4838e67d2038d5ccb123033602eedb3fdb54d4176f5"
+    },
+    {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent.yml"
+        },
+        "start": 1068,
+        "end": 1422,
+        "line": 42,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "issues"
+        ]
+      },
+      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.default-token-write"
+        },
+        "eq": true
+      },
+      "fingerprint": "f95771dd0612e313844d893c509157ecb022c06851955c8d9d3afc2f2686ff3a"
     },
     {
       "rule": "allowed-actions",
@@ -14735,6 +13695,69 @@
       "fingerprint": "3865ec242372b704853d44eb4d4f6b4dfba936b2302f9fbb0c9f2834ada95272"
     },
     {
+      "rule": "dangerous-triggers",
+      "certainty": "confirmed",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent.yml"
+        },
+        "start": 1436,
+        "end": 1788,
+        "line": 51,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.secrets",
+        "privileged_on": [
+          "issues"
+        ],
+        "secrets": [
+          "NPM_TOKEN"
+        ]
+      },
+      "detected": "the job runs on issues, which an attacker triggers, with no approval, and reads the secrets NPM_TOKEN",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them the secrets and what they open past the repository",
+      "remedy": "move the secrets to a job that the attacker's events do not run, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "fingerprint": "244293de60070d33d7067eef0becb418ea04e8f1c43ed5301accb7f9cab95b82"
+    },
+    {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent.yml"
+        },
+        "start": 1436,
+        "end": 1788,
+        "line": 51,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "issues"
+        ]
+      },
+      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.default-token-write"
+        },
+        "eq": true
+      },
+      "fingerprint": "ddaa8f9184fda7bac9a44588cbd1370f07ae197bcdfb60101a71f8064a8a8315"
+    },
+    {
       "rule": "allowed-actions",
       "certainty": "confirmed",
       "location": {
@@ -14888,6 +13911,39 @@
       "fingerprint": "dd01f19855f96900042893f7e9843807b37c5a8ee0708323c0010d7883da2853"
     },
     {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent.yml"
+        },
+        "start": 1801,
+        "end": 2094,
+        "line": 63,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "issues"
+        ]
+      },
+      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.default-token-write"
+        },
+        "eq": true
+      },
+      "fingerprint": "8dcec58e3d5d6dc8aae538b2b9042c2c771fc795e2a12644decf7790722ddff2"
+    },
+    {
       "rule": "allowed-actions",
       "certainty": "confirmed",
       "location": {
@@ -15039,6 +14095,39 @@
       "related": [],
       "evidence": [],
       "fingerprint": "309b8c4f43d25a90aa4299a2ef51641beb970562c8d567917df3da0f06521d03"
+    },
+    {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/agent.yml"
+        },
+        "start": 2107,
+        "end": 2394,
+        "line": 73,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "issues"
+        ]
+      },
+      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.default-token-write"
+        },
+        "eq": true
+      },
+      "fingerprint": "d157dd2b195360a45c15c88d686e4e03a27aadb807df8249d0261d8df8266490"
     },
     {
       "rule": "allowed-actions",
@@ -16181,6 +15270,50 @@
       "related": [],
       "evidence": [],
       "fingerprint": "2207eb286bbc9a6ca7ed2b210dc6d6a20c6993952c0bb284333e5289b198055b"
+    },
+    {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/cache.yml"
+        },
+        "start": 61,
+        "end": 516,
+        "line": 5,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "pull_request_target"
+        ]
+      },
+      "detected": "the job runs on pull_request_target, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "all": [
+          {
+            "query": {
+              "kind": "repo.environment-protected",
+              "environment": "bench"
+            },
+            "eq": false
+          },
+          {
+            "query": {
+              "kind": "repo.default-token-write"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "fingerprint": "568e6418166d1e1c6a12dcaf475da3e545917ded88a43e4fe78ad9ecad9517a7"
     },
     {
       "rule": "archived-uses",
@@ -17584,6 +16717,50 @@
       "fingerprint": "ccbc7bcf55a2df4db8c6bccfd809778d415262531a9352618e8bd740c7fb0a21"
     },
     {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/download.yml"
+        },
+        "start": 80,
+        "end": 393,
+        "line": 7,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "workflow_run"
+        ]
+      },
+      "detected": "the job runs on workflow_run, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "all": [
+          {
+            "query": {
+              "kind": "repo.environment-protected",
+              "environment": "prod"
+            },
+            "eq": false
+          },
+          {
+            "query": {
+              "kind": "repo.default-token-write"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "fingerprint": "174823ea43d871e81a1b095c001f88d9720e79235e47fa5f6719dcdf23e7cb9e"
+    },
+    {
       "rule": "archived-uses",
       "certainty": "conditional",
       "location": {
@@ -17846,6 +17023,39 @@
       "fingerprint": "ebd9971958631b3907e3bdb6ce3877d1a7fbf885d6c4572f510351271ab6c2c5"
     },
     {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/download.yml"
+        },
+        "start": 405,
+        "end": 613,
+        "line": 17,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "workflow_run"
+        ]
+      },
+      "detected": "the job runs on workflow_run, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.default-token-write"
+        },
+        "eq": true
+      },
+      "fingerprint": "f8fe5c8be00d7e2b13666ab4dedfd590ae38d22de66056fdf58e8494ba246820"
+    },
+    {
       "rule": "allowed-actions",
       "certainty": "confirmed",
       "location": {
@@ -17997,6 +17207,50 @@
       "related": [],
       "evidence": [],
       "fingerprint": "8470a26887335d9506173df0bf3f28677efdc3c674791e3c85454262069dc89a"
+    },
+    {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/download.yml"
+        },
+        "start": 630,
+        "end": 863,
+        "line": 25,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "workflow_run"
+        ]
+      },
+      "detected": "the job runs on workflow_run, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "all": [
+          {
+            "query": {
+              "kind": "repo.environment-protected",
+              "environment": "prod"
+            },
+            "eq": false
+          },
+          {
+            "query": {
+              "kind": "repo.default-token-write"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "fingerprint": "5310a33fca257b24616ef54625e5c7bb91fda5f187af159b8fe5a92e7e7ccc95"
     },
     {
       "rule": "allowed-actions",
@@ -18152,6 +17406,50 @@
       "fingerprint": "da5cacac68ed64bbd2027f64539631b1e27d98b66860bd40aa620296983e285f"
     },
     {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/download.yml"
+        },
+        "start": 876,
+        "end": 1187,
+        "line": 34,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "workflow_run"
+        ]
+      },
+      "detected": "the job runs on workflow_run, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "all": [
+          {
+            "query": {
+              "kind": "repo.environment-protected",
+              "environment": "prod"
+            },
+            "eq": false
+          },
+          {
+            "query": {
+              "kind": "repo.default-token-write"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "fingerprint": "1e79f59ef742b98cb59ed9e128537950249edbb1fad3394a496c3143dbe3b089"
+    },
+    {
       "rule": "archived-uses",
       "certainty": "conditional",
       "location": {
@@ -18287,6 +17585,87 @@
       "related": [],
       "evidence": [],
       "fingerprint": "72046d9a9d01d3bbba044ffe7509e5732c6f4bd81ab6ae5685e6fec57351c826"
+    },
+    {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/exposed.yml"
+        },
+        "start": 31,
+        "end": 173,
+        "line": 4,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.secrets",
+        "privileged_on": [
+          "issues"
+        ],
+        "secrets": [
+          "DEPLOY_KEY"
+        ]
+      },
+      "detected": "the job runs on issues, which an attacker triggers, with no approval, and reads the secrets DEPLOY_KEY",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them the secrets and what they open past the repository",
+      "remedy": "move the secrets to a job that the attacker's events do not run, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.environment-protected",
+          "environment": "production"
+        },
+        "eq": false
+      },
+      "fingerprint": "831d03ba2f8e44f8bc48d0bba6537b8bb654f7849c4ddb773ef7da14462656ac"
+    },
+    {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/exposed.yml"
+        },
+        "start": 31,
+        "end": 173,
+        "line": 4,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "issues"
+        ]
+      },
+      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "all": [
+          {
+            "query": {
+              "kind": "repo.environment-protected",
+              "environment": "production"
+            },
+            "eq": false
+          },
+          {
+            "query": {
+              "kind": "repo.default-token-write"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "fingerprint": "a24bb03d62a59d4fffb638dfdea7fcab647d1e29462268b557fabf916bb1e56c"
     },
     {
       "rule": "expression",
@@ -18511,6 +17890,36 @@
       "related": [],
       "evidence": [],
       "fingerprint": "47e2df269f41613a2ef51fc2bf42597f0ef215baf7daf38fd9ac4e315f356274"
+    },
+    {
+      "rule": "dangerous-triggers",
+      "certainty": "confirmed",
+      "location": {
+        "file": {
+          "input": ".github/workflows/fork-review.yml"
+        },
+        "start": 60,
+        "end": 309,
+        "line": 5,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.secrets",
+        "privileged_on": [
+          "pull_request_review"
+        ],
+        "secrets": [
+          "DEPLOY_TOKEN"
+        ]
+      },
+      "detected": "the job runs on pull_request_review, which an attacker triggers, with no approval, and reads the secrets DEPLOY_TOKEN",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them the secrets and what they open past the repository",
+      "remedy": "move the secrets to a job that the attacker's events do not run, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "fingerprint": "1249ba3c1b5f0ac6cbfe78cf19ea86e41c2c0cce05d93e3a1cbef2af88b84a95"
     },
     {
       "rule": "missing-timeout-minutes",
@@ -19047,6 +18456,36 @@
       "fingerprint": "435ace38ed5277e80f634a2a43b13e6af1ca7c453034c82805f93a1253607064"
     },
     {
+      "rule": "dangerous-triggers",
+      "certainty": "confirmed",
+      "location": {
+        "file": {
+          "input": ".github/workflows/labeler.yml"
+        },
+        "start": 59,
+        "end": 235,
+        "line": 5,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.secrets",
+        "privileged_on": [
+          "pull_request_target"
+        ],
+        "secrets": [
+          "LABELER_PAT"
+        ]
+      },
+      "detected": "the job runs on pull_request_target, which an attacker triggers, with no approval, and reads the secrets LABELER_PAT",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them the secrets and what they open past the repository",
+      "remedy": "move the secrets to a job that the attacker's events do not run, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "fingerprint": "132405b6e964b94d6b8f94ecce470b428249e4a8edec5a21094d75aaf4cab308"
+    },
+    {
       "rule": "archived-uses",
       "certainty": "conditional",
       "location": {
@@ -19355,6 +18794,43 @@
       "fingerprint": "710712f019c75c54f70b56699f337913136e72a95ba9fcf0e31d5921f9404452"
     },
     {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/limited-write.yml"
+        },
+        "start": 60,
+        "end": 143,
+        "line": 5,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.limited-token-write",
+        "privileged_on": [
+          "issues"
+        ],
+        "write_scopes": [
+          "issues"
+        ]
+      },
+      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write issues",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that writes those scopes: it can comment, label and close, or report a commit status or a check run, as github-actions[bot]; it cannot push or release",
+      "remedy": "keep the attacker's code and the values the attacker writes out of the job, take out a scope that the job does not need, or have a person approve the job with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.environment-protected",
+          "environment": "production"
+        },
+        "eq": false
+      },
+      "fingerprint": "520b00ab372117851b2e1f6e1280a884e06e9f874db5c7a01106e20e6ce83594"
+    },
+    {
       "rule": "missing-timeout-minutes",
       "certainty": "confirmed",
       "location": {
@@ -19380,6 +18856,39 @@
       "fingerprint": "10833a06fc571bed5148570e95a970f42e576b3df66e27a03743a7a3188cb2d6"
     },
     {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/outputs.yml"
+        },
+        "start": 36,
+        "end": 572,
+        "line": 4,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "issues"
+        ]
+      },
+      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.default-token-write"
+        },
+        "eq": true
+      },
+      "fingerprint": "c44a5800e7bce233e05cbadfdf1fc8e5f537cd63b937c47fa6605cfcfa0e37bb"
+    },
+    {
       "rule": "missing-timeout-minutes",
       "certainty": "confirmed",
       "location": {
@@ -19403,6 +18912,50 @@
       "related": [],
       "evidence": [],
       "fingerprint": "32a857b9413d9da954936d60da4c7dfc531997d3621a3b06b2f770aae56a0bc1"
+    },
+    {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/pwn.yml"
+        },
+        "start": 42,
+        "end": 272,
+        "line": 4,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "pull_request_target"
+        ]
+      },
+      "detected": "the job runs on pull_request_target, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "all": [
+          {
+            "query": {
+              "kind": "repo.environment-protected",
+              "environment": "preview"
+            },
+            "eq": false
+          },
+          {
+            "query": {
+              "kind": "repo.default-token-write"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "fingerprint": "525edf9e72f8c5d5c4a19e0c04c6df41ce5ee7775d1dfdeae548b7f30966d154"
     },
     {
       "rule": "archived-uses",
@@ -19604,6 +19157,50 @@
       "related": [],
       "evidence": [],
       "fingerprint": "93fb0b38664c58bb5aace3e68c05c0c8aa782e7638f3fab760ad277ea06e20ca"
+    },
+    {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/pwn.yml"
+        },
+        "start": 285,
+        "end": 593,
+        "line": 12,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "pull_request_target"
+        ]
+      },
+      "detected": "the job runs on pull_request_target, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "all": [
+          {
+            "query": {
+              "kind": "repo.environment-protected",
+              "environment": "preview"
+            },
+            "eq": false
+          },
+          {
+            "query": {
+              "kind": "repo.default-token-write"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "fingerprint": "4a1d2d75394d323fd2feed2408b0c6edb0f2283feee7f5ae531e61a5556a4e99"
     },
     {
       "rule": "archived-uses",
@@ -19844,6 +19441,50 @@
       "related": [],
       "evidence": [],
       "fingerprint": "d01878982130cf2af8ae5a98d3f113ffd590e4d2d074eb5c401234722a94c6e0"
+    },
+    {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/pwn.yml"
+        },
+        "start": 608,
+        "end": 913,
+        "line": 23,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "pull_request_target"
+        ]
+      },
+      "detected": "the job runs on pull_request_target, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "all": [
+          {
+            "query": {
+              "kind": "repo.environment-protected",
+              "environment": "preview"
+            },
+            "eq": false
+          },
+          {
+            "query": {
+              "kind": "repo.default-token-write"
+            },
+            "eq": true
+          }
+        ]
+      },
+      "fingerprint": "4e0108e94a731200c21c928b7b2eb919d79f24b85b1cc445cc6929096f290a84"
     },
     {
       "rule": "archived-uses",
@@ -21551,6 +21192,36 @@
       "fingerprint": "df91349e17f735a5ef6265ca464c1ea7ce6fa289e9ee8613707fd10e40f9d239"
     },
     {
+      "rule": "dangerous-triggers",
+      "certainty": "confirmed",
+      "location": {
+        "file": {
+          "input": ".github/workflows/request.yml"
+        },
+        "start": 64,
+        "end": 802,
+        "line": 5,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.secrets",
+        "privileged_on": [
+          "issue_comment"
+        ],
+        "secrets": [
+          "DEPLOY_TOKEN"
+        ]
+      },
+      "detected": "the job runs on issue_comment, which an attacker triggers, with no approval, and reads the secrets DEPLOY_TOKEN",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them the secrets and what they open past the repository",
+      "remedy": "move the secrets to a job that the attacker's events do not run, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "fingerprint": "9a97cf9dd96dc68caa91b1f8f183d441c0e976eabcdea1314c0acf86bcbd87c9"
+    },
+    {
       "rule": "archived-uses",
       "certainty": "conditional",
       "location": {
@@ -21805,6 +21476,39 @@
       "fingerprint": "2e8cb05d2b0e461b206582428283f03d39caa8bedf4ef30df0da9a84efecc438"
     },
     {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/triage.yml"
+        },
+        "start": 31,
+        "end": 225,
+        "line": 4,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "issues"
+        ]
+      },
+      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.default-token-write"
+        },
+        "eq": true
+      },
+      "fingerprint": "b201c7526386357159cb2336443bef6b43ccb6b5c1876b4fe189c2c52933b324"
+    },
+    {
       "rule": "missing-timeout-minutes",
       "certainty": "confirmed",
       "location": {
@@ -21828,6 +21532,39 @@
       "related": [],
       "evidence": [],
       "fingerprint": "c1dedd24c1baef5bc6c4374ae559a8eaca44da6da2c64438f793d40347a6b34e"
+    },
+    {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/unsecure.yml"
+        },
+        "start": 41,
+        "end": 390,
+        "line": 4,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "issues"
+        ]
+      },
+      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.default-token-write"
+        },
+        "eq": true
+      },
+      "fingerprint": "7e15ebcb38c5ff785f7eaf00905fb03f5d225eadcd5c217970165987d7886d7e"
     },
     {
       "rule": "unset-configuration-variable",
@@ -22565,6 +22302,39 @@
       "related": [],
       "evidence": [],
       "fingerprint": "b8be9e4d85ac89d420b04071d7a7eb83a04a2a7deabf010cac5ba60544e6b5d1"
+    },
+    {
+      "rule": "dangerous-triggers",
+      "certainty": "conditional",
+      "location": {
+        "file": {
+          "input": ".github/workflows/wiki.yml"
+        },
+        "start": 36,
+        "end": 233,
+        "line": 4,
+        "column": 5,
+        "exact": true,
+        "via": []
+      },
+      "args": {
+        "kind_id": "dangerous-triggers.token-write",
+        "privileged_on": [
+          "issues"
+        ]
+      },
+      "detected": "the job runs on issues, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
+      "consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
+      "remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers",
+      "related": [],
+      "evidence": [],
+      "condition": {
+        "query": {
+          "kind": "repo.default-token-write"
+        },
+        "eq": true
+      },
+      "fingerprint": "ef9c240f2b205f204fa38162036508b10da01bd322453c83d38d49850bce2ea5"
     }
   ],
   "facts": [
@@ -24914,14 +24684,6 @@
       "query": {
         "kind": "repo.pull-request-target-allowed",
         "input_path": ".github/workflows/labeled.yml"
-      },
-      "state": "unknown",
-      "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"
-    },
-    {
-      "query": {
-        "kind": "repo.pull-request-target-allowed",
-        "input_path": ".github/workflows/labeler.yml"
       },
       "state": "unknown",
       "reason": "github: answers only the kinds git.*, package.advisories, action.runs-using, action.definition, workflow.definition, workflow.enabled and, of a named repository, repo.* except repo.branch-protection-policy, repo.pull-request-target-allowed, repo.fork-pr-app-checks and repo.merge-commit-app-checks (the description of each of these kinds in the schema of the facts says why --online does not answer the kind)"

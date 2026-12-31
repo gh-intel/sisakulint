@@ -34,7 +34,7 @@ jobs:
 	if err != nil {
 		t.Fatal(err)
 	}
-	reg, err := lint.NewRegistry(All())
+	reg, err := lint.NewRegistry(All(), Quality()...)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -18,7 +18,6 @@ critical  unsecure-commands.controlled                ×1  .github/workflows/uns
 critical  known-vulnerable-actions.advisory-high      ×1  .github/workflows/vulnerable.yml:12:41
 critical  known-vulnerable-actions.advisory-critical  ×2 (2 messages)  .github/workflows/vulnerable.yml:13:39
 critical  known-vulnerable-actions.advisory-unknown   ×1  .github/workflows/vulnerable.yml:16:42
-high      dangerous-triggers.secrets                  ×8 (6 messages)  .github/workflows/agent.yml:8:5
 high      ai-action-excessive-tools.write-token       ×1  .github/workflows/agent.yml:10:15
 high      ai-action-unrestricted-trigger.any-user     ×2  .github/workflows/agent.yml:14:36
 high      ai-action-prompt-injection.prompt           ×1  .github/workflows/agent.yml:22:42
@@ -33,7 +32,6 @@ high      ai-action-execution-order.edited-code       ×1  .github/workflows/age
 high      ai-action-excessive-tools.auto-mode         ×1  .github/workflows/agent.yml:68:24
 high      commit-sha.unpinned                         ×22 (14 messages)  .github/workflows/all-rules.yml:10:32
 high      envpath-injection.controlled                ×1  .github/workflows/all-rules.yml:31:17
-high      dangerous-triggers.token-write              ×1  .github/workflows/all-rules.yml:62:5
 high      cache-poisoning.writable-job                ×1  .github/workflows/cache.yml:10:17
 high      cache-poisoning.saved-checkout              ×1  .github/workflows/cache.yml:18:17
 high      cache-poisoning.attacker-path               ×1  .github/workflows/cache.yml:22:21
@@ -62,7 +60,6 @@ conditional   output-clobbering.wiki  ×1, 1 unknown  (not in the file of facts)
 conditional   untrusted-checkout.checkout  ×2, 2 unknowns  (not in the file of facts)
 conditional   ai-action-unrestricted-trigger.any-bot, ai-action-unrestricted-trigger.labeler-token-owner  ×4, 2 unknowns  (not in the file of facts)
 conditional   credentials.private, credentials.public  ×2, 1 unknown  (not in the file of facts)
-conditional   dangerous-triggers.limited-token-write, dangerous-triggers.secrets, dangerous-triggers.token-write  ×9, 3 unknowns  (not in the file of facts)
 conditional   envpath-injection.wiki  ×1, 1 unknown  (not in the file of facts)
 conditional   permissions.unwritten  ×7, 1 unknown  (not in the file of facts)
 conditional   secret-in-log.private, secret-in-log.public  ×2, 1 unknown  (not in the file of facts)
@@ -116,6 +113,6 @@ not read  .github/workflows/vulnerable.yml:13:15 tj-actions/branch-names@ab304d8
 not read  .github/workflows/vulnerable.yml:14:15 lycheeverse/lychee-action@2bb232618be239862e31382c5c0eaeba12e5e966: action.definition: not in the file of facts
 not read  .github/workflows/vulnerable.yml:15:15 Azure/setup-kubectl@6025c840858f1afa584a5190a4426c338f59e503: action.definition: not in the file of facts
 not read  .github/workflows/vulnerable.yml:16:15 example-org/example-action@1111111111111111111111111111111111111111: action.definition: not in the file of facts
-162 findings: 90 confirmed (critical 24, high 62, medium 2, low 2), 47 conditional, 25 inconclusive
-93 quality findings: the exit code does not count quality findings
+144 findings: 81 confirmed (critical 24, high 53, medium 2, low 2), 38 conditional, 25 inconclusive
+111 quality findings: the exit code does not count quality findings
 exit code 11 = 1 (confirmed findings) + 2 (conditional findings) + 8 (inconclusive findings)

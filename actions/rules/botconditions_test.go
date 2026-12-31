@@ -78,7 +78,7 @@ func TestAuthorContextCloses(t *testing.T) {
 	}
 	r := storeResolver(t, filepath.Join("testdata", "interplay", "author-context", "facts.json"))
 	before := lint.Run(ctx, in, all, r())
-	if !slices.Contains(kindsOf(before), kindBotConditionsDependabot) || !slices.Contains(kindsOf(before), kindDangerousTriggersTokenWrite) {
+	if !slices.Contains(kindsOf(before), kindBotConditionsDependabot) || !slices.Contains(kindsOf(before), kindUntrustedCheckoutExecuted) {
 		t.Fatalf("before: %v", kindsOf(before))
 	}
 	s, _ := lint.ParseSelector(BotConditionsID.String())

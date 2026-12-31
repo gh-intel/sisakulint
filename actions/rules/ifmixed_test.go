@@ -26,7 +26,7 @@ func TestIfMixedGate(t *testing.T) {
 		slices.Sort(ks)
 		return ks
 	}
-	if got := kinds("${{ github.event_name }} == 'workflow_dispatch'"); !slices.Equal(got, []string{"code-injection.controlled", "dangerous-triggers.limited-token-write"}) {
+	if got := kinds("${{ github.event_name }} == 'workflow_dispatch'"); !slices.Equal(got, []string{"code-injection.controlled"}) {
 		t.Errorf("mixed: %v", got)
 	}
 	if got := kinds("${{ github.event_name == 'workflow_dispatch' }}"); len(got) != 0 {

@@ -45,10 +45,8 @@ func TestPrivateKeys(t *testing.T) {
 			severities[f.KindText()] = f.Severity
 		}
 		if c.want != nil {
-			for _, k := range []string{"untrusted-checkout.executed", "dangerous-triggers.secrets"} {
-				if !marked[k] {
-					t.Errorf("%s: no finding %s names the private key", c.path, k)
-				}
+			if k := "untrusted-checkout.executed"; !marked[k] {
+				t.Errorf("%s: no finding %s names the private key", c.path, k)
 			}
 		}
 	}
