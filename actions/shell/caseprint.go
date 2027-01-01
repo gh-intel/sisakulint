@@ -29,6 +29,7 @@ const maxCaseDepth = 8
 //
 // In an arm whose patterns are all plain text, the variable that is the
 // subject of the case holds one of the patterns, and is given as that text.
+// It may hold any value in an arm after one that ends with ;&.
 func (w *writer) casePrints(c *Compound) (out []casePrint, all bool) {
 	all = true
 	fixed := map[VarName]string{}
@@ -169,9 +170,10 @@ func (w *writer) casePrintOf(x *Simple, fixed map[VarName]string, setAt func(Var
 
 // fixedIn is the variable that is the subject of the case c, and the text
 // it holds in arm: the first of the arm's patterns, all of them plain text.
+// There is none where the arm before may run into arm.
 func (w *writer) fixedIn(c *Compound, arm caseArm) (VarName, string, bool) {
 	ps := c.Subject.Parts
-	if len(ps) != 1 || ps[0].Kind != PartParam || len(arm.patterns) == 0 {
+	if arm.entered || len(ps) != 1 || ps[0].Kind != PartParam || len(arm.patterns) == 0 {
 		return VarName{}, "", false
 	}
 	first := ""

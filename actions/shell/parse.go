@@ -484,10 +484,13 @@ func CaseArms(script string, c *Compound) ([][]Command, bool) {
 	return out, true
 }
 
-// caseArm is an arm of a case: the words of its patterns, and its commands.
+// caseArm is an arm of a case: the words of its patterns, its commands, and
+// whether the arm before it ends with ;&, which runs the commands of this
+// arm without a look at its patterns.
 type caseArm struct {
 	patterns []Word
 	list     []Command
+	entered  bool
 }
 
 // caseArms is CaseArms, with the patterns of each arm.
@@ -505,6 +508,7 @@ func caseArms(script string, c *Compound) ([]caseArm, bool) {
 	p.skipNewlines()
 	p.expect("in")
 	var arms []caseArm
+	entered := false
 	for {
 		p.skipNewlines()
 		if p.done() {
@@ -516,7 +520,7 @@ func caseArms(script string, c *Compound) ([]caseArm, bool) {
 		if p.isOp(p.i, opLParen) {
 			p.i++
 		}
-		var arm caseArm
+		arm := caseArm{entered: entered}
 		for {
 			if p.done() || p.tok().kind != tokWord {
 				return nil, false
@@ -538,6 +542,8 @@ func caseArms(script string, c *Compound) ([]caseArm, bool) {
 		case p.done():
 			return nil, false
 		case p.isOp(p.i, opCaseEnd):
+			at := p.tok().span
+			entered = script[at.Start:at.End] == ";&"
 			p.i++
 		case !p.kw(p.i, "esac"):
 			return nil, false

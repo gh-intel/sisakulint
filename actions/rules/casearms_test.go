@@ -53,6 +53,13 @@ func TestCaseArmPrints(t *testing.T) {
 		{"redirect of the case, constant", "case \"$S\" in\n  *) echo \"v=1\" ;;\nesac >> \"$GITHUB_OUTPUT\"", nil},
 		{"set-output, constant", "case \"$S\" in\n  *) echo \"::set-output name=v::1\" ;;\nesac", nil},
 		{"redirect of braces, GITHUB_ENV, constant", "{ case \"$S\" in\n  *) echo \"v=1\" ;;\nesac; } >> \"$GITHUB_ENV\"", nil},
+		{"literal arm", "case \"$T\" in\n  a) echo \"v=$T\" ;;\nesac >> \"$GITHUB_OUTPUT\"", nil},
+		// ;& runs the next arm whatever its pattern; ;;& looks at the pattern
+		{"literal arm entered with ;&", "case \"$T\" in\n  *) : ;&\n  a) echo \"v=$T\" ;;\nesac >> \"$GITHUB_OUTPUT\"", []string{"critical output-clobbering.controlled"}},
+		{"literal arm entered with ;& through another", "case \"$T\" in\n  *) : ;&\n  a) : ;&\n  b) echo \"v=$T\" ;;\nesac >> \"$GITHUB_OUTPUT\"", []string{"critical output-clobbering.controlled"}},
+		{"set-output in a literal arm entered with ;&", "case \"$T\" in\n  *) : ;&\n  a) echo \"::set-output name=v::$T\" ;;\nesac", []string{"critical set-output-injection.controlled"}},
+		{"literal arm after ;;&", "case \"$T\" in\n  *) : ;;&\n  a) echo \"v=$T\" ;;\nesac >> \"$GITHUB_OUTPUT\"", nil},
+		{"literal arm after ;& and ;;", "case \"$T\" in\n  *) : ;&\n  a) : ;;\n  b) echo \"v=$T\" ;;\nesac >> \"$GITHUB_OUTPUT\"", nil},
 		// a write in an arm stays the undetected form case-arm
 		{"write in an arm", "case \"$S\" in\n  *) echo \"v=$T\" >> \"$GITHUB_OUTPUT\" ;;\nesac", []string{"inconclusive writer-unknown"}},
 	} {
