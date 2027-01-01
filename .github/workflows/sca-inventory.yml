@@ -37,7 +37,14 @@ jobs:
           set -euo pipefail
           out=$RUNNER_TEMP/sca && mkdir -p "$out"
           nix run nixpkgs#cdxgen -- -r -o "$out/lang.cdx.json" .
-          jq -s '{boms: .}' "$out/lang.cdx.json" >"$out/inventory.json"
+          # The artifact can be downloaded by anyone who can read this repository: keep only what sca reads. cdxgen also
+          # writes paths of the runner, notes and details of each workflow.
+          jq -s '
+            def component: {"bom-ref", name, group, version, purl}
+              + {externalReferences: [.externalReferences[]? | {type, url}], components: [.components[]? | component]};
+            {boms: map({bomFormat, specVersion, metadata: {component: (.metadata.component // {} | component)},
+              components: [.components[]? | component], dependencies: [.dependencies[]? | {ref, dependsOn}]})}
+          ' "$out/lang.cdx.json" >"$out/inventory.json"
           echo "components: $(jq '[.boms[].components // [] | length] | add' "$out/inventory.json")"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
