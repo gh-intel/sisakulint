@@ -46,11 +46,19 @@ func (dangerousTriggers) Check(_ context.Context, c *lint.RuleContext, v ir.Dang
 		if s := j.Secrets(); j.TokenWrite() == analysis.TokenWriteNo && !s.All && len(s.Names) == 0 {
 			continue // nothing to expose
 		}
-		if j.Approval() == analysis.ApprovalLabel && !freeLabel(c, j.AutomaticApproval()) {
-			continue // a person approves, or undecided (undecided-label)
+		approvedBy := j.Approval()
+		// the ifs may leave only the labeled runs of a job with other
+		// activity types (closed behind a merge)
+		if analysis.LabeledOnly(evs) {
+			if !freeLabel(c, j.AutomaticApproval()) {
+				continue // a person approves, or undecided (undecided-label)
+			}
+			if approvedBy == analysis.ApprovalNone {
+				approvedBy = analysis.ApprovalLabel
+			}
 		}
-		approval, _ := approvalCond(c, j.Approval(), j.Environment(), j.AutomaticApproval(), j.At(), "the job", nil)
-		labeler := labelerRelated(c, j.Approval(), j.AutomaticApproval())
+		approval, _ := approvalCond(c, approvedBy, j.Environment(), j.AutomaticApproval(), j.At(), "the job", nil)
+		labeler := labelerRelated(c, approvedBy, j.AutomaticApproval())
 		names := eventsOf(evs)
 		switch j.TokenWrite() {
 		case analysis.TokenWriteYes:
@@ -139,6 +147,7 @@ var dangerousTriggersMeta = lint.QualityMeta{
 		{ID: lint.MustUndetectedFormID("existing-branch-workflow-run"), Text: "a job on workflow_run with an if that lets in only the runs of pull_request whose head repository is the repository (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository), after the run of a pull request that an account that has the read role or the triage role in the repository opens between two branches that the repository already has: such a run passes the if. The linter assumes, without having seen it on GitHub, that such an account can open the pull request. On 2026-12-28 the web interface of GitHub refused such a pull request of an account with no role in a public repository; the API and a private repository were not tried. The code and the branches of the pull request are of those who can write; the attacker writes only the title and the body. The title is github.event.workflow_run.display_title of the event, which the injection rules read as the attacker's under this if in a run of the linter that adds such an account; the rest reaches the job only when the run before it passes it on (in an artifact, for one) or the job asks the API for it. The rule takes every pull_request run of someone without write access for one from a fork.", Disposition: lint.Todo(lint.NeedRepoFile)},
 		newActivityTypeLimit,
 		insiderAssociationLimit,
+		mergeGateLimit,
 	}),
 	FalsePositiveForms: append([]lint.FalsePositiveForm{
 		forkFlagReview(kindDangerousTriggersSecrets, kindDangerousTriggersTokenWrite, kindDangerousTriggersLimitedTokenWrite),
@@ -153,6 +162,13 @@ var dangerousTriggersMeta = lint.QualityMeta{
 		labelNameIf(kindDangerousTriggersTokenWrite, kindDangerousTriggersLimitedTokenWrite, kindDangerousTriggersSecrets),
 	}, automaticLabelFalsePositives(kindDangerousTriggersTokenWrite, kindDangerousTriggersLimitedTokenWrite, kindDangerousTriggersSecrets)...),
 }
+
+// mergeGateLimit is a job that runs only after a merge: the rule reads the
+// merge as the approval of the job, and code-injection reads what the
+// author can still write.
+var mergeGateLimit = lint.UndetectedForm{ID: lint.MustUndetectedFormID("merge-gate"),
+	Text:        "a job on pull_request_target with the activity type closed whose if lets in only a merged pull request (github.event.pull_request.merged), and which uses a value that the author of the pull request writes and that the merge does not approve, such as the title or the body. The rule reads the merge, which needs write access, as keeping out the attacker's own close, and reports nothing for a job on closed alone, or on closed and labeled behind the same if; it still reports a job on an activity type that the author triggers after the merge (edited). code-injection reports such a value written into a script. The linter assumes, without having seen it on GitHub, that an account without write access cannot close its own pull request so that GitHub marks it merged",
+	Disposition: lint.OtherRule(CodeInjectionID, lint.MustFindingKindID("code-injection.controlled"))}
 
 // undecidedLabelLimit is a label of which the rules with inconclusive places
 // report one (automaticLabelKinds): a quality rule reports none.

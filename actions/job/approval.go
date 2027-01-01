@@ -1,8 +1,6 @@
 package job
 
 import (
-	"slices"
-
 	"github.com/gh-intel/sisakulint/actions/analysis"
 	"github.com/gh-intel/sisakulint/actions/facts"
 	"github.com/gh-intel/sisakulint/actions/workflow"
@@ -18,9 +16,7 @@ import (
 // required reviewers (repo.environment-protected, for the rules to ask). A
 // name with a ${{ }} is not known, so it approves nothing.
 func ApprovalOf(evs []analysis.EventActivity, j *workflow.Job) (analysis.Approval, facts.EnvironmentName) {
-	if len(evs) > 0 && !slices.ContainsFunc(evs, func(e analysis.EventActivity) bool {
-		return e.Name() != workflow.EventNamePullRequestTarget || e.ActivityType() != workflow.ActivityTypeLabeled
-	}) {
+	if analysis.LabeledOnly(evs) {
 		return analysis.ApprovalLabel, facts.EnvironmentName{}
 	}
 	if j == nil {

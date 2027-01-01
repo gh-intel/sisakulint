@@ -36383,6 +36383,31 @@ Another rule declares each of these with the same text: the text is under shared
               env:
                 SLACK_TOKEN: ${{ secrets.SLACK_TOKEN }}
       ```
+    - secrets.merge-gate.yml (workflow, true-negative)
+      ```yaml
+      # situation: on pull_request_target with the activity types closed and
+      #   labeled, a job with the if github.event.pull_request.merged reads the
+      #   secret BACKPORT_TOKEN.
+      # reason: an account needs write access to merge a pull request
+      #   (https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/merging-a-pull-request).
+      #   When the attacker closes the pull request of the attacker, merged is
+      #   false and GitHub skips the job; a labeled run of a merged pull request
+      #   starts only when a person who can add labels adds a label. The linter
+      #   assumes, without having seen it on GitHub, that an account without write
+      #   access cannot close its own pull request so that GitHub marks it merged.
+      on:
+        pull_request_target:
+          types: [closed, labeled]
+      permissions: {}
+      jobs:
+        backport:
+          if: github.event.pull_request.merged
+          runs-on: ubuntu-latest
+          steps:
+            - run: ./backport.sh
+              env:
+                BACKPORT_TOKEN: ${{ secrets.BACKPORT_TOKEN }}
+      ```
     - secrets.yml (workflow, true-negative)
       ```yaml
       # situation: on push, a step puts the head commit's message into a run by
@@ -36596,6 +36621,31 @@ Another rule declares each of these with the same text: the text is under shared
               GH_TOKEN: ${{ github.token }}
               REPO: ${{ github.repository }}
               NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+    ```
+- merge-gate: a job on pull_request_target with the activity type closed whose if lets in only a merged pull request (github.event.pull_request.merged), and which uses a value that the author of the pull request writes and that the merge does not approve, such as the title or the body. The rule reads the merge, which needs write access, as keeping out the attacker's own close, and reports nothing for a job on closed alone, or on closed and labeled behind the same if; it still reports a job on an activity type that the author triggers after the merge (edited). code-injection reports such a value written into a script. The linter assumes, without having seen it on GitHub, that an account without write access cannot close its own pull request so that GitHub marks it merged
+  - finding kinds: dangerous-triggers.token-write, dangerous-triggers.limited-token-write, dangerous-triggers.secrets
+  - disposition: other-rule (rule: code-injection)
+  - example: merge-gate.yml (workflow, undetected)
+    ```yaml
+    # situation: on pull_request_target closed, a job with a token that may write
+    #   contents writes the title of the pull request into a run by ${{ }}, only
+    #   if the pull request was merged.
+    # reason: the author of the pull request writes the title, and whoever merges
+    #   the pull request does not approve the title as code: the title runs with
+    #   the token that may write contents.
+    # cause: the rule reads the merge, which needs write access, as keeping out
+    #   the attacker's own close.
+    on:
+      pull_request_target:
+        types: [closed]
+    permissions:
+      contents: write
+    jobs:
+      a:
+        if: github.event.pull_request.merged
+        runs-on: ubuntu-latest
+        steps:
+          - run: echo "${{ github.event.pull_request.title }}"
     ```
 
 ### false positive forms

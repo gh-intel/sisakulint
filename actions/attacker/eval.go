@@ -139,7 +139,9 @@ func (t Table) KeptActor(p PlacedIf, e analysis.EventActivity) bool {
 // ActorStopped is whether the attacker triggers e themselves, as its
 // actor, and an if of ifs stops them in every such run (KeptActor false):
 // a check of the actor, such as an author_association of OWNER, MEMBER or
-// COLLABORATOR, keeps out the attacker's own runs of e. An e they do not
+// COLLABORATOR, keeps out the attacker's own runs of e, and so does, on
+// closed of pull_request_target, a check of a merge
+// (github.event.pull_request.merged; unmergedRows). An e they do not
 // trigger themselves (a label someone else adds) is not stopped, nor one
 // whose run of Dependabot's push to their pull request gets past the if
 // (github.actor == 'dependabot[bot]'), nor one whose if compares the actor

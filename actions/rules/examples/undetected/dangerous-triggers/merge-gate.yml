@@ -1,0 +1,19 @@
+# situation: on pull_request_target closed, a job with a token that may write
+#   contents writes the title of the pull request into a run by ${{ }}, only
+#   if the pull request was merged.
+# reason: the author of the pull request writes the title, and whoever merges
+#   the pull request does not approve the title as code: the title runs with
+#   the token that may write contents.
+# cause: the rule reads the merge, which needs write access, as keeping out
+#   the attacker's own close.
+on:
+  pull_request_target:
+    types: [closed]
+permissions:
+  contents: write
+jobs:
+  a:
+    if: github.event.pull_request.merged
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ github.event.pull_request.title }}"
