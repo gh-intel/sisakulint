@@ -35883,8 +35883,8 @@ Another rule declares each of these with the same text: the text is under shared
   - detected: the job runs on {privileged_on}, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write
   - arguments:
     - {privileged_on}: The privileged events that the job can run on, each event named once.
-  - consequence: a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may
-  - remedy: write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers
+  - consequence: a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them the write permissions of the job's token. For example, actions: write allows cache deletion. Pushing commits or creating releases requires contents: write
+  - remedy: grant only the scopes the job needs. Even with narrow permissions, keep untrusted code and commands out of the job or require approval through an environment with required reviewers
   - fact kinds: repo.default-token-write, repo.environment-protected
   - true positives:
     - token-write.remote-callee.yml (workflow, true-positive)

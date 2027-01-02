@@ -930,8 +930,8 @@
       "required": ["kind_id", "privileged_on"],
       "additionalProperties": false,
       "x-detected": "the job runs on {privileged_on}, which an attacker triggers, with no approval and a GITHUB_TOKEN that may write",
-      "x-consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them a token that pushes, releases and writes what the job may",
-      "x-remedy": "write permissions on the job with only the scopes it needs, or have a person approve it with an environment that has required reviewers"
+      "x-consequence": "a flaw that runs the attacker's code in the job, such as an injection or a checkout of their code, gives them the write permissions of the job's token. For example, actions: write allows cache deletion. Pushing commits or creating releases requires contents: write",
+      "x-remedy": "grant only the scopes the job needs. Even with narrow permissions, keep untrusted code and commands out of the job or require approval through an environment with required reviewers"
     },
     "dependabot-github-actions.no-update-tool": {
       "description": "A file whose uses no update tool updates: no entry of Dependabot version updates reads the file, and Renovate does not update the file.",
