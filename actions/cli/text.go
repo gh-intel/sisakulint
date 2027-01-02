@@ -14,9 +14,10 @@ import (
 // textOptions are how the text is written: --detail, whether to color it,
 // and the threshold of the bits (--fail-on).
 type textOptions struct {
-	detail    detail
-	color     bool
-	threshold lint.Severity
+	failQuality []lint.RuleID
+	detail      detail
+	color       bool
+	threshold   lint.Severity
 }
 
 // shown is how many places, or facts, a group shows before "… N more".
@@ -63,7 +64,7 @@ func writeText(w io.Writer, rep lint.Report, in lint.Inputs, reg *lint.Registry,
 	if o.detail != detailSummary {
 		p.worst(v.confirmed, open) // the lines of the folds of summary have it
 	}
-	p.summary(rep, o.threshold)
+	p.summary(rep, o.threshold, o.failQuality)
 	_, err := w.Write(p.b.Bytes())
 	return err
 }
@@ -679,7 +680,7 @@ func (p *printer) worst(folds []fold, inconclusive []lint.Finding) {
 	p.line("")
 }
 
-func (p *printer) summary(rep lint.Report, threshold lint.Severity) {
+func (p *printer) summary(rep lint.Report, threshold lint.Severity, failQuality []lint.RuleID) {
 	p.rules(rep)
 	p.notRun(rep)
 	p.unreadUses(rep)
@@ -713,7 +714,13 @@ func (p *printer) summary(rep lint.Report, threshold lint.Severity) {
 		line += fmt.Sprintf(", %d conditional, %d inconclusive", conditional, len(open))
 	}
 	p.line("%s", line)
-	if n := len(rep.QualityFindings); n > 0 {
+	uncounted := 0
+	for _, f := range rep.QualityFindings {
+		if !slices.Contains(failQuality, f.Rule) {
+			uncounted++
+		}
+	}
+	if n := uncounted; n > 0 {
 		p.line("%s: the exit code does not count quality findings", count(n, "quality finding"))
 	}
 	if below > 0 {
@@ -726,7 +733,7 @@ func (p *printer) summary(rep lint.Report, threshold lint.Severity) {
 			p.line("%d inconclusive findings are of rules whose severity is below --fail-on %s, and do not count toward the 8 of the exit code", n, threshold)
 		}
 	}
-	code := lint.Classify(rep, threshold)
+	code := findingBits(rep, threshold, failQuality)
 	if code == 0 {
 		p.line("exit code 0: nothing at or above %s", threshold)
 		return
@@ -747,6 +754,9 @@ func (p *printer) summary(rep lint.Report, threshold lint.Severity) {
 	}
 	if code&lint.UnreadBit != 0 {
 		why = append(why, "16 ("+strings.Join(reasons[lint.UnreadBit], ", ")+")")
+	}
+	if code&lint.QualityBit != 0 {
+		why = append(why, "32 (quality findings of --fail-on-quality)")
 	}
 	p.line("exit code %d = %s", code, strings.Join(why, " + "))
 }
