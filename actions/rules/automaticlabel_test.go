@@ -74,3 +74,27 @@ func TestToctouEnvironmentWithLabeler(t *testing.T) {
 		t.Errorf("got %v, want mutable-ref", got)
 	}
 }
+
+// A label added by a workflow after a merge is still an automatic label.
+// A separate labeled run with a checkout is not approved by a person
+// checking the label. Retaining the security findings does not require
+// treating the merge itself as the outsider's own close.
+func TestPostMergeAutomaticLabelCheckout(t *testing.T) {
+	for _, ref := range []string{"head.sha", "head.ref"} {
+		t.Run(ref, func(t *testing.T) {
+			in := repoOf(t, map[string]string{
+				".github/workflows/labeler.yml":  "on: {pull_request_target: {types: [closed]}}\npermissions: {}\njobs:\n  label:\n    if: github.event.pull_request.merged\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/labeler@v5\n        with:\n          repo-token: ${{ secrets.EXAMPLE_LABELER_PAT }}\n",
+				".github/labeler.yml":            "backport:\n  - head-branch: ['^x']\n",
+				".github/workflows/consumer.yml": "on: {pull_request_target: {types: [labeled]}}\npermissions: {contents: write}\njobs:\n  consume:\n    if: github.event.pull_request.merged && github.event.label.name == 'backport'\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4.2.2\n        with:\n          repository: ${{ github.event.pull_request.head.repo.full_name }}\n          ref: ${{ github.event.pull_request." + ref + " }}\n          allow-unsafe-pr-checkout: true\n      - run: npm ci\n        env: {K: '${{ secrets.EXAMPLE_KEY }}'}\n",
+			})
+			rep := runAlone(t, UntrustedCheckout, in)
+			if got := kindsOf(rep); !slices.Equal(got, []lint.FindingKindID{kindUntrustedCheckoutExecuted}) {
+				t.Errorf("got %v, want untrusted-checkout.executed", got)
+			}
+			rep = runAlone(t, UntrustedCheckoutToctou, in)
+			if got := kindsOf(rep); len(got) != 0 {
+				t.Errorf("automatic label is not separate approval: %v", got)
+			}
+		})
+	}
+}

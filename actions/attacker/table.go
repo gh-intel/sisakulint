@@ -293,9 +293,6 @@ func (t Table) rowsOf(e analysis.EventActivity, k RunKind, actor bool) []row {
 		} else {
 			out = append(out, forkHeadRows...)
 		}
-		if actor && e.ActivityType() == workflow.ActivityTypeClosed {
-			out = append(out, unmergedRows...)
-		}
 	}
 	return t.added(e, k, out)
 }
