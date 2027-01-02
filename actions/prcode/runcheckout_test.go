@@ -34,7 +34,7 @@ func TestRunCheckouts(t *testing.T) {
 		{"gh pr checkout 42x", ""},
 		{"gh pr checkout x42", ""},
 		{"gh pr checkout -b 42", ""},
-		{"gh pr checkout \"$PR\"", ""},
+		{"gh pr checkout main", ""},
 		{"gh pr checkout x${{ github.event.pull_request.number }}", ""},
 		{"gh pr checkout -b ${{ github.event.pull_request.number }}", ""},
 	} {
@@ -61,6 +61,73 @@ func TestRunCheckouts(t *testing.T) {
 	j := w.Jobs.Value.Entries[0].Value.Value
 	if got := RunCheckouts(w, &j, j.Steps.Value.Items[0], nil); len(got) != 0 {
 		t.Errorf("pwsh: %d sites", len(got))
+	}
+}
+
+// TestRunCheckoutsVariable: gh pr checkout of a shell variable is read by
+// the value env gives it, and is Unknown when the value is not known.
+func TestRunCheckoutsVariable(t *testing.T) {
+	const n = "${{ github.event.pull_request.number }}"
+	const unknown = "unknown "
+	for _, c := range []struct {
+		wfEnv, jobEnv, env string // the value of N
+		run                string
+		want               string // NumberText, after unknown when Unknown; "" for none
+	}{
+		{env: n, run: `gh pr checkout "$N"`, want: n},
+		{env: n, run: `gh pr checkout $N`, want: n},
+		{env: n, run: `gh pr checkout "${N}" --force`, want: n},
+		{env: n, run: `gh pr checkout -R "$R" -- "$N"`, want: n},
+		// an option with its value in the same word
+		{env: n, run: `gh pr checkout --repo="$R" "$N"`, want: n},
+		{env: n, run: `gh pr checkout "--repo=$R" "$N"`, want: n},
+		{env: n, run: `gh pr checkout -R"$R" "$N"`, want: n},
+		{env: n, run: `gh pr checkout -b"$B" --force "$N"`, want: n},
+		{run: `gh pr checkout --repo="$R" ` + n, want: n},
+		{run: `gh pr checkout --repo="$R" 42`, want: "42"},
+		{env: n, run: `gh pr checkout --repo="$R"`},
+		{env: n, run: `gh pr checkout "$F" "$N"`, want: unknown + `"$F"`},
+		{jobEnv: n, run: `gh pr checkout "$N"`, want: n},
+		{wfEnv: n, run: `gh pr checkout "$N"`, want: n},
+		{env: "42", run: `gh pr checkout "$N"`, want: "42"},
+		{wfEnv: n, env: "main", run: `gh pr checkout "$N"`}, // the step's env is the value
+		{env: "${{ github.event.pull_request.base.ref }}", run: `gh pr checkout "$N"`},
+		{wfEnv: "main", env: n, run: `gh pr checkout "$N"`, want: n},
+		{env: "x" + n, run: `gh pr checkout "$N"`, want: unknown + `"$N"`},
+		{env: "${{ inputs.pr }}", run: `gh pr checkout "$N"`, want: unknown + `"$N"`},
+		{env: n, run: `gh pr checkout "$n"`, want: unknown + `"$n"`}, // names differ in case
+		{run: `gh pr checkout "$N"`, want: unknown + `"$N"`},
+		{env: n, run: `N=$(./pick.sh); gh pr checkout "$N"`, want: unknown + `"$N"`},
+		{env: n, run: `gh pr checkout "$N"; N=1`, want: n},
+		{run: `gh pr checkout "$(./pick.sh)"`, want: unknown + `"$(./pick.sh)"`},
+		{run: `for p in 1 2; do gh pr checkout "$p"; done`, want: unknown + `"$p"`},
+		{run: `gh pr checkout "$N"; gh pr checkout "$M"`, want: unknown + `"$N"`}, // one gap of the run
+		{run: `gh pr checkout "$N"; gh pr checkout 42`, want: "42"},
+		{run: `gh pr checkout -b "$N"`},
+		{run: `gh pr view "$N"`},
+	} {
+		env := func(indent, v string) string {
+			if v == "" {
+				return ""
+			}
+			return indent + "env:\n" + indent + "  N: " + v + "\n"
+		}
+		w := mustWorkflow(t, "on: pull_request_target\n"+env("", c.wfEnv)+"jobs:\n  a:\n    runs-on: ubuntu-latest\n"+env("    ", c.jobEnv)+"    steps:\n      - run: |\n          "+c.run+"\n"+env("        ", c.env))
+		j := w.Jobs.Value.Entries[0].Value.Value
+		var got []string
+		for _, s := range RunCheckouts(w, &j, j.Steps.Value.Items[0], nil) {
+			text := s.NumberText
+			if s.Unknown {
+				text = unknown + text
+			}
+			got = append(got, text)
+			if s.Unknown == s.Mutable || (s.MovingRef == "") != s.Unknown || len(s.Events) == 0 {
+				t.Errorf("%+v: %+v", c, s)
+			}
+		}
+		if strings.Join(got, "|") != c.want {
+			t.Errorf("%+v: %q", c, got)
+		}
 	}
 }
 

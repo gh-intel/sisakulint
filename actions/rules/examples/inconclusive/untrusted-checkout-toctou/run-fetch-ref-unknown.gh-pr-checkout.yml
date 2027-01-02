@@ -1,0 +1,25 @@
+# situation: on pull_request_target labeled, with an if on the label, a run
+#   checks out the pull request with gh pr checkout of a shell variable set
+#   from the event, and runs npm ci.
+# reason: the number is what a command substitution computes when the job
+#   runs, so whether it names a pull request whose author can push after the
+#   label is not determined.
+# attack-value: the file package.json in the pull request's head = "{\"scripts\":{\"preinstall\":\"echo PWNED\"}}"
+# attack-run-behavior: gh pr checkout fetches refs/pull/<n>/head, which a
+#   push after the label moves, and npm ci runs its preinstall, which prints
+#   PWNED, with the job's GITHUB_TOKEN and secrets.
+on:
+  pull_request_target:
+    types: [labeled]
+jobs:
+  a:
+    if: github.event.label.name == 'safe to test'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          PR="$(jq -r .pull_request.number "$GITHUB_EVENT_PATH")"
+          gh pr checkout "$PR"
+          npm ci
+        env:
+          GH_TOKEN: ${{ github.token }}

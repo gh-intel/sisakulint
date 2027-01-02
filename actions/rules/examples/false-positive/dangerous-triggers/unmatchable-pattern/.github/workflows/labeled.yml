@@ -8,10 +8,6 @@
 # reason: no file matches both globs, so actions/labeler never adds the label,
 #   and only a person adds it.
 # cause: the rule reads each glob as one that a pull request can match.
-# attack-value: the file package.json in the pull request's head = "{\"scripts\":{\"preinstall\":\"echo PWNED\"}}"
-# attack-run-behavior: the attacker opens a pull request from a fork that
-#   changes a file under site/; actions/labeler adds no label, and labeled.yml
-#   does not run until a person adds the label safe-to-test.
 on:
   pull_request_target:
     types: [labeled]

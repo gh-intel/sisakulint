@@ -50,3 +50,11 @@ func (e EventActivity) Name() workflow.EventName { return e.name }
 // ActivityType is the activity type, ActivityTypeUnset for an event without
 // activity types.
 func (e EventActivity) ActivityType() workflow.ActivityType { return e.activityType }
+
+// LabeledOnly is whether evs has events, and each is pull_request_target
+// labeled.
+func LabeledOnly(evs []EventActivity) bool {
+	return len(evs) > 0 && !slices.ContainsFunc(evs, func(e EventActivity) bool {
+		return e.name != workflow.EventNamePullRequestTarget || e.activityType != workflow.ActivityTypeLabeled
+	})
+}

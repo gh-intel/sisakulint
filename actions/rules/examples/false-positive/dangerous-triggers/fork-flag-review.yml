@@ -15,13 +15,6 @@
 #   workflow (not the head repository of the pull request) is a fork, and
 #   reads the job as if the job ran for a review of a pull request from a
 #   branch of the repository.
-# attack-value: github.event.review.body = "\"; echo PWNED; echo \""
-# attack-run-behavior: in a public repository that is not a fork, a review
-#   of a pull request from a branch of the repository does not start the
-#   job, as the head repository of such a pull request is the repository
-#   itself; a review of a pull request from a fork starts the job with no
-#   secrets and a token that only reads, so the value reaches no secret
-#   and no token that writes.
 on: pull_request_review
 permissions: {}
 jobs:

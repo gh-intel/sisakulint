@@ -341,3 +341,32 @@ func TestKeptExistingBranch(t *testing.T) {
 		}
 	}
 }
+
+// TestActorStoppedUnmerged: the attacker who closes their pull request
+// does not merge it, so a check of a merge stops them; on edited, which
+// they can trigger after a merge, it does not.
+func TestActorStoppedUnmerged(t *testing.T) {
+	for _, c := range []struct {
+		activity workflow.ActivityType
+		cond     string
+		stopped  bool
+	}{
+		{workflow.ActivityTypeClosed, "github.event.pull_request.merged", true},
+		{workflow.ActivityTypeClosed, "github.event.pull_request.merged_at", true},
+		{workflow.ActivityTypeClosed, "github.event.pull_request.merged_by", true},
+		{workflow.ActivityTypeClosed, "!github.event.pull_request.merged", false},
+		{workflow.ActivityTypeEdited, "github.event.pull_request.merged", false},
+	} {
+		e := ev(workflow.EventNamePullRequestTarget, c.activity)
+		p := []PlacedIf{StepIf(nil, nil, ifOf(t, "pull_request_target", c.cond))}
+		if got := Outsider.ActorStopped(p, e); got != c.stopped {
+			t.Errorf("%s %s: stopped %v, want %v", c.activity, c.cond, got, c.stopped)
+		}
+		// a maintainer's merge of their pull request is a run someone else triggers
+		if c.activity == workflow.ActivityTypeClosed && !Outsider.Kept(p[0], e) {
+			if c.cond[0] != '!' {
+				t.Errorf("%s: the run of a merge is not kept", c.cond)
+			}
+		}
+	}
+}

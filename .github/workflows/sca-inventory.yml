@@ -1,0 +1,49 @@
+name: sca inventory
+
+# Sends this repository's CycloneDX inventory to sca (gh-intel/gh-intel.com sca/README.md), which matches it
+# against GHSA, OSV and upstream advisories. sca accepts only an OIDC token of this organization's default
+# branch; no secret is stored anywhere. The daily run resends what a failed push could not.
+on:
+  push:
+    branches: [main]
+    paths: ["**/go.mod", "**/package-lock.json", ".github/workflows/sca-inventory.yml"]
+  schedule:
+    - cron: "51 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: sca-inventory
+  cancel-in-progress: true
+
+jobs:
+  inventory:
+    if: github.ref == 'refs/heads/main'
+    runs-on: gh-intel-4vcpu-ubuntu-2404-arm-public
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa
+        with:
+          determinate: false
+      - name: Inventory
+        run: |
+          set -euo pipefail
+          out=$RUNNER_TEMP/sca && mkdir -p "$out"
+          nix run nixpkgs#cdxgen -- -r -o "$out/lang.cdx.json" .
+          jq -s '{boms: .}' "$out/lang.cdx.json" >"$out/inventory.json"
+          echo "components: $(jq '[.boms[].components // [] | length] | add' "$out/inventory.json")"
+      - name: Send
+        run: |
+          set -euo pipefail
+          token=$(curl -sSf --retry 3 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://sca.gh-intel.com" | jq -r .value)
+          echo "::add-mask::$token"
+          curl -sS --fail-with-body --retry 3 -X POST -H "Authorization: Bearer $token" -H 'content-type: application/json' \
+            --data-binary @"$RUNNER_TEMP/sca/inventory.json" https://sca.gh-intel.com/v1/inventory

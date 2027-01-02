@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"slices"
 	"strings"
@@ -118,5 +119,26 @@ func TestFailOnQuality(t *testing.T) {
 	}
 	if got := run(t, args("--root", dir, "--rule", "missing-timeout-minutes", "--fail-on-quality", "dependabot-github-actions")); got.code != 0 {
 		t.Errorf("an unnamed quality rule: exit %d, stderr %q", got.code, got.stderr)
+	}
+}
+
+func TestTextQualityExit(t *testing.T) {
+	for _, tc := range []struct {
+		rules   string
+		code    int
+		reason  string
+		ignored bool
+	}{
+		{"missing-timeout-minutes", 32, "32 (quality findings of --fail-on-quality)", false},
+		{"missing-timeout-minutes,commit-sha", 33, "1 (confirmed findings) + 32 (quality findings of --fail-on-quality)", false},
+		{"missing-timeout-minutes,dependabot-github-actions", 32, "32 (quality findings of --fail-on-quality)", true},
+	} {
+		t.Run(tc.rules, func(t *testing.T) {
+			got := run(t, raw("--root", repo(t), "--rule", tc.rules, "--fail-on-quality", "missing-timeout-minutes"))
+			want := fmt.Sprintf("exit code %d = %s", got.code, tc.reason)
+			if got.code != tc.code || !strings.Contains(got.stdout, want) || strings.Contains(got.stdout, "the exit code does not count") != tc.ignored || tc.ignored && !strings.Contains(got.stdout, "2 quality findings: the exit code does not count") {
+				t.Errorf("exit %d, stderr %q, stdout %s", got.code, got.stderr, got.stdout)
+			}
+		})
 	}
 }

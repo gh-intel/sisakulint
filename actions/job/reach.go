@@ -99,8 +99,9 @@ const maxMatrixCombinations = 1024
 // of j that p reads (matrix.<name>): each written value of the name (as a
 // string, and as the number or boolean it may be read as), and null, for
 // a combination without the name; exclude only takes combinations away.
-// A matrix that is a ${{ }}, or a name whose values are not known before
-// the run (workflow.MatrixVariable.Known), is not read so. The names are
+// A matrix that is a ${{ }} or open (workflow.Job.MatrixOpen), or a name
+// whose values are not known before the run
+// (workflow.MatrixVariable.Known), is not read so. The names are
 // those that the if reads on the events whose payload alone does not make
 // it false, each once.
 func matrixSkipped(w *workflow.Workflow, j *workflow.Job, p attacker.PlacedIf) ([]string, bool) {
@@ -185,14 +186,18 @@ func appendName(names []string, n string) []string {
 // combination of the matrix of j, as matrixSkipped reads them: each
 // written value of the name, of its type in the matrix context
 // (workflow.MatrixVariable.Types), and null when a combination may not
-// have the name (workflow.MatrixVariable.InEvery); not ok when a name has
-// values not known before the run, when a name has no value (os: [] with
+// have the name (workflow.MatrixVariable.InEvery); not ok when the matrix
+// is open (workflow.Job.MatrixOpen), when a name has values not known
+// before the run, when a name has no value (os: [] with
 // no include that gives os a value), or when there are more than
 // maxMatrixCombinations combinations.
 func matrixValues(j *workflow.Job, names []string) ([][]expr.Value, bool) {
+	if j.MatrixOpen {
+		return nil, false // also a name that no variable has may get values
+	}
 	for _, v := range j.MatrixVariables {
 		if !v.Known {
-			return nil, false // a key or an include that is a ${{ }} may give any name values
+			return nil, false // a value that is no scalar
 		}
 	}
 	out := make([][]expr.Value, len(names))

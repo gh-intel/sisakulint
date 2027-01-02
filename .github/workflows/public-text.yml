@@ -1,0 +1,33 @@
+name: Public text
+
+# Starts only on a pull request that changes text people outside can read, and ends in seconds. Flagged text keeps
+# the pull request a draft until a person presses "Ready for review"
+# (https://github.com/gh-intel/lint/tree/main/tools/public-text).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "README.md"
+      - "MIGRATION.md"
+
+permissions: {}
+
+cache-mode: none
+
+concurrency:
+  group: public-text-${{ github.event.pull_request.number }}
+
+jobs:
+  public-text:
+    runs-on: ubuntu-24.04-arm # hosted-ok: free for a public repository, and starts before the pull request can be merged
+    timeout-minutes: 5
+    permissions:
+      contents: write # converts the pull request to a draft
+      issues: write # lists the text of a pull request that was merged first
+      pull-requests: write
+    steps:
+      - uses: gh-intel/lint/.github/actions/public-text@0cb204742ff06f5c7dbb2d21170e228d5a7c3534
+        with:
+          files: |
+            README.md
+            MIGRATION.md

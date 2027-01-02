@@ -128,8 +128,20 @@ func (t Table) KeptCode(p PlacedIf, e analysis.EventActivity) bool {
 // of the run before it, which may be theirs. A check of the actor, such as
 // an agent action's, passes or stops them there.
 func (t Table) KeptActor(p PlacedIf, e analysis.EventActivity) bool {
+	return t.keptActor(p, e, false)
+}
+
+// keptActor reads an unmerged close only when testing whether the
+// outsider's own close starts a job. Keep the shared actor reading
+// conservative: an automatic label added on a maintainer's merge can
+// start another job without anyone separately approving that label.
+func (t Table) keptActor(p PlacedIf, e analysis.EventActivity, unmergedClose bool) bool {
 	for _, k := range t.actorRuns(e) {
-		if p.truth(eventOf(e), lookupRows(e, t.rowsOf(e, k, true)), nil) != expr.TruthFalse {
+		rows := t.rowsOf(e, k, true)
+		if unmergedClose && e.Name() == workflow.EventNamePullRequestTarget && e.ActivityType() == workflow.ActivityTypeClosed {
+			rows = append(rows, unmergedRows...)
+		}
+		if p.truth(eventOf(e), lookupRows(e, rows), nil) != expr.TruthFalse {
 			return true
 		}
 	}
@@ -139,7 +151,9 @@ func (t Table) KeptActor(p PlacedIf, e analysis.EventActivity) bool {
 // ActorStopped is whether the attacker triggers e themselves, as its
 // actor, and an if of ifs stops them in every such run (KeptActor false):
 // a check of the actor, such as an author_association of OWNER, MEMBER or
-// COLLABORATOR, keeps out the attacker's own runs of e. An e they do not
+// COLLABORATOR, keeps out the attacker's own runs of e, and so does, on
+// closed of pull_request_target, a check of a merge
+// (github.event.pull_request.merged; unmergedRows). An e they do not
 // trigger themselves (a label someone else adds) is not stopped, nor one
 // whose run of Dependabot's push to their pull request gets past the if
 // (github.actor == 'dependabot[bot]'), nor one whose if compares the actor
@@ -154,7 +168,7 @@ func (t Table) ActorStopped(ifs []PlacedIf, e analysis.EventActivity) bool {
 	dependabot := slices.Contains(t.runs(e), RunDependabot) || e.Name() == workflow.EventNameWorkflowRun
 	return slices.ContainsFunc(ifs, func(p PlacedIf) bool {
 		evs := []analysis.EventActivity{e}
-		return !t.KeptActor(p, e) && (!dependabot || t.Truth(p, e, RunDependabot) == expr.TruthFalse) &&
+		return !t.keptActor(p, e, true) && (!dependabot || t.Truth(p, e, RunDependabot) == expr.TruthFalse) &&
 			len(OtherBots(p, evs)) == 0 && len(SubstringBypasses(p, evs)) == 0
 	})
 }

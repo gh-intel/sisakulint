@@ -104,7 +104,7 @@ func reportRunToctou(ctx context.Context, c *lint.RuleContext, s ir.UntrustedChe
 	if s.Unknown() {
 		if approvalKind == analysis.ApprovalLabel { // with an environment, untrusted-checkout reports it
 			c.Inconclusive(lint.InconclusiveDraft{KindID: runFetchRefUnknown, Location: c.At(s.At()),
-				Note: "the git checkout switches to what " + s.Text() + " fetched by the refspec " + s.NumberText() + ", whose value is not known when the script is read; whether it is a ref of a pull request its author can move after the approval is not determined"})
+				Note: s.NumberText() + " in " + s.Text() + " chooses the code that the run checks out, and the value of " + s.NumberText() + " is not known when the script is read; whether the code comes from a ref of a pull request that the author of the pull request can move after the approval is not determined"})
 		}
 		return
 	}

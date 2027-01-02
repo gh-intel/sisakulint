@@ -63,6 +63,7 @@ type Job struct {
 	Steps                   Field[List[Step]]
 	Matrix                  Field[cst.Node]     // strategy.matrix; Dynamic also when the strategy is
 	MatrixVariables         []MatrixVariable    // of strategy.matrix, when Matrix is Present
+	MatrixOpen              bool                // a key, include or an entry of include is a ${{ }}: any name may have values not written
 	RunsOn                  Field[List[String]] // the labels: runs-on, or its labels
 	RunsOnForm              RunsOnForm          // how runs-on is written
 	DefaultShell            Field[String]       // defaults.run.shell
@@ -131,7 +132,7 @@ func (r *reader) job(e *entry, p pos) Field[Job] {
 	j.Steps = r.steps(get(ents, "steps"), p)
 	r.checkStepIDs(j.Steps)
 	r.checkStepTargets(j.Steps)
-	j.Matrix, j.MatrixVariables, j.FailFast, j.MaxParallel = r.strategy(get(ents, "strategy"), p)
+	j.Matrix, j.MatrixVariables, j.MatrixOpen, j.FailFast, j.MaxParallel = r.strategy(get(ents, "strategy"), p)
 	j.RunsOn, j.RunsOnForm = r.runsOn(get(ents, "runs-on"), p)
 	j.DefaultShell, j.DefaultWorkingDirectory = r.defaultRun(get(ents, "defaults"), p)
 	j.Environment, j.EnvironmentURL = r.environment(get(ents, "environment"), p)
@@ -195,13 +196,13 @@ func plainParts(v string) bool {
 // strategy reads strategy.matrix: whether it is there, whether it is known
 // before the run, and the values it gives each name; and fail-fast and
 // max-parallel, as written.
-func (r *reader) strategy(e *entry, p pos) (matrix Field[cst.Node], vars []MatrixVariable, failFast, maxParallel Field[String]) {
+func (r *reader) strategy(e *entry, p pos) (matrix Field[cst.Node], vars []MatrixVariable, open bool, failFast, maxParallel Field[String]) {
 	if e == nil {
 		return
 	}
 	v, ents := r.object(e, p)
 	if v.st != Present {
-		return field[cst.Node](e, v), nil, failFast, maxParallel
+		return field[cst.Node](e, v), nil, false, failFast, maxParallel
 	}
 	failFast = r.str(get(ents, "fail-fast"), v.p)
 	maxParallel = r.str(get(ents, "max-parallel"), v.p)
@@ -212,15 +213,16 @@ func (r *reader) strategy(e *entry, p pos) (matrix Field[cst.Node], vars []Matri
 	mv := r.value(m.value, v.p, m.def)
 	if mv.st == Present && mv.kind == valMapping {
 		ments, _, _ := r.mapping(mv, m.def)
-		vars = r.matrixVariables(ments, mv.p)
+		vars, open = r.matrixVariables(ments, mv.p)
 	}
 	matrix = field[cst.Node](m, mv)
 	matrix.Value = mv.n
 	return
 }
 
-// matrixVariables are the names the entries ents of a matrix give values to.
-func (r *reader) matrixVariables(ents []entry, p pos) []MatrixVariable {
+// matrixVariables are the names the entries ents of a matrix give values
+// to, and whether the matrix is open (Job.MatrixOpen).
+func (r *reader) matrixVariables(ents []entry, p pos) ([]MatrixVariable, bool) {
 	var out []MatrixVariable
 	at := map[string]int{} // by expr.FoldName
 	add := func(name string, vals []String, types []expr.ValueType, known bool) {
@@ -265,7 +267,7 @@ func (r *reader) matrixVariables(ents []entry, p pos) []MatrixVariable {
 			out[i].Types = nil // include or a key adds values not known
 		}
 	}
-	return out
+	return out, open
 }
 
 // scalars reads the value of e, a sequence, as its scalars and the types

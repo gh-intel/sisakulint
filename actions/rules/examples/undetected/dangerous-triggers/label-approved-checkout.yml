@@ -8,13 +8,6 @@
 #   the job. untrusted-checkout-toctou reports the checkout of the ref that
 #   moves.
 # cause: the rule reads the label as the approval of the job.
-# attack: after a maintainer reads the pull request and adds a label, the
-#   author of the pull request pushes to the branch of the fork a commit
-#   whose package.json has a preinstall that prints PWNED, before the
-#   checkout of the job fetches.
-# attack-run-behavior: the labeled run checks out refs/pull/<n>/head, which
-#   GitHub has moved to the pushed commit, and npm ci runs the preinstall,
-#   with the GITHUB_TOKEN of the base repository in .git/config.
 on:
   pull_request_target:
     types: [labeled]

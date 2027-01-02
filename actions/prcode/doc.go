@@ -50,7 +50,8 @@
 //	dispatch.go  the inputs of workflow_dispatch that choose what a checkout or a download takes
 //	commit.go    MissingCommit
 //	runcheckout.go  RunCheckoutSite, RunCheckouts: a gh pr checkout of a run whose number is one whole ${{ }} of a
-//	             pull request's number (prNumbers) or a literal positive number (literalNumber), past the options
+//	             pull request's number (prNumbers), a literal positive number (literalNumber), or a variable of
+//	             env the script does not set with either as its value (numberValue), past the options
 //	             -b, --branch, -R and --repo and their values; AnalyzeRunCheckouts: those of the jobs, with the
 //	             privileged events whose payload has the number (each of prCodeEvents for a literal one), the
 //	             approval of the job, and the commands of the same script after it (sameRunAfter) and the steps
@@ -63,7 +64,7 @@
 //	             same value or of FETCH_HEAD; a git fetch of a refspec not known (a shell variable, a command
 //	             substitution; not a variable of env whose value is a ref of the base or text, baseValue) and the
 //	             git checkout after it of FETCH_HEAD or of a ref not known is an Unknown
-//	             site, of which a step keeps one and none when it has a site that is not Unknown (oneUnknown);
+//	             site, as is a gh pr checkout of a variable not known, of which a step keeps one and none when it has a site that is not Unknown (oneUnknown);
 //	             a site is Mutable when what it switches to is a ref the author can move (gh pr checkout,
 //	             pull/<n>/head or merge, the head's branch), not a commit the event names (head.sha)
 //
@@ -87,7 +88,7 @@
 //	composite_test.go the cache steps of the composite actions a step runs, and the uses with no answer
 //	dispatch_test.go  a checkout or a download whose inputs an input of workflow_dispatch gives
 //	runcheckout_test.go  gh pr checkout of each number and of a literal number, past its options, and the near
-//	             misses: checkout-x, view, another ${{ }}, 0, a leading zero, a shell variable, pwsh; the events of
+//	             misses: checkout-x, view, another ${{ }}, 0, a leading zero, a branch, pwsh; a shell variable; the events of
 //	             a literal number, the steps of AnalyzeRunCheckouts, and the order of the commands of one script
 //	             (TestRunCheckouts, TestAnalyzeRunCheckouts); git fetch and git checkout in each spelling (a
 //	             wrapper, quoting, &&, FETCH_HEAD, refs/heads/) and the near misses: another ref, merge-x, a later

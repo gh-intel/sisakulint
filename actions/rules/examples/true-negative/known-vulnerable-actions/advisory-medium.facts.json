@@ -8,6 +8,5 @@
 {"query":{"kind":"package.advisories","package":"lycheeverse/lychee-action"},"state":"found","value":[{"first_patched_version":"2.0.2","ghsa_id":"GHSA-65rg-554r-9j5x","severity":"medium","vulnerable_version_range":"< 2.0.2"}]},
 {"query":{"kind":"repo.action-list"},"state":"found","value":["*","!untrusted/*","!suspicious/*","!tj-actions/changed-files@v39","!docker://aquasec/trivy:*","!example-org/unlisted-*","!docker://example-org/unlisted-*","!example-org/partly-listed/hidden@*"]},
 {"query":{"kind":"repo.archived","repo":"lycheeverse/lychee-action"},"state":"found","value":false},
-{"query":{"kind":"repo.default-token-write"},"state":"found","value":true},
-{"query":{"kind":"repo.pull-request-target-allowed","input_path":"advisory-medium.yml"},"state":"unknown","reason":"the example does not answer it"}
+{"query":{"kind":"repo.default-token-write"},"state":"found","value":true}
 ]}

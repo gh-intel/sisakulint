@@ -29,33 +29,125 @@ jobs:
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
-          # v2.15.3 includes the log-redaction security fix and remains compatible
-          # with the legacy brews configuration. Migrate to homebrew_casks before
-          # upgrading to v2.16 or later.
+          # v2.15.3 includes the log-redaction security fix.
           version: v2.15.3
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAP_GITHUB_TOKEN: ${{ secrets.TAP_GITHUB_TOKEN }}
 
-  after_release:
+  # Writes the released version into the formula of the tap. The release is already public when this job starts.
+  homebrew_tap:
     needs: goreleaser
     runs-on: gh-intel-4vcpu-ubuntu-2404-arm-public
     timeout-minutes: 10
+    environment: homebrew-tap
+    permissions:
+      contents: read
+    concurrency:
+      group: homebrew-tap
+      cancel-in-progress: false
+    env:
+      TAP: gh-intel/homebrew-sisakulint
     steps:
-      - name: Checkout tap repository
+      - name: Check that the GitHub App of the tap is configured
+        id: app
+        env:
+          CONFIGURED: ${{ secrets.HOMEBREW_TAP_APP_CLIENT_ID != '' && secrets.HOMEBREW_TAP_APP_PRIVATE_KEY != '' }}
         run: |
-          git clone https://github.com/gh-intel/homebrew-sisakulint
-          git config --global url."https://x-oauth-basic:${{ secrets.TAP_GITHUB_TOKEN }}@github.com".insteadOf "https://github.com"
-      - name: Update formula
+          echo "configured=$CONFIGURED" >>"$GITHUB_OUTPUT"
+          if [[ "$CONFIGURED" != true ]]; then
+            message="$GITHUB_REF_NAME is released, but the formula in $TAP was not updated: the secrets HOMEBREW_TAP_APP_CLIENT_ID and HOMEBREW_TAP_APP_PRIVATE_KEY are not both set. Set them and re-run this job."
+            echo "::warning title=Homebrew tap not updated::$message"
+            echo "$message" >>"$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Write the formula of the release
+        id: formula
+        if: steps.app.outputs.configured == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          sed -i -e 's/# typed:/require_relative "strategy" # typed:/g' homebrew-sisakulint/sisakulint.rb
-          cat homebrew-sisakulint/sisakulint.rb
-      - name: Commit and push changes
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::notice title=Homebrew tap not updated::$GITHUB_REF_NAME is not a plain vX.Y.Z version."
+            exit 0
+          fi
+          version="${GITHUB_REF_NAME#v}"
+          curl -fsSL --retry 5 --retry-all-errors -o checksums.txt \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/sisakulint_${version}_checksums.txt"
+          head="$(gh api "repos/$TAP/git/ref/heads/main" --jq .object.sha)"
+          gh api "repos/$TAP/contents/sisakulint.rb?ref=$head" -H "Accept: application/vnd.github.raw+json" >old.rb
+
+          current="$(sed -n 's/^  version "\([0-9.]*\)"$/\1/p' old.rb)"
+          if [[ "$current" != "$version" && "$(printf '%s\n' "$current" "$version" | sort -V | tail -n 1)" == "$current" ]]; then
+            echo "::notice title=Homebrew tap not updated::The formula is at $current, which is newer than $version."
+            exit 0
+          fi
+
+          # Each url line of the formula names an archive, and the sha256 line of that archive follows it. Stops
+          # when the formula and the checksums do not name the same archives.
+          awk -v version="$version" -v base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$version/" '
+            function fail(message) { print message >"/dev/stderr"; failed = 1; exit 1 }
+            NR == FNR {
+              if ($1 !~ /^[0-9a-f]+$/ || length($1) != 64) fail("not a sha256: " $0)
+              sum[$2] = $1; archives++; next
+            }
+            /^  version "/ { print "  version \"" version "\""; versions++; next }
+            /^ *url "/ {
+              if (archive != "") fail("no sha256 for " archive)
+              split($0, part, "\"")
+              archive = part[2]
+              sub(/^.*\/sisakulint_[^_]*_/, "sisakulint_" version "_", archive)
+              if (!(archive in sum) || archive in used) fail("unexpected url: " part[2])
+              used[archive] = 1; urls++
+              print part[1] "\"" base archive "\"" part[3]; next
+            }
+            /^ *sha256 "/ {
+              if (archive == "") fail("sha256 without a url: " $0)
+              sub(/".*"/, "\"" sum[archive] "\""); archive = ""
+            }
+            { print }
+            END {
+              if (failed) exit 1
+              if (versions != 1 || archive != "" || urls != archives) fail("the formula and the checksums do not match")
+            }
+          ' checksums.txt old.rb >new.rb
+
+          if cmp -s old.rb new.rb; then
+            echo "The formula is already at $version."
+            exit 0
+          fi
+          diff -u old.rb new.rb || true
+          echo "head=$head" >>"$GITHUB_OUTPUT"
+
+      - name: Create the token of the GitHub App
+        id: token
+        if: steps.formula.outputs.head != ''
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ secrets.HOMEBREW_TAP_APP_CLIENT_ID }}
+          private-key: ${{ secrets.HOMEBREW_TAP_APP_PRIVATE_KEY }}
+          owner: gh-intel
+          repositories: homebrew-sisakulint
+          permission-contents: write
+
+      # The tap accepts only signed commits. GitHub signs the commit that createCommitOnBranch makes, and the
+      # mutation fails when main has moved from the commit that the formula was read from.
+      - name: Commit the formula to the tap
+        if: steps.formula.outputs.head != ''
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          HEAD: ${{ steps.formula.outputs.head }}
         run: |
-          cd homebrew-sisakulint
-          git config --global user.name "sisakulint-bot"
-          git config --global user.email "actions@github.com"
-          git add sisakulint.rb
-          git commit -m "Update sisakulint.rb"
-          git push origin HEAD:main
+          set -euo pipefail
+          jq -n --arg repo "$TAP" --arg head "$HEAD" --arg contents "$(base64 -w0 "$RUNNER_TEMP/new.rb")" \
+            --arg headline "Brew formula update for sisakulint version $GITHUB_REF_NAME" '{
+              query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { url } } }",
+              variables: {input: {
+                branch: {repositoryNameWithOwner: $repo, branchName: "main"},
+                expectedHeadOid: $head,
+                message: {headline: $headline},
+                fileChanges: {additions: [{path: "sisakulint.rb", contents: $contents}]}
+              }}
+            }' | gh api graphql --input - --jq .data.createCommitOnBranch.commit.url

@@ -1,0 +1,21 @@
+# situation: on pull_request_target, a run sets the shell variable PR to
+#   ${{ github.event.pull_request.number }}, checks out the pull request
+#   with gh pr checkout "$PR", and runs npm ci.
+# reason: the rule reads the value of a variable that env gives, and does
+#   not follow a variable that the script sets to the ${{ }} that the script
+#   assigns, so which pull request the command checks out is not determined.
+# attack-value: the file package.json in the pull request's head = "{\"scripts\":{\"preinstall\":\"echo PWNED\"}}"
+# attack-run-behavior: gh pr checkout switches the workspace to the head of
+#   the pull request, and npm ci runs its preinstall, which prints PWNED,
+#   with the GITHUB_TOKEN actions/checkout left in .git/config and the
+#   job's secrets.
+on: pull_request_target
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          PR="${{ github.event.pull_request.number }}"
+          gh pr checkout "$PR"
+          npm ci

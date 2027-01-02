@@ -11,7 +11,6 @@
 {"query":{"kind":"repo.archived","repo":"actions/checkout"},"state":"found","value":false},
 {"query":{"kind":"repo.archived","repo":"example-org/remote-checkout-workflow"},"state":"found","value":false},
 {"query":{"kind":"repo.default-token-write"},"state":"found","value":true},
-{"query":{"kind":"repo.pull-request-target-allowed","input_path":"remote-not-executed.yml"},"state":"unknown","reason":"the example does not answer it"},
 {"query":{"kind":"workflow.definition","repo":"example-org/remote-checkout-workflow","path":".github/workflows/w.yml","ref":"11bd71901bbe5b1630ceea73d27597364c9af683"},"state":"found","value":{"commit":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","content":"on: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n          allow-unsafe-pr-checkout: true\n          path: pr\n      - run: wc -l pr/README.md\n"}},
 {"query":{"kind":"workflow.definition","repo":"example-org/remote-checkout-workflow","path":".github/workflows/w.yml","ref":"v1"},"state":"found","value":{"commit":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","content":"on: workflow_call\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n          allow-unsafe-pr-checkout: true\n          path: pr\n      - run: wc -l pr/README.md\n"}}
 ]}
