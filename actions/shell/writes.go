@@ -52,6 +52,8 @@ type Out struct {
 // follows in the script goes to the file, and Out is empty. Log is, when
 // WriteOptions.Log asks for it, what At writes to the log of the step: the
 // standard output or error the script inherits; Target is then empty.
+// InCase is, with Log, whether At is in an arm of a case, which the tree
+// does not hold.
 type Write struct {
 	Target Word
 	At     Command
@@ -59,6 +61,7 @@ type Write struct {
 	Exec   bool
 	InFunc bool
 	Log    bool
+	InCase bool
 	Out    []Out
 	fn     string // Log in the body of a function: its name
 	atDef  bool   // in the body of a function read where it is defined: its log writes count where a call logs
@@ -90,9 +93,10 @@ type WriteOptions struct {
 // files o.Target names, in the order of the script, substitutions too. What
 // a command writes is known for echo (with -n or -E), printf of a literal
 // format of %s, and cat of a heredoc or a here-string; another command's is
-// OutUnknown.
+// OutUnknown. Of a case, the echo and printf of its arms are read where the
+// case writes to a file or a pipe as a whole, or to the log (casePrints).
 func Writes(script string, sc *Script, o WriteOptions) []Write {
-	w := &writer{fdReading: newFdReading(script), o: o, pipes: map[*ExecutionEnvironment]pipeState{}}
+	w := &writer{fdReading: newFdReading(script), script: sc, o: o, pipes: map[*ExecutionEnvironment]pipeState{}}
 	w.target = func(t Word, _ fdLook) bool { return w.o.Target(t) || w.procWrites(t) }
 	w.notReadCalls = o.NotRead
 	w.vis = o.Visibility
@@ -112,6 +116,7 @@ func Writes(script string, sc *Script, o WriteOptions) []Write {
 
 type writer struct {
 	*fdReading
+	script   *Script
 	o        WriteOptions
 	out      []Write
 	pipe     []Command             // the commands of a pipeline up to the one being read, which give it its input
@@ -139,6 +144,11 @@ type writer struct {
 	// muted are, for a call given arguments or input, the gathers that take
 	// it as a whole while its bodies run
 	muted map[*Simple][]*gather
+	// defined are the names of the functions the script defines, and
+	// definesUnknown whether it defines one whose name is not known, read
+	// once (defines)
+	defined        map[string]bool
+	definesUnknown bool
 }
 
 // gather is a place whose writes take what the simple commands that point
@@ -268,8 +278,9 @@ func (w *writer) procWrites(x Word) bool {
 		so.Log = false // only whether its commands write to a file the caller names
 		r := newFdReading(w.s)
 		r.fds, r.inFunc, r.vis, r.ints, r.varFds, r.fd, r.named, r.changing, r.ahead, r.calling, r.callingDefs, r.calls = maps.Clone(w.fds), w.inFunc, w.vis, w.ints, w.varFds, w.fd, w.named, w.changing, w.ahead, w.calling, w.callingDefs, w.calls // the same guard of calls; a subshell's descriptors
-		r.list, r.copies = w.list, w.copies                                                                                                                                                                                                           // copies of a name anywhere in the script
-		sub := &writer{fdReading: r, o: so, pipes: map[*ExecutionEnvironment]pipeState{}}
+		r.armNamed = w.armNamed
+		r.list, r.copies = w.list, w.copies // copies of a name anywhere in the script
+		sub := &writer{fdReading: r, script: w.script, o: so, pipes: map[*ExecutionEnvironment]pipeState{}}
 		sub.target = func(t Word, _ fdLook) bool { return sub.o.Target(t) || sub.procWrites(t) }
 		if slices.ContainsFunc(p.Sub.List, func(c Command) bool { return len(sub.tee(c)) > 0 }) {
 			return true
@@ -927,12 +938,35 @@ func (w *writer) walk(cs []Command, top Command, tops bool) {
 					w.gathers = append(w.gathers, f.g)
 				}
 				if x.Kind == CompoundCase {
-					// what a case writes is not read: the tree has no bounds of
-					// its arms
+					// the tree does not hold the commands of its arms: what
+					// the case writes is not known, but for the echo and
+					// printf of the arms (casePrints)
 					ds := w.at(w.fds, 1)
+					var prints []casePrint
+					all, asked := false, false
+					ask := func() {
+						if !asked {
+							prints, all = w.casePrints(x)
+							asked = true
+						}
+					}
+					if w.o.Log && w.logs(nil) {
+						ask()
+						for _, p := range prints {
+							w.write(Write{At: p.x, Top: topOf(at), Log: true, InCase: true, Out: p.out})
+						}
+					}
 					for _, g := range w.gathers {
 						if g.takes(ds) {
-							g.out = append(g.out, Out{Kind: OutUnknown, Span: x.Span(), Word: -1, Cmd: x})
+							ask()
+							if !all {
+								g.out = append(g.out, Out{Kind: OutUnknown, Span: x.Span(), Word: -1, Cmd: x})
+							}
+							for _, p := range prints {
+								if !p.stderr {
+									g.out = append(g.out, p.out...)
+								}
+							}
 							g.mute++
 							f.muted = append(f.muted, g)
 						}

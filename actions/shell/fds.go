@@ -135,13 +135,14 @@ func (t *fdTab) flat() fdMap {
 // of compound commands and calls, {name} redirects, and the paths of if,
 // && and ||, loops, break, continue, return and exit do to them.
 type fdReading struct {
-	s      string
-	target func(Word, fdLook) bool // whether a file is one the caller names, with the descriptors where it is opened
-	fds    fdMap                   // the descriptors exec opened, other than the standard output
-	ended  bool                    // all the paths that reach the command being read ended before it (jump)
-	inFunc int                     // how deep in function bodies the command being read is
-	vis    *NameVisibility         // which definitions a call sees
-	named  map[string]bool         // the names literal commands of the script have
+	s        string
+	target   func(Word, fdLook) bool // whether a file is one the caller names, with the descriptors where it is opened
+	fds      fdMap                   // the descriptors exec opened, other than the standard output
+	ended    bool                    // all the paths that reach the command being read ended before it (jump)
+	inFunc   int                     // how deep in function bodies the command being read is
+	vis      *NameVisibility         // which definitions a call sees
+	named    map[string]bool         // the names literal commands of the script have
+	armNamed map[string]bool         // the names of the literal commands in the arms of cases
 	// varFds are the descriptors of {name} redirects, by where each
 	// redirect starts: a number of their own past any a script writes (varFd)
 	varFds map[int]int
@@ -951,19 +952,36 @@ func (w *fdReading) leaving(depth int) pathEnd {
 	return e
 }
 
-// findNames finds the names of the literal commands of cs.
+// findNames finds the names of the literal commands of cs, and of those in
+// the arms of its cases, which the tree does not hold.
 func (w *fdReading) findNames(cs []Command) {
-	w.named = map[string]bool{}
-	Walk(w.s, cs, Enclosing{}, Visitor{Command: func(c Command, at Enclosing) bool {
-		if x, ok := c.(*Simple); ok {
-			if len(x.Words) > 0 {
-				if n, ok := literalOf(w.s, x.Words[0]); ok {
-					w.named[n] = true
+	w.named, w.armNamed = map[string]bool{}, map[string]bool{}
+	var find func(cs []Command, depth int)
+	find = func(cs []Command, depth int) {
+		Walk(w.s, cs, Enclosing{}, Visitor{Command: func(c Command, at Enclosing) bool {
+			switch x := c.(type) {
+			case *Simple:
+				if len(x.Words) > 0 {
+					if n, ok := literalOf(w.s, x.Words[0]); ok {
+						if depth > 0 {
+							w.armNamed[n] = true
+						} else {
+							w.named[n] = true
+						}
+					}
+				}
+			case *Compound:
+				if x.Kind == CompoundCase && depth < maxCaseDepth {
+					arms, _ := caseArms(w.s, x)
+					for _, arm := range arms {
+						find(arm.list, depth+1)
+					}
 				}
 			}
-		}
-		return true
-	}})
+			return true
+		}})
+	}
+	find(cs, 0)
 }
 
 // defsAt are the definitions the simple command x calls (NameVisibility),
@@ -1007,13 +1025,14 @@ func (w *fdReading) undefinedAt(x *Simple) bool {
 // call sees d, and no literal command names it (a command whose name is
 // not literal, eval or source may call it). A body a call sees is read
 // where it is called; one only calls before its definition name is not
-// read (bash does not find it there).
+// read (bash does not find it there). No call in an arm of a case is seen,
+// so a body that one names is read here.
 func (w *fdReading) atDefinition(d *FuncDef) bool {
 	if w.rec != nil {
 		return false // a body never called is read after the script (readFlow)
 	}
 	n, ok := literalOf(w.s, d.Name)
-	return w.vis == nil || len(w.vis.Calls(d)) == 0 && (!ok || !w.named[n])
+	return w.vis == nil || len(w.vis.Calls(d)) == 0 && (!ok || !w.named[n] || w.armNamed[n])
 }
 
 // keepVarFds keeps the descriptors of the {name} redirects of x, which is

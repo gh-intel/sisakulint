@@ -629,7 +629,7 @@
       "ref": "undetected-form/case-arm",
       "kind": "undetected-form",
       "id": "case-arm",
-      "text": "a write to the environment file, or an exec (the builtin of the shell) that opens the environment file, inside an arm of a case statement of the shell: the rule finds the case statement and does not read the commands in the arms of the case statement"
+      "text": "a write to the environment file, or an exec (the builtin of the shell) that opens the environment file, inside an arm of a case statement of the shell, or a command in an arm other than an echo or a printf (a call of a function that the script defines is such a command, also where the name of the function is echo or printf), where a redirect or a pipe outside the case statement gives the output of the case statement to the environment file: of the commands in the arms of a case statement, the rule reads only an echo or a printf whose output goes to that redirect or that pipe, that ends with a line break, and whose variables the case statement does not assign, and reads none of them where an arm has an exec or defines a function"
     },
     {
       "ref": "undetected-form/github-env",
@@ -28481,6 +28481,11 @@
           "true_positives": [
             {
               "input_kind": "workflow",
+              "name": "controlled.case-pipe.yml",
+              "text": "# situation: on issues opened, an arm of a case prints body= and the\n#   issue's body, and a pipe after the case gives what the arms print to\n#   tee, which adds it to $GITHUB_OUTPUT.\n# reason: the runner reads $GITHUB_OUTPUT one line at a time: each later\n#   line of the body such as x=y is read as an output of its own beside\n#   body.\n# attack-value: github.event.issue.body = \"x\\nPWNED=1\"\n# attack-run-behavior: the value is not empty, so the case takes its second\n#   arm, echo prints the lines body=x and PWNED=1, tee writes them to\n#   $GITHUB_OUTPUT, and the runner sets the outputs body (x) and PWNED (1).\non:\n  issues:\n    types: [opened]\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          BODY: ${{ github.event.issue.body }}\n        run: |\n          case \"$BODY\" in\n            \"\") ;;\n            *) echo \"body=$BODY\" ;;\n          esac | tee -a \"$GITHUB_OUTPUT\"\n"
+            },
+            {
+              "input_kind": "workflow",
               "name": "controlled.declared-name.yml",
               "text": "# situation: on issues opened, a step sets n to the name out, assigns\n#   $GITHUB_OUTPUT to the variable that n names with declare, and writes\n#   v=$V to \"$out\".\n# reason: n holds one literal name when declare runs, and bash assigns\n#   $GITHUB_OUTPUT to out, so the value goes to $GITHUB_OUTPUT.\n# attack-value: github.event.issue.body = \"x\\nPWNED=1\"\n# attack-run-behavior: the value goes to $GITHUB_OUTPUT.\non:\n  issues:\n    types: [opened]\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          V: ${{ github.event.issue.body }}\n        run: |\n          n=out\n          declare \"$n=$GITHUB_OUTPUT\"\n          echo \"v=$V\" >> \"$out\"\n"
             },
@@ -37784,6 +37789,11 @@
           "true_positives": [
             {
               "input_kind": "workflow",
+              "name": "controlled.case-arm.yml",
+              "text": "# situation: on issues opened, an arm of a case in the step p, which has an\n#   id, prints the title of the issue, and the release step writes the\n#   output tag of the step p into its script.\n# reason: the arm runs for every action but closed, and what echo prints in\n#   the arm goes to the log of the step, where the runner reads\n#   ##[set-output name=NAME;] anywhere in a line as a command.\n# attack: the attacker opens an issue titled x ##[set-output\n#   name=tag;]$(id).\n# attack-run-behavior: the step prints the title, the runner sets the\n#   output tag of the step to $(id), and the release step writes the\n#   output into its script and runs id.\non:\n  issues:\n    types: [opened]\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - id: p\n        env:\n          TITLE: ${{ github.event.issue.title }}\n          ACTION: ${{ github.event.action }}\n        run: |\n          case \"$ACTION\" in\n            closed) ;;\n            *) echo \"issue: $TITLE\" ;;\n          esac\n      - run: ./release.sh \"${{ steps.p.outputs.tag }}\"\n"
+            },
+            {
+              "input_kind": "workflow",
               "name": "controlled.custom-shell-xtrace.yml",
               "text": "# situation: on issues, the step p, which has an id and whose shell: is\n#   bash -x {0}, passes the title of the issue to git log, and the release\n#   step writes the output tag of the step p into its script.\n# reason: bash -x starts the script with the trace on, as set -x does, so\n#   the trace prints the command with the title on the standard error,\n#   where the runner reads ##[set-output name=NAME;] anywhere in a line as a\n#   command that sets the output NAME of a step with an id; the title is\n#   the attacker's.\n# attack: the attacker opens an issue titled x ##[set-output\n#   name=tag;]$(id).\n# attack-run-behavior: the trace prints the git log command with the title,\n#   the runner sets the output tag of the step to $(id), and the release\n#   step writes the output into its script and runs id, with the token and\n#   the secrets of the job.\non: issues\npermissions: {}\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - id: p\n        shell: bash -x {0}\n        env:\n          TITLE: ${{ github.event.issue.title }}\n        run: git log --grep \"$TITLE\" > log.txt\n      - run: ./release.sh \"${{ steps.p.outputs.tag }}\"\n"
             },
@@ -38185,6 +38195,24 @@
               "input_kind": "workflow",
               "name": "other-output.yml",
               "text": "# situation: on pull_request_target, the step p prints a file of the\n#   repository with cat, and the release step writes the output tag of\n#   the step p into its script.\n# reason: a command other than echo, printf, cat\n#   of a here-string and tee prints what the rule does not read, which\n#   may be an attacker's.\n# cause: the rule reads what echo, printf, cat and tee print of env and\n#   ${{ }}.\n# attack: an attacker whose text reaches the file writes x ##[set-output\n#   name=tag;]$(id) in the file.\n# attack-run-behavior: the step prints the value; were the value an\n#   attacker's x ##[set-output name=tag;]$(id), the runner would set the\n#   output tag of the step, and the release step would run id.\non: pull_request_target\npermissions: {}\njobs:\n  j:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - id: p\n        run: cat NOTES.md\n      - run: ./release.sh \"${{ steps.p.outputs.tag }}\"\n"
+            }
+          ]
+        },
+        {
+          "id": "case-arm",
+          "text": "a value an attacker controls that a command in an arm of a case statement of the shell prints to the log, where the command is not an echo or a printf (cat <<< \"$T\", or a call of a function that the script defines, also where the name of the function is echo or printf), or where the case statement assigns the variable before the command (*) V=\"x $T\"; echo \"$V\";;): of the commands in the arms of a case statement, the rule reads only an echo or a printf that ends with a line break and whose variables the case statement does not assign, and reads none of them where an arm has an exec or defines a function",
+          "finding_kinds": [
+            "set-output-injection.controlled"
+          ],
+          "disposition": "todo",
+          "needs": [
+            "same-file"
+          ],
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "case-arm.yml",
+              "text": "# situation: on issues opened, an arm of a case in the step p, which has an\n#   id, prints the title of the issue with cat, and the release step writes\n#   the output tag of the step p into its script.\n# reason: the arm runs for every action but closed, and what cat prints in\n#   the arm goes to the log of the step, where the runner reads\n#   ##[set-output name=NAME;] anywhere in a line as a command.\n# cause: of the commands in the arms of a case, the rule reads only echo and\n#   printf.\n# attack: the attacker opens an issue titled x ##[set-output\n#   name=tag;]$(id).\n# attack-run-behavior: the step prints the title, the runner sets the\n#   output tag of the step to $(id), and the release step writes the\n#   output into its script and runs id.\non:\n  issues:\n    types: [opened]\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - id: p\n        env:\n          TITLE: ${{ github.event.issue.title }}\n          ACTION: ${{ github.event.action }}\n        run: |\n          case \"$ACTION\" in\n            closed) ;;\n            *) cat <<< \"issue: $TITLE\" ;;\n          esac\n      - run: ./release.sh \"${{ steps.p.outputs.tag }}\"\n"
             }
           ]
         },

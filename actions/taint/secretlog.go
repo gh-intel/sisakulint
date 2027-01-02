@@ -100,7 +100,8 @@ func (f *secretFlow) maskedInStep(name string, at int) bool {
 	return false
 }
 
-// logWrites are what the run writes to its log, read once.
+// logWrites are what the run writes to its log, read once, but for the
+// commands in the arms of a case (caseLogWrites).
 func (f *secretFlow) logWrites() []shell.Write {
 	if f.logs != nil {
 		return *f.logs
@@ -113,8 +114,23 @@ func (f *secretFlow) logWrites() []shell.Write {
 		Visibility:  f.vis,
 		NotRead:     &f.s.CallsNotRead,
 	})
+	f.caseLogs = nil
+	w = slices.DeleteFunc(w, func(x shell.Write) bool {
+		if x.InCase {
+			f.caseLogs = append(f.caseLogs, x)
+		}
+		return x.InCase
+	})
 	f.logs = &w
 	return w
+}
+
+// caseLogWrites are what the echo and printf in the arms of the cases of
+// the run write to its log. The secrets are not read there: the tree does
+// not hold what the arms assign.
+func (f *secretFlow) caseLogWrites() []shell.Write {
+	f.logWrites()
+	return f.caseLogs
 }
 
 func (f *secretFlow) holeSpans() []shell.Span {
