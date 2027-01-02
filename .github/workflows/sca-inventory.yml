@@ -38,12 +38,23 @@ jobs:
           out=$RUNNER_TEMP/sca && mkdir -p "$out"
           nix run nixpkgs#cdxgen -- -r -o "$out/lang.cdx.json" .
           # The artifact can be downloaded by anyone who can read this repository: keep only what sca reads. cdxgen also
-          # writes paths of the runner, notes and details of each workflow.
+          # writes paths of the runner, notes and details of each workflow. A URL may hold credentials, so a reference is
+          # written again from its GitHub owner and repository, a purl loses its qualifiers, and the job fails, without
+          # printing the value, where another text still holds a URL or a user with a password.
           jq -s '
-            def component: {"bom-ref", name, group, version, purl}
-              + {externalReferences: [.externalReferences[]? | {type, url}], components: [.components[]? | component]};
+            def text: if . == null then . else
+              (if startswith("pkg:") then sub("[?#].*"; ""; "s") else . end)
+              | if gsub("%3a"; ":"; "i") | gsub("%2f"; "/"; "i") | gsub("%40"; "@") | test("://|:[^/@]*@")
+                then error("a text of the inventory holds a URL or credentials") else . end end;
+            def github: capture("github\\.com[/:](?<o>[A-Za-z0-9_.-]+)/(?<r>[A-Za-z0-9_.-]+?)(\\.git)?([/#?]|$)")
+              | "https://github.com/\(.o)/\(.r)";
+            def component: {"bom-ref": (."bom-ref" | text), name: (.name | text), group: (.group | text),
+                version: (.version | text), purl: (.purl | text)}
+              + {externalReferences: [.externalReferences[]? | {type, url: (.url | strings | github)}],
+                 components: [.components[]? | component]};
             {boms: map({bomFormat, specVersion, metadata: {component: (.metadata.component // {} | component)},
-              components: [.components[]? | component], dependencies: [.dependencies[]? | {ref, dependsOn}]})}
+              components: [.components[]? | component],
+              dependencies: [.dependencies[]? | {ref: (.ref | text), dependsOn: [.dependsOn[]? | text]}]})}
           ' "$out/lang.cdx.json" >"$out/inventory.json"
           echo "components: $(jq '[.boms[].components // [] | length] | add' "$out/inventory.json")"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
