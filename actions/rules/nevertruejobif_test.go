@@ -27,6 +27,11 @@ func TestNeverTrueJobIf(t *testing.T) {
 		{"step-literal", "on: push\njobs:\n  a:\n    runs-on: x\n    strategy:\n      matrix:\n        os: [ubuntu-latest, windows-latest]\n    steps:\n      - run: a\n        if: false\n", nil},
 		{"step-job-off", "on: push\njobs:\n  a:\n    runs-on: x\n    if: false\n    strategy:\n      matrix:\n        os: [ubuntu-latest, windows-latest]\n    steps:\n      - run: a\n        if: matrix.os == 'windows'\n", nil},
 		{"step-expression-matrix", "on: push\njobs:\n  a:\n    runs-on: x\n    strategy:\n      matrix: ${{ fromJSON(vars.M) }}\n    steps:\n      - run: a\n        if: matrix.os == 'windows'\n", nil},
+		{"step-expression-include", "on: push\njobs:\n  a:\n    runs-on: x\n    strategy:\n      matrix:\n        include: ${{ fromJSON(vars.M) }}\n    steps:\n      - run: a\n        if: matrix.part == 1\n", nil},
+		{"step-expression-include-entry", "on: push\njobs:\n  a:\n    runs-on: x\n    strategy:\n      matrix:\n        include:\n          - ${{ fromJSON(vars.M) }}\n    steps:\n      - run: a\n        if: matrix.part == 1\n", nil},
+		{"step-expression-include-key", "on: push\njobs:\n  a:\n    runs-on: x\n    strategy:\n      matrix:\n        include:\n          - ${{ vars.K }}: windows\n    steps:\n      - run: a\n        if: matrix.part == 1\n", nil},
+		{"step-expression-key", "on: push\njobs:\n  a:\n    runs-on: x\n    strategy:\n      matrix:\n        ${{ vars.K }}: [windows]\n    steps:\n      - run: a\n        if: matrix.part == 1\n", nil},
+		{"step-expression-include-beside-key", "on: push\njobs:\n  a:\n    runs-on: x\n    strategy:\n      matrix:\n        node: [1]\n        include: ${{ fromJSON(vars.M) }}\n    steps:\n      - run: a\n        if: matrix.part == 1\n", nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := qualityKinds(t, NeverTrueJobIfID, tc.src)
@@ -50,5 +55,15 @@ func TestNeverTrueJobIfConsequenceNeeds(t *testing.T) {
 		if !strings.Contains(c, s) {
 			t.Errorf("the consequence does not have %q: %s", s, c)
 		}
+	}
+}
+
+// TestOpenMatrixStepRuns: a step whose if reads a name that only an include
+// written as a ${{ }} may give is not read as skipped, so the other rules
+// report it too.
+func TestOpenMatrixStepRuns(t *testing.T) {
+	rep, in := runAdded(t, map[string]string{".github/workflows/w.yml": "on: push\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    strategy:\n      matrix:\n        include: ${{ fromJSON(vars.M) }}\n    steps:\n      - if: matrix.part == 1\n        env:\n          TOKEN: ${{ secrets.TOKEN }}\n        run: echo \"$TOKEN\" | base64\n"})
+	if got := marked(t, rep, in, SecretInLogID); len(got) == 0 {
+		t.Error("no secret-in-log finding for the step")
 	}
 }

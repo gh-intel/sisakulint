@@ -18,7 +18,8 @@ import (
 // payload of every event does not. A step of a job that never runs is not
 // reported again. A literal if (if: false, if: ${{ false }}) is written to
 // turn the job or the step off, and is not reported; nor is an if that the
-// IR cannot read (a matrix that is a ${{ }}, values from fromJSON).
+// IR cannot read (a matrix, include, an entry of include or a key that is
+// a ${{ }}, values from fromJSON).
 // A literal job if is not reported. A job skipped only because a job it depends on
 // through needs is skipped is not reported either: its own if may be true.
 var NeverTrueJobIf lint.QualityRule = withQualityExamples(lint.WithQualityView[ir.NeverTrueJobIfReader](neverTrueJobIf{}, ir.NeverTrueJobIfView))
