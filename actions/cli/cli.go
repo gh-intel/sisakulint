@@ -417,7 +417,7 @@ func Main(ctx context.Context, e Env) int {
 	case o.format == formatLine:
 		err = writeLines(e.Stdout, rep, in, reg, o.color.on(e))
 	default:
-		err = writeText(e.Stdout, rep, in, reg, textOptions{detail: o.detail, color: o.color.on(e), threshold: o.threshold})
+		err = writeText(e.Stdout, rep, in, reg, textOptions{detail: o.detail, color: o.color.on(e), threshold: o.threshold, failQuality: o.failQuality})
 	}
 	if err != nil {
 		return fail(ExitIO, err)
@@ -841,10 +841,14 @@ func exitCode(rep lint.Report, threshold lint.Severity, failQuality []lint.RuleI
 	case writeFailed:
 		return ExitIO
 	}
-	code := int(lint.Classify(rep, threshold))
+	return int(findingBits(rep, threshold, failQuality))
+}
+
+func findingBits(rep lint.Report, threshold lint.Severity, failQuality []lint.RuleID) uint8 {
+	code := lint.Classify(rep, threshold)
 	for _, f := range rep.QualityFindings {
 		if slices.Contains(failQuality, f.Rule) {
-			code |= int(lint.QualityBit)
+			code |= lint.QualityBit
 			break
 		}
 	}
