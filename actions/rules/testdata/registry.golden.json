@@ -629,7 +629,7 @@
       "ref": "undetected-form/case-arm",
       "kind": "undetected-form",
       "id": "case-arm",
-      "text": "a write to the environment file, or an exec (the builtin of the shell) that opens the environment file, inside an arm of a case statement of the shell, or a command in an arm other than an echo or a printf, where a redirect or a pipe outside the case statement gives the output of the case statement to the environment file: of the commands in the arms of a case statement, the rule reads only an echo or a printf whose output goes to that redirect or that pipe, that ends with a line break, and whose variables the case statement does not assign, and reads none of them where an arm has an exec or defines a function"
+      "text": "a write to the environment file, or an exec (the builtin of the shell) that opens the environment file, inside an arm of a case statement of the shell, or a command in an arm other than an echo or a printf (a call of a function that the script defines is such a command, also where the name of the function is echo or printf), where a redirect or a pipe outside the case statement gives the output of the case statement to the environment file: of the commands in the arms of a case statement, the rule reads only an echo or a printf whose output goes to that redirect or that pipe, that ends with a line break, and whose variables the case statement does not assign, and reads none of them where an arm has an exec or defines a function"
     },
     {
       "ref": "undetected-form/github-env",
@@ -38200,7 +38200,7 @@
         },
         {
           "id": "case-arm",
-          "text": "a value an attacker controls that a command in an arm of a case statement of the shell prints to the log, where the command is not an echo or a printf (cat <<< \"$T\"), or where the case statement assigns the variable before the command (*) V=\"x $T\"; echo \"$V\";;): of the commands in the arms of a case statement, the rule reads only an echo or a printf that ends with a line break and whose variables the case statement does not assign, and reads none of them where an arm has an exec or defines a function",
+          "text": "a value an attacker controls that a command in an arm of a case statement of the shell prints to the log, where the command is not an echo or a printf (cat <<< \"$T\", or a call of a function that the script defines, also where the name of the function is echo or printf), or where the case statement assigns the variable before the command (*) V=\"x $T\"; echo \"$V\";;): of the commands in the arms of a case statement, the rule reads only an echo or a printf that ends with a line break and whose variables the case statement does not assign, and reads none of them where an arm has an exec or defines a function",
           "finding_kinds": [
             "set-output-injection.controlled"
           ],

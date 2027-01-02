@@ -18,6 +18,7 @@ func TestCaseLog(t *testing.T) {
 		{`case $x in a) cat <<< "$A" ;; esac`, ""},
 		{`case $x in a) A=1; echo "$A" ;; esac`, ""},
 		{`case $x in a) echo "$A"; A=1 ;; esac`, "$A"},
+		{`echo() { :; }; case $x in a) echo "$A"; printf '%s\n' "$B" ;; esac`, "$B"},
 		{`case "$A" in a|b) echo "$A" ;; *) echo "$A" ;; esac`, "$A"},
 	} {
 		var got []string

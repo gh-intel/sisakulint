@@ -293,6 +293,13 @@ func TestWrittenConstructs(t *testing.T) {
 		{"a redirect of case, printed in an arm", `'case "$N" in *) echo "t=$T" ;; esac >> "$GITHUB_OUTPUT"'`, `GITHUB_OUTPUT SideValue $T`},
 		{"a redirect of a case in an arm", `'case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) case x in x) echo "t=$T" ;; esac >> "$GITHUB_OUTPUT" ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) case x in x) echo "t=$T" ;; esac >> "$GITHUB_OUTPUT" ;; esac`},
 		{"a function named echo", `'echo() { printf "t=%s\n" "$1" >> "$GITHUB_OUTPUT"; }; case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) echo "$T" ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) echo "$T" ;; esac`},
+		// a function the script defines runs in place of the builtin
+		{"a function named echo, a redirect of case", `'echo() { printf "t=%s\n" "$1"; }; case "$N" in *) echo "$T" ;; esac >> "$GITHUB_OUTPUT"'`, `gap GITHUB_OUTPUT writer-unknown case "$N" in *) echo "$T" ;; esac >> "$GITHUB_OUTPUT"`},
+		{"a function named echo in an arm of another case", `'case "$N" in *) echo() { printf "t=%s\n" "$1"; } ;; esac; case "$N" in *) echo "$T" ;; esac >> "$GITHUB_OUTPUT"'`, `gap GITHUB_OUTPUT writer-unknown case "$N" in *) echo "$T" ;; esac >> "$GITHUB_OUTPUT"`},
+		{"a function named echo that writes", `'echo() { printf "t=%s\n" "$T" >> "$GITHUB_OUTPUT"; }; case "$N" in *) echo hi ;; esac'`, `GITHUB_OUTPUT SideValue $T`},
+		{"a function named echo that writes, after an echo", `'echo a; echo() { printf "t=%s\n" "$T" >> "$GITHUB_OUTPUT"; }; case "$N" in *) echo hi ;; esac'`, `GITHUB_OUTPUT SideValue $T`},
+		{"a function named echo that writes, called in a case in an arm", `'echo a; echo() { printf "t=%s\n" "$T" >> "$GITHUB_OUTPUT"; }; case "$N" in *) case x in x) echo hi ;; esac ;; esac'`, `GITHUB_OUTPUT SideValue $T`},
+		{"a function of another name, a redirect of case", `'f() { :; }; case "$N" in *) echo "t=$T" ;; esac >> "$GITHUB_OUTPUT"'`, `GITHUB_OUTPUT SideValue $T`},
 		{"the standard error of braces around case", `'{ case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) echo "t=$T" >&2 ;; esac; } 2>> "$GITHUB_OUTPUT"'`, `gap GITHUB_OUTPUT writer-unknown case "$N" in a) echo "k=1" >> "$GITHUB_OUTPUT" ;; *) echo "t=$T" >&2 ;; esac`},
 		// an array's list in case
 		{"array in case", `'case x in a) arr=( $T ); echo "k=${arr[0]}" >> "$GITHUB_OUTPUT" ;; esac'`, `gap GITHUB_OUTPUT writer-unknown case x in a) arr=( $T ); echo "k=${arr[0]}" >> "$GITHUB_OUTPUT" ;; esac`},

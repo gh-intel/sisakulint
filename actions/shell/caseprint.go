@@ -23,9 +23,11 @@ const maxCaseDepth = 8
 // command of the arms writes nothing (:, true, false, exit, break,
 // continue). There are none where the arms hold an exec or a function,
 // which may point the output elsewhere or change what a name runs. A
-// command that expands a variable which the text of the case before the
-// command may set is not one: the tree does not hold the assignment, and
-// the value is not the one from before the case.
+// command whose name the script defines as a function (defines) is neither,
+// because it may run the function. A command that expands a variable which
+// the text of the case before the command may set is not one: the tree does
+// not hold the assignment, and the value is not the one from before the
+// case.
 //
 // In an arm whose patterns are all plain text, the variable that is the
 // subject of the case holds one of the patterns, and is given as that text.
@@ -111,6 +113,8 @@ func (w *writer) armPrints(cs []Command, fixed map[VarName]string, setAt func(Va
 				}
 				n, is := w.literal(y.Words[0])
 				switch {
+				case is && w.defines(n):
+					*all = false // it may run the function
 				case is && n == "exec":
 					ok = false
 				case is && slices.Contains([]string{":", "true", "false", "exit", "break", "continue"}, n):
@@ -192,4 +196,35 @@ func (w *writer) fixedIn(c *Compound, arm caseArm) (VarName, string, bool) {
 		}
 	}
 	return ps[0].Name, first, true
+}
+
+// defines is whether the script defines a function of the name n, or one
+// whose name is not known, in the tree or in an arm of a case. It does not
+// ask whether the definition reaches the command: the readings that know
+// do not hold the commands in the arms of cases.
+func (w *writer) defines(n string) bool {
+	if w.defined == nil {
+		w.defined = map[string]bool{}
+		var read func(cs []Command, depth int)
+		read = func(cs []Command, depth int) {
+			Walk(w.s, cs, Enclosing{}, Visitor{Command: func(c Command, _ Enclosing) bool {
+				switch x := c.(type) {
+				case *FuncDef:
+					name, ok := literalOf(w.s, x.Name)
+					w.defined[name] = true
+					w.definesUnknown = w.definesUnknown || !ok
+				case *Compound:
+					if x.Kind == CompoundCase && depth < maxCaseDepth {
+						arms, _ := caseArms(w.s, x)
+						for _, arm := range arms {
+							read(arm.list, depth+1)
+						}
+					}
+				}
+				return true
+			}})
+		}
+		read(w.script.List, 0)
+	}
+	return w.definesUnknown || w.defined[n]
 }

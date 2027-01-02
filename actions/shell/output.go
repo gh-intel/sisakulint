@@ -23,10 +23,11 @@ type OutputReading struct {
 	// what every reading of the script reads the same: the names of its
 	// literal commands, whether a variable may have the integer attribute,
 	// its commands, and the answers of copiesName
-	named  map[string]bool
-	ints   bool
-	list   []Command
-	copies map[string]bool
+	named    map[string]bool
+	armNamed map[string]bool
+	ints     bool
+	list     []Command
+	copies   map[string]bool
 	// the guard of a recursion, shared by the readings
 	calling     map[string]bool
 	callingDefs map[*FuncDef]bool
@@ -63,7 +64,7 @@ func NewOutputReading(script string, sc *Script, v *NameVisibility, notRead *Cal
 	o := &OutputReading{s: script, vis: v, notRead: notRead, list: sc.List, ints: intVariables(script, sc), copies: map[string]bool{}, calling: map[string]bool{}, callingDefs: map[*FuncDef]bool{}, limit: maxOutputCalls}
 	r := newFdReading(script)
 	r.findNames(sc.List)
-	o.named = r.named
+	o.named, o.armNamed = r.named, r.armNamed
 	return o
 }
 
@@ -78,7 +79,7 @@ func NewOutputReading(script string, sc *Script, v *NameVisibility, notRead *Cal
 // inside another counts its calls on from where that one has counted.
 func (o *OutputReading) Begin(from *DescriptorReading, err bool) *DescriptorReading {
 	r := newFdReading(o.s)
-	r.vis, r.named, r.ints, r.list, r.copies = o.vis, o.named, o.ints, o.list, o.copies
+	r.vis, r.named, r.armNamed, r.ints, r.list, r.copies = o.vis, o.named, o.armNamed, o.ints, o.list, o.copies
 	r.calling, r.callingDefs, r.notReadCalls = o.calling, o.callingDefs, o.notRead
 	if n := len(o.open); n > 0 {
 		r.calls = o.open[n-1].r.calls
@@ -276,7 +277,7 @@ func (o *OutputReading) substitutionAt(start int) substitutionPaths {
 	if o.subs == nil {
 		o.subs = map[int]substitutionPaths{}
 		r := newFdReading(o.s)
-		r.vis, r.named, r.ints, r.list, r.copies = o.vis, o.named, o.ints, o.list, o.copies
+		r.vis, r.named, r.armNamed, r.ints, r.list, r.copies = o.vis, o.named, o.armNamed, o.ints, o.list, o.copies
 		seen := map[int]bool{}
 		Walk(o.s, o.list, Enclosing{}, Visitor{Descriptors: &DescriptorReading{reading: r}, Part: func(p *Part, at Enclosing) {
 			if p.Sub == nil || p.Kind != PartSubst && p.Kind != PartProcIn && p.Kind != PartProcOut {

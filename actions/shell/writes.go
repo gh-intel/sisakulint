@@ -96,7 +96,7 @@ type WriteOptions struct {
 // OutUnknown. Of a case, the echo and printf of its arms are read where the
 // case writes to a file or a pipe as a whole, or to the log (casePrints).
 func Writes(script string, sc *Script, o WriteOptions) []Write {
-	w := &writer{fdReading: newFdReading(script), o: o, pipes: map[*ExecutionEnvironment]pipeState{}}
+	w := &writer{fdReading: newFdReading(script), script: sc, o: o, pipes: map[*ExecutionEnvironment]pipeState{}}
 	w.target = func(t Word, _ fdLook) bool { return w.o.Target(t) || w.procWrites(t) }
 	w.notReadCalls = o.NotRead
 	w.vis = o.Visibility
@@ -116,6 +116,7 @@ func Writes(script string, sc *Script, o WriteOptions) []Write {
 
 type writer struct {
 	*fdReading
+	script   *Script
 	o        WriteOptions
 	out      []Write
 	pipe     []Command             // the commands of a pipeline up to the one being read, which give it its input
@@ -143,6 +144,11 @@ type writer struct {
 	// muted are, for a call given arguments or input, the gathers that take
 	// it as a whole while its bodies run
 	muted map[*Simple][]*gather
+	// defined are the names of the functions the script defines, and
+	// definesUnknown whether it defines one whose name is not known, read
+	// once (defines)
+	defined        map[string]bool
+	definesUnknown bool
 }
 
 // gather is a place whose writes take what the simple commands that point
@@ -272,8 +278,9 @@ func (w *writer) procWrites(x Word) bool {
 		so.Log = false // only whether its commands write to a file the caller names
 		r := newFdReading(w.s)
 		r.fds, r.inFunc, r.vis, r.ints, r.varFds, r.fd, r.named, r.changing, r.ahead, r.calling, r.callingDefs, r.calls = maps.Clone(w.fds), w.inFunc, w.vis, w.ints, w.varFds, w.fd, w.named, w.changing, w.ahead, w.calling, w.callingDefs, w.calls // the same guard of calls; a subshell's descriptors
-		r.list, r.copies = w.list, w.copies                                                                                                                                                                                                           // copies of a name anywhere in the script
-		sub := &writer{fdReading: r, o: so, pipes: map[*ExecutionEnvironment]pipeState{}}
+		r.armNamed = w.armNamed
+		r.list, r.copies = w.list, w.copies // copies of a name anywhere in the script
+		sub := &writer{fdReading: r, script: w.script, o: so, pipes: map[*ExecutionEnvironment]pipeState{}}
 		sub.target = func(t Word, _ fdLook) bool { return sub.o.Target(t) || sub.procWrites(t) }
 		if slices.ContainsFunc(p.Sub.List, func(c Command) bool { return len(sub.tee(c)) > 0 }) {
 			return true
