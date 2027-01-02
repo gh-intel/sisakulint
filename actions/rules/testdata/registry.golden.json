@@ -47852,6 +47852,11 @@
             },
             {
               "input_kind": "workflow",
+              "name": "secrets.merge-gate.yml",
+              "text": "# situation: on pull_request_target with the activity types closed and\n#   labeled, a job with the if github.event.pull_request.merged reads the\n#   secret BACKPORT_TOKEN.\n# reason: an account needs write access to merge a pull request\n#   (https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/merging-a-pull-request).\n#   When the attacker closes the pull request of the attacker, merged is\n#   false and GitHub skips the job; a labeled run of a merged pull request\n#   starts only when a person who can add labels adds a label. The linter\n#   assumes, without having seen it on GitHub, that an account without write\n#   access cannot close its own pull request so that GitHub marks it merged.\non:\n  pull_request_target:\n    types: [closed, labeled]\npermissions: {}\njobs:\n  backport:\n    if: github.event.pull_request.merged\n    runs-on: ubuntu-latest\n    steps:\n      - run: ./backport.sh\n        env:\n          BACKPORT_TOKEN: ${{ secrets.BACKPORT_TOKEN }}\n"
+            },
+            {
+              "input_kind": "workflow",
               "name": "secrets.yml",
               "text": "# situation: on push, a step puts the head commit's message into a run by\n#   ${{ }} and runs ./deploy with the secret DEPLOY_KEY.\n# reason: the job runs on push, not on an event anyone can make such as\n#   opening an issue; only those who may push to the repository start it,\n#   and they can already change ./deploy, so the message gives them nothing\n#   more.\non: push\npermissions: {}\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"${{ github.event.head_commit.message }}\" && ./deploy\n        env:\n          KEY: ${{ secrets.DEPLOY_KEY }}\n"
             }
@@ -48215,6 +48220,24 @@
               "input_kind": "workflow",
               "name": "insider-association.yml",
               "text": "# situation: on issues, a job whose if lets in an issue whose\n#   author_association is MEMBER has contents write and writes the issue's\n#   title in a run.\n# reason: a member of the organization, who may have read\n#   access only, passes this if (in an organization that lets anyone become a\n#   member, such as by a bot that invites whoever asks, an outsider becomes such\n#   a member), and gets the job's token and secrets past what the Read role\n#   gives; who is a member, and with what role, is not in the workflow.\n# cause: the rule evaluates the if with the attacker's author_association\n#   (NONE, FIRST_TIMER, FIRST_TIME_CONTRIBUTOR or CONTRIBUTOR), for which it\n#   is false, so no attacker's event runs the job.\non: issues\njobs:\n  a:\n    if: github.event.issue.author_association == 'MEMBER'\n    runs-on: ubuntu-latest\n    permissions:\n      contents: write\n    steps:\n      - run: echo \"${{ github.event.issue.title }}\"\n"
+            }
+          ]
+        },
+        {
+          "id": "merge-gate",
+          "text": "a job on pull_request_target with the activity type closed whose if lets in only a merged pull request (github.event.pull_request.merged), and which uses a value that the author of the pull request writes and that the merge does not approve, such as the title or the body. The rule reads the merge, which needs write access, as keeping out the attacker's own close, and reports nothing for a job on closed alone, or on closed and labeled behind the same if; it still reports a job on an activity type that the author triggers after the merge (edited). code-injection reports such a value written into a script. The linter assumes, without having seen it on GitHub, that an account without write access cannot close its own pull request so that GitHub marks it merged",
+          "finding_kinds": [
+            "dangerous-triggers.token-write",
+            "dangerous-triggers.limited-token-write",
+            "dangerous-triggers.secrets"
+          ],
+          "disposition": "other-rule",
+          "rule": "code-injection",
+          "examples": [
+            {
+              "input_kind": "workflow",
+              "name": "merge-gate.yml",
+              "text": "# situation: on pull_request_target closed, a job with a token that may write\n#   contents writes the title of the pull request into a run by ${{ }}, only\n#   if the pull request was merged.\n# reason: the author of the pull request writes the title, and whoever merges\n#   the pull request does not approve the title as code: the title runs with\n#   the token that may write contents.\n# cause: the rule reads the merge, which needs write access, as keeping out\n#   the attacker's own close.\non:\n  pull_request_target:\n    types: [closed]\npermissions:\n  contents: write\njobs:\n  a:\n    if: github.event.pull_request.merged\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"${{ github.event.pull_request.title }}\"\n"
             }
           ]
         },

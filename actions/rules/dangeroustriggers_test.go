@@ -226,3 +226,55 @@ func TestDangerousTriggersNestedUnknown(t *testing.T) {
 		t.Errorf("%q", got)
 	}
 }
+
+// TestDangerousTriggersMergeGate: closing a pull request without a merge
+// gives merged false, and merging it needs write access, so an if of a merge
+// keeps the attacker's own close out. The attacker can still edit their
+// merged pull request, and an automatic label approves nothing.
+func TestDangerousTriggersMergeGate(t *testing.T) {
+	const closed = "{pull_request_target: {types: [closed]}}"
+	const both = "{pull_request_target: {types: [closed, labeled]}}"
+	const merged = "github.event.pull_request.merged"
+	for _, tc := range []struct {
+		name, on, guard, perms string
+		want                   int
+	}{
+		{"merged", closed, merged, "{}", 0},
+		{"merged write and secrets", closed, merged, "write-all", 0},
+		{"merged limited write and secrets", closed, merged, "{issues: write}", 0},
+		{"compared with true", closed, merged + " == true", "{}", 0},
+		{"index spelling", closed, "github.event.pull_request['merged']", "{}", 0},
+		{"and unknown", closed, merged + " && vars.NEEDS_RUN", "{}", 0},
+		{"merged_at", closed, "github.event.pull_request.merged_at != null", "{}", 0},
+		{"merged_by", closed, "github.event.pull_request.merged_by != null", "{}", 0},
+		{"closed and labeled", both, merged, "{}", 0},
+		{"or unknown", closed, merged + " || vars.NEEDS_RUN", "{}", 1},
+		{"not merged", closed, "${{ !" + merged + " }}", "{}", 1},
+		{"near miss", closed, "github.event.pull_request.mergeable != true", "{}", 1},
+		{"no gate", closed, "true", "{}", 1},
+		{"no gate on labeled", both, "true", "{}", 1},
+		{"edited after the merge", "{pull_request_target: {types: [edited]}}", merged, "{}", 1},
+		{"closed and edited", "{pull_request_target: {types: [closed, edited]}}", merged, "{}", 1},
+		{"other event", "{pull_request_target: {types: [closed]}, issues: {}}", merged + " || github.event_name == 'issues'", "{}", 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			src := exposedJob(tc.on, "permissions: "+tc.perms+"\n", "    if: "+tc.guard+"\n", readKey)
+			if found := dangerousFindings(t, wfFile(src), exposureFacts{}); len(found) != tc.want {
+				t.Fatalf("got %d findings, want %d", len(found), tc.want)
+			}
+		})
+	}
+	// a label that actions/labeler adds with a personal access token
+	// approves nothing
+	t.Run("automatic label", func(t *testing.T) {
+		files := map[string]string{
+			".github/workflows/w.yml":       exposedJob(both, "permissions: {}\n", "    if: "+merged+"\n", readKey),
+			".github/workflows/labeler.yml": "on: pull_request_target\npermissions: {}\njobs:\n  label:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/labeler@v5\n        with:\n          repo-token: ${{ secrets.LABELER_PAT }}\n",
+			".github/labeler.yml":           "backport:\n  - changed-files:\n      - any-glob-to-any-file: 'site/**'\n",
+		}
+		found := dangerousFindings(t, files, exposureFacts{})
+		if !slices.ContainsFunc(found, func(f lint.QualityFinding) bool { return strings.Contains(f.Args.Detected(), "secrets DEPLOY_KEY") }) {
+			t.Fatalf("no finding of the gated job: %d findings", len(found))
+		}
+	})
+}

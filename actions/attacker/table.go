@@ -107,6 +107,22 @@ var baseHeadRows = []row{
 	{"event.pull_request.head.repo.owner.login", expr.AbstractValue(repositoryOwner)},
 }
 
+// unmergedRows are the pull request of a closed that the attacker triggers
+// themselves, as its actor: they close it without merging it, as a merge
+// needs write access
+// (https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/merging-a-pull-request),
+// which no attacker of a run of the linter has, and a pull request that is
+// not merged has merged false and merged_at and merged_by null
+// (https://docs.github.com/en/webhooks/webhook-events-and-payloads#pull_request).
+// The linter assumes, without having seen it on GitHub, that an account
+// without write access cannot close its own pull request so that GitHub
+// marks it merged.
+var unmergedRows = []row{
+	{"event.pull_request.merged", expr.Bool(false)},
+	{"event.pull_request.merged_at", null},
+	{"event.pull_request.merged_by", null},
+}
+
 // workflowRunRows are the rows of workflow_run, whatever the run before
 // it.
 var workflowRunRows = []row{
