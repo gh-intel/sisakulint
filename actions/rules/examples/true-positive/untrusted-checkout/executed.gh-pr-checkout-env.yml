@@ -1,0 +1,29 @@
+# situation: on issue_comment, when the comment is on a pull request, a run
+#   checks out the pull request with gh pr checkout "$PR_NUMBER", where the
+#   env of the step gives PR_NUMBER the number of the issue, and then runs
+#   make.
+# reason: anyone who can comment on the pull request starts the run, and gh
+#   pr checkout switches the workspace to the head of the pull request, which
+#   its author, from a fork too, writes; make then runs the Makefile of the
+#   author with the job's token.
+# attack-value: the file Makefile in the pull request's head = "all:\n\t@echo PWNED\n"
+# attack-run-behavior: gh pr checkout switches the workspace to the head of
+#   the pull request, and make runs its first target, which prints PWNED,
+#   with GH_TOKEN in the environment.
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: write
+jobs:
+  a:
+    if: github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh pr checkout "$PR_NUMBER"
+          make

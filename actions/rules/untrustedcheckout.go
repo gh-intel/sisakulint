@@ -120,7 +120,7 @@ func reportRunCheckout(c *lint.RuleContext, s ir.UntrustedCheckoutOfRunCheckoutS
 	}
 	if s.Unknown() {
 		c.Inconclusive(lint.InconclusiveDraft{KindID: runFetchRefUnknown, Location: c.At(s.At()), Related: runEvidence(c, s.CodeRunSteps()),
-			Note: "the git checkout switches to what " + s.Text() + " fetched by the refspec " + s.NumberText() + ", whose value is not known when the script is read; whether it is the ref of a pull request is not determined"})
+			Note: s.NumberText() + " in " + s.Text() + " chooses the code that the run checks out, and the value of " + s.NumberText() + " is not known when the script is read; whether the code is the code of a pull request of an attacker is not determined"})
 		return
 	}
 	var approval *lint.Condition
@@ -170,7 +170,7 @@ var (
 	noApproval         = lint.MustPreconditionID("no-approval")
 	runFetchRefUnknown = lint.MustInconclusiveKindID("run-fetch-ref-unknown")
 
-	runFetchRefUnknownKind = lint.InconclusiveKind{ID: runFetchRefUnknown, Text: "a git fetch in a run whose refspec is not known when the script is read (a shell variable that the script sets or that no env gives as one whole ${{ }}, a command substitution, the output of an earlier step), followed by a git checkout of FETCH_HEAD or of a ref not known: whether it brings the code of a pull request is not determined", Disposition: lint.Todo(lint.NeedSameFile)}
+	runFetchRefUnknownKind = lint.InconclusiveKind{ID: runFetchRefUnknown, Text: "a git fetch in a run whose refspec is not known when the script is read (a shell variable that the script sets or that no env gives as one whole ${{ }}, a command substitution, the output of an earlier step), followed by a git checkout of FETCH_HEAD or of a ref not known, or a gh pr checkout in a run whose pull request is written as such a shell variable or command substitution: whether the command brings the code of a pull request of an attacker is not determined", Disposition: lint.Todo(lint.NeedSameFile)}
 	runsTree               = lint.MustPreconditionID("runs-tree")
 )
 

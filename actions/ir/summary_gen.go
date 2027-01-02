@@ -209,9 +209,9 @@ const (
 	FieldRequestActionSiteRunnerHosting                             // request-action-site.runner-hosting: who runs the machine of its job; unknown in an action.yml
 	FieldRequestActionSiteRunnerLabels                              // request-action-site.runner-labels: the labels of the job's runs-on, as written
 	FieldRunCheckoutSiteText                                        // run-checkout-site.text: the command as written: gh pr checkout, or git fetch
-	FieldRunCheckoutSiteNumberText                                  // run-checkout-site.number-text: the ${{ }} of the number or of the head value, as written; the refspec as written when unknown
+	FieldRunCheckoutSiteNumberText                                  // run-checkout-site.number-text: the ${{ }} of the number or of the head value, as written; the refspec, or the word that names the pull request, as written when unknown
 	FieldRunCheckoutSiteMovingRef                                   // run-checkout-site.moving-ref: the reference the author of the pull request can move, as written: refs/pull/<n>/head or refs/pull/<n>/merge with the number as written, or the name of the branch of the pull request; empty when unknown
-	FieldRunCheckoutSiteUnknown                                     // run-checkout-site.unknown: whether a git fetch fetched the ref the git checkout switches to by a refspec not known when the script is read (a shell variable, a command substitution): whether it is the ref of a pull request is not determined
+	FieldRunCheckoutSiteUnknown                                     // run-checkout-site.unknown: whether a git fetch fetched the ref the git checkout switches to by a refspec not known when the script is read (a shell variable, a command substitution), or the pull request of a gh pr checkout is not known in the same way: whether it is the pull request of an attacker is not determined
 	FieldRunCheckoutSiteMutable                                     // run-checkout-site.mutable: whether what it switches to is a ref the author of the pull request can move after the event: gh pr checkout <n>, pull/<n>/head or merge, or the branch of the pull request; not a commit the event names (head.sha)
 	FieldRunCheckoutSitePRCodeOn                                    // run-checkout-site.pr-code-on: the privileged events the step can run on whose payload has the number
 	FieldRunCheckoutSiteApproval                                    // run-checkout-site.approval: what approves the run of its job
@@ -2273,14 +2273,14 @@ func (s *RequestActionSite) summaryKey() Key { return s.key }
 
 func (s *RequestActionSite) summaryHandles() []Handle { return []Handle{s.at} }
 
-// RunCheckoutSite is the summary of a gh pr checkout <n> of a run, or of a git fetch of pull/<n>/head (refs/pull/<n>/head, or the /merge of either) and the git checkout after it of the branch it wrote or of FETCH_HEAD, whose <n> is one whole ${{ }} of the number of a pull request or a number written out, or of a git fetch of a commit or a branch of a pull request (head.sha, head.ref) written as one whole ${{ }} or as a variable of env and the git checkout after it of the same value or of FETCH_HEAD, on a privileged event whose payload has the number or the value (actions/prcode.AnalyzeRunCheckouts): the approval of its job and the steps after it that run what it brings.
+// RunCheckoutSite is the summary of a gh pr checkout <n> of a run, or of a git fetch of pull/<n>/head (refs/pull/<n>/head, or the /merge of either) and the git checkout after it of the branch it wrote or of FETCH_HEAD, whose <n> is one whole ${{ }} of the number of a pull request or a number written out (for gh pr checkout, also a variable of env with either as its value, or a variable whose value is not known), or of a git fetch of a commit or a branch of a pull request (head.sha, head.ref) written as one whole ${{ }} or as a variable of env and the git checkout after it of the same value or of FETCH_HEAD, on a privileged event whose payload has the number or the value (actions/prcode.AnalyzeRunCheckouts): the approval of its job and the steps after it that run what it brings.
 type RunCheckoutSite struct {
 	key               Key
 	at                Handle                   // the command in the run: gh pr checkout, or git checkout
 	text              string                   // the command as written: gh pr checkout, or git fetch
-	numberText        string                   // the ${{ }} of the number or of the head value, as written; the refspec as written when unknown
+	numberText        string                   // the ${{ }} of the number or of the head value, as written; the refspec, or the word that names the pull request, as written when unknown
 	movingRef         string                   // the reference the author of the pull request can move, as written: refs/pull/<n>/head or refs/pull/<n>/merge with the number as written, or the name of the branch of the pull request; empty when unknown
-	unknown           bool                     // whether a git fetch fetched the ref the git checkout switches to by a refspec not known when the script is read (a shell variable, a command substitution): whether it is the ref of a pull request is not determined
+	unknown           bool                     // whether a git fetch fetched the ref the git checkout switches to by a refspec not known when the script is read (a shell variable, a command substitution), or the pull request of a gh pr checkout is not known in the same way: whether it is the pull request of an attacker is not determined
 	mutable           bool                     // whether what it switches to is a ref the author of the pull request can move after the event: gh pr checkout <n>, pull/<n>/head or merge, or the branch of the pull request; not a commit the event names (head.sha)
 	prCodeOn          []analysis.EventActivity // the privileged events the step can run on whose payload has the number
 	approval          analysis.Approval        // what approves the run of its job
@@ -6485,10 +6485,10 @@ func (x UntrustedCheckoutOfRunCheckoutSite) At() Handle { return x.s.at }
 // Text is the command as written: gh pr checkout, or git fetch.
 func (x UntrustedCheckoutOfRunCheckoutSite) Text() string { return x.s.text }
 
-// NumberText is the ${{ }} of the number or of the head value, as written; the refspec as written when unknown.
+// NumberText is the ${{ }} of the number or of the head value, as written; the refspec, or the word that names the pull request, as written when unknown.
 func (x UntrustedCheckoutOfRunCheckoutSite) NumberText() string { return x.s.numberText }
 
-// Unknown is whether a git fetch fetched the ref the git checkout switches to by a refspec not known when the script is read (a shell variable, a command substitution): whether it is the ref of a pull request is not determined.
+// Unknown is whether a git fetch fetched the ref the git checkout switches to by a refspec not known when the script is read (a shell variable, a command substitution), or the pull request of a gh pr checkout is not known in the same way: whether it is the pull request of an attacker is not determined.
 func (x UntrustedCheckoutOfRunCheckoutSite) Unknown() bool { return x.s.unknown }
 
 // PRCodeOn is the privileged events the step can run on whose payload has the number.
@@ -6623,13 +6623,13 @@ func (x UntrustedCheckoutToctouOfRunCheckoutSite) At() Handle { return x.s.at }
 // Text is the command as written: gh pr checkout, or git fetch.
 func (x UntrustedCheckoutToctouOfRunCheckoutSite) Text() string { return x.s.text }
 
-// NumberText is the ${{ }} of the number or of the head value, as written; the refspec as written when unknown.
+// NumberText is the ${{ }} of the number or of the head value, as written; the refspec, or the word that names the pull request, as written when unknown.
 func (x UntrustedCheckoutToctouOfRunCheckoutSite) NumberText() string { return x.s.numberText }
 
 // MovingRef is the reference the author of the pull request can move, as written: refs/pull/<n>/head or refs/pull/<n>/merge with the number as written, or the name of the branch of the pull request; empty when unknown.
 func (x UntrustedCheckoutToctouOfRunCheckoutSite) MovingRef() string { return x.s.movingRef }
 
-// Unknown is whether a git fetch fetched the ref the git checkout switches to by a refspec not known when the script is read (a shell variable, a command substitution): whether it is the ref of a pull request is not determined.
+// Unknown is whether a git fetch fetched the ref the git checkout switches to by a refspec not known when the script is read (a shell variable, a command substitution), or the pull request of a gh pr checkout is not known in the same way: whether it is the pull request of an attacker is not determined.
 func (x UntrustedCheckoutToctouOfRunCheckoutSite) Unknown() bool { return x.s.unknown }
 
 // Mutable is whether what it switches to is a ref the author of the pull request can move after the event: gh pr checkout <n>, pull/<n>/head or merge, or the branch of the pull request; not a commit the event names (head.sha).
